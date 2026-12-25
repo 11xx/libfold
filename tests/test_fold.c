@@ -839,6 +839,8 @@ static void test_tables_reject_bad_rules(void) {
     uint32_t count = get_u32(blob_section(blob, "RDIR") + last_count * 4u);
     CHECK(load_with_u32(blob, size, storage, "RDIR", last_count, count + 1u) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "RDIR", 0u, UINT32_MAX) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "UNSP", 0u, 0x80u) == FOLD_OK);
+    CHECK(load_with_u32(blob, size, storage, "UNSP", 0u, '0') == FOLD_INVALID_TABLES);
 
     /* Sequence text sits in the first field of a record and spelling text in the second. */
     size_t sequence = get_u32(blob_section(blob, "RDIR") + (size_t)FOLD_RULE_FIRST_SEQUENCE * 8u);
@@ -1175,6 +1177,12 @@ static void test_fts_tokens(void) {
 }
 
 static void test_fts_tokens_latin(void) {
+    check_tokens("Hello", FOLD_FTS_DEFAULT, "hello");
+    check_tokens("Hello, hello AB12", FOLD_FTS_DEFAULT, "hello ab12");
+    check_tokens("Hello, hello AB12", FOLD_FTS_SURFACE_ONLY, "Hello hello AB12");
+    check_tokens("Can't", FOLD_FTS_DEFAULT, "can t cant");
+    check_tokens("Can't", FOLD_FTS_SURFACE_ONLY, "Can t Cant");
+    check_tokens("--", FOLD_FTS_DEFAULT, "");
     fold_result r = {0};
 
     /* Apostrophe elision: O'Connor, N'Dour, Hawaiʻi. */

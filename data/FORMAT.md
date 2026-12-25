@@ -113,7 +113,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CDEC` | 12 (3 x u32) | `cp`, `first`, `count` canonical decomposition slices into `CDCP` |
 | `CDCP` | 4 (u32) | decomposed Unicode scalars |
 | `CCMP` | 12 (3 x u32) | `first`, `second`, `composite` canonical composition pairs, sorted |
-| `UNSP` | 8 (2 x u32) | `first`, `last` sorted disjoint unspaced-script ranges for FTS5 |
+| `UNSP` | 8 (2 x u32) | `first`, `last` sorted disjoint unspaced-script ranges for FTS5, none in ASCII |
 | `CEXT` | 12 (3 x u32) | `first`, `last`, `kind` (1 extend, 2 conjunct linker) sorted disjoint cluster-extension ranges for FTS5 |
 | `RDIR` | 8 (2 x u32) | `begin`, `count` of each named rule list in `RULE`, numbered as in `src/fold_rule_names.h` |
 | `RULE` | 8 (2 x u32) | rule records, see below |

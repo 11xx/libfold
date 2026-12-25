@@ -32,36 +32,61 @@ static fold_status run_query(const line *in, fold_result *out) {
     return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES, NULL, out);
 }
 
+static fold_status run_surface(const line *in, fold_result *out) {
+    return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_SURFACE_ONLY, NULL, out);
+}
+
+static fold_status run_all(const line *in, fold_result *out) {
+    (void)out;
+    fold_all_result all = {0};
+    fold_status status = fold_all(NULL, NULL, in->text, in->len, NULL, &all);
+    fold_all_free(NULL, &all);
+    return status;
+}
+
 static const struct {
     const char *name;
     operation run;
-} OPERATIONS[] = {{"text", run_text}, {"segments", run_segments}, {"tokens", run_tokens}, {"query", run_query}};
+} OPERATIONS[] = {
+    {"text", run_text},     {"all", run_all},     {"segments", run_segments},
+    {"tokens", run_tokens}, {"query", run_query}, {"surface", run_surface},
+};
 
+/* Processor time, which does not pass while another program has the processor. */
 static double now_ns(void) {
     struct timespec t;
-    clock_gettime(CLOCK_MONOTONIC, &t);
+    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t);
     return (double)t.tv_sec * 1e9 + (double)t.tv_nsec;
 }
 
-/* Repeats short inputs until a round takes long enough to time. */
-static double time_operation(operation run, const line *lines, size_t count) {
-    enum { SHORTEST_ROUND_NS = 4000000 };
-    double begin = now_ns();
-    double elapsed = 0;
-    size_t passes = 0;
-    do {
-        for (size_t i = 0; i < count; i++) {
-            fold_result out = {0};
-            if (run(&lines[i], &out) != FOLD_OK) {
-                fprintf(stderr, "bench: fold failed on: %s\n", lines[i].text);
-                exit(1);
-            }
-            fold_result_free(NULL, &out);
+static void run_lines(operation run, const line *lines, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        fold_result out = {0};
+        if (run(&lines[i], &out) != FOLD_OK) {
+            fprintf(stderr, "bench: fold failed on: %s\n", lines[i].text);
+            exit(1);
         }
-        passes++;
-        elapsed = now_ns() - begin;
-    } while (elapsed < SHORTEST_ROUND_NS);
-    return elapsed / (double)(passes * count);
+        fold_result_free(NULL, &out);
+    }
+}
+
+/* The best of a few slices, each long enough to time, in nanoseconds per line. */
+static double time_operation(operation run, const line *lines, size_t count) {
+    enum { SLICES = 5, SHORTEST_SLICE_NS = 400000 };
+    double best = 0;
+    for (int slice = 0; slice < SLICES; slice++) {
+        double begin = now_ns();
+        double elapsed = 0;
+        size_t passes = 0;
+        do {
+            run_lines(run, lines, count);
+            passes++;
+            elapsed = now_ns() - begin;
+        } while (elapsed < SHORTEST_SLICE_NS);
+        double each = elapsed / (double)(passes * count);
+        best = slice == 0 || each < best ? each : best;
+    }
+    return best;
 }
 
 static char *read_file(const char *path) {

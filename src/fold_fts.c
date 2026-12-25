@@ -735,6 +735,22 @@ static fold_status decode_nfc_utf32(const fold_tables *t, const fold_allocator *
     return FOLD_OK;
 }
 
+static bool is_ascii(const char *src, size_t len) {
+    size_t i = 0;
+    while (i < len && (unsigned char)src[i] < 0x80u) {
+        i++;
+    }
+    return i == len;
+}
+
+static fold_status fts_surface_text(const fold_tables *t, const fold_allocator *alloc, const char *text, size_t len,
+                                    fold_result *out) {
+    fold_out tokens = {0};
+    fold_internal_out_init(&tokens, alloc, false, len + 16);
+    (void)tokenize_utf8(t, &tokens, NULL, text, len);
+    return fold_internal_out_take(&tokens, out);
+}
+
 static fold_status fts_surface_only(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps, size_t len,
                                     fold_result *out) {
     fold_out nfc_utf8 = {0};
@@ -748,15 +764,21 @@ static fold_status fts_surface_only(const fold_tables *t, const fold_allocator *
         return st;
     }
 
-    fold_out tok_out = {0};
-    fold_internal_out_init(&tok_out, alloc, false, nfc_utf8.len + 16);
-    (void)tokenize_utf8(t, &tok_out, NULL, nfc_utf8.text, nfc_utf8.len);
+    fold_status st = fts_surface_text(t, alloc, nfc_utf8.text, nfc_utf8.len, out);
     fold_internal_out_deinit(&nfc_utf8);
-    return fold_internal_out_take(&tok_out, out);
+    return st;
 }
 
 /* ASCII has one reading, whose tokens are the whole output. Consumes the folded text. */
 static fold_status fts_ascii(const fold_tables *t, const fold_allocator *alloc, fold_result *folded, fold_result *out) {
+    size_t word = 0;
+    while (word < folded->text_len && is_ascii_alnum((unsigned char)folded->text[word])) {
+        word++;
+    }
+    if (word == folded->text_len) {
+        *out = *folded;
+        return FOLD_OK;
+    }
     fold_out tokens = {0};
     token_set set;
     token_set_init(&set, alloc);
@@ -797,6 +819,9 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
         return fold_internal_out_take(&empty, out);
     }
 
+    if (surface_only && is_ascii(src, src_len)) {
+        return fts_surface_text(t, &resolved_alloc, src, src_len, out);
+    }
     fold_result ascii = {0};
     if (!surface_only && fold_internal_fold_ascii(&resolved_alloc, src, src_len, false, &ascii, &st)) {
         return st == FOLD_OK ? fts_ascii(t, &resolved_alloc, &ascii, out) : st;

@@ -335,6 +335,10 @@ static bool validate_japanese_and_fts(const fold_tables *t) {
         }
         prev_var = cur;
     }
+    /* The tokenizer passes ASCII without looking it up. */
+    if (t->unspaced_ranges.count > 0 && fold_read_u32(t->unspaced_ranges.data, 0) < 0x80u) {
+        return false;
+    }
     if (!validate_sorted_ranges(&t->unspaced_ranges) || !validate_sorted_ranges(&t->cluster_ext)) {
         return false;
     }
