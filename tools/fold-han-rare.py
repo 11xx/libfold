@@ -13,12 +13,15 @@ import json
 import pathlib
 import re
 import sys
-import unicodedata
 import zipfile
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from datetime import date
 from urllib.parse import urlsplit
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import ucd  # noqa: E402
 
 
 def load_checker():
@@ -133,12 +136,12 @@ def ideograph(value: str) -> None:
 
 
 def nfc(value: str) -> str:
-    return unicodedata.normalize("NFC", value)
+    return ucd.normalize("NFC", value)
 
 
 def syllable(value: str) -> str:
     """Remove tones, preserving the diaeresis and circumflex vowel distinctions."""
-    return nfc("".join(ch for ch in unicodedata.normalize("NFD", value) if ch not in data.TONE_MARKS))
+    return nfc("".join(ch for ch in ucd.normalize("NFD", value) if ch not in data.TONE_MARKS))
 
 
 def reading(value: str) -> str:
@@ -889,7 +892,7 @@ def build_tiers(refs: References) -> tuple[dict[str, list[str]], dict[str, list[
 
 
 def member_gap(ch: str) -> tuple[str, str, str, str, str]:
-    return ch, ch, ch, "-", f"unsupported-member:UCD-{unicodedata.unidata_version}:category={unicodedata.category(ch)}"
+    return ch, ch, ch, "-", f"unsupported-member:UCD-{ucd.unidata_version}:category={ucd.category(ch)}"
 
 
 def read_decisions(path: pathlib.Path, members: list[str]):
@@ -945,7 +948,7 @@ def header(schema: str, refs: References, predictions: Predictions, authored: se
     return (f"# schema: {schema}\n# references: {canonical(refs.pins)}\n# inputs: {canonical(predictions.inputs)}\n"
             + f"# authored: {canonical(authored_pin(authored))}\n"
             + f"# reading-rules: {canonical(getattr(refs.cns, 'rules', {}))}\n"
-            + f"# Python Unicode data: {unicodedata.unidata_version}.\n")
+            + f"# Unicode data: {ucd.unidata_version}.\n")
 
 
 def table_rows(path: pathlib.Path) -> dict[str, tuple[list[str], str]]:

@@ -2,7 +2,7 @@
 
 `tools/foldgen.py` compiles the script JSON tables, authored Han tables,
 Japanese kanji/okurigana/variant/counter/word/name tables, optional Unihan
-tables, and Unicode 16.0.0 canonical normalization and grapheme-cluster data
+tables, and canonical normalization and cluster data from `data/ucd/`
 into one little-endian binary blob (`MZFT` v3). Both the compiled-in `.rodata`
 tables and runtime `fold_tables_from_memory()` read the exact same binary
 layout with zero parsing and zero OS syscalls.

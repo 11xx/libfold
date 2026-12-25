@@ -13,7 +13,8 @@ with zero OS syscalls and zero external Unicode libraries (no ICU, no Qt, no
 `fold.pc`) and freestanding `wasm32` (`-msimd128`).
 
 See [HISTORY.md](HISTORY.md) for the full origin timeline and
-[data/FORMAT.md](data/FORMAT.md) for the `MZFT` v3 binary table layout.
+[data/FORMAT.md](data/FORMAT.md) for the `MZFT` v3 binary table layout. To fix a
+reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
 
 ## Public API (`include/fold.h`)
 

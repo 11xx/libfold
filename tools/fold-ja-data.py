@@ -28,7 +28,6 @@ import os
 import pathlib
 import sys
 import tempfile
-import unicodedata
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -283,7 +282,7 @@ def load_kanjidic2(
             lit_el = elem.find("literal")
             if lit_el is not None and lit_el.text:
                 ch = lit_el.text
-                if not is_unified_han(ch) or ch != unicodedata.normalize("NFC", ch):
+                if not is_unified_han(ch) or ch != foldgen.ucd.normalize("NFC", ch):
                     elem.clear()
                     continue
                 for r_el in elem.findall(".//reading"):
@@ -466,7 +465,7 @@ def validate_field_basics(
     """Check NFC UTF-8, byte length <= 255, and no stray outer spaces."""
     ok = True
     for idx, field in enumerate(fields):
-        if field != unicodedata.normalize("NFC", field):
+        if field != foldgen.ucd.normalize("NFC", field):
             findings.append((filename, line_number, key, "nfc", clean_tsv(field), "NFC"))
             ok = False
         if len(field.encode("utf-8")) > 255:

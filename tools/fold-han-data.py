@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Generate Unihan-based Han folds and check authored Han tables.
 
-`generate` writes the per-character pinyin and simplified mappings in
-`data/unihan/`. Ideographs listed in authored Han tables are
-excluded from both generated files. The pinned Unihan archive is checked
-before its fields are used. Its reference version is independent of Python's
-`unicodedata.unidata_version`. Generated keys and mapping targets must lie in `IDEOGRAPH_BLOCKS`
-and have category `Lo` in the running Python's Unicode database; `generate`
-reports entries inside `IDEOGRAPH_BLOCKS` that fail the runtime category check
-and fails non-zero unless `--allow-runtime-drops` is passed. Reproducing
-output requires the same reference, authored tables, and runtime categories.
+`generate` writes the default pinyin, multiple-reading and simplified mappings
+in `data/unihan/`. Ideographs listed in authored Han tables are excluded from
+every generated file. The pinned Unihan archive is checked
+before its fields are used. Its reference version is independent of the
+Unicode version in `data/ucd/`. Generated keys and mapping targets must lie in
+`IDEOGRAPH_BLOCKS` and have category `Lo` in `data/ucd/`; `generate` reports
+entries inside `IDEOGRAPH_BLOCKS` that `data/ucd/` leaves unassigned and fails
+non-zero unless `--allow-unassigned` is passed.
 
 `check` validates authored rows against Unihan 18.0.0, CNS 11643, and OpenCC.
 A reading is attested when either reading reference gives it for the character
@@ -34,7 +33,7 @@ Unihan character readings and CC-CEDICT. It caches CC-CEDICT under
 line with word findings.
 
 Usage: tools/fold-han-data.py [generate] [--unihan Unihan.zip]
-                              [--authored DIR] [--allow-runtime-drops] [output-dir]
+                              [--authored DIR] [--allow-unassigned] [output-dir]
        tools/fold-han-data.py check [--authored DIR] [--reviewed FILE]
                                     [--words FILE] [FILE ...]
 """
@@ -50,14 +49,18 @@ import pathlib
 import re
 import sys
 import tempfile
-import unicodedata
 import urllib.request
 import zipfile
 from collections import Counter, defaultdict
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import ucd  # noqa: E402
+
 UNIHAN_VERSION = "18.0.0"
 UNIHAN_SHA256 = "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e"
 UNIHAN_URL = f"https://www.unicode.org/Public/{UNIHAN_VERSION}/ucd/Unihan.zip"
+MODERN_READING_FIELDS = ("kMandarin", "kXHC1983", "kSMSZD2003Readings")
 CEDICT_URL = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip"
 OPENCC_URL = "https://raw.githubusercontent.com/BYVoid/OpenCC/025f371dc76b598d77384fbdab90c937471844d8/data/dictionary/TSCharacters.txt"
 OPENCC_SHA256 = "737c21c66f55a419dd6956cb3089476cdefc5a36877452631617696df1e5d925"
@@ -150,7 +153,7 @@ def reference_cache() -> dict[str, pathlib.Path]:
 
 
 def unihan_archive(path: pathlib.Path | None) -> pathlib.Path:
-    """Validate the pinned reference hash independently of Python's Unicode version."""
+    """Validate the pinned reference hash independently of the version in data/ucd/."""
     if path is None:
         path = reference_cache()["unihan"]
         if not path.exists():
@@ -235,8 +238,8 @@ def cns_pinyin(spelling: str) -> str:
     The combining caron replaces it only when the result is a tone-marked syllable."""
     if SPACING_CARON not in spelling:
         return spelling
-    combined = unicodedata.normalize("NFC", re.sub(
-        "([aeiou][\u0300-\u036f]*)" + SPACING_CARON, "\\1\u030c", unicodedata.normalize("NFD", spelling)))
+    combined = ucd.normalize("NFC", re.sub(
+        "([aeiou][\u0300-\u036f]*)" + SPACING_CARON, "\\1\u030c", ucd.normalize("NFD", spelling)))
     base = pinyin_base(combined)
     return combined if base and is_tone_marked_pinyin(combined, {base}, {combined}) else spelling
 
@@ -427,8 +430,8 @@ def unihan_fields(archive: pathlib.Path, *wanted: str) -> UnihanFields:
 def toneless(reading: str) -> str:
     """Return the lowercase reading without combining tone or vowel marks."""
     plain = "".join(
-        char for char in unicodedata.normalize("NFD", reading)
-        if not unicodedata.combining(char)
+        char for char in ucd.normalize("NFD", reading)
+        if not ucd.combining(char)
     )
     return plain.lower()
 
@@ -467,6 +470,17 @@ def default_reading(ch: str, fields: dict[str, dict[str, str]]) -> str | None:
                 if reading.isascii() and reading.isalpha():
                     return reading
     return None
+
+
+def modern_readings(ch: str, fields: dict[str, dict[str, str]]) -> list[str]:
+    """Return the kMandarin readings followed by those two modern dictionaries add."""
+    if ch not in fields["kMandarin"]:
+        return []
+    return list(dict.fromkeys(
+        toneless(reading)
+        for field in MODERN_READING_FIELDS
+        for reading in field_readings(field, fields[field].get(ch, ""))
+    ))
 
 
 def simplified_form(ch: str, fields: dict[str, dict[str, str]]) -> str | None:
@@ -510,17 +524,17 @@ def authored_ideographs(directory: pathlib.Path) -> set[str]:
     return chars
 
 
-def runtime_dropped_entries(
+def unassigned_entries(
     fields: dict[str, dict[str, str]],
     excluded: set[str],
 ) -> tuple[int, int]:
-    """Count Unihan entries inside IDEOGRAPH_BLOCKS skipped by runtime category."""
+    """Count Unihan entries inside IDEOGRAPH_BLOCKS that data/ucd/ leaves unassigned."""
     dropped_keys = sum(
         1
         for ch in set(fields["kMandarin"]) | set(fields["kHanyuPinyin"]) | set(fields["kSimplifiedVariant"])
         if ch not in excluded
         and in_ideograph_blocks(ch)
-        and unicodedata.category(ch) != "Lo"
+        and ucd.category(ch) != "Lo"
         and (default_reading(ch, fields) or simplified_form(ch, fields))
     )
     dropped_targets = sum(
@@ -530,7 +544,7 @@ def runtime_dropped_entries(
         and is_unihan_ideograph(ch)
         and (simple := simplified_form(ch, fields))
         and in_ideograph_blocks(simple)
-        and unicodedata.category(simple) != "Lo"
+        and ucd.category(simple) != "Lo"
     )
     return dropped_keys, dropped_targets
 
@@ -540,15 +554,15 @@ def generate(
     authored_dir: pathlib.Path,
     out_dir: pathlib.Path,
     *,
-    allow_dropped: bool = False,
+    allow_unassigned: bool = False,
 ) -> None:
-    """Generate pinned mappings for ideographs assigned by Python's Unicode data."""
+    """Generate pinned mappings for ideographs assigned in data/ucd/."""
     archive = unihan_archive(unihan_path)
     fields = unihan_fields(
-        archive, "kMandarin", "kHanyuPinyin", "kSimplifiedVariant",
+        archive, "kHanyuPinyin", "kSimplifiedVariant", *MODERN_READING_FIELDS,
     )
     excluded = authored_ideographs(authored_dir)
-    dropped_keys, dropped_targets = runtime_dropped_entries(fields, excluded)
+    dropped_keys, dropped_targets = unassigned_entries(fields, excluded)
     if dropped_keys or dropped_targets:
         parts = []
         if dropped_keys:
@@ -557,16 +571,16 @@ def generate(
             parts.append(f"{dropped_targets} simplified target(s)")
         detail = (
             f"Unihan {UNIHAN_VERSION} has {' and '.join(parts)} in IDEOGRAPH_BLOCKS "
-            f"skipped by Python Unicode {unicodedata.unidata_version} (category != Lo)"
+            f"unassigned in Unicode {ucd.unidata_version} (category != Lo)"
         )
-        if not allow_dropped:
-            sys.exit(f"{detail}; rerun with --allow-runtime-drops to write filtered tables anyway")
+        if not allow_unassigned:
+            sys.exit(f"{detail}; rerun with --allow-unassigned to write filtered tables anyway")
         print(f"warning: {detail}", file=sys.stderr)
     chars = [
         chr(cp)
         for lo, hi in IDEOGRAPH_BLOCKS
         for cp in range(lo, hi + 1)
-        if unicodedata.category(chr(cp)) == "Lo"
+        if ucd.category(chr(cp)) == "Lo"
     ]
 
     readings: dict[str, list[str]] = defaultdict(list)
@@ -584,7 +598,7 @@ def generate(
         f"# Generated by tools/fold-han-data.py from Unihan {UNIHAN_VERSION}.\n"
         f"# Source: {UNIHAN_URL}\n"
         f"# SHA-256: {UNIHAN_SHA256}\n"
-        f"# Python Unicode data: {unicodedata.unidata_version}.\n"
+        f"# Unicode data: {ucd.unidata_version}.\n"
         "# Unicode License v3: see UNICODE-LICENSE.txt.\n"
         + "# references: " + json.dumps({"unihan": {"source": UNIHAN_URL, "revision": UNIHAN_VERSION,
                                                 "sha256": UNIHAN_SHA256}}, sort_keys=True, separators=(",", ":")) + "\n"
@@ -593,6 +607,11 @@ def generate(
         stream.write(header + "# toneless pinyin<TAB>ideographs with that default reading\n")
         for reading in sorted(readings):
             stream.write(f"{reading}\t{''.join(readings[reading])}\n")
+    with (out_dir / "han_multi.tsv").open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(header + f"# ideograph<TAB>every toneless reading in {', '.join(MODERN_READING_FIELDS)}\n")
+        for ch in chars:
+            if ch not in excluded and len(multiple := modern_readings(ch, fields)) > 1:
+                stream.write(f"{ch}\t{' '.join(multiple)}\n")
     with (out_dir / "han_simplified.tsv").open("w", encoding="utf-8", newline="\n") as stream:
         stream.write(header + "# simplified<TAB>ideographs folded onto it\n")
         for simple in sorted(simplified):
@@ -603,7 +622,7 @@ def generate(
 # ideograph only in the earliest set that contains it.
 def is_ideograph(ch: str) -> bool:
     cp = ord(ch)
-    return (0x3400 <= cp <= 0x4DBF or 0x4E00 <= cp <= 0x9FFF) and unicodedata.category(ch) == "Lo"
+    return (0x3400 <= cp <= 0x4DBF or 0x4E00 <= cp <= 0x9FFF) and ucd.category(ch) == "Lo"
 
 
 def _decode(raw: bytes, codec: str) -> str | None:
@@ -649,12 +668,12 @@ class HanTiers(dict[str, list[str]]):
     def __init__(self, selected):
         super().__init__((tier, [ch for ch in members if is_unihan_ideograph(ch)]) for tier, members in selected.items())
         self.withheld = {tier: [ch for ch in members if not is_unihan_ideograph(ch)] for tier, members in selected.items()}
-        self.unicode_version = unicodedata.unidata_version
+        self.unicode_version = ucd.unidata_version
 
 
 def tiers(fields: dict[str, dict[str, str]] | None = None,
           cns: dict[str, list[str]] | None = None) -> HanTiers:
-    """Return D3 selection intersected with unified output ranges and runtime category Lo."""
+    """Return D3 selection intersected with unified output ranges and category Lo in data/ucd/."""
     return HanTiers(tier_selection(fields, cns))
 
 
@@ -699,10 +718,10 @@ def variant_codes(value: str) -> list[str]:
 def pinyin_base(reading: str) -> str | None:
     """Return the ASCII toneless spelling when a value contains pinyin letters."""
     letters = []
-    for char in unicodedata.normalize("NFD", reading.lower()):
+    for char in ucd.normalize("NFD", reading.lower()):
         if "a" <= char <= "z":
             letters.append(char)
-        elif unicodedata.combining(char) and char in TONE_MARKS | {DIACRITIC, PINYIN_CIRCUMFLEX}:
+        elif ucd.combining(char) and char in TONE_MARKS | {DIACRITIC, PINYIN_CIRCUMFLEX}:
             continue
         else:
             return None
@@ -717,7 +736,7 @@ def pinyin_inventory(fields: dict[str, dict[str, str]]) -> set[str]:
 
 def admit_syllable(reading: str) -> str | None:
     """Admit one NFC Mandarin syllable without inferring a corrected spelling."""
-    normalized = unicodedata.normalize("NFC", reading)
+    normalized = ucd.normalize("NFC", reading)
     return normalized if is_tone_marked_pinyin(normalized, MANDARIN_SYLLABLES, {normalized}) else None
 
 
@@ -748,11 +767,11 @@ def is_tone_marked_pinyin(
     letters = []
     tone_positions = []
     last_letter = None
-    for char in unicodedata.normalize("NFD", reading):
+    for char in ucd.normalize("NFD", reading):
         if "a" <= char <= "z":
             letters.append(char)
             last_letter = len(letters) - 1
-        elif unicodedata.combining(char):
+        elif ucd.combining(char):
             if last_letter is None:
                 return False
             if char in TONE_MARKS:
@@ -773,7 +792,7 @@ def is_tone_marked_pinyin(
         return expected_tone_position(base) is not None or base in {"hm", "hng", "ng", "r"}
     expected = expected_tone_position(base)
     if expected is None:
-        return len(tone_positions) == 1 and unicodedata.normalize("NFC", reading) in special_spellings
+        return len(tone_positions) == 1 and ucd.normalize("NFC", reading) in special_spellings
     return len(tone_positions) == 1 and tone_positions[0] == expected
 
 
@@ -909,7 +928,7 @@ def check_words(
                 ):
                     add(row_number, word, "edge-particle", " / ".join(reading_fields),
                         f"{position}:{word[index]} {particle}")
-        normalized_readings = [" ".join(unicodedata.normalize("NFC", field).split())
+        normalized_readings = [" ".join(ucd.normalize("NFC", field).split())
                                for field in reading_fields]
         if valid_word:
             key = "".join(terminal_simplified(ch, simplified) for ch in word)
@@ -1121,9 +1140,9 @@ def check(files: list[pathlib.Path], reviewed_file: pathlib.Path, words_file: pa
             for member in family:
                 for field in ATTESTING_FIELDS:
                     for reading in field_readings(field, fields[field].get(member, "")):
-                        attested_by_base[toneless(reading)].add(unicodedata.normalize("NFC", reading))
+                        attested_by_base[toneless(reading)].add(ucd.normalize("NFC", reading))
                 for reading in cns.get(member, ()):
-                    attested_by_base[toneless(reading)].add(unicodedata.normalize("NFC", reading))
+                    attested_by_base[toneless(reading)].add(ucd.normalize("NFC", reading))
             attested_spellings = {form for forms in attested_by_base.values() for form in forms}
 
             for held in sole_quarantined_cns(raw_ch, fields, cns):
@@ -1133,7 +1152,7 @@ def check(files: list[pathlib.Path], reviewed_file: pathlib.Path, words_file: pa
 
             seen_readings = set()
             for reading in readings:
-                normalized = unicodedata.normalize("NFC", reading)
+                normalized = ucd.normalize("NFC", reading)
                 if not is_tone_marked_pinyin(reading, inventory, attested_spellings):
                     add(path, row_number, raw_ch, "format", reading, "tone-marked Mandarin syllable")
                 if normalized in seen_readings:
@@ -1239,7 +1258,7 @@ def check(files: list[pathlib.Path], reviewed_file: pathlib.Path, words_file: pa
     if words_file is not None:
         date_line, cedict = cedict_words(cedict_archive())
         special_spellings = {
-            unicodedata.normalize("NFC", reading)
+            ucd.normalize("NFC", reading)
             for field in READING_FIELDS
             for value in fields[field].values()
             for reading in field_readings(field, value)
@@ -1277,9 +1296,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     generate_parser.add_argument("--authored", type=pathlib.Path, default=DEFAULT_AUTHORED_DIR,
                                  help="directory whose TSV ideographs are excluded")
     generate_parser.add_argument(
-        "--allow-runtime-drops",
+        "--allow-unassigned",
         action="store_true",
-        help="write filtered tables even when the running Python Unicode database omits pinned Unihan entries",
+        help="write filtered tables even when data/ucd/ leaves pinned Unihan entries unassigned",
     )
     generate_parser.add_argument("out_dir", nargs="?", type=pathlib.Path, default=DEFAULT_UNIHAN_DIR,
                                  help="output directory (default: data/unihan)")
@@ -1307,7 +1326,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.command == "generate":
-        generate(args.unihan, args.authored, args.out_dir, allow_dropped=args.allow_runtime_drops)
+        generate(args.unihan, args.authored, args.out_dir, allow_unassigned=args.allow_unassigned)
         return 0
 
     files = args.files

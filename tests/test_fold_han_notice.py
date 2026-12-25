@@ -155,7 +155,7 @@ class HanNoticeTests(unittest.TestCase):
     def test_actual_inventory_and_legacy_unicode_copy(self):
         scopes = notice.check_source(self.registry)
         partial = sorted(["tgh.tsv", "big5-2.tsv", "core.tsv", "uro.tsv", "extb.tsv", "extc.tsv"])
-        self.assertEqual(scopes["unihan"], sorted(partial + ["unihan/han_pinyin.tsv", "unihan/han_simplified.tsv"]))
+        self.assertEqual(scopes["unihan"], sorted(partial + ["unihan/han_multi.tsv", "unihan/han_pinyin.tsv", "unihan/han_simplified.tsv"]))
         self.assertEqual(scopes["cns"], partial)
         self.assertEqual(scopes["opencc"], partial)
 
@@ -183,7 +183,7 @@ class HanNoticeTests(unittest.TestCase):
         text = (notice.HAN / "NOTICE").read_text(encoding="utf-8")
         scopes = notice.notice_scopes(text, self.registry)
         self.assertEqual(scopes, notice.scope_inventory(self.registry))
-        self.assertLessEqual({"unihan/han_pinyin.tsv", "unihan/han_simplified.tsv"}, set(scopes["unihan"]))
+        self.assertLessEqual({"unihan/han_multi.tsv", "unihan/han_pinyin.tsv", "unihan/han_simplified.tsv"}, set(scopes["unihan"]))
 
     def test_mixed_inventory_attributes_each_table_to_listed_sources(self):
         self.scopes = {

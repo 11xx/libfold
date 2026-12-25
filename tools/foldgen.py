@@ -3,7 +3,7 @@
 
 Reads the script JSON tables in data/tables/, authored Han tables in
 data/tables/han/, Japanese tables in data/tables/ja/, optional Unihan tables in
-data/unihan/, and Python's Unicode 16.0.0 character database, and emits one
+data/unihan/, and the Unicode Character Database in data/ucd/, and emits one
 little-endian binary blob (MZFT v3) documented in data/FORMAT.md.
 
 Usage:
@@ -17,10 +17,11 @@ import json
 import pathlib
 import struct
 import sys
-import unicodedata
 from typing import Optional
 
-REQUIRED_UNICODE_VERSION = "16.0.0"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import ucd  # noqa: E402
 
 # Entry layout (data/FORMAT.md and src/fold_internal.h).
 
@@ -93,14 +94,6 @@ JA_VERB_CLASSES = {
 }
 
 
-def check_unicode_version() -> None:
-    if unicodedata.unidata_version != REQUIRED_UNICODE_VERSION:
-        raise SystemExit(
-            f"foldgen.py requires Unicode {REQUIRED_UNICODE_VERSION}, "
-            f"but Python unicodedata has {unicodedata.unidata_version}"
-        )
-
-
 def merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
     if not ranges:
         return []
@@ -120,11 +113,11 @@ def in_ranges(cp: int, ranges) -> bool:
 
 
 def is_unified_han(ch: str, ranges=None) -> bool:
-    """Test output support in this interpreter's Unicode database."""
+    """Test whether the vendored Unicode database assigns this ideograph."""
     return (
         len(ch) == 1
         and in_ranges(ord(ch), UNIFIED_HAN_RANGES if ranges is None else ranges)
-        and unicodedata.category(ch) == "Lo"
+        and ucd.category(ch) == "Lo"
     )
 
 
@@ -170,8 +163,8 @@ def tsv_rows(path: pathlib.Path, columns: int | tuple[int, ...]):
 
 def toneless_pinyin(reading: str) -> Optional[str]:
     plain = "".join(
-        ch for ch in unicodedata.normalize("NFD", reading)
-        if not unicodedata.category(ch).startswith("M")
+        ch for ch in ucd.normalize("NFD", reading)
+        if not ucd.category(ch).startswith("M")
     ).lower()
     return plain if plain and plain.isascii() and plain.isalpha() else None
 
@@ -229,7 +222,7 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
         if not word or any(not is_han(ord(ch)) for ch in word):
             sys.exit(f"{path}:{line_number}: word must contain only Han ideographs")
         normalized_readings = [
-            " ".join(unicodedata.normalize("NFC", field).split())
+            " ".join(ucd.normalize("NFC", field).split())
             for field in reading_fields
         ]
         if len(normalized_readings) == 2 and normalized_readings[0] == normalized_readings[1]:
@@ -481,7 +474,7 @@ def c_array_body(data: bytes) -> str:
 
 
 def name(ch: str) -> str:
-    return unicodedata.name(ch, "")
+    return ucd.name(ch, "")
 
 
 GENERIC_MARK_RANGES = [
@@ -584,12 +577,12 @@ def is_dropped_control(ch: str) -> bool:
     cp = ord(ch)
     if 0xFE00 <= cp <= 0xFE0F or 0xE0100 <= cp <= 0xE01EF:
         return True
-    cat = unicodedata.category(ch)
+    cat = ucd.category(ch)
     return (cat == "Cc" and ch not in "\t\n\x0b\x0c\r\x85") or cat == "Cf"
 
 
 def is_han(cp: int) -> bool:
-    return in_ranges(cp, HAN_RANGES) and unicodedata.category(chr(cp)) == "Lo"
+    return in_ranges(cp, HAN_RANGES) and ucd.category(chr(cp)) == "Lo"
 
 
 def resolve_simplification_chains(mappings: dict[str, str]) -> dict[str, str]:
@@ -619,7 +612,6 @@ def resolve_simplification_chains(mappings: dict[str, str]) -> dict[str, str]:
 
 class Generator:
     def __init__(self, tables: pathlib.Path, profile: str = "full") -> None:
-        check_unicode_version()
         if profile not in ("full", "unlicense-core"):
             sys.exit(f"unknown profile {profile!r}")
         self.tables = tables
@@ -627,20 +619,27 @@ class Generator:
         self.profile_flags = PROFILE_FULL if profile == "full" else PROFILE_UNLICENSE_CORE
         self.pool = Pool()
 
-        self.latin = load_json(tables / "latin.json")
-        self.punct = without_doc(load_json(tables / "punctuation.json")["map"])
-        self.greek = load_json(tables / "greek.json")
-        self.cyrillic = load_json(tables / "cyrillic.json")
-        self.armenian = load_json(tables / "armenian.json")
-        self.georgian = load_json(tables / "georgian.json")
-        self.kana = load_json(tables / "kana.json")
-        self.hangul = load_json(tables / "hangul.json")
-        self.other = load_json(tables / "other.json")
-        classical_path = tables / "classical.json"
-        self.classical = load_json(classical_path) if classical_path.exists() else {}
-        self.thai = load_json(tables / "thai.json")
-        self.brahmic = load_json(tables / "brahmic.json")
-        self.abjad = load_json(tables / "abjad.json")
+        unread = {path.stem for path in tables.glob("*.json")}
+
+        def load(stem: str) -> dict:
+            unread.discard(stem)
+            return load_json(tables / f"{stem}.json")
+
+        self.latin = load("latin")
+        self.punct = without_doc(load("punctuation")["map"])
+        self.greek = load("greek")
+        self.cyrillic = load("cyrillic")
+        self.armenian = load("armenian")
+        self.georgian = load("georgian")
+        self.kana = load("kana")
+        self.hangul = load("hangul")
+        self.other = load("other")
+        self.classical = load("classical")
+        self.thai = load("thai")
+        self.brahmic = load("brahmic")
+        self.abjad = load("abjad")
+        if unread:
+            sys.exit(f"{tables}: no loader reads {', '.join(sorted(unread))}.json")
 
         pre_raw = self.brahmic.get("pre_signs", {})
         if isinstance(pre_raw, dict):
@@ -735,28 +734,27 @@ class Generator:
                     self.han_pinyin[ch] = reading
 
             multi_path = tables.parent / "unihan" / "han_multi.tsv"
-            if multi_path.exists():
-                for line_number, (ideograph, readings_field) in tsv_rows(multi_path, 2):
-                    if not is_unified_han(ideograph):
-                        sys.exit(f"{multi_path}:{line_number}: expected one unified Han ideograph")
-                    if ideograph in self.han_authored_locations:
-                        continue
-                    tokens = readings_field.split()
-                    if not tokens:
-                        sys.exit(f"{multi_path}:{line_number}: readings must be non-empty")
-                    readings: list[str] = []
-                    for token in tokens:
-                        r = toneless_pinyin(token)
-                        if r is None:
-                            sys.exit(f"{multi_path}:{line_number}: invalid pinyin reading {token!r}")
-                        readings.append(r)
-                    deduped = list(dict.fromkeys(readings))
-                    if ideograph in self.han_pinyin and self.han_pinyin[ideograph] not in deduped:
-                        deduped.insert(0, self.han_pinyin[ideograph])
-                    elif ideograph not in self.han_pinyin:
-                        self.han_pinyin[ideograph] = deduped[0]
-                    if len(deduped) > 1:
-                        self.han_readings[ideograph] = deduped
+            for line_number, (ideograph, readings_field) in tsv_rows(multi_path, 2):
+                if not is_unified_han(ideograph):
+                    sys.exit(f"{multi_path}:{line_number}: expected one unified Han ideograph")
+                if ideograph in self.han_authored_locations:
+                    continue
+                tokens = readings_field.split()
+                if not tokens:
+                    sys.exit(f"{multi_path}:{line_number}: readings must be non-empty")
+                readings: list[str] = []
+                for token in tokens:
+                    r = toneless_pinyin(token)
+                    if r is None:
+                        sys.exit(f"{multi_path}:{line_number}: invalid pinyin reading {token!r}")
+                    readings.append(r)
+                deduped = list(dict.fromkeys(readings))
+                if ideograph in self.han_pinyin and self.han_pinyin[ideograph] not in deduped:
+                    deduped.insert(0, self.han_pinyin[ideograph])
+                elif ideograph not in self.han_pinyin:
+                    self.han_pinyin[ideograph] = deduped[0]
+                if len(deduped) > 1:
+                    self.han_readings[ideograph] = deduped
 
             simplified_path = tables.parent / "unihan" / "han_simplified.tsv"
             for line_number, (simple, traditional) in tsv_rows(simplified_path, 2):
@@ -795,7 +793,7 @@ class Generator:
     def transliterate(self, ch: str) -> Optional[str]:
         if ch in self.letters:
             return self.letters[ch]
-        digit = unicodedata.decimal(ch, None)
+        digit = ucd.decimal(ch, None)
         if digit is not None:
             return str(digit)
         n = name(ch)
@@ -950,14 +948,14 @@ class Generator:
         if cp in (0x309B, 0x309C):
             return S["Kana"]
         if in_ranges(cp, KANA_RANGES) or ch in self.kana["katakana"]:
-            return S["Kana"] if len(unicodedata.normalize("NFKC", ch)) == 1 else None
+            return S["Kana"] if len(ucd.normalize("NFKC", ch)) == 1 else None
         if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1] or 0x1100 <= cp <= 0x11FF:
             return S["Hangul"]
-        if (0xA960 <= cp <= 0xA97F or 0xD7B0 <= cp <= 0xD7FF) and unicodedata.category(ch) != "Cn":
+        if (0xA960 <= cp <= 0xA97F or 0xD7B0 <= cp <= 0xD7FF) and ucd.category(ch) != "Cn":
             return S["Hangul"]
         if cp in HAN_ITERATION:
             return S["Han"]
-        low = ch.lower()
+        low = ucd.lower(ch)
         if len(low) == 1 and low in self.armenian["letters"]:
             return S["Armenian"]
         return None
@@ -971,19 +969,19 @@ class Generator:
             return ""
         if ch in self.punct:
             return self.punct[ch]
-        nfkc = unicodedata.normalize("NFKC", ch)
+        nfkc = ucd.normalize("NFKC", ch)
         if nfkc != ch:
             return self.join(self.primary_text(c, depth + 1) for c in nfkc)
         if is_han(ord(ch)):
             return self.simplified.get(ch, ch)
-        low = ch.lower()
+        low = ucd.lower(ch)
         if low != ch:
             if ch in self.letters and low not in self.letters:
                 return self.letters[ch]
             return self.join(self.primary_text(c, depth + 1) for c in low)
         if ch in self.letters:
             return self.letters[ch]
-        nfd = unicodedata.normalize("NFD", ch)
+        nfd = ucd.normalize("NFD", ch)
         if nfd != ch:
             return self.join(self.primary_text(c, depth + 1) for c in nfd if not is_generic_mark(c))
         if is_generic_mark(ch):
@@ -1006,11 +1004,11 @@ class Generator:
         cp = ord(ch)
         if in_ranges(cp, GENERIC_MARK_RANGES) or cp in (0x200C, 0x200D):
             return S["Inherited"]
-        nfkc = unicodedata.normalize("NFKC", ch)
+        nfkc = ucd.normalize("NFKC", ch)
         first = nfkc[0] if nfkc else ch
         if is_han(ord(first)) or ord(first) in HAN_ITERATION or ord(first) in HAN_MARKS:
             return S["Han"]
-        if unicodedata.category(first)[0] in "LM":
+        if ucd.category(first)[0] in "LM":
             for script, (lo, hi) in (("Thai", (0x0E00, 0x0E7F)), ("Lao", (0x0E80, 0x0EFF))):
                 if lo <= ord(first) <= hi:
                     return S[script]
@@ -1027,8 +1025,8 @@ class Generator:
             return S["Tibetan"]
         if ord(first) == 0x05F3:
             return S["Hebrew"]
-        low = first.lower()
-        composed = unicodedata.normalize("NFC", low)
+        low = ucd.lower(first)
+        composed = ucd.normalize("NFC", low)
         if composed in self.german:
             return S["LatinAlt"]
         if len(composed) == 1 and (composed in LATIN_VI_CHARS or 0x1EA0 <= ord(composed) <= 0x1EF9):
@@ -1046,20 +1044,20 @@ class Generator:
     def handler_form(self, ch: str, script: int) -> str:
         """The code points a script handler reads for `ch`."""
         if script == S["Greek"]:
-            return unicodedata.normalize("NFD", unicodedata.normalize("NFKC", ch).lower())
+            return ucd.normalize("NFD", ucd.lower(ucd.normalize("NFKC", ch)))
         if script in (
             S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
             S["Armenian"], S["LatinAlt"],
         ):
-            return unicodedata.normalize("NFC", unicodedata.normalize("NFKC", ch).lower())
+            return ucd.normalize("NFC", ucd.lower(ucd.normalize("NFKC", ch)))
         if script == S["Han"]:
-            return unicodedata.normalize("NFKC", ch)
+            return ucd.normalize("NFKC", ch)
         if script == S["Lao"] and ord(ch) in (0x0EDC, 0x0EDD):
-            return unicodedata.normalize("NFKC", ch)
+            return ucd.normalize("NFKC", ch)
         if script in (S["Arabic"], S["ArabicFa"], S["Hebrew"]) and ord(ch) >= 0xFB1D:
-            return unicodedata.normalize("NFKC", ch)
+            return ucd.normalize("NFKC", ch)
         if script == S["Tibetan"]:
-            return unicodedata.normalize("NFD", ch)
+            return ucd.normalize("NFD", ch)
         return ch
 
     def entry_for(self, cp: int) -> tuple[int, Optional[str]]:
@@ -1077,7 +1075,7 @@ class Generator:
         handler = self.handler_script(ch)
         if handler is not None:
             return self.handler_entry(ch, handler)
-        nfkc = unicodedata.normalize("NFKC", ch)
+        nfkc = ucd.normalize("NFKC", ch)
         if len(nfkc) == 1 and nfkc != ch and self.handler_script(nfkc) is not None:
             return self.handler_entry(nfkc, self.handler_script(nfkc))
 
@@ -1114,7 +1112,7 @@ class Generator:
         if script == S["Han"]:
             return pack(SCRIPT, script), None
         if script == S["Armenian"]:
-            low = unicodedata.normalize("NFC", ch.lower())
+            low = ucd.normalize("NFC", ucd.lower(ch))
             return pack(SCRIPT, script, decomp=low != ch), (low if low != ch else None)
         raise AssertionError(ch)
 
@@ -1242,7 +1240,7 @@ class Generator:
         ch = chr(cp)
         block = self.brahmic_block(cp)
         script, _, _, reading, _, prefix = block
-        if unicodedata.category(ch)[0] not in "LM":
+        if ucd.category(ch)[0] not in "LM":
             return "None", "", "", ""
         if ch in self.brahmic_pre_sign_map:
             return "PreSign", "", self.brahmic_pre_sign_map[ch], ""
@@ -1355,7 +1353,7 @@ class Generator:
             "SIGN TOANDAKHIAT": "Silencer", "SIGN MUUSIKATOAN": "Shifter", "SIGN TRIISAP": "Shifter",
         }
         role = roles.get(rest, "None")
-        if role == "None" and unicodedata.combining(ch) == 9:
+        if role == "None" and ucd.combining(ch) == 9:
             role = "Virama"
         if script == "MYANMAR" and role == "Visarga":
             role = "None"
@@ -1423,7 +1421,7 @@ class Generator:
             if row["kind"] not in ("Syllable", "Moraic"):
                 continue
             for mark, field in (("゙", "voiced"), ("゚", "semivoiced")):
-                composed = unicodedata.normalize("NFC", ch + mark)
+                composed = ucd.normalize("NFC", ch + mark)
                 if len(composed) == 1 and composed in by_char:
                     row[field] = by_char[composed]
         aliases = {
@@ -1445,7 +1443,7 @@ class Generator:
     def kana_id(self, ch: str) -> int:
         if ch in self.kana_ids:
             return self.kana_ids[ch]
-        nfkc = unicodedata.normalize("NFKC", ch)
+        nfkc = ucd.normalize("NFKC", ch)
         if nfkc in self.kana_ids:
             return self.kana_ids[nfkc]
         if len(nfkc) == 2 and nfkc[0] == " " and nfkc[1] in self.kana_ids:
@@ -1459,7 +1457,7 @@ class Generator:
         """0 for a syllable; 1 + kind * 32 + index for a modern jamo; 127 for others."""
         if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1]:
             return 0
-        jamo = unicodedata.normalize("NFKC", chr(cp))
+        jamo = ucd.normalize("NFKC", chr(cp))
         j = ord(jamo[0]) if len(jamo) == 1 else 0
         if 0x1100 <= j <= 0x1112:
             return 1 + 0 * 32 + (j - 0x1100)
@@ -1488,7 +1486,7 @@ class Generator:
         astral: list[tuple[int, int]] = []
         for cp in range(0x10000, 0x110000):
             ch = chr(cp)
-            if unicodedata.category(ch) == "Cn":
+            if ucd.category(ch) == "Cn":
                 continue
             if is_han(cp) and not 0x2F800 <= cp <= 0x2FA1F and ch not in self.simplified:
                 continue
@@ -1678,7 +1676,7 @@ class Generator:
             r_sr = alpha_range(langs.get("sr", {}))
             cyr_style_records.append((*r_map, *r_uk, *r_be, *r_sr))
         cyr_uk_words = sorted(
-            {unicodedata.normalize("NFC", w).lower() for w in self.cyrillic.get("uk_words", []) if w},
+            {ucd.lower(ucd.normalize("NFC", w)) for w in self.cyrillic.get("uk_words", []) if w},
             key=lambda w: w.encode("utf-8"),
         )
         cyr_word_records = [(ps(w), 0, 0) for w in cyr_uk_words]
@@ -1746,7 +1744,7 @@ class Generator:
         nukta_of: dict[int, str] = {}
         for _, first, last, _, _, _ in self.brahmic_blocks:
             for cp in range(first, last + 1):
-                decomposed = unicodedata.normalize("NFD", chr(cp))
+                decomposed = ucd.normalize("NFD", chr(cp))
                 if len(decomposed) == 2 and name(decomposed[1]).endswith("SIGN NUKTA"):
                     role, _, sound, _ = self.brahmic_info(cp)
                     if role == "Consonant":
@@ -1765,7 +1763,7 @@ class Generator:
                     ps(alt),
                     ps(nukta_of.get(cp, sound)),
                 ))
-                decomposed = unicodedata.normalize("NFD", chr(cp))
+                decomposed = ucd.normalize("NFD", chr(cp))
                 if role in ("Sign", "PreSign") and len(decomposed) == 2:
                     merges[(ord(decomposed[0]), ord(decomposed[1]))] = sound
         for pair, sound in self.brahmic.get("merges", {}).items():
@@ -1807,7 +1805,7 @@ class Generator:
             if not isinstance(row, list) or len(row) != 3:
                 sys.exit(f"abjad.json: words[{idx}] must be [arabic_word, ar_s2, fa_s3]")
             raw_word, ar_s2, fa_s3 = row
-            nfc_word = unicodedata.normalize("NFC", raw_word)
+            nfc_word = ucd.normalize("NFC", raw_word)
             parts = [self.primary_text(ch) for ch in nfc_word]
             if any(p is None for p in parts):
                 sys.exit(f"abjad.json: words[{idx}] {raw_word!r} contains handler-only character")
@@ -1840,16 +1838,16 @@ class Generator:
         for cp in range(0x110000):
             if 0xD800 <= cp <= 0xDFFF:
                 continue
-            if unicodedata.normalize("NFC", chr(cp)) != chr(cp):
+            if ucd.normalize("NFC", chr(cp)) != chr(cp):
                 if cp < 0x10000:
                     composable_bmp[cp // 32] |= 1 << (cp % 32)
                 elif cp not in composable_astral:
                     composable_astral.append(cp)
-            decomposition = unicodedata.decomposition(chr(cp))
+            decomposition = ucd.decomposition(chr(cp))
             if not decomposition or decomposition.startswith("<"):
                 continue
             parts = [int(x, 16) for x in decomposition.split()]
-            if len(parts) != 2 or unicodedata.normalize("NFC", unicodedata.normalize("NFD", chr(cp))) != chr(cp):
+            if len(parts) != 2 or ucd.normalize("NFC", ucd.normalize("NFD", chr(cp))) != chr(cp):
                 continue
             if parts[1] < 0x10000:
                 composable_bmp[parts[1] // 32] |= 1 << (parts[1] % 32)
@@ -1864,17 +1862,17 @@ class Generator:
         for cp in range(0x110000):
             if 0xD800 <= cp <= 0xDFFF or 0xAC00 <= cp <= 0xD7A3:
                 continue
-            decomposition = unicodedata.decomposition(chr(cp))
+            decomposition = ucd.decomposition(chr(cp))
             if not decomposition or decomposition.startswith("<"):
                 continue
             parts = [int(x, 16) for x in decomposition.split()]
-            nfd = unicodedata.normalize("NFD", chr(cp))
-            if unicodedata.combining(chr(cp)) == 0 and unicodedata.combining(nfd[0]):
-                mark_led.append((cp, unicodedata.combining(nfd[-1])))
+            nfd = ucd.normalize("NFD", chr(cp))
+            if ucd.combining(chr(cp)) == 0 and ucd.combining(nfd[0]):
+                mark_led.append((cp, ucd.combining(nfd[-1])))
             elif (
                 len(parts) == 2
-                and unicodedata.combining(chr(parts[1])) == 0
-                and unicodedata.normalize("NFC", unicodedata.normalize("NFD", chr(cp))) == chr(cp)
+                and ucd.combining(chr(parts[1])) == 0
+                and ucd.normalize("NFC", ucd.normalize("NFD", chr(cp))) == chr(cp)
             ):
                 starter_pairs.append((parts[0], parts[1], cp))
         starter_pairs.sort()
@@ -1885,7 +1883,7 @@ class Generator:
         for cp in range(0x110000):
             if 0xD800 <= cp <= 0xDFFF:
                 continue
-            if unicodedata.combining(chr(cp)) == 9:
+            if ucd.combining(chr(cp)) == 9:
                 linker_cps.add(cp)
         extend_cps: set[int] = {0x0E33, 0x0EB3, 0x200C, 0x200D}
         extend_cps.update(range(0x1160, 0x1200))
@@ -1895,7 +1893,7 @@ class Generator:
         for cp in range(0x110000):
             if 0xD800 <= cp <= 0xDFFF:
                 continue
-            if unicodedata.category(chr(cp)) in ("Mn", "Mc"):
+            if ucd.category(chr(cp)) in ("Mn", "Mc"):
                 extend_cps.add(cp)
         extend_cps -= linker_cps
         cext_items = sorted(
@@ -1984,7 +1982,7 @@ def add_normalization(binary: Binary) -> None:
         if 0xD800 <= cp <= 0xDFFF:
             continue
         ch = chr(cp)
-        cls = unicodedata.combining(ch)
+        cls = ucd.combining(ch)
         if cls:
             if runs and runs[-1][1] == cp - 1 and runs[-1][2] == cls:
                 runs[-1][1] = cp
@@ -1992,14 +1990,14 @@ def add_normalization(binary: Binary) -> None:
                 runs.append([cp, cp, cls])
         if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1]:
             continue
-        nfd = unicodedata.normalize("NFD", ch)
+        nfd = ucd.normalize("NFD", ch)
         if nfd != ch:
             decompositions.append((cp, len(decomposed), len(nfd)))
             decomposed.extend(ord(c) for c in nfd)
-        mapping = unicodedata.decomposition(ch)
+        mapping = ucd.decomposition(ch)
         if mapping and not mapping.startswith("<"):
             parts = [int(x, 16) for x in mapping.split()]
-            if len(parts) == 2 and unicodedata.normalize("NFC", ch) == ch:
+            if len(parts) == 2 and ucd.normalize("NFC", ch) == ch:
                 compositions.append((parts[0], parts[1], cp))
     compositions.sort()
     binary.u32("CCCR", runs, 3)
@@ -2015,7 +2013,6 @@ def write_if_changed(path: pathlib.Path, data: bytes) -> None:
 
 
 def main() -> None:
-    check_unicode_version()
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("tables", type=pathlib.Path, help="tables directory (data/tables)")
     parser.add_argument(

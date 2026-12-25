@@ -328,10 +328,16 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 		$(BUILD_DIR)/fold.pc $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so; \
 	echo "OK: check-install passed ($$pc_flags)"
 
-test-python: $(BUILD_DIR)/fold-cli
+PYTHON_TESTS := $(patsubst tests/%.py,%,$(wildcard tests/test_fold_*.py))
+
+test-python: check-data $(PYTHON_TESTS)
+
+check-data:
 	$(PYTHON) tools/fold-han-notice.py check
 	$(PYTHON) tools/fold-ja-data.py check --offline
-	$(PYTHON) -m unittest discover -s tests -p 'test_fold_*.py'
+
+$(PYTHON_TESTS): test_%: $(BUILD_DIR)/fold-cli
+	$(PYTHON) -m unittest discover -s tests -p 'test_$*.py'
 
 fuzz: | $(BUILD_DIR)
 	$(CC_CLANG) $(C11_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \

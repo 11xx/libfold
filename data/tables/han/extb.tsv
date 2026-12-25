@@ -3,7 +3,7 @@
 # inputs: []
 # authored: {"revision":"7634f12ed4f5026cfb7e1b65b393a93049dc7992ac89e62df6913be8b1054d69","sha256":"7634f12ed4f5026cfb7e1b65b393a93049dc7992ac89e62df6913be8b1054d69","source":"preceding-authored-tier-membership"}
 # reading-rules: {"cns-mou3/1":{"counts":{"exclude":3860,"keep":22,"quarantine":130},"pinned_counts":{"exclude":3860,"keep":22,"quarantine":130},"properties_sha256":"3d56ef14cc8099893245dac58fe4718d2fa64812b9159352a98a4588ad3efa5c"}}
-# Python Unicode data: 16.0.0.
+# Unicode data: 16.0.0.
 # source-evidence: {"file":"extb-source-evidence.json","sha256":"1c73872e97219aeea45c5ef3cc243280e0c212bee96bc2c5eba9989a17ce9b75"}
 # Source attributions and license texts: NOTICE.
 # Simplified mappings attested by OpenCC are selected and transformed from OpenCC TSCharacters.txt.

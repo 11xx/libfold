@@ -1,0 +1,67 @@
+# Editing the language data
+
+The readings live in plain tables under `data/`. The C engine and the two
+generated arrays (`src/fold_tables_*.inc`) are never edited to fix a reading.
+
+## Fix one reading
+
+1. See what the library does today:
+
+   ```sh
+   make
+   echo 三線 | build/fold-cli --segments
+   ```
+
+2. Edit the row in the table that owns the text. Each file starts with its
+   column layout.
+
+   | Text | Table |
+   | --- | --- |
+   | Japanese word | `data/tables/ja/words.tsv` |
+   | Japanese person or band | `data/tables/ja/names.tsv` |
+   | Japanese single kanji | `data/tables/ja/kanji.tsv` |
+   | Japanese verb or adjective with kana ending | `data/tables/ja/okurigana.tsv` |
+   | Japanese counter or number form | `data/tables/ja/counters.tsv` |
+   | Old kanji form to modern form | `data/tables/ja/variants.tsv` |
+   | Chinese word | `data/tables/han/words.tsv` |
+   | Chinese single character | the file in `data/tables/han/` that already lists it |
+   | Any other script | `data/tables/<script>.json` |
+
+   Files in `data/unihan/` are generated from the pinned Unihan archive by
+   `tools/fold-han-data.py generate --allow-unassigned`. To override one of
+   their characters, add it to a table in `data/tables/han/` and generate again.
+   The rare tables (`uro`, `extb`, `extc`, `tgh`, `big5-2`, `core`) carry a
+   provenance record for every reading; `tools/fold-han-rare.md` describes it.
+
+3. Add the text and its expected readings to `tests/fold_cases.tsv`.
+
+4. Rebuild the tables and check everything:
+
+   ```sh
+   make tables
+   make -j4 check
+   ```
+
+   Commit the table row, the test row and the two regenerated arrays together.
+
+Changing any table changes `fold_cache_signature()`, so applications that store
+folded text know to rebuild it.
+
+## Adopt a Unicode version
+
+The generator reads Unicode properties from the single directory in
+`data/ucd/`. The Unicode version of the installed Python does not matter.
+
+1. Replace the version directory with one named after the new version, holding
+   `UnicodeData.txt`, `CompositionExclusions.txt`, `SpecialCasing.txt` and
+   `ReadMe.txt` from `https://www.unicode.org/Public/<version>/ucd/`.
+2. If the version adds a CJK extension, add its block to `UNIFIED_HAN_RANGES`
+   in `tools/foldgen.py`. If it adds a script written without spaces, add its
+   block to `UNSPACED_SCRIPT_RANGES`.
+3. Run `tools/fold-han-data.py generate --allow-unassigned`. It prints how many
+   Unihan entries the new version still leaves unassigned.
+4. Run `make tables` and `make -j4 check`, and read the difference in test
+   results before committing.
+
+The Unihan release is pinned separately, by `UNIHAN_VERSION` and
+`UNIHAN_SHA256` in `tools/fold-han-data.py`.

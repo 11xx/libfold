@@ -13,6 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "tools/fold-han-source-terms.json"
 HAN = ROOT / "data/tables/han"
 UNIHAN = ROOT / "data/unihan"
+UNIHAN_FILES = ("han_multi.tsv", "han_pinyin.tsv", "han_simplified.tsv")
 MODIFIED_NOTICE = "# Simplified mappings attested by OpenCC are selected and transformed from OpenCC TSCharacters.txt."
 LICENSES = {"unihan": "Unicode-3.0", "cns": "OGDL-Taiwan-1.0", "opencc": "Apache-2.0"}
 PIN_NAMES = {"unihan": {"unihan"}, "cns": {"cns-properties", "cns-mappings"}, "opencc": {"opencc"}}
@@ -160,7 +161,7 @@ def validate_assets(root, registry):
 def scope_inventory(registry, han=HAN, unihan=UNIHAN):
     scopes = {name: [] for name in registry["sources"]}
     paths = [(path, path.name) for path in sorted(han.glob("*.tsv"))]
-    paths += [(unihan / name, "unihan/" + name) for name in ("han_pinyin.tsv", "han_simplified.tsv")]
+    paths += [(unihan / name, "unihan/" + name) for name in UNIHAN_FILES]
     for path, label in paths:
         headers = [line.removeprefix("# references: ") for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("# references: ")]
         if not headers:

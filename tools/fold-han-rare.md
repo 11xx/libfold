@@ -153,12 +153,11 @@ Direct families join through `kSimplifiedVariant`, `kTraditionalVariant`,
 `kZVariant` and OpenCC `TSCharacters`, including self-containing pairs.
 Relation endpoints are NFC-normalized, which maps compatibility ideographs to
 their unified counterparts. The reference graph includes Unihan 18's Extension J
-even when Python has not assigned its vertices. Output membership uses the
+even when `data/ucd/` has not assigned its vertices. Output membership uses the
 shared unified-Han predicate in `foldgen.py`, independently of the graph:
-D3 source selection, unified output ranges, and category `Lo` in the exact
-interpreter used for the build. `tiers()` and the data checker's outer coverage
+D3 source selection, unified output ranges, and category `Lo` in `data/ucd/`. `tiers()` and the data checker's outer coverage
 pass use that predicate too. `HanTiers.unicode_version` records its UCD version;
-assembly headers and the generated C++ tables record the running UCD version.
+assembly headers record the same version.
 The output ranges include Extensions A through I; Extension J requires an
 explicit output-range migration. A selected
 family target outside that boundary is withheld as an `unsupported-target`
@@ -167,7 +166,6 @@ intact. Block-based tier members outside that boundary are recorded as
 `unsupported-member` gaps naming the Unicode version and category. Complete
 proposals cover every buildable member and report every withheld member;
 partial proposals report withheld members in their explicit selection.
-Run assembly with the same Python Unicode database used to generate the build.
 `fold-han-reviewed-families.json` contains versioned, exhaustive key partitions.
 Each record pins the complete source family, its relations and raw witnesses,
 the typed set, the source archives, the partition keys and every excluded edge.
