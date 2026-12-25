@@ -21,11 +21,15 @@ reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
 - `fold_primary()`: primary fold with Unicode scalar `src_index` highlight map.
 - `fold_text()`: primary fold without index map (query-side hot path).
 - `fold_segments()`: primary fold followed by distinct alternates joined by
-  `FOLD_SEGMENT_SEPARATOR` (`U+001F`).
-- `fold_all()`: every distinct fold with scalar `src_index` maps.
+  `FOLD_SEGMENT_SEPARATOR` (`U+001F`). At most 128 readings are returned, so
+  long ambiguous text gets a selection of its combinations.
+- `fold_all()`: the same readings, each with a scalar `src_index` map.
 - `fold_fts_tokens()`: space-delimited word, syllable, and grapheme-clustered
   unspaced-script tokens for SQLite FTS5, plus `FOLD_FTS_SURFACE_ONLY`
   (diacritic-preserving), `FOLD_FTS_FOLDED_ONLY`, and `FOLD_FTS_NO_ALTERNATES`.
+  Each token appears once: the output answers whether a word occurs, not how
+  often or next to what, so quoted phrases and term frequency need the
+  original text.
 - `fold_census()`: Han polyphone position counts, product, variants, and cap
   status.
 - `fold_normalize_nfc()`: freestanding UAX #15 NFC using the exact Unicode

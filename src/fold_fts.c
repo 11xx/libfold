@@ -738,9 +738,8 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
     if (st != FOLD_OK) {
         return st;
     }
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    st = fold_internal_resolve_tables(tables, &storage, &t);
+    st = fold_internal_resolve_tables(tables, &t);
     if (st != FOLD_OK) {
         return st;
     }
@@ -772,7 +771,7 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
 
     if (tok_out.status == FOLD_OK && no_alternates) {
         fold_result primary = {0};
-        st = fold_text(t, &resolved_alloc, src, src_len, &primary);
+        st = fold_internal_primary_utf32(t, &resolved_alloc, cps, cp_len, true, &primary);
         if (st == FOLD_OK) {
             (void)tokenize_utf8(t, &tok_out, &set, primary.text, primary.text_len);
             fold_result_free(&resolved_alloc, &primary);

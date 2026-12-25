@@ -1703,6 +1703,12 @@ static void detect_cyrillic_uk_words(const fold_tables *t, const uint32_t *cps, 
     }
 }
 
+fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
+                                        size_t len, bool token_spaces, fold_result *out) {
+    uint32_t mask = 0;
+    return fold_pass(t, alloc, cps, len, NULL, k_primary_styles, false, token_spaces, &mask, 0, NULL, 0, out);
+}
+
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_all_result *out, fold_census_info *out_census) {
@@ -1792,9 +1798,8 @@ static fold_status fold_single(const fold_tables *tables, const fold_allocator *
     if (st != FOLD_OK) {
         return st;
     }
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    st = fold_internal_resolve_tables(tables, &storage, &t);
+    st = fold_internal_resolve_tables(tables, &t);
     if (st != FOLD_OK) {
         return st;
     }
@@ -1833,9 +1838,8 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
     if (st != FOLD_OK) {
         return st;
     }
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    st = fold_internal_resolve_tables(tables, &storage, &t);
+    st = fold_internal_resolve_tables(tables, &t);
     if (st != FOLD_OK) {
         return st;
     }
@@ -1902,9 +1906,8 @@ fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, con
     if (st != FOLD_OK) {
         return st;
     }
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    st = fold_internal_resolve_tables(tables, &storage, &t);
+    st = fold_internal_resolve_tables(tables, &t);
     if (st != FOLD_OK) {
         return st;
     }
@@ -1946,9 +1949,8 @@ fold_status fold_census(const fold_tables *tables, const fold_allocator *alloc, 
     if (st != FOLD_OK) {
         return st;
     }
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    st = fold_internal_resolve_tables(tables, &storage, &t);
+    st = fold_internal_resolve_tables(tables, &t);
     if (st != FOLD_OK) {
         return st;
     }

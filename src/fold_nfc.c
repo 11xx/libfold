@@ -405,9 +405,8 @@ fold_status fold_normalize_nfc(const fold_tables *tables, const fold_allocator *
     if (status != FOLD_OK) {
         return status;
     }
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    status = fold_internal_resolve_tables(tables, &storage, &t);
+    status = fold_internal_resolve_tables(tables, &t);
     if (status != FOLD_OK) {
         return status;
     }

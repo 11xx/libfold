@@ -461,6 +461,21 @@ class Binary:
         return header + directory + body
 
 
+def c_view(data: bytes) -> str:
+    """Emit the digest, META words and section positions of a blob as C macros."""
+    _, _, digest, section_count = struct.unpack_from("<4sIII", data)
+    lines = [f"#define FOLD_VIEW_DIGEST UINT32_C(0x{digest:08X})"]
+    for index in range(section_count):
+        tag, offset, count, stride = struct.unpack_from("<4sIII", data, 16 + 16 * index)
+        name = tag.decode("ascii").strip()
+        if name == "META":
+            words = struct.unpack_from(f"<{stride // 4}I", data, offset)
+            lines += [f"#define FOLD_VIEW_META_{word} {value}u" for word, value in enumerate(words)]
+            continue
+        lines += [f"#define FOLD_VIEW_{name}_OFFSET {offset}u", f"#define FOLD_VIEW_{name}_COUNT {count}u"]
+    return "\n".join(lines) + "\n"
+
+
 def c_array_body(data: bytes) -> str:
     """Emit bytes as hex elements for a C unsigned char array initializer."""
     lines = [
@@ -2022,7 +2037,8 @@ def main() -> None:
         help="table profile to compile (default: full)",
     )
     parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v3 binary file")
-    parser.add_argument("--c-array", type=pathlib.Path, help="output C array initializer body")
+    parser.add_argument("--c-array", type=pathlib.Path, help="output C array initializer body; its section "
+                        "positions go to the same name ending in _view.inc")
     args = parser.parse_args()
     if not (args.binary or args.c_array):
         parser.error("name at least one output (--binary or --c-array)")
@@ -2031,6 +2047,8 @@ def main() -> None:
         write_if_changed(args.binary, data)
     if args.c_array:
         write_if_changed(args.c_array, c_array_body(data).encode("ascii"))
+        view = args.c_array.with_name(f"{args.c_array.stem}_view.inc")
+        write_if_changed(view, c_view(data).encode("ascii"))
 
 
 if __name__ == "__main__":

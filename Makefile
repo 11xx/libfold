@@ -44,10 +44,10 @@ CPP26_FLAGS := -std=c++26 -Wall -Wextra -Wpedantic -Werror
 INC_FLAGS := -Iinclude -Isrc
 ifeq ($(FOLD_DATA_PROFILE),unlicense-core)
 PROFILE_DEFINE := -DFOLD_USE_CORE_TABLES
-TABLE_INC := src/fold_tables_core.inc
+TABLE_INC := src/fold_tables_core.inc src/fold_tables_core_view.inc
 else
 PROFILE_DEFINE :=
-TABLE_INC := src/fold_tables_full.inc
+TABLE_INC := src/fold_tables_full.inc src/fold_tables_full_view.inc
 endif
 
 LIB_CFLAGS := $(strip $(CFLAGS) $(C11_WARN_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 -fvisibility=hidden $(INC_FLAGS) $(PROFILE_DEFINE))
@@ -87,8 +87,10 @@ tables:
 check-tables: | $(BUILD_DIR)
 	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $(BUILD_DIR)/fresh_full.inc
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $(BUILD_DIR)/fresh_core.inc
-	@cmp $(BUILD_DIR)/fresh_full.inc src/fold_tables_full.inc && cmp $(BUILD_DIR)/fresh_core.inc src/fold_tables_core.inc || \
-		{ echo "FAIL: committed tables do not match data/; run 'make tables'" >&2; exit 1; }
+	@for name in full full_view core core_view; do \
+		cmp $(BUILD_DIR)/fresh_$$name.inc src/fold_tables_$$name.inc || \
+			{ echo "FAIL: committed tables do not match data/; run 'make tables'" >&2; exit 1; }; \
+	done
 
 $(LIB_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
 	@mkdir -p $(dir $@)

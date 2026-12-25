@@ -1,7 +1,7 @@
 # Editing the language data
 
-The readings live in plain tables under `data/`. The C engine and the two
-generated arrays (`src/fold_tables_*.inc`) are never edited to fix a reading.
+The readings live in plain tables under `data/`. The C engine and the
+generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
 
 ## Fix one reading
 
@@ -42,7 +42,7 @@ generated arrays (`src/fold_tables_*.inc`) are never edited to fix a reading.
    make -j4 check
    ```
 
-   Commit the table row, the test row and the two regenerated arrays together.
+   Commit the table row, the test row and the regenerated files together.
 
 Changing any table changes `fold_cache_signature()`, so applications that store
 folded text know to rebuild it.

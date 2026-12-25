@@ -120,15 +120,17 @@ FOLD_API fold_status fold_primary(const fold_tables *tables, const fold_allocato
 FOLD_API fold_status fold_text(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                                fold_result *out);
 
-/* Primary fold followed by distinct alternate readings joined by U+001F. */
+/* Primary fold followed by distinct alternate readings joined by U+001F. At most 128 readings are returned, so
+ * long ambiguous text gets a selection of its combinations. */
 FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                    size_t src_len, fold_result *out);
 
-/* Every distinct fold with scalar source-index maps, primary first. */
+/* The readings fold_segments returns, each with a scalar source-index map, primary first. */
 FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                               fold_all_result *out);
 
-/* Space-delimited word, syllable, and unspaced-script tokens for FTS5. */
+/* Space-delimited word, syllable, and unspaced-script tokens for FTS5. Each token appears once, so the output
+ * answers whether a word occurs, not how often or next to what. */
 FOLD_API fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                      size_t src_len, uint32_t flags, fold_result *out);
 

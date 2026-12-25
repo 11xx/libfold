@@ -1,4 +1,5 @@
 #include "fold.h"
+#include "fold_internal.h"
 
 #include <inttypes.h>
 #include <stdalign.h>
@@ -785,6 +786,60 @@ static void test_tables_reject_bad_entries(void) {
     free(blob);
 }
 
+/* The compiled-in view must equal what the loader reads from the same bytes. */
+static void test_default_view_matches_loader(void) {
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    fold_tables loaded = {0};
+    const fold_tables *parsed = NULL;
+    CHECK(fold_tables_from_memory(blob, size, &loaded, sizeof loaded, &parsed) == FOLD_OK);
+    const fold_tables *view = fold_tables_default();
+    CHECK(memcmp(view, parsed, offsetof(fold_tables, pool)) == 0);
+    CHECK(view->pool_size == parsed->pool_size);
+    for (size_t at = offsetof(fold_tables, bmp); at < sizeof loaded; at += sizeof(fold_section)) {
+        fold_section a = {0};
+        fold_section b = {0};
+        memcpy(&a, (const unsigned char *)view + at, sizeof a);
+        memcpy(&b, (const unsigned char *)parsed + at, sizeof b);
+        CHECK(a.count == b.count && a.rec_size == b.rec_size && a.data - view->pool == b.data - parsed->pool);
+    }
+    free(blob);
+}
+
+/* Text must find itself: every token of either primary-only query form is in the default index form. */
+static void check_query_finds_text(const char *text, size_t len) {
+    const uint32_t query_forms[] = {FOLD_FTS_NO_ALTERNATES, FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES};
+    fold_result index = {0};
+    CHECK(fold_fts_tokens(NULL, NULL, text, len, FOLD_FTS_DEFAULT, &index) == FOLD_OK);
+    for (size_t form = 0; form < sizeof query_forms / sizeof query_forms[0]; form++) {
+        fold_result query = {0};
+        CHECK(fold_fts_tokens(NULL, NULL, text, len, query_forms[form], &query) == FOLD_OK);
+        for (char *token = strtok(query.text, " "); token != NULL; token = strtok(NULL, " ")) {
+            CHECK_MSG(has_token(index.text, index.text_len, token), text);
+        }
+        fold_result_free(NULL, &query);
+    }
+    fold_result_free(NULL, &index);
+}
+
+static void test_fts_queries_find_their_text(void) {
+    FILE *cases = fopen(FOLD_CASES_PATH, "rb");
+    CHECK(cases != NULL);
+    char line[4096];
+    size_t checked = 0;
+    while (fgets(line, sizeof line, cases) != NULL) {
+        size_t len = strcspn(line, "\t\r\n");
+        if (line[0] == '#' || len == 0) {
+            continue;
+        }
+        line[len] = '\0';
+        check_query_finds_text(line, len);
+        checked++;
+    }
+    CHECK(checked > 300);
+    fclose(cases);
+}
+
 /* Each pattern was or could be a run some parser rescans; a quadratic scan takes many seconds at this size. */
 static void test_long_runs_stay_linear(void) {
     enum { PATTERN_REPEATS = 100000, MAX_SECONDS = 3 };
@@ -1089,11 +1144,13 @@ int main(void) {
     test_census_and_polyphones();
     test_tables_from_memory();
     test_tables_reject_bad_entries();
+    test_default_view_matches_loader();
     test_long_runs_stay_linear();
     test_long_mark_run_is_canonical();
     test_arena_and_oom();
     test_fts_tokens();
     test_fts_tokens_latin();
+    test_fts_queries_find_their_text();
     test_invalid_utf8();
     printf("test_fold: all checks passed\n");
     return 0;

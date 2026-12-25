@@ -561,7 +561,7 @@ uint32_t fold_internal_out_last_ascii(const fold_out *out);
 fold_status fold_internal_out_take(fold_out *out, fold_result *res);
 
 /* Table lookup helpers (fold_tables.c). */
-fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
+fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_tables **out);
 uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp);
 fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
 bool fold_internal_normalizes(const fold_tables *t, uint32_t cp);
@@ -612,6 +612,9 @@ void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fol
 int fold_internal_style_count(fold_script family);
 void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_t src, uint32_t primary_radix);
 uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant);
+/* Primary fold of composed scalars; token_spaces separates syllables the way the FTS index does. */
+fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
+                                        size_t len, bool token_spaces, fold_result *out);
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_all_result *out, fold_census_info *out_census);

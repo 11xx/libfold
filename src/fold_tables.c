@@ -2,6 +2,12 @@
 
 #include <stddef.h>
 
+#ifdef FOLD_USE_CORE_TABLES
+#include "fold_tables_core_view.inc"
+#else
+#include "fold_tables_full_view.inc"
+#endif
+
 static const unsigned char fold_rodata_bytes[] = {
 #ifdef FOLD_USE_CORE_TABLES
 #include "fold_tables_core.inc"
@@ -9,8 +15,6 @@ static const unsigned char fold_rodata_bytes[] = {
 #include "fold_tables_full.inc"
 #endif
 };
-
-static const fold_tables fold_default_marker = {0};
 
 typedef struct section_spec {
     char tag[5];
@@ -20,56 +24,89 @@ typedef struct section_spec {
     size_t field_off;
 } section_spec;
 
-static const section_spec section_specs[] = {
-    {"BMP ", 4, 65536, 0, offsetof(fold_tables, bmp)},
-    {"ASTR", 8, 0, 0, offsetof(fold_tables, astral)},
-    {"AHAN", 8, 0, 0, offsetof(fold_tables, astral_han)},
-    {"DCMP", 8, 0, 0, offsetof(fold_tables, decomp)},
-    {"KANA", 36, 0, 0, offsetof(fold_tables, kana)},
-    {"HANG", 268, 2, 0, offsetof(fold_tables, hangul)},
-    {"HSUR", 12, 0, 0, offsetof(fold_tables, hangul_surnames)},
-    {"HGIV", 12, 0, 0, offsetof(fold_tables, hangul_given)},
-    {"HPYB", 2, 0xA000u - 0x3400u, 0, offsetof(fold_tables, han_pinyin_bmp)},
-    {"HPYA", 8, 0, 0, offsetof(fold_tables, han_pinyin_astral)},
-    {"HRDL", 12, 0, 0, offsetof(fold_tables, han_reading_lists)},
-    {"HRDI", 2, 0, 0, offsetof(fold_tables, han_reading_ids)},
-    {"PINY", 4, 0, 1, offsetof(fold_tables, pinyin)},
-    {"JWRD", 12, 0, 0, offsetof(fold_tables, ja_words)},
-    {"JNAM", 12, 0, 0, offsetof(fold_tables, ja_names)},
-    {"JOKU", 20, 0, 0, offsetof(fold_tables, ja_okurigana)},
-    {"JKAN", 16, 0, 0, offsetof(fold_tables, ja_kanji)},
-    {"JVAR", 8, 0, 0, offsetof(fold_tables, ja_variants)},
-    {"JCNT", 12, 0, 0, offsetof(fold_tables, ja_counters)},
-    {"CWRD", 12, 0, 0, offsetof(fold_tables, zh_words)},
-    {"GRKS", 112, 0, 2, offsetof(fold_tables, greek_styles)},
-    {"GRKP", 20, 0, 0, offsetof(fold_tables, greek_pairs)},
-    {"CMPB", 4, 2048, 0, offsetof(fold_tables, composable_bmp)},
-    {"CMPA", 4, 0, 0, offsetof(fold_tables, composable_astral)},
-    {"SCMP", 12, 0, 0, offsetof(fold_tables, starter_comp)},
-    {"MLED", 8, 0, 0, offsetof(fold_tables, mark_led)},
-    {"TIBT", 8, 256, 0, offsetof(fold_tables, tibetan)},
-    {"ABJB", 12, 0, 0, offsetof(fold_tables, abjad_blocks)},
-    {"ABJC", 24, 0, 0, offsetof(fold_tables, abjad_chars)},
-    {"ABJK", 56, 1, 0, offsetof(fold_tables, abjad_consts)},
-    {"ABJW", 12, 0, 0, offsetof(fold_tables, abjad_words)},
-    {"BRHB", 16, 0, 0, offsetof(fold_tables, brahmic_blocks)},
-    {"BRHC", 20, 0, 0, offsetof(fold_tables, brahmic_chars)},
-    {"BRHM", 12, 0, 0, offsetof(fold_tables, brahmic_merges)},
-    {"BRHK", 12, 0, 0, offsetof(fold_tables, brahmic_clusters)},
-    {"THAI", 28, 128, 0, offsetof(fold_tables, thai_chars)},
-    {"LAOC", 28, 128, 0, offsetof(fold_tables, lao_chars)},
-    {"THWD", 12, 0, 0, offsetof(fold_tables, thai_words)},
-    {"THVW", 8, 0, FOLD_THAI_VOWEL_COUNT, offsetof(fold_tables, thai_vowels)},
-    {"ALPH", 16, 0, 0, offsetof(fold_tables, alpha_rules)},
-    {"CYRS", 32, 0, 2, offsetof(fold_tables, cyrillic_styles)},
-    {"CYRW", 12, 0, 0, offsetof(fold_tables, cyrillic_words)},
-    {"CCCR", 12, 0, 0, offsetof(fold_tables, ccc_runs)},
-    {"CDEC", 12, 0, 0, offsetof(fold_tables, cdec)},
-    {"CDCP", 4, 0, 0, offsetof(fold_tables, cdcp)},
-    {"CCMP", 12, 0, 0, offsetof(fold_tables, ccmp)},
-    {"UNSP", 8, 0, 0, offsetof(fold_tables, unspaced_ranges)},
-    {"CEXT", 12, 0, 0, offsetof(fold_tables, cluster_ext)},
-};
+/* X(NAME, tag, record size, exact count or 0, minimum count, fold_tables field), in file order. */
+/* clang-format off */
+#define TABLE_SECTIONS(X)                                                                                             \
+    X(BMP, "BMP ", 4, 65536, 0, bmp)                                                                                  \
+    X(ASTR, "ASTR", 8, 0, 0, astral)                                                                                  \
+    X(AHAN, "AHAN", 8, 0, 0, astral_han)                                                                              \
+    X(DCMP, "DCMP", 8, 0, 0, decomp)                                                                                  \
+    X(KANA, "KANA", 36, 0, 0, kana)                                                                                   \
+    X(HANG, "HANG", 268, 2, 0, hangul)                                                                                \
+    X(HSUR, "HSUR", 12, 0, 0, hangul_surnames)                                                                        \
+    X(HGIV, "HGIV", 12, 0, 0, hangul_given)                                                                           \
+    X(HPYB, "HPYB", 2, 0xA000u - 0x3400u, 0, han_pinyin_bmp)                                                          \
+    X(HPYA, "HPYA", 8, 0, 0, han_pinyin_astral)                                                                       \
+    X(HRDL, "HRDL", 12, 0, 0, han_reading_lists)                                                                      \
+    X(HRDI, "HRDI", 2, 0, 0, han_reading_ids)                                                                         \
+    X(PINY, "PINY", 4, 0, 1, pinyin)                                                                                  \
+    X(JWRD, "JWRD", 12, 0, 0, ja_words)                                                                               \
+    X(JNAM, "JNAM", 12, 0, 0, ja_names)                                                                               \
+    X(JOKU, "JOKU", 20, 0, 0, ja_okurigana)                                                                           \
+    X(JKAN, "JKAN", 16, 0, 0, ja_kanji)                                                                               \
+    X(JVAR, "JVAR", 8, 0, 0, ja_variants)                                                                             \
+    X(JCNT, "JCNT", 12, 0, 0, ja_counters)                                                                            \
+    X(CWRD, "CWRD", 12, 0, 0, zh_words)                                                                               \
+    X(GRKS, "GRKS", 112, 0, 2, greek_styles)                                                                          \
+    X(GRKP, "GRKP", 20, 0, 0, greek_pairs)                                                                            \
+    X(CMPB, "CMPB", 4, 2048, 0, composable_bmp)                                                                       \
+    X(CMPA, "CMPA", 4, 0, 0, composable_astral)                                                                       \
+    X(SCMP, "SCMP", 12, 0, 0, starter_comp)                                                                           \
+    X(MLED, "MLED", 8, 0, 0, mark_led)                                                                                \
+    X(TIBT, "TIBT", 8, 256, 0, tibetan)                                                                               \
+    X(ABJB, "ABJB", 12, 0, 0, abjad_blocks)                                                                           \
+    X(ABJC, "ABJC", 24, 0, 0, abjad_chars)                                                                            \
+    X(ABJK, "ABJK", 56, 1, 0, abjad_consts)                                                                           \
+    X(ABJW, "ABJW", 12, 0, 0, abjad_words)                                                                            \
+    X(BRHB, "BRHB", 16, 0, 0, brahmic_blocks)                                                                         \
+    X(BRHC, "BRHC", 20, 0, 0, brahmic_chars)                                                                          \
+    X(BRHM, "BRHM", 12, 0, 0, brahmic_merges)                                                                         \
+    X(BRHK, "BRHK", 12, 0, 0, brahmic_clusters)                                                                       \
+    X(THAI, "THAI", 28, 128, 0, thai_chars)                                                                           \
+    X(LAOC, "LAOC", 28, 128, 0, lao_chars)                                                                            \
+    X(THWD, "THWD", 12, 0, 0, thai_words)                                                                             \
+    X(THVW, "THVW", 8, 0, FOLD_THAI_VOWEL_COUNT, thai_vowels)                                                         \
+    X(ALPH, "ALPH", 16, 0, 0, alpha_rules)                                                                            \
+    X(CYRS, "CYRS", 32, 0, 2, cyrillic_styles)                                                                        \
+    X(CYRW, "CYRW", 12, 0, 0, cyrillic_words)                                                                         \
+    X(CCCR, "CCCR", 12, 0, 0, ccc_runs)                                                                               \
+    X(CDEC, "CDEC", 12, 0, 0, cdec)                                                                                   \
+    X(CDCP, "CDCP", 4, 0, 0, cdcp)                                                                                    \
+    X(CCMP, "CCMP", 12, 0, 0, ccmp)                                                                                   \
+    X(UNSP, "UNSP", 8, 0, 0, unspaced_ranges)                                                                         \
+    X(CEXT, "CEXT", 12, 0, 0, cluster_ext)
+
+/* X(word index in META, fold_tables field). */
+#define META_WORDS(X)                                                                                                 \
+    X(0, chinese_longest)                                                                                             \
+    X(1, japanese_word_longest)                                                                                       \
+    X(2, japanese_name_longest)                                                                                       \
+    X(3, japanese_oku_stem_longest)                                                                                   \
+    X(4, thai_longest)                                                                                                \
+    X(5, armenian_eastern.begin)                                                                                      \
+    X(6, armenian_eastern.count)                                                                                      \
+    X(7, armenian_western.begin)                                                                                      \
+    X(8, armenian_western.count)                                                                                      \
+    X(9, german.begin)                                                                                                \
+    X(10, german.count)                                                                                               \
+    X(11, umlaut_as_i.begin)                                                                                          \
+    X(12, umlaut_as_i.count)                                                                                          \
+    X(13, profile_flags)                                                                                              \
+    X(14, japanese_counter_longest)                                                                                   \
+    X(15, abjad_word_longest)
+/* clang-format on */
+
+#define SECTION_SPEC(name, tag, rec_size, exact, min, field) {tag, rec_size, exact, min, offsetof(fold_tables, field)},
+static const section_spec section_specs[] = {TABLE_SECTIONS(SECTION_SPEC)};
+
+/* The compiled-in tables, ready to use: every offset is resolved when the library is built. */
+#define VIEW_SECTION(name, tag, rec_size, exact, min, field)                                                           \
+    .field = {fold_rodata_bytes + FOLD_VIEW_##name##_OFFSET, FOLD_VIEW_##name##_COUNT, rec_size},
+#define VIEW_META(word, field) .field = FOLD_VIEW_META_##word,
+static const fold_tables default_tables = {.data_digest = FOLD_VIEW_DIGEST,
+                                           .pool = fold_rodata_bytes + FOLD_VIEW_POOL_OFFSET,
+                                           .pool_size = FOLD_VIEW_POOL_COUNT,
+                                           META_WORDS(VIEW_META) TABLE_SECTIONS(VIEW_SECTION)};
 
 enum {
     SECTION_SPEC_COUNT = (int)(sizeof section_specs / sizeof section_specs[0]),
@@ -94,24 +131,10 @@ static bool valid_range(fold_alpha_range r, uint32_t limit) {
     return (uint64_t)r.begin + (uint64_t)r.count <= (uint64_t)limit;
 }
 
-static bool parse_meta(const unsigned char *p, fold_tables *t) {
-    t->chinese_longest = fold_read_u32(p, 0);
-    t->japanese_word_longest = fold_read_u32(p, 4);
-    t->japanese_name_longest = fold_read_u32(p, 8);
-    t->japanese_oku_stem_longest = fold_read_u32(p, 12);
-    t->thai_longest = fold_read_u32(p, 16);
-    t->armenian_eastern.begin = fold_read_u32(p, 20);
-    t->armenian_eastern.count = fold_read_u32(p, 24);
-    t->armenian_western.begin = fold_read_u32(p, 28);
-    t->armenian_western.count = fold_read_u32(p, 32);
-    t->german.begin = fold_read_u32(p, 36);
-    t->german.count = fold_read_u32(p, 40);
-    t->umlaut_as_i.begin = fold_read_u32(p, 44);
-    t->umlaut_as_i.count = fold_read_u32(p, 48);
-    t->profile_flags = fold_read_u32(p, 52);
-    t->japanese_counter_longest = fold_read_u32(p, 56);
-    t->abjad_word_longest = fold_read_u32(p, 60);
-    return true;
+static void parse_meta(const unsigned char *p, fold_tables *t) {
+#define READ_META(word, field) t->field = fold_read_u32(p, (size_t)(word) * 4u);
+    META_WORDS(READ_META)
+#undef READ_META
 }
 
 static bool parse_directory_entry(const unsigned char *data, size_t size, const unsigned char *dir, fold_tables *t,
@@ -140,7 +163,8 @@ static bool parse_directory_entry(const unsigned char *data, size_t size, const 
             return false;
         }
         *seen |= UINT64_C(1) << BIT_META;
-        return parse_meta(data + off, t);
+        parse_meta(data + off, t);
+        return true;
     }
     for (int step = 0; step < SECTION_SPEC_COUNT; step++) {
         int i = (*next_spec + step) % SECTION_SPEC_COUNT;
@@ -420,7 +444,7 @@ static bool validate_script_strings(const fold_tables *t) {
 }
 
 const fold_tables *fold_tables_default(void) {
-    return &fold_default_marker;
+    return &default_tables;
 }
 
 size_t fold_tables_storage_size(void) {
@@ -453,37 +477,26 @@ fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void
     return FOLD_OK;
 }
 
-fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out) {
-    if (storage == NULL || out == NULL) {
-        return FOLD_INVALID_ARGUMENT;
-    }
-    if (tables == NULL || tables == &fold_default_marker) {
-        if (!parse_tables_directory(fold_rodata_bytes, sizeof fold_rodata_bytes, storage)) {
-            return FOLD_INVALID_TABLES;
-        }
-        *out = storage;
-        return FOLD_OK;
-    }
-    if (tables->pool == NULL || tables->bmp.data == NULL) {
+fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_tables **out) {
+    const fold_tables *t = tables != NULL ? tables : &default_tables;
+    if (t->pool == NULL || t->bmp.data == NULL) {
         return FOLD_INVALID_TABLES;
     }
-    *out = tables;
+    *out = t;
     return FOLD_OK;
 }
 
 uint32_t fold_cache_signature(const fold_tables *tables) {
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    if (fold_internal_resolve_tables(tables, &storage, &t) != FOLD_OK) {
+    if (fold_internal_resolve_tables(tables, &t) != FOLD_OK) {
         return 0;
     }
     return ((uint32_t)FOLD_PIPELINE_VERSION * UINT32_C(0x9E3779B1)) ^ t->data_digest;
 }
 
 uint32_t fold_tables_profile_flags(const fold_tables *tables) {
-    fold_tables storage = {0};
     const fold_tables *t = NULL;
-    if (fold_internal_resolve_tables(tables, &storage, &t) != FOLD_OK) {
+    if (fold_internal_resolve_tables(tables, &t) != FOLD_OK) {
         return 0;
     }
     return t->profile_flags;
