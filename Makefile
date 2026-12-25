@@ -86,12 +86,16 @@ $(BUILD_DIR)/profile.stamp: FORCE | $(BUILD_DIR)
 
 # The committed arrays are build inputs. Regenerating them is explicit, so building needs only a C compiler.
 tables:
-	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array src/fold_tables_full.inc
+	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array src/fold_tables_full.inc \
+		--rule-names src/fold_rule_names.h
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array src/fold_tables_core.inc
 
 check-tables: | $(BUILD_DIR)
-	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $(BUILD_DIR)/fresh_full.inc
+	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $(BUILD_DIR)/fresh_full.inc \
+		--rule-names $(BUILD_DIR)/fresh_rule_names.h
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $(BUILD_DIR)/fresh_core.inc
+	@cmp $(BUILD_DIR)/fresh_rule_names.h src/fold_rule_names.h || \
+		{ echo "FAIL: src/fold_rule_names.h does not match data/; run 'make tables'" >&2; exit 1; }
 	@for name in full full_view core core_view; do \
 		cmp $(BUILD_DIR)/fresh_$$name.inc src/fold_tables_$$name.inc || \
 			{ echo "FAIL: committed tables do not match data/; run 'make tables'" >&2; exit 1; }; \
@@ -247,12 +251,13 @@ test-wasm32: $(WASM_OBJ_DIR)/libfold.a | $(BUILD_DIR)
 		exit 1; \
 	fi
 
+# The staged installs build both data profiles in their own directory, because other checks read $(BUILD_DIR).
 check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	NM="$(NM)" $(PYTHON) tools/check_symbols.py $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so
 	@set -e; \
 	rm -rf "$(BUILD_DIR)/stage-destdir" "$(BUILD_DIR)/stage-install" "$(BUILD_DIR)/stage-core" "$(BUILD_DIR)/stage-check"; \
 	mkdir -p "$(BUILD_DIR)/stage-check"; \
-	$(MAKE) --no-print-directory \
+	$(MAKE) --no-print-directory BUILD_DIR="$(BUILD_DIR)/stage-build" \
 		FOLD_DATA_PROFILE=full \
 		PREFIX="/fold-destdir" \
 		LIBDIR="/fold-destdir/lib64" \
@@ -274,7 +279,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=includedir fold)" = "/fold-destdir/headers"; \
 	rm -rf "$(BUILD_DIR)/stage-destdir"; \
 	core_prefix="$(CURDIR)/$(BUILD_DIR)/stage-core"; \
-	$(MAKE) --no-print-directory \
+	$(MAKE) --no-print-directory BUILD_DIR="$(BUILD_DIR)/stage-build" \
 		FOLD_DATA_PROFILE=unlicense-core \
 		DESTDIR="" \
 		PREFIX="$$core_prefix" \
@@ -288,7 +293,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	rm -rf "$(BUILD_DIR)/stage-core"; \
 	stage_prefix="$(CURDIR)/$(BUILD_DIR)/stage-install"; \
 	stage_pcdir="$$stage_prefix/lib/pkgconfig"; \
-	$(MAKE) --no-print-directory \
+	$(MAKE) --no-print-directory BUILD_DIR="$(BUILD_DIR)/stage-build" \
 		FOLD_DATA_PROFILE=full \
 		DESTDIR="" \
 		PREFIX="$$stage_prefix" \
@@ -333,9 +338,6 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	$(CXX_CLANGXX) -std=c++26 -Wall -Wextra -Wpedantic -Werror tests/test_cpp26.cpp $$pc_flags \
 		-Wl,-rpath,"$$stage_prefix/lib" -o "$(BUILD_DIR)/stage-check/consumer_cpp26_clangxx"; \
 	"$(BUILD_DIR)/stage-check/consumer_cpp26_clangxx"; \
-	$(MAKE) --no-print-directory FOLD_DATA_PROFILE="$(FOLD_DATA_PROFILE)" \
-		PREFIX="$(PREFIX)" LIBDIR="$(LIBDIR)" INCLUDEDIR="$(INCLUDEDIR)" \
-		$(BUILD_DIR)/fold.pc $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so; \
 	echo "OK: check-install passed ($$pc_flags)"
 
 PYTHON_TESTS := $(patsubst tests/%.py,%,$(wildcard tests/test_fold_*.py))

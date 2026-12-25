@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import contextlib
 import copy
 import hashlib
 import importlib.util
 import io
 import json
+import multiprocessing
 import pathlib
 import shutil
 import subprocess
@@ -1532,6 +1534,11 @@ def pinned_references():
                            data.opencc_characters(paths["opencc"]), pins)
 
 
+def assemble_tier(name):
+    """Run in a forked worker, which inherits the references the class has loaded."""
+    PinnedReferenceSmokeTests("assemble_tier").assemble_tier(name)
+
+
 class PinnedReferenceSmokeTests(unittest.TestCase):
     """Assemble every tier read-only from the cached pinned references."""
 
@@ -1569,18 +1576,27 @@ class PinnedReferenceSmokeTests(unittest.TestCase):
                    if (base := data.pinyin_base(reading)) is not None}
         self.assertEqual(data.MANDARIN_SYLLABLES, derived | {"pia", "yai", "nui", "sei", "gue"})
 
+    def assemble_tier(self, name):
+        members = self.tiers[name]
+        self.assertTrue(all(data.in_ideograph_blocks(ch) for ch in members))
+        authored = rare.authored_before(data.DEFAULT_AUTHORED_DIR, name)
+        rows, _, _, findings = rare.assemble(members, self.refs, rare.Predictions({}, []), authored, tier=name)
+        self.assertEqual([row[0] for row in rows], members)
+        self.assertLessEqual({f[1] for f in findings},
+                             {"provenance", "variant-guard", "family-target", "reading-order", "source-reading"})
+        self.assertFalse([f for f in findings if f[3].startswith("unparseable")])
+        self.assertFalse([f for f in findings if f[1] == "variant-guard"
+                          and not f[3].startswith("variant-guard:tied-lineages=")])
+
     def test_every_tier_assembles(self):
-        for name in (path.removesuffix(".tsv") for path in data.RARE_FILES):
-            with self.subTest(tier=name):
-                members = self.tiers[name]
-                self.assertTrue(all(data.in_ideograph_blocks(ch) for ch in members))
-                authored = rare.authored_before(data.DEFAULT_AUTHORED_DIR, name)
-                rows, _, _, findings = rare.assemble(members, self.refs, rare.Predictions({}, []), authored, tier=name)
-                self.assertEqual([row[0] for row in rows], members)
-                self.assertLessEqual({f[1] for f in findings}, {"provenance", "variant-guard", "family-target", "reading-order", "source-reading"})
-                self.assertFalse([f for f in findings if f[3].startswith("unparseable")])
-                self.assertFalse([f for f in findings if f[1] == "variant-guard"
-                                  and not f[3].startswith("variant-guard:tied-lineages=")])
+        """Tiers are independent and slow, so each one runs in a forked copy of the loaded references."""
+        names = [path.removesuffix(".tsv") for path in data.RARE_FILES]
+        self.assertGreater(len(names), 1)
+        with concurrent.futures.ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("fork")) as pool:
+            runs = {name: pool.submit(assemble_tier, name) for name in names}
+            for name, run in runs.items():
+                with self.subTest(tier=name):
+                    run.result()
 
 
 if __name__ == "__main__":
