@@ -1,20 +1,21 @@
 # libfold
 
-A C11 library for searching across writing systems.
+A C11 library for offline search across writing systems.
 
 <p align="center">
   <img src="docs/images/names.svg" width="860" alt="Search spellings include 坂本龍一 as sakamotoryuichi, 王菲 as wangfei, Björk as bjork, 서울 as seoul, بيروت as beirut, मुंबई as mumbai, Шостакович as shostakovich, เชียงใหม่ as chiangmai and თბილისი as tbilisi.">
 </p>
 
-A search that ignores accents finds Müller when someone types `muller`.
-It still misses 王菲 when they type `wangfei`.
+Ignoring accents lets a search for `bjork` find Björk. It still misses
+王菲 when someone types `wangfei`.
 
 libfold turns UTF-8 text into spellings you can index alongside the original.
-A search for `sakamoto` can then find 坂本龍一. The library maps the match
-back to 坂本 so you can highlight it.
+For word search, `fold_tokens` gives you a graph of the words and their
+spellings, each linked to its place in the original. A search for `fei`
+can find 王菲 and highlight just 菲.
 
-The reading tables are built in. Folding runs offline on native platforms
-and WebAssembly without third-party dependencies.
+The reading tables are built in. The library runs on native platforms and
+WebAssembly without third-party dependencies.
 
 ## Install
 
@@ -40,6 +41,11 @@ printf '%s\n' '東京' | build/fold-cli --segments | tr '\037' '\n'
 
 The primary fold comes first, followed by [alternate readings](HISTORY.md#why-readings-stay-separate).
 Index them separately so a match can't start in one spelling and end in another.
+
+Run `build/fold-cli --conventions latin-german,pt --explain` and type Müller
+to see which convention produced each spelling. German adds `mueller`.
+Portuguese (`pt`) enables the search expansion `miller`, a spelling someone
+might type by ear.
 
 ## Find a name in C
 
@@ -73,10 +79,10 @@ Save as `example.c` and compile with
 
 ## Reference
 
-libfold is pre-1.0 and its C interface can still change. See
-[fold.h](include/fold.h) for the API and `build/fold-cli --help` for CLI options.
+See [fold.h](include/fold.h) for the C API and `build/fold-cli --help` for CLI options.
+Before 1.0, a minor release can change the C interface.
 
-Read [Indexing text](docs/search.md) for SQLite FTS5 and saved indexes, or
+Read [Indexing text](docs/search.md) for phrase search and highlighting, or
 [Editing the language data](docs/editing.md) to change a reading.
 
 ## License

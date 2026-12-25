@@ -1,123 +1,172 @@
 # Editing the language data
 
-The readings live in plain tables under `data/`. The C engine and the
-generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
+Work from the repository root. Edit the UTF-8 files under `data/tables/`.
+The library reads compiled tables, so editing a source file alone won't
+change the output of the command-line tool.
 
-## Fix one reading
-
-1. See what the library does today:
-
-   ```sh
-   make
-   tools/explain.py 三線
-   ```
-
-   It prints every reading with the convention it follows and the
-   characters it changed, then the file and line of each table row behind it.
-
-2. Edit that row, or add one to the table that owns the text. Each file starts
-   with its column layout.
-
-   | Text | Table |
-   | --- | --- |
-   | Japanese word | `data/tables/ja/words.tsv` |
-   | Japanese person or band | `data/tables/ja/names.tsv` |
-   | Japanese single kanji | `data/tables/ja/kanji.tsv` |
-   | Japanese verb or adjective with kana ending | `data/tables/ja/okurigana.tsv` |
-   | Japanese counter or number form | `data/tables/ja/counters.tsv` |
-   | Old kanji form to modern form | `data/tables/ja/variants.tsv` |
-   | Chinese word | `data/tables/han/words.tsv` |
-   | Chinese single character | the file in `data/tables/han/` that already lists it |
-   | Thai or Lao | `data/tables/thai.json` |
-   | Arabic, Persian, Urdu, Hebrew, Yiddish, Syriac, Thaana | `data/tables/abjad.json` |
-   | Indic and Southeast Asian scripts | `data/tables/brahmic.json` |
-   | Tibetan | `data/tables/tibetan.json` |
-   | Hangul, kana, Greek, Cyrillic, Armenian, Georgian, Latin | the file in `data/tables/` with that name |
-   | Ethiopic, Cherokee, Yi, Vai, Canadian syllabics, Bopomofo, Mongolian, NKo, Lisu, Tifinagh | the character's Unicode name, read by `syllable_by_name` in `tools/foldgen.py` |
-   | Any other living script | `data/tables/other.json` |
-   | Ancient and scholarly scripts | `data/tables/classical.json` |
-
-   Files in `data/unihan/` are generated from the pinned Unihan archive by
-   `tools/fold-han-data.py generate --allow-unassigned`. To override one of
-   their characters, add it to a table in `data/tables/han/` and generate again.
-   The rare tables (`uro`, `extb`, `extc`, `tgh`, `big5-2`, `core`) carry a
-   provenance record for every reading; `tools/fold-han-rare.md` describes it.
-
-3. Add the text and its expected readings to `tests/fold_cases.tsv`. If the
-   text is already used as an example, `grep -rn <text> tests` shows every
-   expectation to update.
-
-4. Rebuild the tables and check everything:
-
-   ```sh
-   make tables
-   make -j4 check
-   ```
-
-   Commit the table row, the test row and the regenerated files together.
-
-Changing any table changes `fold_cache_signature()`, so applications that store
-folded text know to rebuild it.
+Regeneration needs Python 3. The full check also uses GNU Make, GCC and
+Clang with C++26 support, the Clang WebAssembly toolchain, Node.js and
+pkg-config. Use Python with SQLite FTS5 support to run the search tests.
 
 ## Change a rule
 
-Some readings follow from a list of letters or endings instead of a word: which
-particles end a Chinese word, which kana may follow a verb stem, which letters
-a silent Tibetan prefix stands before. Those lists are named under `rules` in
-the script's file, in `data/tables/han/rules.json` for Chinese and in
-`data/tables/ja/rules.json` for Japanese. Edit the list and continue with
-step 3 above.
+Take two examples, one that should change and one that should stay the same.
+In Greek, the pair ευ reads `ef` before χ in ευχή and `ev` before γ in
+ευγενής. To see what controls that choice, try removing χ from the rule
+in a clean copy, then put it back.
 
-- `sets`, `pairs`, `letters` and `spellings` have no order. `sequences` are tried as written, and the
-  generator refuses one that an earlier shorter one would always hide.
-- A new list needs a handler that reads it. `make tables` gives it a constant in
-  `src/fold_rule_names.h`, and a test fails while no handler uses that constant.
-- The kind is part of the constant's name and type. A list moved to another kind
-  does not compile until its handler reads it as that kind.
+### Find the rule
 
-What stays in C is the order of steps: how syllables are divided, how sounds
-meet at a boundary, how competing words are compared.
+```sh
+make
+tools/explain.py ευχή
+printf '%s\n' ευχή ευγενής | build/fold-cli --explain
+```
+
+The readings come from the built library. The Python tool also looks for
+matching keys in the source tables. Treat those rows as leads. A matching
+key can belong to a different reading, and the tool can miss a rule that
+depends on a nearby letter.
+
+In [greek.json](../data/tables/greek.json), the `u_diphthongs` entry for ευ
+gives the choices `["ev", "ef"]`. The file's `_doc` explains when each applies.
+The following letter matters, so look for the list of voiceless letters.
+
+```sh
+grep -n 'voiceless' data/tables/greek.json
+grep -n 'FOLD_SET_GREEK_VOICELESS' src/*.c
+```
+
+The first command finds `rules.sets.voiceless`. The second finds the code
+that consults it. For another rule, look up its generated name in
+[src/fold_rule_names.h](../src/fold_rule_names.h).
+
+### Check the effect
+
+Remove χ from the `voiceless` string, leaving the letters on either side
+in place. Rebuild the tables, then the library and tool.
+
+```sh
+make tables
+make
+printf '%s\n' ευχή ευγενής | build/fold-cli --explain
+```
+
+The alternate readings of ευχή should change from `efchi` and `efhi` to
+`evchi` and `evhi`. The primary fold `eyche` and the readings of ευγενής
+should stay the same. Restore χ between φ and ψ before continuing.
+
+### Test the intended readings
+
+Look for existing cases in [tests/fold_cases.tsv](../tests/fold_cases.tsv).
+Add missing examples, using a literal tab between fields.
+
+```text
+ευχή	eyche	efchi	efhi
+ευγενής	eygenes	evgenis	evyenis
+```
+
+The first field is the input. The second tests the primary fold. If you
+include any alternates, list the full set of distinct readings after the
+input, primary first, in output order. Check the expected spellings against
+the rule before accepting changes to existing cases.
+
+```sh
+make tables
+make
+printf '%s\n' ευχή ευγενής | build/fold-cli --explain
+make -j4 check
+```
+
+Check that the output agrees with the test rows. The suite regenerates
+both data profiles and compares them with the files in `src/`. If the
+comparison fails, rerun `make tables` and inspect the differences.
+
+For the exercise, remove the test rows you added. For a real fix, commit
+the source, tests and changed generated files together. The generator writes
+`src/fold_tables_*.inc` and `src/fold_rule_names.h`. Leave those files to it.
+
+## Find the right table
+
+For a single word, start with `tools/explain.py 三線`. The row for 三線 in
+`ja/words.tsv` supplies the Japanese reading `さんしん` (`sanshin`). A change
+to the row for 三 alone could affect other words. Use the same test and
+rebuild steps as for a rule.
+
+| Text | File under `data/tables/` |
+| --- | --- |
+| Japanese words and names | `ja/words.tsv`, `ja/names.tsv` |
+| Single kanji and older forms | `ja/kanji.tsv`, `ja/variants.tsv` |
+| Inflected Japanese words and counters | `ja/okurigana.tsv`, `ja/counters.tsv` |
+| Chinese words | `han/words.tsv` (simplified keys, tone-marked pinyin) |
+| Chinese characters | The table in `han/` that lists the character, or the Unihan data below |
+| Thai and Lao | `thai.json` |
+| Arabic, Persian, Urdu, Hebrew, Yiddish, Syriac and Thaana | `abjad.json` |
+| Indic and other Brahmic scripts | `brahmic.json` |
+| Hangul, kana, Tibetan, Greek, Cyrillic, Armenian, Georgian and Latin | The JSON file named for the script |
+| Other letter mappings | `other.json`, `classical.json` |
+| Punctuation | `punctuation.json` |
+
+Some spellings come from Unicode character names. If there is no explicit
+entry, see `syllable_by_name` in [foldgen.py](../tools/foldgen.py) for
+scripts such as Cherokee and Ethiopic.
+
+## Rule lists
+
+Look under `rules` in the script's JSON file. Chinese and Japanese have
+separate files, `han/rules.json` and `ja/rules.json`.
+
+- `sets` list letters. `pairs` map a first letter to possible followers.
+- `letters` replace one letter with another. `spellings` map a letter to text.
+- `sequences` are tried in order. Put a longer sequence before its prefix
+  or the generator will reject it.
+
+The C reader decides when to use a list. Adding a list or changing its kind
+requires a matching reader. The [rule tests](../tests/test_fold_rules.py)
+check for the generated name in the C sources.
 
 ## Add or change a convention
 
-Every alternate reading follows a named convention in
-`data/tables/conventions.json`: `japanese-hepburn`, `greek-elot`,
-`latin-german`. Callers choose among them by name or by language.
+[conventions.json](../data/tables/conventions.json) gives alternate spellings
+names callers can select. Keep existing IDs stable. Give a new convention an
+unused ID and put removed IDs in `retired` so saved settings keep their meaning.
 
-- `id` identifies the convention in saved settings. Never change one, and use
-  the next free number for a new convention. When you remove a convention, add
-  its id to `retired`.
-- `script` and `reading` say which spelling column of the script's table it
-  names. A reading of a script has one convention.
-- `kind` is `transliteration` when the spelling follows the letters and
-  `expansion` when people type it although it does not, such as miller for
-  Müller.
-- `languages` are the ISO 639 codes that select it.
+- `name` is the selection key. `languages` lists lower-case ISO 639 codes.
+  Describe the spelling in `summary`.
+- `script` and `reading` select a spelling the C reader can produce. See
+  `SCRIPT_READINGS` in `tools/foldgen.py` for the accepted pairs.
+- Use `transliteration` for a conventional spelling and `expansion` for an
+  extra search spelling, such as `miller` for Müller.
 
-Latin conventions can share a reading: `latin-german` and `latin-hungarian`
-are both reading 1. Their letters are under `alternates` in
-`data/tables/latin.json`. To give a language its own spelling of accented
-letters, add an entry to both files. Two conventions that share a reading must
-spell a letter alike; the generator refuses them otherwise.
+Latin conventions can share a reading. Add a matching key under `alternates`
+in [latin.json](../data/tables/latin.json) for each `LatinAlt` convention.
+Map lower-case letters to spellings. Conventions sharing a reading must
+agree on any letter they have in common.
 
-A third reading of a script needs a handler that writes it, and `styles` for
-the script in `src/fold_core.c`.
+Rebuild and test as above. Check `build/fold-cli --list-conventions` and
+try the example with `--conventions` by name and by language.
 
-## Adopt a Unicode version
+## Unicode and Unihan data
 
-The generator reads Unicode properties from the single directory in
-`data/ucd/`. The Unicode version of the installed Python does not matter.
+The generator reads the Unicode Character Database from the single version
+directory in `data/ucd/`. A release consists of `UnicodeData.txt`,
+`CompositionExclusions.txt`, `SpecialCasing.txt`, `NormalizationTest.txt`
+and `ReadMe.txt` from the same release. The directory name is the version
+number. Check `UNIFIED_HAN_RANGES` and `UNSPACED_SCRIPT_RANGES` in
+`tools/foldgen.py` for blocks that need adding when changing versions.
 
-1. Replace the version directory with one named after the new version, holding
-   `UnicodeData.txt`, `CompositionExclusions.txt`, `SpecialCasing.txt`,
-   `NormalizationTest.txt` and `ReadMe.txt` from `https://www.unicode.org/Public/<version>/ucd/`.
-2. If the version adds a CJK extension, add its block to `UNIFIED_HAN_RANGES`
-   in `tools/foldgen.py`. If it adds a script written without spaces, add its
-   block to `UNSPACED_SCRIPT_RANGES`.
-3. Run `tools/fold-han-data.py generate --allow-unassigned`. It prints how many
-   Unihan entries the new version still leaves unassigned.
-4. Run `make tables` and `make -j4 check`, and read the difference in test
-   results before committing.
+The Unihan archive has its own version and checksum in
+[fold-han-data.py](../tools/fold-han-data.py). To override a generated
+character, supply its readings and any simplified form in `data/tables/han/`.
+For rare characters, follow the [provenance rules](../tools/fold-han-rare.md).
 
-The Unihan release is pinned separately, by `UNIHAN_VERSION` and
-`UNIHAN_SHA256` in `tools/fold-han-data.py`.
+After changing Unicode versions or which characters the hand-edited tables
+cover, regenerate the TSV files in `data/unihan/` before running `make tables`.
+
+```sh
+tools/fold-han-data.py generate --allow-unassigned
+```
+
+The tool downloads the pinned archive if absent from its cache. It skips
+unassigned entries and warns if it finds any. Review the changes and run
+the same rebuild and tests as for a rule.
