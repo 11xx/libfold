@@ -1,0 +1,571 @@
+#ifndef FOLD_INTERNAL_H
+#define FOLD_INTERNAL_H
+
+#include "fold.h"
+
+#include <stdalign.h>
+#ifndef FOLD_FREESTANDING
+#include <assert.h>
+#include <string.h>
+#else
+#ifndef static_assert
+#define static_assert _Static_assert
+#endif
+#ifndef assert
+#define assert(cond) ((void)0)
+#endif
+void *memcpy(void *dst, const void *src, size_t n);
+void *memmove(void *dst, const void *src, size_t n);
+void *memset(void *dst, int c, size_t n);
+int memcmp(const void *a, const void *b, size_t n);
+void *memchr(const void *s, int c, size_t n);
+#endif
+
+enum {
+    FOLD_PIPELINE_VERSION = 11,
+    FOLD_MZFT_VERSION = 2,
+    FOLD_MAX_SEGMENTS = 128,
+    FOLD_MAX_PINYIN_VARIANTS = 64,
+    FOLD_COMBINATION_LIMIT = 16,
+    FOLD_STYLE_ARRAY_LEN = 32,
+};
+
+typedef enum fold_kind {
+    FOLD_KIND_KEEP = 0,
+    FOLD_KIND_CHAR = 1,
+    FOLD_KIND_POOL = 2,
+    FOLD_KIND_DROP = 3,
+    FOLD_KIND_SCRIPT = 4,
+    FOLD_KIND_EXPAND = 5,
+} fold_kind;
+
+typedef enum fold_script {
+    FOLD_SCRIPT_NONE = 0,
+    FOLD_SCRIPT_INHERITED = 1,
+    FOLD_SCRIPT_LATIN = 2,
+    FOLD_SCRIPT_LATIN_ALT = 3,
+    FOLD_SCRIPT_GREEK = 4,
+    FOLD_SCRIPT_CYRILLIC = 5,
+    FOLD_SCRIPT_CYRILLIC_UK = 6,
+    FOLD_SCRIPT_CYRILLIC_BE = 7,
+    FOLD_SCRIPT_CYRILLIC_SR = 8,
+    FOLD_SCRIPT_ARMENIAN = 9,
+    FOLD_SCRIPT_GEORGIAN = 10,
+    FOLD_SCRIPT_HEBREW = 11,
+    FOLD_SCRIPT_ARABIC = 12,
+    FOLD_SCRIPT_SYRIAC = 13,
+    FOLD_SCRIPT_THAANA = 14,
+    FOLD_SCRIPT_BRAHMIC = 15,
+    FOLD_SCRIPT_THAI = 16,
+    FOLD_SCRIPT_LAO = 17,
+    FOLD_SCRIPT_TIBETAN = 18,
+    FOLD_SCRIPT_KANA = 19,
+    FOLD_SCRIPT_HAN = 20,
+    FOLD_SCRIPT_HANGUL = 21,
+} fold_script;
+
+enum {
+    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_HANGUL + 1,
+};
+
+typedef enum fold_kana_kind {
+    FOLD_KANA_NONE = 0,
+    FOLD_KANA_SYLLABLE = 1,
+    FOLD_KANA_MORAIC = 2,
+    FOLD_KANA_SMALL = 3,
+    FOLD_KANA_SOKUON = 4,
+    FOLD_KANA_LONG = 5,
+    FOLD_KANA_ITERATION = 6,
+    FOLD_KANA_VOICED_ITERATION = 7,
+    FOLD_KANA_DAKUTEN = 8,
+    FOLD_KANA_HANDAKUTEN = 9,
+} fold_kana_kind;
+
+typedef enum fold_greek_pair_kind {
+    FOLD_GREEK_PAIR_PLAIN = 0,
+    FOLD_GREEK_PAIR_INITIAL = 1,
+    FOLD_GREEK_PAIR_VOICING = 2,
+} fold_greek_pair_kind;
+
+typedef enum fold_thai_role {
+    FOLD_THAI_NONE = 0,
+    FOLD_THAI_CONSONANT = 1,
+    FOLD_THAI_PRE = 2,
+    FOLD_THAI_ABOVE = 3,
+    FOLD_THAI_POST = 4,
+    FOLD_THAI_TONE = 5,
+    FOLD_THAI_SILENCER = 6,
+    FOLD_THAI_REPEAT = 7,
+    FOLD_THAI_LETTER = 8,
+    FOLD_THAI_CLUSTER = 9,
+    FOLD_THAI_SPACE = 10,
+} fold_thai_role;
+
+typedef enum fold_thai_vowel {
+    FOLD_THAI_VOWEL_A = 0,
+    FOLD_THAI_VOWEL_I = 1,
+    FOLD_THAI_VOWEL_II = 2,
+    FOLD_THAI_VOWEL_UE = 3,
+    FOLD_THAI_VOWEL_UEE = 4,
+    FOLD_THAI_VOWEL_U = 5,
+    FOLD_THAI_VOWEL_UU = 6,
+    FOLD_THAI_VOWEL_E = 7,
+    FOLD_THAI_VOWEL_AE = 8,
+    FOLD_THAI_VOWEL_O = 9,
+    FOLD_THAI_VOWEL_OO = 10,
+    FOLD_THAI_VOWEL_IA = 11,
+    FOLD_THAI_VOWEL_UEA = 12,
+    FOLD_THAI_VOWEL_UA = 13,
+    FOLD_THAI_VOWEL_OE = 14,
+    FOLD_THAI_VOWEL_OEI = 15,
+    FOLD_THAI_VOWEL_AI = 16,
+    FOLD_THAI_VOWEL_AO = 17,
+    FOLD_THAI_VOWEL_AM = 18,
+    FOLD_THAI_VOWEL_IMPLICIT_A = 19,
+    FOLD_THAI_VOWEL_IMPLICIT_O = 20,
+    FOLD_THAI_VOWEL_RUE = 21,
+    FOLD_THAI_VOWEL_LUE = 22,
+    FOLD_THAI_VOWEL_RI = 23,
+} fold_thai_vowel;
+
+enum {
+    FOLD_THAI_VOWEL_COUNT = FOLD_THAI_VOWEL_RI + 1,
+};
+
+typedef enum fold_tibetan_role {
+    FOLD_TIBETAN_NONE = 0,
+    FOLD_TIBETAN_BASE = 1,
+    FOLD_TIBETAN_SUBJOINED = 2,
+    FOLD_TIBETAN_VOWEL = 3,
+    FOLD_TIBETAN_CODA = 4,
+    FOLD_TIBETAN_TSHEG = 5,
+} fold_tibetan_role;
+
+typedef enum fold_abjad_role {
+    FOLD_ABJAD_NONE = 0,
+    FOLD_ABJAD_CONSONANT = 1,
+    FOLD_ABJAD_ALEF = 2,
+    FOLD_ABJAD_AIN = 3,
+    FOLD_ABJAD_WAW = 4,
+    FOLD_ABJAD_YEH = 5,
+    FOLD_ABJAD_MAKSURA = 6,
+    FOLD_ABJAD_MARBUTA = 7,
+    FOLD_ABJAD_HAMZA = 8,
+    FOLD_ABJAD_VOWEL_LETTER = 9,
+    FOLD_ABJAD_HE = 10,
+    FOLD_ABJAD_SHIN = 11,
+    FOLD_ABJAD_VOWEL = 12,
+    FOLD_ABJAD_SHADDA = 13,
+    FOLD_ABJAD_SUKUN = 14,
+    FOLD_ABJAD_DAGESH = 15,
+    FOLD_ABJAD_SHIN_DOT = 16,
+    FOLD_ABJAD_SIN_DOT = 17,
+    FOLD_ABJAD_RAFE = 18,
+    FOLD_ABJAD_GERESH = 19,
+    FOLD_ABJAD_SHEVA = 20,
+} fold_abjad_role;
+
+typedef enum fold_brahmic_role {
+    FOLD_BRAHMIC_NONE = 0,
+    FOLD_BRAHMIC_CONSONANT = 1,
+    FOLD_BRAHMIC_VOWEL = 2,
+    FOLD_BRAHMIC_SIGN = 3,
+    FOLD_BRAHMIC_VIRAMA = 4,
+    FOLD_BRAHMIC_ANUSVARA = 5,
+    FOLD_BRAHMIC_CANDRABINDU = 6,
+    FOLD_BRAHMIC_VISARGA = 7,
+    FOLD_BRAHMIC_NUKTA = 8,
+    FOLD_BRAHMIC_MEDIAL = 9,
+    FOLD_BRAHMIC_FINAL = 10,
+    FOLD_BRAHMIC_GEMINATE = 11,
+} fold_brahmic_role;
+
+typedef enum fold_brahmic_reading {
+    FOLD_BRAHMIC_PLAIN = 0,
+    FOLD_BRAHMIC_NORTH = 1,
+    FOLD_BRAHMIC_BENGALI = 2,
+    FOLD_BRAHMIC_SOUTH = 3,
+    FOLD_BRAHMIC_KHMER = 4,
+} fold_brahmic_reading;
+
+/* Packed UTF-8 pool reference: (byte_offset << 8) | byte_length. */
+typedef uint32_t fold_str;
+
+typedef struct fold_str_view {
+    const char *data;
+    size_t len;
+} fold_str_view;
+
+typedef struct fold_word {
+    fold_str key;
+    fold_str value;
+    fold_str alternate;
+} fold_word;
+_Static_assert(sizeof(fold_word) == 12, "fold_word must be 12 bytes");
+
+typedef struct fold_ja_okurigana {
+    fold_str stem;
+    fold_str okurigana;
+    fold_str reading;
+    fold_str alternate;
+} fold_ja_okurigana;
+_Static_assert(sizeof(fold_ja_okurigana) == 16, "fold_ja_okurigana must be 16 bytes");
+
+typedef struct fold_ja_kanji {
+    uint32_t cp;
+    fold_str reading;
+    fold_str alternate;
+} fold_ja_kanji;
+_Static_assert(sizeof(fold_ja_kanji) == 12, "fold_ja_kanji must be 12 bytes");
+
+typedef struct fold_alpha_range {
+    uint32_t begin;
+    uint32_t count;
+} fold_alpha_range;
+
+typedef struct fold_alpha_rule {
+    uint32_t first;
+    uint32_t second;
+    fold_str initial;
+    fold_str medial;
+} fold_alpha_rule;
+
+typedef struct fold_cyrillic_style {
+    fold_alpha_range map;
+    fold_alpha_range uk;
+    fold_alpha_range be;
+    fold_alpha_range sr;
+} fold_cyrillic_style;
+
+typedef struct fold_kana_info {
+    uint32_t kind;
+    fold_str wapuro;
+    fold_str hepburn;
+    fold_str consonant;
+    fold_str combine;
+    uint32_t vowel;
+    uint32_t voiced;
+    uint32_t semivoiced;
+    uint32_t hira;
+} fold_kana_info;
+
+typedef struct fold_hangul_style {
+    fold_str initial[19];
+    fold_str voiced_initial[19];
+    fold_str vowel[21];
+    fold_str coda[7];
+    fold_str lateral;
+} fold_hangul_style;
+
+typedef struct fold_hangul_surname {
+    fold_str key;
+    fold_str syllables[2];
+} fold_hangul_surname;
+
+typedef struct fold_han_reading_list {
+    uint32_t cp;
+    uint32_t offset;
+    uint32_t count;
+} fold_han_reading_list;
+
+typedef struct fold_greek_pair {
+    uint32_t first;
+    uint32_t second;
+    fold_str a;
+    fold_str b;
+    uint32_t kind;
+} fold_greek_pair;
+
+typedef struct fold_greek_style {
+    fold_str letter[25];
+    uint32_t pair_first;
+    uint32_t pair_count;
+    fold_str front_gamma;
+} fold_greek_style;
+
+typedef struct fold_thai_char {
+    uint32_t role;
+    uint32_t vowel;
+    uint32_t thai;
+    fold_str initial[2];
+    fold_str final[2];
+} fold_thai_char;
+
+typedef struct fold_tibetan_char {
+    uint32_t role;
+    fold_str roman;
+} fold_tibetan_char;
+
+typedef struct fold_abjad_char {
+    uint32_t role;
+    fold_str value[3];
+    fold_str soft;
+    fold_str geresh;
+} fold_abjad_char;
+
+typedef struct fold_brahmic_char {
+    uint32_t role;
+    uint32_t inherent;
+    fold_str roman;
+    fold_str alt;
+    fold_str nukta;
+} fold_brahmic_char;
+
+typedef struct fold_section {
+    const unsigned char *data;
+    uint32_t count;
+    uint32_t rec_size;
+} fold_section;
+
+struct fold_tables {
+    uint32_t data_digest;
+    uint32_t profile_flags;
+    uint32_t chinese_longest;
+    uint32_t japanese_word_longest;
+    uint32_t japanese_name_longest;
+    uint32_t japanese_oku_stem_longest;
+    uint32_t thai_longest;
+    fold_alpha_range armenian_eastern;
+    fold_alpha_range armenian_western;
+    fold_alpha_range german;
+    fold_alpha_range umlaut_as_i;
+    const unsigned char *pool;
+    uint32_t pool_size;
+    fold_section bmp;
+    fold_section astral;
+    fold_section astral_han;
+    fold_section decomp;
+    fold_section kana;
+    fold_section hangul;
+    fold_section hangul_surnames;
+    fold_section hangul_given;
+    fold_section han_pinyin_bmp;
+    fold_section han_pinyin_astral;
+    fold_section han_reading_lists;
+    fold_section han_reading_ids;
+    fold_section pinyin;
+    fold_section ja_words;
+    fold_section ja_names;
+    fold_section ja_okurigana;
+    fold_section ja_kanji;
+    fold_section zh_words;
+    fold_section greek_styles;
+    fold_section greek_pairs;
+    fold_section composable_bmp;
+    fold_section composable_astral;
+    fold_section starter_comp;
+    fold_section mark_led;
+    fold_section tibetan;
+    fold_section abjad_blocks;
+    fold_section abjad_chars;
+    fold_section abjad_consts;
+    fold_section brahmic_blocks;
+    fold_section brahmic_chars;
+    fold_section brahmic_merges;
+    fold_section brahmic_clusters;
+    fold_section thai_chars;
+    fold_section lao_chars;
+    fold_section thai_words;
+    fold_section thai_vowels;
+    fold_section alpha_rules;
+    fold_section cyrillic_styles;
+    fold_section ccc_runs;
+    fold_section cdec;
+    fold_section cdcp;
+    fold_section ccmp;
+};
+
+static inline fold_kind fold_kind_of(uint32_t entry) {
+    return (fold_kind)(entry & 7u);
+}
+
+static inline fold_script fold_script_of(uint32_t entry) {
+    return (fold_script)((entry >> 3) & 31u);
+}
+
+static inline bool fold_has_decomp(uint32_t entry) {
+    return ((entry >> 8) & 1u) != 0u;
+}
+
+static inline uint32_t fold_length_of(uint32_t entry) {
+    return (entry >> 9) & 63u;
+}
+
+static inline uint32_t fold_payload_of(uint32_t entry) {
+    return entry >> 15;
+}
+
+static inline fold_script fold_family_of(fold_script s) {
+    if (s == FOLD_SCRIPT_CYRILLIC_UK || s == FOLD_SCRIPT_CYRILLIC_BE || s == FOLD_SCRIPT_CYRILLIC_SR) {
+        return FOLD_SCRIPT_CYRILLIC;
+    }
+    return s;
+}
+
+static inline uint32_t fold_mask_of(fold_script s) {
+    return UINT32_C(1) << (unsigned)s;
+}
+
+static inline uint16_t fold_read_u16(const unsigned char *p, size_t byte_off) {
+    return (uint16_t)((uint16_t)p[byte_off] | ((uint16_t)p[byte_off + 1] << 8));
+}
+
+static inline uint32_t fold_read_u32(const unsigned char *p, size_t byte_off) {
+    return (uint32_t)p[byte_off] | ((uint32_t)p[byte_off + 1] << 8) | ((uint32_t)p[byte_off + 2] << 16) |
+           ((uint32_t)p[byte_off + 3] << 24);
+}
+
+static inline fold_str_view fold_pool_view(const fold_tables *t, fold_str s) {
+    uint32_t off = s >> 8;
+    uint32_t len = s & 0xFFu;
+    fold_str_view v = {
+        .data = len > 0 ? (const char *)(t->pool + off) : "",
+        .len = len,
+    };
+    return v;
+}
+
+static inline fold_str_view fold_pool_slice(const fold_tables *t, uint32_t off, uint32_t len) {
+    fold_str_view v = {
+        .data = len > 0 ? (const char *)(t->pool + off) : "",
+        .len = len,
+    };
+    return v;
+}
+
+typedef struct fold_unit {
+    uint32_t cp;
+    uint32_t entry;
+    uint32_t src;
+} fold_unit;
+
+typedef struct fold_out {
+    const fold_allocator *alloc;
+    char *text;
+    size_t len;
+    size_t cap;
+    uint32_t *src_index;
+    size_t idx_len;
+    size_t idx_cap;
+    bool with_index;
+    fold_status status;
+} fold_out;
+
+typedef struct fold_pinyin_plan {
+    const fold_allocator *alloc;
+    uint32_t *radices;
+    size_t radices_len;
+    size_t radices_cap;
+    uint32_t *primary_radices;
+    size_t primary_cap;
+    uint32_t *runs;
+    size_t runs_cap;
+    uint32_t *source_runs;
+    size_t source_runs_len;
+    uint8_t *choices;
+    size_t choice_stride;
+    size_t choice_count;
+    size_t choice_cap;
+    uint64_t product;
+    size_t cursor;
+    bool counting;
+    bool capped;
+    bool expand_tied;
+    bool has_tied_span;
+    fold_status status;
+} fold_pinyin_plan;
+
+typedef struct fold_ctx {
+    const fold_tables *tables;
+    const fold_allocator *alloc;
+    uint32_t mask;
+    uint32_t before;
+    fold_pinyin_plan *pinyin;
+    size_t variant;
+    bool token_spaces;
+} fold_ctx;
+
+/* Allocator and UTF-8 / UTF-32 helpers (fold_utf.c). */
+fold_status fold_internal_resolve_alloc(const fold_allocator *alloc, fold_allocator *out);
+void *fold_internal_alloc(const fold_allocator *alloc, size_t size, size_t align);
+void *fold_internal_realloc(const fold_allocator *alloc, void *ptr, size_t old_size, size_t new_size, size_t align);
+void fold_internal_free(const fold_allocator *alloc, void *ptr, size_t old_size, size_t align);
+size_t fold_internal_decode_utf8(const char *src, size_t len, size_t pos, uint32_t *out_cp);
+size_t fold_internal_encode_utf8(uint32_t cp, char out[4]);
+bool fold_internal_is_unicode_space(uint32_t cp);
+bool fold_internal_is_ascii_dropped(unsigned char c);
+
+void fold_internal_out_init(fold_out *out, const fold_allocator *alloc, bool with_index, size_t hint);
+void fold_internal_out_deinit(fold_out *out);
+bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src);
+bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, uint32_t src);
+bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src);
+bool fold_internal_out_put_ascii(fold_out *out, const uint32_t *cps, size_t n, uint32_t src, bool sequential);
+uint32_t fold_internal_out_last_ascii(const fold_out *out);
+fold_status fold_internal_out_take(fold_out *out, fold_result *res);
+
+/* Table lookup helpers (fold_tables.c). */
+fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
+uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp);
+fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
+bool fold_internal_normalizes(const fold_tables *t, uint32_t cp);
+uint32_t fold_internal_compose_starters(const fold_tables *t, uint32_t first, uint32_t second);
+uint32_t fold_internal_mark_led_class(const fold_tables *t, uint32_t cp);
+bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,
+                             fold_alpha_rule *out);
+bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
+                             fold_word *out);
+uint16_t fold_internal_han_pinyin_id(const fold_tables *t, uint32_t cp);
+bool fold_internal_han_reading_list(const fold_tables *t, uint32_t cp, fold_han_reading_list *out);
+bool fold_internal_ja_kanji(const fold_tables *t, uint32_t cp, fold_ja_kanji *out);
+bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, size_t stem_len, const char *oku,
+                                     size_t oku_len, fold_ja_okurigana *out);
+void fold_internal_kana_info(const fold_tables *t, uint32_t id, fold_kana_info *out);
+void fold_internal_hangul_style(const fold_tables *t, uint32_t idx, fold_hangul_style *out);
+bool fold_internal_hangul_surname(const fold_tables *t, const char *key, size_t key_len, fold_hangul_surname *out);
+void fold_internal_greek_style(const fold_tables *t, uint32_t idx, fold_greek_style *out);
+void fold_internal_greek_pair(const fold_tables *t, uint32_t idx, fold_greek_pair *out);
+void fold_internal_cyrillic_style(const fold_tables *t, uint32_t idx, fold_cyrillic_style *out);
+void fold_internal_thai_char(const fold_tables *t, bool is_lao, uint32_t offset, fold_thai_char *out);
+fold_str_view fold_internal_thai_vowel(const fold_tables *t, uint32_t vowel, uint32_t style);
+void fold_internal_tibetan_char(const fold_tables *t, uint32_t offset, fold_tibetan_char *out);
+bool fold_internal_abjad_char(const fold_tables *t, uint32_t cp, fold_abjad_char *out);
+fold_str fold_internal_abjad_const(const fold_tables *t, uint32_t idx);
+bool fold_internal_brahmic_char(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
+                                fold_brahmic_reading *out_reading);
+bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, uint32_t first, uint32_t second,
+                                fold_str *out_roman);
+
+/* Standalone UAX #15 NFC helpers (fold_nfc.c). */
+uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp);
+bool fold_internal_needs_composition(const fold_tables *t, const uint32_t *cps, size_t len);
+fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
+                                      size_t len, uint32_t **out_cps, uint32_t **out_map, size_t *out_len);
+
+/* Core pass and pinyin plan helpers (fold_core.c). */
+void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out);
+int fold_internal_style_count(fold_script family);
+void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_t src, uint32_t primary_radix);
+uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant);
+fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
+                                          size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
+                                          fold_all_result *out, fold_census_info *out_census);
+
+/* Script handlers. */
+void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_han(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_hangul(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out);
+void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out);
+void fold_internal_tibetan(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+
+#endif

@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+exec_prefix=${prefix}
+libdir=@LIBDIR@
+includedir=@INCLUDEDIR@
+
+Name: fold
+Description: Freestanding C11 universal text-folding, transliteration, and tokenization library
+Version: @VERSION@
+Libs: -L${libdir} -lfold
+Cflags: -I${includedir}

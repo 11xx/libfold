@@ -1,0 +1,1838 @@
+#include "fold_internal.h"
+
+#include <limits.h>
+
+fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
+
+static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
+
+static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
+    [FOLD_SCRIPT_NONE] = 1,        [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
+    [FOLD_SCRIPT_LATIN_ALT] = 3,   [FOLD_SCRIPT_GREEK] = 3,       [FOLD_SCRIPT_CYRILLIC] = 3,
+    [FOLD_SCRIPT_CYRILLIC_UK] = 1, [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
+    [FOLD_SCRIPT_ARMENIAN] = 3,    [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
+    [FOLD_SCRIPT_ARABIC] = 4,      [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
+    [FOLD_SCRIPT_BRAHMIC] = 4,     [FOLD_SCRIPT_THAI] = 3,        [FOLD_SCRIPT_LAO] = 3,
+    [FOLD_SCRIPT_TIBETAN] = 3,     [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
+    [FOLD_SCRIPT_HANGUL] = 4,
+};
+static_assert(sizeof k_style_counts / sizeof k_style_counts[0] == FOLD_SCRIPT_COUNT, "style count table length");
+
+uint32_t fold_version(void) {
+    return FOLD_PIPELINE_VERSION;
+}
+
+int fold_internal_style_count(fold_script family) {
+    if ((unsigned)family < FOLD_SCRIPT_COUNT) {
+        return (int)k_style_counts[family];
+    }
+    return 1;
+}
+
+static bool try_fold_ascii_utf8(const fold_allocator *alloc, const char *src, size_t src_len, bool with_index,
+                                fold_result *out, fold_status *out_status) {
+    bool upper = false;
+    for (size_t i = 0; i < src_len; i++) {
+        unsigned char c = (unsigned char)src[i];
+        if (c >= 0x7Fu || (c < 0x20u && (c < 0x09u || c > 0x0Du))) {
+            return false;
+        }
+        if (c >= 'A' && c <= 'Z') {
+            upper = true;
+        }
+    }
+    if (with_index && src_len > UINT32_MAX) {
+        *out_status = FOLD_CAPACITY;
+        return true;
+    }
+    if (src_len > SIZE_MAX - 1 || (with_index && src_len > SIZE_MAX / sizeof(uint32_t))) {
+        *out_status = FOLD_OVERFLOW;
+        return true;
+    }
+    char *text = fold_internal_alloc(alloc, src_len + 1, 1);
+    if (text == NULL) {
+        *out_status = FOLD_NO_MEMORY;
+        return true;
+    }
+    if (src_len > 0) {
+        memcpy(text, src, src_len);
+        if (upper) {
+            for (size_t i = 0; i < src_len; i++) {
+                if (text[i] >= 'A' && text[i] <= 'Z') {
+                    text[i] = (char)(text[i] + 0x20);
+                }
+            }
+        }
+    }
+    text[src_len] = '\0';
+
+    uint32_t *idx = NULL;
+    size_t idx_cap = 0;
+    if (with_index && src_len > 0) {
+        idx = fold_internal_alloc(alloc, src_len * sizeof(uint32_t), alignof(uint32_t));
+        if (idx == NULL) {
+            fold_internal_free(alloc, text, src_len + 1, 1);
+            *out_status = FOLD_NO_MEMORY;
+            return true;
+        }
+        idx_cap = src_len;
+        for (size_t i = 0; i < src_len; i++) {
+            idx[i] = (uint32_t)i;
+        }
+    }
+    *out = (fold_result){
+        .text = text,
+        .text_len = src_len,
+        .text_cap = src_len + 1,
+        .src_index = idx,
+        .src_index_len = with_index ? src_len : 0,
+        .src_index_cap = idx_cap,
+    };
+    *out_status = FOLD_OK;
+    return true;
+}
+
+typedef struct decoded_input {
+    uint32_t *cps;
+    uint32_t *map;
+    size_t len;
+    size_t cap;
+    bool map_owned;
+} decoded_input;
+
+static void decoded_input_free(const fold_allocator *alloc, decoded_input *in) {
+    fold_internal_free(alloc, in->cps, in->cap * sizeof(uint32_t), alignof(uint32_t));
+    if (in->map_owned) {
+        fold_internal_free(alloc, in->map, in->len * sizeof(uint32_t), alignof(uint32_t));
+    }
+    *in = (decoded_input){0};
+}
+
+static fold_status decode_and_compose(const fold_tables *t, const fold_allocator *alloc, const char *src,
+                                      size_t src_len, bool with_index, decoded_input *out) {
+    *out = (decoded_input){0};
+    if (src_len == 0) {
+        return FOLD_OK;
+    }
+    if (src_len > SIZE_MAX / sizeof(uint32_t)) {
+        return FOLD_OVERFLOW;
+    }
+    uint32_t *cps = fold_internal_alloc(alloc, src_len * sizeof(uint32_t), alignof(uint32_t));
+    if (cps == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    size_t len = 0;
+    size_t pos = 0;
+    while (pos < src_len) {
+        uint32_t cp = 0;
+        pos += fold_internal_decode_utf8(src, src_len, pos, &cp);
+        cps[len++] = cp;
+    }
+    if (with_index && len > UINT32_MAX) {
+        fold_internal_free(alloc, cps, src_len * sizeof(uint32_t), alignof(uint32_t));
+        return FOLD_CAPACITY;
+    }
+    if (fold_internal_needs_composition(t, cps, len)) {
+        uint32_t *comp = NULL;
+        uint32_t *map = NULL;
+        size_t comp_len = 0;
+        fold_status st = fold_internal_compose_cps(t, alloc, cps, len, &comp, with_index ? &map : NULL, &comp_len);
+        fold_internal_free(alloc, cps, src_len * sizeof(uint32_t), alignof(uint32_t));
+        if (st != FOLD_OK) {
+            return st;
+        }
+        *out = (decoded_input){
+            .cps = comp,
+            .map = map,
+            .len = comp_len,
+            .cap = comp_len,
+            .map_owned = with_index && map != NULL,
+        };
+        return FOLD_OK;
+    }
+    *out = (decoded_input){
+        .cps = cps,
+        .map = NULL,
+        .len = len,
+        .cap = src_len,
+        .map_owned = false,
+    };
+    return FOLD_OK;
+}
+
+enum {
+    UNIT_STACK_CAP = 64,
+};
+
+typedef struct unit_vec {
+    const fold_allocator *alloc;
+    fold_unit *data;
+    size_t len;
+    size_t cap;
+    fold_unit stack_buf[UNIT_STACK_CAP];
+    fold_status status;
+} unit_vec;
+
+static void unit_vec_init(unit_vec *v, const fold_allocator *alloc) {
+    v->alloc = alloc;
+    v->data = v->stack_buf;
+    v->len = 0;
+    v->cap = UNIT_STACK_CAP;
+    v->status = FOLD_OK;
+}
+
+static void unit_vec_deinit(unit_vec *v) {
+    if (v->data != v->stack_buf && v->alloc != NULL) {
+        fold_internal_free(v->alloc, v->data, v->cap * sizeof(fold_unit), alignof(fold_unit));
+    }
+    v->data = v->stack_buf;
+    v->len = 0;
+    v->cap = UNIT_STACK_CAP;
+}
+
+static bool unit_vec_push(unit_vec *v, fold_unit u) {
+    if (v->status != FOLD_OK) {
+        return false;
+    }
+    if (v->len == v->cap) {
+        if (v->cap > (SIZE_MAX / sizeof(fold_unit)) / 2) {
+            v->status = FOLD_OVERFLOW;
+            return false;
+        }
+        size_t next_cap = v->cap * 2;
+        fold_unit *next = NULL;
+        if (v->data == v->stack_buf) {
+            next = fold_internal_alloc(v->alloc, next_cap * sizeof(fold_unit), alignof(fold_unit));
+            if (next != NULL) {
+                memcpy(next, v->stack_buf, v->len * sizeof(fold_unit));
+            }
+        } else {
+            next = fold_internal_realloc(v->alloc, v->data, v->cap * sizeof(fold_unit), next_cap * sizeof(fold_unit),
+                                         alignof(fold_unit));
+        }
+        if (next == NULL) {
+            v->status = FOLD_NO_MEMORY;
+            return false;
+        }
+        v->data = next;
+        v->cap = next_cap;
+    }
+    v->data[v->len++] = u;
+    return true;
+}
+
+static bool is_japanese_pass(const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
+    uint8_t han = styles[FOLD_SCRIPT_HAN];
+    uint8_t kana = styles[FOLD_SCRIPT_KANA];
+    return han == 1u || han == 2u || kana == 1u || kana == 2u;
+}
+
+static bool is_token_spaced_family(fold_script family) {
+    return family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA || family == FOLD_SCRIPT_HANGUL ||
+           family == FOLD_SCRIPT_THAI || family == FOLD_SCRIPT_LAO || family == FOLD_SCRIPT_TIBETAN;
+}
+
+typedef struct pass_space_mark {
+    bool added;
+    size_t text_len;
+    size_t idx_len;
+} pass_space_mark;
+
+static pass_space_mark pass_begin_space(fold_out *out, bool want_space, uint32_t src) {
+    pass_space_mark mark = {0};
+    if (want_space && out->len > 0 && out->text[out->len - 1] != ' ') {
+        mark.added = true;
+        mark.text_len = out->len;
+        mark.idx_len = out->idx_len;
+        (void)fold_internal_out_put_cp(out, ' ', src);
+    }
+    return mark;
+}
+
+static void pass_end_space(fold_out *out, pass_space_mark mark) {
+    if (mark.added && out->len == mark.text_len + 1) {
+        out->len = mark.text_len;
+        if (out->with_index) {
+            out->idx_len = mark.idx_len;
+        }
+    }
+}
+
+static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, size_t i, fold_script family,
+                          bool coalesce_ja, int64_t src_override, uint32_t *mask, unit_vec *units) {
+    while (i < n) {
+        uint32_t cp = cps[i];
+        uint32_t e = fold_internal_entry_for(t, cp);
+        fold_script script = fold_script_of(e);
+        fold_script cur_family = fold_family_of(script);
+        bool matches = coalesce_ja ? (cur_family == FOLD_SCRIPT_HAN || cur_family == FOLD_SCRIPT_KANA ||
+                                      script == FOLD_SCRIPT_INHERITED)
+                                   : (cur_family == family || script == FOLD_SCRIPT_INHERITED);
+        if (!matches) {
+            bool before_repeat = (family == FOLD_SCRIPT_THAI || family == FOLD_SCRIPT_LAO) && cp == ' ' && i + 1 < n &&
+                                 (cps[i + 1] == 0x0E46u || cps[i + 1] == 0x0EC6u);
+            if (!before_repeat) {
+                break;
+            }
+        }
+        *mask |= fold_mask_of(script);
+        uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
+        if (fold_has_decomp(e)) {
+            fold_str_view form = fold_internal_decomp_of(t, cp);
+            size_t pos = 0;
+            while (pos < form.len) {
+                uint32_t dcp = 0;
+                pos += fold_internal_decode_utf8(form.data, form.len, pos, &dcp);
+                if (!unit_vec_push(units, (fold_unit){dcp, fold_internal_entry_for(t, dcp), src})) {
+                    return i;
+                }
+            }
+        } else {
+            if (!unit_vec_push(units, (fold_unit){cp, e, src})) {
+                return i;
+            }
+        }
+        i++;
+    }
+    return i;
+}
+
+static void run_pass(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps, size_t n,
+                     const uint8_t styles[FOLD_STYLE_ARRAY_LEN], int64_t src_override, uint32_t *mask,
+                     uint32_t full_mask, fold_out *out, fold_pinyin_plan *pinyin, size_t variant, bool token_spaces);
+
+void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out) {
+    uint32_t e = unit->entry;
+    switch (fold_kind_of(e)) {
+    case FOLD_KIND_KEEP:
+    case FOLD_KIND_SCRIPT:
+        (void)fold_internal_out_put_cp(out, unit->cp, unit->src);
+        return;
+    case FOLD_KIND_CHAR:
+        (void)fold_internal_out_put_cp(out, fold_payload_of(e), unit->src);
+        return;
+    case FOLD_KIND_POOL: {
+        fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
+        (void)fold_internal_out_put_bytes(out, v.data, v.len, unit->src);
+        return;
+    }
+    case FOLD_KIND_EXPAND: {
+        fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
+        uint32_t exp_cps[64];
+        size_t exp_len = 0;
+        size_t pos = 0;
+        while (pos < v.len && exp_len < 64) {
+            uint32_t cp = 0;
+            pos += fold_internal_decode_utf8(v.data, v.len, pos, &cp);
+            exp_cps[exp_len++] = cp;
+        }
+        uint32_t dummy_mask = 0;
+        run_pass(t, out->alloc, exp_cps, exp_len, k_primary_styles, (int64_t)unit->src, &dummy_mask, 0, out, NULL, 0,
+                 false);
+        return;
+    }
+    case FOLD_KIND_DROP:
+        return;
+    }
+}
+
+static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce_ja, const unit_vec *units,
+                         const uint8_t styles[FOLD_STYLE_ARRAY_LEN], const fold_ctx *ctx, fold_out *out) {
+    if (coalesce_ja) {
+        int ja_style = styles[FOLD_SCRIPT_HAN] > 0u ? (int)styles[FOLD_SCRIPT_HAN] : (int)styles[FOLD_SCRIPT_KANA];
+        fold_internal_japanese_run(ctx, units->data, units->len, ja_style, out);
+        return;
+    }
+    int style = (int)styles[family];
+    const fold_unit *u = units->data;
+    size_t n = units->len;
+    switch (family) {
+    case FOLD_SCRIPT_KANA:
+        fold_internal_kana(ctx, u, n, style, out);
+        return;
+    case FOLD_SCRIPT_HAN:
+        fold_internal_han(ctx, u, n, style, out);
+        return;
+    case FOLD_SCRIPT_HANGUL:
+        fold_internal_hangul(ctx, u, n, style, out);
+        return;
+    case FOLD_SCRIPT_ARMENIAN:
+        fold_internal_armenian(ctx, u, n, style, out);
+        return;
+    case FOLD_SCRIPT_GREEK:
+        fold_internal_greek(ctx, u, n, style, out);
+        return;
+    case FOLD_SCRIPT_CYRILLIC:
+        fold_internal_cyrillic(ctx, u, n, style, out);
+        return;
+    case FOLD_SCRIPT_THAI:
+    case FOLD_SCRIPT_LAO:
+        if (style > 0) {
+            fold_internal_thai(ctx, u, n, style, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_BRAHMIC:
+        if (style > 0) {
+            fold_internal_brahmic(ctx, u, n, style, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_ARABIC:
+        if (style > 0) {
+            fold_internal_arabic(ctx, u, n, style, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_HEBREW:
+        if (style > 0) {
+            fold_internal_hebrew(ctx, u, n, style, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_SYRIAC:
+        if (style > 0) {
+            fold_internal_syriac(ctx, u, n, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_THAANA:
+        if (style > 0) {
+            fold_internal_thaana(ctx, u, n, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_TIBETAN:
+        if (style > 0) {
+            fold_internal_tibetan(ctx, u, n, style, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_LATIN_ALT:
+        if (style > 0) {
+            fold_internal_latin_alt(ctx, u, n, style, out);
+            return;
+        }
+        break;
+    case FOLD_SCRIPT_NONE:
+    case FOLD_SCRIPT_INHERITED:
+    case FOLD_SCRIPT_LATIN:
+    case FOLD_SCRIPT_CYRILLIC_UK:
+    case FOLD_SCRIPT_CYRILLIC_BE:
+    case FOLD_SCRIPT_CYRILLIC_SR:
+    case FOLD_SCRIPT_GEORGIAN:
+        break;
+    }
+    for (size_t k = 0; k < n; k++) {
+        fold_internal_emit_primary(t, &u[k], out);
+    }
+}
+
+static void emit_non_script_unit(const fold_tables *t, const fold_allocator *alloc, uint32_t cp, uint32_t e,
+                                 const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t src, uint32_t *mask,
+                                 uint32_t full_mask, fold_out *out, fold_pinyin_plan *pinyin, size_t variant,
+                                 bool token_spaces) {
+    switch (fold_kind_of(e)) {
+    case FOLD_KIND_KEEP:
+        (void)fold_internal_out_put_cp(out, cp, src);
+        return;
+    case FOLD_KIND_CHAR:
+        (void)fold_internal_out_put_cp(out, fold_payload_of(e), src);
+        return;
+    case FOLD_KIND_POOL: {
+        fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
+        (void)fold_internal_out_put_bytes(out, v.data, v.len, src);
+        return;
+    }
+    case FOLD_KIND_EXPAND: {
+        fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
+        uint32_t exp_cps[64];
+        size_t exp_len = 0;
+        size_t pos = 0;
+        while (pos < v.len && exp_len < 64) {
+            uint32_t ecp = 0;
+            pos += fold_internal_decode_utf8(v.data, v.len, pos, &ecp);
+            exp_cps[exp_len++] = ecp;
+        }
+        run_pass(t, alloc, exp_cps, exp_len, styles, (int64_t)src, mask, full_mask, out, pinyin, variant, token_spaces);
+        return;
+    }
+    case FOLD_KIND_DROP:
+    case FOLD_KIND_SCRIPT:
+        return;
+    }
+}
+
+static void run_pass(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps, size_t n,
+                     const uint8_t styles[FOLD_STYLE_ARRAY_LEN], int64_t src_override, uint32_t *mask,
+                     uint32_t full_mask, fold_out *out, fold_pinyin_plan *pinyin, size_t variant, bool token_spaces) {
+    bool ja_pass = is_japanese_pass(styles);
+    bool prev_spaced = false;
+    size_t i = 0;
+    while (i < n && out->status == FOLD_OK && (pinyin == NULL || pinyin->status == FOLD_OK)) {
+        if (cps[i] < 0x80u) {
+            size_t j = i + 1;
+            while (j < n && cps[j] < 0x80u) {
+                j++;
+            }
+            uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
+            pass_space_mark mark = pass_begin_space(out, token_spaces && prev_spaced && cps[i] != ' ', src);
+            (void)fold_internal_out_put_ascii(out, cps + i, j - i, src, src_override < 0);
+            pass_end_space(out, mark);
+            prev_spaced = false;
+            i = j;
+            continue;
+        }
+        uint32_t cp = cps[i];
+        uint32_t e = fold_internal_entry_for(t, cp);
+        fold_script script = fold_script_of(e);
+        fold_script family = fold_family_of(script);
+        bool coalesce_ja = ja_pass && (family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA);
+        bool spaced_run = coalesce_ja || is_token_spaced_family(family);
+        if (fold_kind_of(e) == FOLD_KIND_SCRIPT || styles[family] > 0u || coalesce_ja) {
+            unit_vec units;
+            unit_vec_init(&units, alloc);
+            fold_ctx ctx = {
+                .tables = t,
+                .alloc = alloc,
+                .mask = full_mask | *mask,
+                .before = (src_override < 0 && i > 0) ? cps[i - 1] : 0u,
+                .pinyin = pinyin,
+                .variant = variant,
+                .token_spaces = token_spaces,
+            };
+            size_t end = collect_run(t, cps, n, i, family, coalesce_ja, src_override, mask, &units);
+            if (units.status != FOLD_OK) {
+                out->status = units.status;
+                unit_vec_deinit(&units);
+                return;
+            }
+            if (units.len > 0) {
+                pass_space_mark mark =
+                    pass_begin_space(out, token_spaces && (prev_spaced || spaced_run), units.data[0].src);
+                size_t before_len = out->len;
+                dispatch_run(t, family, coalesce_ja, &units, styles, &ctx, out);
+                bool wrote = out->len > before_len;
+                pass_end_space(out, mark);
+                prev_spaced = wrote ? spaced_run : prev_spaced;
+            }
+            unit_vec_deinit(&units);
+            i = end > i ? end : i + 1;
+            continue;
+        }
+        *mask |= fold_mask_of(script);
+        uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
+        pass_space_mark mark = pass_begin_space(out, token_spaces && (prev_spaced || spaced_run), src);
+        size_t before_len = out->len;
+        emit_non_script_unit(t, alloc, cp, e, styles, src, mask, full_mask, out, pinyin, variant, token_spaces);
+        bool wrote = out->len > before_len;
+        pass_end_space(out, mark);
+        if (wrote) {
+            prev_spaced = spaced_run;
+        }
+        i++;
+    }
+}
+
+static fold_status fold_pass(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps, size_t len,
+                             const uint32_t *src_map, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], bool with_index,
+                             bool token_spaces, uint32_t *mask, uint32_t full_mask, fold_pinyin_plan *pinyin,
+                             size_t variant, fold_result *out) {
+    fold_out buf = {0};
+    fold_internal_out_init(&buf, alloc, with_index, len + 8);
+    if (pinyin != NULL) {
+        pinyin->cursor = 0;
+    }
+    run_pass(t, alloc, cps, len, styles, -1, mask, full_mask, &buf, pinyin, variant, token_spaces);
+    if (pinyin != NULL && pinyin->status != FOLD_OK) {
+        fold_internal_out_deinit(&buf);
+        return pinyin->status;
+    }
+    fold_status st = fold_internal_out_take(&buf, out);
+    if (st == FOLD_OK && with_index && src_map != NULL) {
+        for (size_t k = 0; k < out->src_index_len; k++) {
+            out->src_index[k] = src_map[out->src_index[k]];
+        }
+    }
+    return st;
+}
+
+static bool grow_u32_array(const fold_allocator *alloc, uint32_t **ptr, size_t *cap, size_t needed) {
+    if (needed <= *cap) {
+        return true;
+    }
+    if (needed > SIZE_MAX / sizeof(uint32_t)) {
+        return false;
+    }
+    size_t next_cap = *cap > 0 ? *cap : 16;
+    while (next_cap < needed) {
+        if (next_cap > (SIZE_MAX / sizeof(uint32_t)) / 2) {
+            next_cap = needed;
+            break;
+        }
+        next_cap *= 2;
+    }
+    uint32_t *next =
+        fold_internal_realloc(alloc, *ptr, (*cap) * sizeof(uint32_t), next_cap * sizeof(uint32_t), alignof(uint32_t));
+    if (next == NULL) {
+        return false;
+    }
+    *ptr = next;
+    *cap = next_cap;
+    return true;
+}
+
+void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_t src, uint32_t primary_radix) {
+    if (plan == NULL || plan->status != FOLD_OK) {
+        return;
+    }
+    if (!plan->counting) {
+        plan->cursor++;
+        return;
+    }
+    size_t needed = plan->radices_len + 1;
+    if (!grow_u32_array(plan->alloc, &plan->radices, &plan->radices_cap, needed) ||
+        !grow_u32_array(plan->alloc, &plan->primary_radices, &plan->primary_cap, needed) ||
+        !grow_u32_array(plan->alloc, &plan->runs, &plan->runs_cap, needed)) {
+        plan->status = FOLD_NO_MEMORY;
+        return;
+    }
+    plan->radices[plan->radices_len] = radix;
+    plan->primary_radices[plan->radices_len] = (primary_radix > 0u && primary_radix < radix) ? primary_radix : radix;
+    plan->runs[plan->radices_len] = src < plan->source_runs_len ? plan->source_runs[src] : 0u;
+    plan->radices_len++;
+}
+
+uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant) {
+    if (plan == NULL || plan->cursor == 0 || plan->choice_stride == 0 || variant >= plan->choice_count) {
+        return 0;
+    }
+    size_t col = plan->cursor - 1;
+    if (col >= plan->choice_stride) {
+        return 0;
+    }
+    return plan->choices[variant * plan->choice_stride + col];
+}
+
+static void plan_init(fold_pinyin_plan *plan, const fold_allocator *alloc) {
+    *plan = (fold_pinyin_plan){
+        .alloc = alloc,
+        .product = 1,
+        .status = FOLD_OK,
+    };
+}
+
+static void plan_deinit(fold_pinyin_plan *plan, bool owns_source_runs) {
+    if (plan->alloc != NULL) {
+        fold_internal_free(plan->alloc, plan->radices, plan->radices_cap * sizeof(uint32_t), alignof(uint32_t));
+        fold_internal_free(plan->alloc, plan->primary_radices, plan->primary_cap * sizeof(uint32_t), alignof(uint32_t));
+        fold_internal_free(plan->alloc, plan->runs, plan->runs_cap * sizeof(uint32_t), alignof(uint32_t));
+        fold_internal_free(plan->alloc, plan->choices, plan->choice_cap * plan->choice_stride, 1);
+        if (owns_source_runs) {
+            fold_internal_free(plan->alloc, plan->source_runs, plan->source_runs_len * sizeof(uint32_t),
+                               alignof(uint32_t));
+        }
+    }
+    *plan = (fold_pinyin_plan){0};
+}
+
+static bool choice_table_push(const fold_allocator *alloc, uint8_t **rows, size_t *count, size_t *cap, size_t stride,
+                              const uint8_t *row) {
+    if (stride == 0) {
+        (*count)++;
+        return true;
+    }
+    if (*count == *cap) {
+        size_t next_cap = *cap > 0 ? *cap * 2 : 16;
+        if (next_cap > SIZE_MAX / stride) {
+            return false;
+        }
+        uint8_t *next = fold_internal_realloc(alloc, *rows, (*cap) * stride, next_cap * stride, 1);
+        if (next == NULL) {
+            return false;
+        }
+        *rows = next;
+        *cap = next_cap;
+    }
+    memcpy(*rows + (*count) * stride, row, stride);
+    (*count)++;
+    return true;
+}
+
+static bool row_in_table(const uint8_t *table, size_t count, size_t stride, const uint8_t *row) {
+    for (size_t i = 0; i < count; i++) {
+        if (stride == 0 || memcmp(table + i * stride, row, stride) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+typedef struct ordered_dfs {
+    const fold_allocator *alloc;
+    const uint32_t *radices;
+    size_t n;
+    size_t limit;
+    const uint8_t *uniform;
+    size_t uniform_count;
+    uint8_t *choice;
+    uint8_t **rows;
+    size_t *count;
+    size_t *cap;
+    fold_status status;
+} ordered_dfs;
+
+static void visit_ordered(ordered_dfs *ctx, size_t at, size_t remaining) {
+    if (ctx->status != FOLD_OK || *ctx->count >= ctx->limit) {
+        return;
+    }
+    if (remaining == 0) {
+        if (!row_in_table(ctx->uniform, ctx->uniform_count, ctx->n, ctx->choice)) {
+            if (!choice_table_push(ctx->alloc, ctx->rows, ctx->count, ctx->cap, ctx->n, ctx->choice)) {
+                ctx->status = FOLD_NO_MEMORY;
+            }
+        }
+        return;
+    }
+    for (size_t pos = at; pos + remaining <= ctx->n && *ctx->count < ctx->limit && ctx->status == FOLD_OK; pos++) {
+        for (uint32_t r = 1; r < ctx->radices[pos] && *ctx->count < ctx->limit && ctx->status == FOLD_OK; r++) {
+            ctx->choice[pos] = (uint8_t)r;
+            visit_ordered(ctx, pos + 1, remaining - 1);
+        }
+        ctx->choice[pos] = 0;
+    }
+}
+
+static fold_status build_ordered_choices(const fold_allocator *alloc, const uint32_t *radices, size_t n, size_t limit,
+                                         bool every_uniform, uint8_t **out_rows, size_t *out_count, size_t *out_cap) {
+    *out_rows = NULL;
+    *out_count = 0;
+    *out_cap = 0;
+    if (n == 0 || limit <= 1) {
+        if (n > 0) {
+            uint8_t *z = fold_internal_alloc(alloc, n, 1);
+            if (z == NULL) {
+                return FOLD_NO_MEMORY;
+            }
+            memset(z, 0, n);
+            *out_rows = z;
+            *out_cap = 1;
+        }
+        *out_count = 1;
+        return FOLD_OK;
+    }
+
+    uint8_t *choice = fold_internal_alloc(alloc, n, 1);
+    if (choice == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    memset(choice, 0, n);
+
+    uint8_t *rows = NULL;
+    size_t count = 0;
+    size_t cap = 0;
+    uint8_t *uniform = NULL;
+    size_t uniform_count = 0;
+    size_t uniform_cap = 0;
+    fold_status status = FOLD_NO_MEMORY;
+
+    if (!choice_table_push(alloc, &rows, &count, &cap, n, choice)) {
+        goto cleanup;
+    }
+    uint32_t max_radix = 1;
+    for (size_t i = 0; i < n; i++) {
+        if (radices[i] > max_radix) {
+            max_radix = radices[i];
+        }
+    }
+    uint32_t u_target = every_uniform ? (max_radix > 0u ? max_radix - 1u : 0u) : 1u;
+    for (uint32_t k = 1; k <= u_target; k++) {
+        for (size_t at = 0; at < n; at++) {
+            choice[at] = (uint8_t)(k < radices[at] ? k : 0u);
+        }
+        if (!choice_table_push(alloc, &uniform, &uniform_count, &uniform_cap, n, choice)) {
+            goto cleanup;
+        }
+    }
+    size_t take_u = uniform_count < limit - 1 ? uniform_count : limit - 1;
+    for (size_t i = 0; i < take_u; i++) {
+        if (!choice_table_push(alloc, &rows, &count, &cap, n, uniform + i * n)) {
+            goto cleanup;
+        }
+    }
+    ordered_dfs dfs = {
+        .alloc = alloc,
+        .radices = radices,
+        .n = n,
+        .limit = limit,
+        .uniform = uniform,
+        .uniform_count = uniform_count,
+        .choice = choice,
+        .rows = &rows,
+        .count = &count,
+        .cap = &cap,
+        .status = FOLD_OK,
+    };
+    for (size_t weight = 1; weight <= n && count < limit && dfs.status == FOLD_OK; weight++) {
+        memset(choice, 0, n);
+        visit_ordered(&dfs, 0, weight);
+    }
+    status = dfs.status;
+    if (status == FOLD_OK) {
+        fold_internal_free(alloc, uniform, uniform_cap * n, 1);
+        fold_internal_free(alloc, choice, n, 1);
+        *out_rows = rows;
+        *out_count = count;
+        *out_cap = cap;
+        return FOLD_OK;
+    }
+
+cleanup:
+    fold_internal_free(alloc, uniform, uniform_cap * n, 1);
+    fold_internal_free(alloc, rows, cap * n, 1);
+    fold_internal_free(alloc, choice, n, 1);
+    return status;
+}
+
+typedef struct run_group {
+    uint32_t *radices;
+    size_t *positions;
+    size_t len;
+    size_t radices_cap;
+    size_t positions_cap;
+    uint8_t *choices;
+    size_t choice_count;
+    size_t choice_cap;
+} run_group;
+
+static void free_run_groups(const fold_allocator *alloc, run_group *groups, size_t count) {
+    if (groups == NULL) {
+        return;
+    }
+    for (size_t r = 0; r < count; r++) {
+        fold_internal_free(alloc, groups[r].radices, groups[r].radices_cap * sizeof(uint32_t), alignof(uint32_t));
+        fold_internal_free(alloc, groups[r].positions, groups[r].positions_cap * sizeof(size_t), alignof(size_t));
+        fold_internal_free(alloc, groups[r].choices, groups[r].choice_cap * groups[r].len, 1);
+    }
+    fold_internal_free(alloc, groups, count * sizeof(run_group), alignof(run_group));
+}
+
+static bool run_group_push(const fold_allocator *alloc, run_group *g, uint32_t radix, size_t pos) {
+    if (g->len == g->radices_cap) {
+        size_t next_cap = g->radices_cap > 0 ? g->radices_cap * 2 : 8;
+        uint32_t *nr = fold_internal_realloc(alloc, g->radices, g->radices_cap * sizeof(uint32_t),
+                                             next_cap * sizeof(uint32_t), alignof(uint32_t));
+        if (nr == NULL) {
+            return false;
+        }
+        g->radices = nr;
+        g->radices_cap = next_cap;
+    }
+    if (g->len == g->positions_cap) {
+        size_t next_cap = g->positions_cap > 0 ? g->positions_cap * 2 : 8;
+        size_t *np = fold_internal_realloc(alloc, g->positions, g->positions_cap * sizeof(size_t),
+                                           next_cap * sizeof(size_t), alignof(size_t));
+        if (np == NULL) {
+            return false;
+        }
+        g->positions = np;
+        g->positions_cap = next_cap;
+    }
+    g->radices[g->len] = radix;
+    g->positions[g->len] = pos;
+    g->len++;
+    return true;
+}
+
+static fold_status prepare_capped_choices(fold_pinyin_plan *plan) {
+    size_t n = plan->radices_len;
+    size_t run_count = 0;
+    for (size_t i = 0; i < n; i++) {
+        if ((size_t)plan->runs[i] + 1 > run_count) {
+            run_count = (size_t)plan->runs[i] + 1;
+        }
+    }
+    run_group *groups = fold_internal_alloc(plan->alloc, run_count * sizeof(run_group), alignof(run_group));
+    if (groups == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    memset(groups, 0, run_count * sizeof(run_group));
+
+    fold_status status = FOLD_OK;
+    for (size_t i = 0; i < n; i++) {
+        if (!run_group_push(plan->alloc, &groups[plan->runs[i]], plan->radices[i], i)) {
+            status = FOLD_NO_MEMORY;
+            goto cleanup;
+        }
+    }
+
+    size_t variants = 1;
+    for (size_t r = 0; r < run_count; r++) {
+        status = build_ordered_choices(plan->alloc, groups[r].radices, groups[r].len, FOLD_MAX_PINYIN_VARIANTS, true,
+                                       &groups[r].choices, &groups[r].choice_count, &groups[r].choice_cap);
+        if (status != FOLD_OK) {
+            goto cleanup;
+        }
+        if (groups[r].choice_count > variants) {
+            variants = groups[r].choice_count;
+        }
+    }
+
+    uint8_t *row = fold_internal_alloc(plan->alloc, n, 1);
+    if (row == NULL) {
+        status = FOLD_NO_MEMORY;
+        goto cleanup;
+    }
+    plan->choice_stride = n;
+    for (size_t k = 0; k < variants; k++) {
+        memset(row, 0, n);
+        for (size_t r = 0; r < run_count; r++) {
+            const run_group *g = &groups[r];
+            if (g->len == 0 || g->choice_count == 0) {
+                continue;
+            }
+            const uint8_t *sel = g->choices + (k % g->choice_count) * g->len;
+            for (size_t j = 0; j < g->len; j++) {
+                row[g->positions[j]] = sel[j];
+            }
+        }
+        if (!choice_table_push(plan->alloc, &plan->choices, &plan->choice_count, &plan->choice_cap, n, row)) {
+            fold_internal_free(plan->alloc, row, n, 1);
+            status = FOLD_NO_MEMORY;
+            goto cleanup;
+        }
+    }
+    fold_internal_free(plan->alloc, row, n, 1);
+
+cleanup:
+    free_run_groups(plan->alloc, groups, run_count);
+    return status;
+}
+
+static uint64_t sat_mul_u64_u32(uint64_t a, uint32_t b) {
+    uint64_t lo = (a & UINT64_C(0xFFFFFFFF)) * (uint64_t)b;
+    uint64_t hi = (a >> 32) * (uint64_t)b + (lo >> 32);
+    if (hi > UINT64_C(0xFFFFFFFF)) {
+        return UINT64_MAX;
+    }
+    return (hi << 32) | (lo & UINT64_C(0xFFFFFFFF));
+}
+
+static fold_status prepare_choices(fold_pinyin_plan *plan) {
+    plan->product = 1;
+    for (size_t i = 0; i < plan->radices_len; i++) {
+        plan->product = sat_mul_u64_u32(plan->product, plan->radices[i]);
+    }
+    plan->capped = plan->product > FOLD_MAX_PINYIN_VARIANTS;
+    if (!plan->capped) {
+        plan->choice_stride = plan->radices_len;
+        return build_ordered_choices(plan->alloc, plan->radices, plan->radices_len, (size_t)plan->product, false,
+                                     &plan->choices, &plan->choice_count, &plan->choice_cap);
+    }
+    return prepare_capped_choices(plan);
+}
+
+typedef struct tied_dfs {
+    fold_pinyin_plan *plan;
+    const size_t *alt_positions;
+    size_t alt_count;
+    size_t max_candidates;
+    size_t seed_count;
+    uint8_t *choice;
+    fold_status status;
+} tied_dfs;
+
+static bool tied_append_unique(tied_dfs *ctx) {
+    if (ctx->plan->choice_count >= ctx->max_candidates) {
+        return false;
+    }
+    if (row_in_table(ctx->plan->choices, ctx->seed_count, ctx->plan->radices_len, ctx->choice)) {
+        return true;
+    }
+    if (!choice_table_push(ctx->plan->alloc, &ctx->plan->choices, &ctx->plan->choice_count, &ctx->plan->choice_cap,
+                           ctx->plan->radices_len, ctx->choice)) {
+        ctx->status = FOLD_NO_MEMORY;
+        return false;
+    }
+    return ctx->plan->choice_count < ctx->max_candidates;
+}
+
+static void visit_tied(tied_dfs *ctx, size_t at, size_t remaining, bool has_alt, size_t alt_idx) {
+    fold_pinyin_plan *plan = ctx->plan;
+    size_t n = plan->radices_len;
+    if (ctx->status != FOLD_OK || plan->choice_count >= ctx->max_candidates) {
+        return;
+    }
+    if (remaining == 0) {
+        if (has_alt) {
+            (void)tied_append_unique(ctx);
+        }
+        return;
+    }
+    if (!has_alt && remaining == 1) {
+        for (size_t i = alt_idx;
+             i < ctx->alt_count && plan->choice_count < ctx->max_candidates && ctx->status == FOLD_OK; i++) {
+            size_t pos = ctx->alt_positions[i];
+            for (uint32_t r = plan->primary_radices[pos];
+                 r < plan->radices[pos] && plan->choice_count < ctx->max_candidates && ctx->status == FOLD_OK; r++) {
+                ctx->choice[pos] = (uint8_t)r;
+                (void)tied_append_unique(ctx);
+            }
+            ctx->choice[pos] = 0;
+        }
+        return;
+    }
+    for (size_t pos = at; pos + remaining <= n && plan->choice_count < ctx->max_candidates && ctx->status == FOLD_OK;
+         pos++) {
+        while (alt_idx < ctx->alt_count && ctx->alt_positions[alt_idx] < pos) {
+            alt_idx++;
+        }
+        if (!has_alt && alt_idx >= ctx->alt_count) {
+            break;
+        }
+        size_t next_alt = (alt_idx < ctx->alt_count && ctx->alt_positions[alt_idx] == pos) ? alt_idx + 1 : alt_idx;
+        for (uint32_t r = 1;
+             r < plan->radices[pos] && plan->choice_count < ctx->max_candidates && ctx->status == FOLD_OK; r++) {
+            ctx->choice[pos] = (uint8_t)r;
+            visit_tied(ctx, pos + 1, remaining - 1, has_alt || r >= plan->primary_radices[pos], next_alt);
+        }
+        ctx->choice[pos] = 0;
+    }
+}
+
+static bool tied_uses_alt(const fold_pinyin_plan *plan, const size_t *alt_pos, size_t alt_count, const uint8_t *cand) {
+    for (size_t i = 0; i < alt_count; i++) {
+        size_t at = alt_pos[i];
+        if (cand[at] >= plan->primary_radices[at]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static fold_status prepare_tied_alt_choices(fold_pinyin_plan *plan, size_t budget) {
+    plan->product = 1;
+    size_t n = plan->radices_len;
+    for (size_t i = 0; i < n; i++) {
+        plan->product = sat_mul_u64_u32(plan->product, plan->radices[i]);
+    }
+    plan->capped = plan->product > FOLD_MAX_PINYIN_VARIANTS;
+    if (budget == 0 || n == 0) {
+        return FOLD_OK;
+    }
+    size_t *alt_pos = fold_internal_alloc(plan->alloc, n * sizeof(size_t), alignof(size_t));
+    if (alt_pos == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    size_t alt_count = 0;
+    for (size_t at = 0; at < n; at++) {
+        if (plan->primary_radices[at] < plan->radices[at]) {
+            alt_pos[alt_count++] = at;
+        }
+    }
+    if (alt_count == 0) {
+        fold_internal_free(plan->alloc, alt_pos, n * sizeof(size_t), alignof(size_t));
+        return FOLD_OK;
+    }
+    uint8_t *choice = fold_internal_alloc(plan->alloc, n, 1);
+    if (choice == NULL) {
+        fold_internal_free(plan->alloc, alt_pos, n * sizeof(size_t), alignof(size_t));
+        return FOLD_NO_MEMORY;
+    }
+
+    size_t max_candidates = budget * 2 + 16 < 128 ? budget * 2 + 16 : 128;
+    plan->choice_stride = n;
+    fold_status status = FOLD_OK;
+
+    memset(choice, 0, n);
+    for (size_t i = 0; i < alt_count; i++) {
+        choice[alt_pos[i]] = (uint8_t)plan->primary_radices[alt_pos[i]];
+    }
+    if (tied_uses_alt(plan, alt_pos, alt_count, choice)) {
+        if (!choice_table_push(plan->alloc, &plan->choices, &plan->choice_count, &plan->choice_cap, n, choice)) {
+            status = FOLD_NO_MEMORY;
+            goto cleanup;
+        }
+    }
+    if (plan->choice_count < max_candidates) {
+        for (size_t at = 0; at < n; at++) {
+            choice[at] = (uint8_t)(plan->radices[at] > 1u ? 1u : 0u);
+        }
+        if (tied_uses_alt(plan, alt_pos, alt_count, choice) &&
+            !row_in_table(plan->choices, plan->choice_count, n, choice)) {
+            if (!choice_table_push(plan->alloc, &plan->choices, &plan->choice_count, &plan->choice_cap, n, choice)) {
+                status = FOLD_NO_MEMORY;
+                goto cleanup;
+            }
+        }
+    }
+
+    tied_dfs dfs = {
+        .plan = plan,
+        .alt_positions = alt_pos,
+        .alt_count = alt_count,
+        .max_candidates = max_candidates,
+        .seed_count = plan->choice_count,
+        .choice = choice,
+        .status = FOLD_OK,
+    };
+    for (size_t weight = 1; weight <= n && plan->choice_count < max_candidates && dfs.status == FOLD_OK; weight++) {
+        memset(choice, 0, n);
+        visit_tied(&dfs, 0, weight, false, 0);
+    }
+    status = dfs.status;
+
+cleanup:
+    fold_internal_free(plan->alloc, choice, n, 1);
+    fold_internal_free(plan->alloc, alt_pos, n * sizeof(size_t), alignof(size_t));
+    return status;
+}
+
+static fold_script group_of(fold_script family) {
+    return family == FOLD_SCRIPT_KANA ? FOLD_SCRIPT_HAN : family;
+}
+
+static void assign_style(uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_script group, int option, size_t *variant) {
+    if (group == FOLD_SCRIPT_HAN && option >= 3) {
+        *variant = (size_t)(option - 3);
+    }
+    int style = group == FOLD_SCRIPT_HAN ? (option < 3 ? option : 3) : option;
+    styles[group] = (uint8_t)(group == FOLD_SCRIPT_HAN || style < fold_internal_style_count(group) ? style : 0);
+    if (group == FOLD_SCRIPT_HAN) {
+        styles[FOLD_SCRIPT_KANA] = (uint8_t)(option < fold_internal_style_count(FOLD_SCRIPT_KANA) ? option : 0);
+    }
+}
+
+typedef struct script_group {
+    fold_script group;
+    int count;
+    int established_count;
+    int distinct[FOLD_MAX_PINYIN_VARIANTS + 4];
+    size_t distinct_len;
+    size_t established_size;
+} script_group;
+
+typedef struct text_list {
+    const fold_allocator *alloc;
+    fold_result *items;
+    size_t count;
+    size_t cap;
+} text_list;
+
+static bool text_list_contains(const text_list *list, const char *s, size_t len) {
+    for (size_t i = 0; i < list->count; i++) {
+        if (list->items[i].text_len == len && (len == 0 || memcmp(list->items[i].text, s, len) == 0)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool text_list_push_copy(text_list *list, const char *s, size_t len) {
+    if (list->count == list->cap) {
+        size_t next_cap = list->cap > 0 ? list->cap * 2 : 16;
+        fold_result *next = fold_internal_realloc(list->alloc, list->items, list->cap * sizeof(fold_result),
+                                                  next_cap * sizeof(fold_result), alignof(fold_result));
+        if (next == NULL) {
+            return false;
+        }
+        list->items = next;
+        list->cap = next_cap;
+    }
+    char *copy = fold_internal_alloc(list->alloc, len + 1, 1);
+    if (copy == NULL) {
+        return false;
+    }
+    if (len > 0) {
+        memcpy(copy, s, len);
+    }
+    copy[len] = '\0';
+    list->items[list->count++] = (fold_result){
+        .text = copy,
+        .text_len = len,
+        .text_cap = len + 1,
+    };
+    return true;
+}
+
+static void text_list_deinit(text_list *list) {
+    if (list->alloc != NULL) {
+        for (size_t i = 0; i < list->count; i++) {
+            fold_result_free(list->alloc, &list->items[i]);
+        }
+        fold_internal_free(list->alloc, list->items, list->cap * sizeof(fold_result), alignof(fold_result));
+    }
+    *list = (text_list){0};
+}
+
+typedef struct all_folds_ctx {
+    const fold_tables *t;
+    const fold_allocator *alloc;
+    const uint32_t *cps;
+    size_t len;
+    const uint32_t *src_map;
+    bool with_index;
+    bool token_spaces;
+    uint32_t mask;
+    fold_pinyin_plan plan;
+    script_group groups[FOLD_STYLE_ARRAY_LEN];
+    size_t group_count;
+    size_t additional_groups[FOLD_STYLE_ARRAY_LEN];
+    size_t additional_count;
+    text_list han_solo;
+    fold_all_result folds;
+    fold_status status;
+} all_folds_ctx;
+
+static bool add_unique_fold(all_folds_ctx *ac, fold_result *alt) {
+    if (ac->folds.count >= FOLD_MAX_SEGMENTS) {
+        fold_result_free(ac->alloc, alt);
+        return false;
+    }
+    for (size_t i = 0; i < ac->folds.count; i++) {
+        const fold_result *existing = &ac->folds.items[i];
+        if (existing->text_len == alt->text_len &&
+            (alt->text_len == 0 || memcmp(existing->text, alt->text, alt->text_len) == 0)) {
+            fold_result_free(ac->alloc, alt);
+            return false;
+        }
+    }
+    if (ac->folds.count == ac->folds.capacity) {
+        size_t next_cap = ac->folds.capacity > 0 ? ac->folds.capacity * 2 : 8;
+        if (next_cap > FOLD_MAX_SEGMENTS) {
+            next_cap = FOLD_MAX_SEGMENTS;
+        }
+        fold_result *next = fold_internal_realloc(ac->alloc, ac->folds.items, ac->folds.capacity * sizeof(fold_result),
+                                                  next_cap * sizeof(fold_result), alignof(fold_result));
+        if (next == NULL) {
+            fold_result_free(ac->alloc, alt);
+            ac->status = FOLD_NO_MEMORY;
+            return false;
+        }
+        ac->folds.items = next;
+        ac->folds.capacity = next_cap;
+    }
+    ac->folds.items[ac->folds.count++] = *alt;
+    *alt = (fold_result){0};
+    return true;
+}
+
+static void collect_reading_groups(all_folds_ctx *ac, int han_count) {
+    for (unsigned s = 0; s < FOLD_STYLE_ARRAY_LEN; s++) {
+        if ((ac->mask & (UINT32_C(1) << s)) == 0u) {
+            continue;
+        }
+        fold_script grp = group_of(fold_family_of((fold_script)s));
+        int kana_cnt = fold_internal_style_count(FOLD_SCRIPT_KANA);
+        int count =
+            grp == FOLD_SCRIPT_HAN ? (han_count > kana_cnt ? han_count : kana_cnt) : fold_internal_style_count(grp);
+        if (count < 2) {
+            continue;
+        }
+        bool exists = false;
+        for (size_t i = 0; i < ac->group_count; i++) {
+            if (ac->groups[i].group == grp) {
+                exists = true;
+                break;
+            }
+        }
+        if (exists) {
+            continue;
+        }
+        int est = grp == FOLD_SCRIPT_HAN ? 3 : count - (grp == FOLD_SCRIPT_HANGUL ? 1 : 0);
+        ac->groups[ac->group_count++] = (script_group){
+            .group = grp,
+            .count = count,
+            .established_count = est,
+        };
+    }
+}
+
+static void run_solo_readings(all_folds_ctx *ac) {
+    for (size_t gi = 0; gi < ac->group_count && ac->status == FOLD_OK; gi++) {
+        script_group *g = &ac->groups[gi];
+        text_list readings = {.alloc = ac->alloc};
+        g->distinct[g->distinct_len++] = 0;
+        if (!text_list_push_copy(&readings, ac->folds.items[0].text, ac->folds.items[0].text_len)) {
+            ac->status = FOLD_NO_MEMORY;
+            text_list_deinit(&readings);
+            return;
+        }
+        for (int k = 1; k < g->count && ac->status == FOLD_OK; k++) {
+            uint8_t alone[FOLD_STYLE_ARRAY_LEN] = {0};
+            size_t variant = 0;
+            assign_style(alone, g->group, k, &variant);
+            uint32_t seen = 0;
+            fold_result alt = {0};
+            fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, alone, ac->with_index,
+                                       ac->token_spaces, &seen, ac->mask, &ac->plan, variant, &alt);
+            if (st != FOLD_OK) {
+                ac->status = st;
+                break;
+            }
+            if (text_list_contains(&readings, alt.text, alt.text_len)) {
+                fold_result_free(ac->alloc, &alt);
+                continue;
+            }
+            if (!text_list_push_copy(&readings, alt.text, alt.text_len)) {
+                fold_result_free(ac->alloc, &alt);
+                ac->status = FOLD_NO_MEMORY;
+                break;
+            }
+            if (g->distinct_len < sizeof g->distinct / sizeof g->distinct[0]) {
+                g->distinct[g->distinct_len++] = k;
+            }
+            (void)add_unique_fold(ac, &alt);
+        }
+        if (g->group == FOLD_SCRIPT_HAN) {
+            ac->han_solo = readings;
+        } else {
+            text_list_deinit(&readings);
+        }
+    }
+    if (ac->group_count >= 2) {
+        for (size_t g = 0; g < ac->group_count; g++) {
+            size_t est_sz = 0;
+            for (size_t i = 0; i < ac->groups[g].distinct_len; i++) {
+                if (ac->groups[g].distinct[i] < ac->groups[g].established_count) {
+                    est_sz++;
+                }
+            }
+            ac->groups[g].established_size = est_sz;
+            if (est_sz < ac->groups[g].distinct_len) {
+                ac->additional_groups[ac->additional_count++] = g;
+            }
+        }
+    }
+}
+
+static void run_combo(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], size_t variant,
+                      fold_pinyin_plan *han_plan, size_t fixed_han_variant) {
+    if (ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
+        return;
+    }
+    uint32_t seen = 0;
+    fold_result alt = {0};
+    fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, styles, ac->with_index,
+                               ac->token_spaces, &seen, ac->mask, han_plan != NULL ? han_plan : &ac->plan,
+                               han_plan != NULL ? fixed_han_variant : variant, &alt);
+    if (st != FOLD_OK) {
+        ac->status = st;
+        return;
+    }
+    (void)add_unique_fold(ac, &alt);
+}
+
+static void enumerate_combos(all_folds_ctx *ac, const int fixed_styles[FOLD_STYLE_ARRAY_LEN],
+                             fold_pinyin_plan *han_plan, size_t fixed_han_variant) {
+    int combinations = 1;
+    for (size_t g = 0; g < ac->group_count; g++) {
+        int fixed = fixed_styles[ac->groups[g].group];
+        int count = fixed >= 0 ? 1 : (int)ac->groups[g].established_size;
+        if (count <= 0) {
+            count = 1;
+        }
+        if (combinations > FOLD_COMBINATION_LIMIT / count) {
+            combinations = FOLD_COMBINATION_LIMIT + 1;
+        } else if (combinations <= FOLD_COMBINATION_LIMIT) {
+            combinations *= count;
+        }
+    }
+    if (combinations <= FOLD_COMBINATION_LIMIT) {
+        for (int idx = 0; idx < combinations && ac->status == FOLD_OK; idx++) {
+            uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
+            size_t variant = 0;
+            int rest = idx;
+            int varied = 0;
+            for (size_t g = 0; g < ac->group_count; g++) {
+                int fixed = fixed_styles[ac->groups[g].group];
+                int count = fixed >= 0 ? 1 : (int)ac->groups[g].established_size;
+                int style = fixed >= 0 ? fixed : ac->groups[g].distinct[(size_t)(rest % count)];
+                rest /= count;
+                assign_style(styles, ac->groups[g].group, style, &variant);
+                varied += style != 0 ? 1 : 0;
+            }
+            if (varied >= 2) {
+                run_combo(ac, styles, variant, han_plan, fixed_han_variant);
+            }
+        }
+        return;
+    }
+    int widest = 1;
+    for (size_t g = 0; g < ac->group_count; g++) {
+        if (fixed_styles[ac->groups[g].group] < 0 && ac->groups[g].established_count > widest) {
+            widest = ac->groups[g].established_count;
+        }
+    }
+    for (int k = 1; k < widest && ac->status == FOLD_OK; k++) {
+        uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
+        size_t variant = 0;
+        int varied = 0;
+        for (size_t g = 0; g < ac->group_count; g++) {
+            int fixed = fixed_styles[ac->groups[g].group];
+            int style = fixed >= 0 ? fixed : (k < ac->groups[g].established_count ? k : 0);
+            assign_style(styles, ac->groups[g].group, style, &variant);
+            varied += style != 0 ? 1 : 0;
+        }
+        if (varied >= 2) {
+            run_combo(ac, styles, variant, han_plan, fixed_han_variant);
+        }
+    }
+}
+
+static void enumerate_additional(all_folds_ctx *ac, size_t at, bool any, int fixed[FOLD_STYLE_ARRAY_LEN]) {
+    if (ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
+        return;
+    }
+    if (at == ac->additional_count) {
+        if (any) {
+            enumerate_combos(ac, fixed, NULL, 0);
+        }
+        return;
+    }
+    size_t g = ac->additional_groups[at];
+    enumerate_additional(ac, at + 1, any, fixed);
+    for (size_t opt = ac->groups[g].established_size; opt < ac->groups[g].distinct_len && ac->status == FOLD_OK;
+         opt++) {
+        fixed[ac->groups[g].group] = ac->groups[g].distinct[opt];
+        enumerate_additional(ac, at + 1, true, fixed);
+    }
+    fixed[ac->groups[g].group] = -1;
+}
+
+static void enumerate_other_additional(all_folds_ctx *ac, const size_t *others, size_t other_count, size_t at,
+                                       int fixed[FOLD_STYLE_ARRAY_LEN], fold_pinyin_plan *alt_plan,
+                                       size_t alt_variant) {
+    if (ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
+        return;
+    }
+    if (at == other_count) {
+        enumerate_combos(ac, fixed, alt_plan, alt_variant);
+        return;
+    }
+    size_t g = others[at];
+    enumerate_other_additional(ac, others, other_count, at + 1, fixed, alt_plan, alt_variant);
+    for (size_t opt = ac->groups[g].established_size;
+         opt < ac->groups[g].distinct_len && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; opt++) {
+        fixed[ac->groups[g].group] = ac->groups[g].distinct[opt];
+        enumerate_other_additional(ac, others, other_count, at + 1, fixed, alt_plan, alt_variant);
+    }
+    fixed[ac->groups[g].group] = -1;
+}
+
+static bool radices_differ(const fold_pinyin_plan *p) {
+    for (size_t i = 0; i < p->radices_len; i++) {
+        if (p->radices[i] != p->primary_radices[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static size_t collect_tied_variants(all_folds_ctx *ac, fold_pinyin_plan *alt_plan, size_t remaining,
+                                    size_t added_variants[FOLD_MAX_PINYIN_VARIANTS], bool *output_capped) {
+    size_t added_count = 0;
+    size_t v = 0;
+    for (; v < alt_plan->choice_count && added_count < remaining && ac->folds.count < FOLD_MAX_SEGMENTS &&
+           ac->status == FOLD_OK;
+         v++) {
+        uint8_t alone[FOLD_STYLE_ARRAY_LEN] = {0};
+        size_t unused = 0;
+        assign_style(alone, FOLD_SCRIPT_HAN, 3, &unused);
+        uint32_t s2 = 0;
+        fold_result alt = {0};
+        fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, alone, ac->with_index,
+                                   ac->token_spaces, &s2, ac->mask, alt_plan, v, &alt);
+        if (st != FOLD_OK) {
+            ac->status = st;
+            break;
+        }
+        if (text_list_contains(&ac->han_solo, alt.text, alt.text_len)) {
+            fold_result_free(ac->alloc, &alt);
+            continue;
+        }
+        if (!text_list_push_copy(&ac->han_solo, alt.text, alt.text_len)) {
+            fold_result_free(ac->alloc, &alt);
+            ac->status = FOLD_NO_MEMORY;
+            break;
+        }
+        added_variants[added_count++] = v;
+        (void)add_unique_fold(ac, &alt);
+    }
+    if (v < alt_plan->choice_count) {
+        *output_capped = true;
+    }
+    return added_count;
+}
+
+static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold_census_info *out_census) {
+    size_t remaining = base_pinyin_count < FOLD_MAX_PINYIN_VARIANTS ? FOLD_MAX_PINYIN_VARIANTS - base_pinyin_count : 0;
+    bool need_pass = (ac->mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u && ac->plan.has_tied_span &&
+                     ((remaining > 0 && ac->folds.count < FOLD_MAX_SEGMENTS) || out_census != NULL);
+    if (!need_pass) {
+        return;
+    }
+    fold_pinyin_plan alt_plan;
+    plan_init(&alt_plan, ac->alloc);
+    alt_plan.source_runs = ac->plan.source_runs;
+    alt_plan.source_runs_len = ac->plan.source_runs_len;
+    alt_plan.expand_tied = true;
+    alt_plan.counting = true;
+
+    uint8_t chinese[FOLD_STYLE_ARRAY_LEN] = {0};
+    chinese[FOLD_SCRIPT_HAN] = 3;
+    uint32_t seen = 0;
+    fold_result probe = {0};
+    fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, NULL, chinese, false, ac->token_spaces, &seen,
+                               ac->mask, &alt_plan, 0, &probe);
+    fold_result_free(ac->alloc, &probe);
+    alt_plan.counting = false;
+    if (st != FOLD_OK) {
+        ac->status = st;
+        plan_deinit(&alt_plan, false);
+        return;
+    }
+
+    size_t emit_budget = ac->folds.count < FOLD_MAX_SEGMENTS ? remaining : 0;
+    st = prepare_tied_alt_choices(&alt_plan, emit_budget);
+    if (st != FOLD_OK) {
+        ac->status = st;
+        plan_deinit(&alt_plan, false);
+        return;
+    }
+
+    bool output_capped = radices_differ(&alt_plan) && emit_budget == 0;
+    size_t added_variants[FOLD_MAX_PINYIN_VARIANTS];
+    size_t added_count =
+        emit_budget > 0 ? collect_tied_variants(ac, &alt_plan, remaining, added_variants, &output_capped) : 0;
+
+    if (ac->status == FOLD_OK && ac->group_count >= 2 && added_count > 0 && ac->folds.count < FOLD_MAX_SEGMENTS) {
+        size_t others[FOLD_STYLE_ARRAY_LEN];
+        size_t other_count = 0;
+        for (size_t i = 0; i < ac->additional_count; i++) {
+            size_t g = ac->additional_groups[i];
+            if (ac->groups[g].group != FOLD_SCRIPT_HAN) {
+                others[other_count++] = g;
+            }
+        }
+        int fixed[FOLD_STYLE_ARRAY_LEN];
+        for (size_t i = 0; i < FOLD_STYLE_ARRAY_LEN; i++) {
+            fixed[i] = -1;
+        }
+        for (size_t i = 0; i < added_count && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; i++) {
+            fixed[FOLD_SCRIPT_HAN] = 3;
+            enumerate_other_additional(ac, others, other_count, 0, fixed, &alt_plan, added_variants[i]);
+        }
+    }
+
+    if (out_census != NULL && ac->status == FOLD_OK) {
+        out_census->positions = (uint32_t)alt_plan.radices_len;
+        out_census->product = ac->plan.product > alt_plan.product ? ac->plan.product : alt_plan.product;
+        out_census->variants = (uint32_t)(base_pinyin_count + added_count);
+        out_census->capped = ac->plan.capped || alt_plan.capped || output_capped;
+    }
+    plan_deinit(&alt_plan, false);
+}
+
+static size_t count_utf8_scalars(const char *s, size_t len) {
+    size_t count = 0;
+    size_t pos = 0;
+    while (pos < len) {
+        uint32_t cp = 0;
+        pos += fold_internal_decode_utf8(s, len, pos, &cp);
+        count++;
+    }
+    return count;
+}
+
+static fold_status build_han_plan(all_folds_ctx *ac) {
+    if ((ac->mask & fold_mask_of(FOLD_SCRIPT_HAN)) == 0u) {
+        return FOLD_OK;
+    }
+    if (ac->len > SIZE_MAX / sizeof(uint32_t) - 1) {
+        return FOLD_OVERFLOW;
+    }
+    uint32_t *runs = fold_internal_alloc(ac->alloc, (ac->len + 1) * sizeof(uint32_t), alignof(uint32_t));
+    if (runs == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    uint32_t run = 0;
+    for (size_t i = 0; i < ac->len; i++) {
+        runs[i] = run;
+        if (ac->cps[i] == '/' || fold_internal_is_unicode_space(ac->cps[i])) {
+            run++;
+        }
+    }
+    runs[ac->len] = run;
+    ac->plan.source_runs = runs;
+    ac->plan.source_runs_len = ac->len + 1;
+    ac->plan.counting = true;
+
+    uint8_t chinese[FOLD_STYLE_ARRAY_LEN] = {0};
+    chinese[FOLD_SCRIPT_HAN] = 3;
+    uint32_t seen = 0;
+    fold_result probe = {0};
+    fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, NULL, chinese, false, ac->token_spaces, &seen,
+                               ac->mask, &ac->plan, 0, &probe);
+    fold_result_free(ac->alloc, &probe);
+    ac->plan.counting = false;
+    if (st != FOLD_OK) {
+        return st;
+    }
+    return prepare_choices(&ac->plan);
+}
+
+fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
+                                          size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
+                                          fold_all_result *out, fold_census_info *out_census) {
+    all_folds_ctx ac = {
+        .t = t,
+        .alloc = alloc,
+        .cps = cps,
+        .len = len,
+        .src_map = src_map,
+        .with_index = with_index,
+        .token_spaces = token_spaces,
+        .han_solo = {.alloc = alloc},
+        .status = FOLD_OK,
+    };
+    plan_init(&ac.plan, alloc);
+
+    fold_result primary = {0};
+    ac.status = fold_pass(t, alloc, cps, len, src_map, k_primary_styles, with_index, token_spaces, &ac.mask, 0, NULL, 0,
+                          &primary);
+    if (ac.status != FOLD_OK) {
+        goto cleanup;
+    }
+    (void)add_unique_fold(&ac, &primary);
+    if (ac.status != FOLD_OK) {
+        goto cleanup;
+    }
+    ac.status = build_han_plan(&ac);
+    if (ac.status != FOLD_OK) {
+        goto cleanup;
+    }
+    size_t base_pinyin = ac.plan.choice_count > 0 ? ac.plan.choice_count : 1;
+    collect_reading_groups(&ac, (int)(3 + base_pinyin));
+    run_solo_readings(&ac);
+    if (ac.status == FOLD_OK && ac.group_count >= 2) {
+        int fixed[FOLD_STYLE_ARRAY_LEN];
+        for (size_t i = 0; i < FOLD_STYLE_ARRAY_LEN; i++) {
+            fixed[i] = -1;
+        }
+        enumerate_combos(&ac, fixed, NULL, 0);
+        if (ac.additional_count > 0) {
+            enumerate_additional(&ac, 0, false, fixed);
+        }
+    }
+
+    fold_census_info census = {
+        .positions = (uint32_t)ac.plan.radices_len,
+        .product = ac.plan.product,
+        .variants = (uint32_t)base_pinyin,
+        .capped = ac.plan.capped,
+        .alternate_scalars = 0,
+    };
+    if (ac.status == FOLD_OK) {
+        run_tied_span_pass(&ac, base_pinyin, out_census != NULL ? &census : NULL);
+    }
+    if (ac.status != FOLD_OK) {
+        goto cleanup;
+    }
+    if (out_census != NULL) {
+        for (size_t i = 1; i < ac.folds.count; i++) {
+            census.alternate_scalars += count_utf8_scalars(ac.folds.items[i].text, ac.folds.items[i].text_len);
+        }
+        *out_census = census;
+    }
+    if (out != NULL) {
+        *out = ac.folds;
+        ac.folds = (fold_all_result){0};
+    }
+
+cleanup:
+    text_list_deinit(&ac.han_solo);
+    plan_deinit(&ac.plan, true);
+    fold_all_free(alloc, &ac.folds);
+    return ac.status;
+}
+
+static fold_status fold_single(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                               bool with_index, fold_result *out) {
+    if (out == NULL || (src == NULL && src_len > 0)) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    fold_allocator resolved_alloc = {0};
+    fold_status st = fold_internal_resolve_alloc(alloc, &resolved_alloc);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_tables storage = {0};
+    const fold_tables *t = NULL;
+    st = fold_internal_resolve_tables(tables, &storage, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    if (try_fold_ascii_utf8(&resolved_alloc, src, src_len, with_index, out, &st)) {
+        return st;
+    }
+    decoded_input in = {0};
+    st = decode_and_compose(t, &resolved_alloc, src, src_len, with_index, &in);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    uint32_t mask = 0;
+    st = fold_pass(t, &resolved_alloc, in.cps, in.len, in.map, k_primary_styles, with_index, false, &mask, 0, NULL, 0,
+                   out);
+    decoded_input_free(&resolved_alloc, &in);
+    return st;
+}
+
+fold_status fold_primary(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                         fold_result *out) {
+    return fold_single(tables, alloc, src, src_len, true, out);
+}
+
+fold_status fold_text(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                      fold_result *out) {
+    return fold_single(tables, alloc, src, src_len, false, out);
+}
+
+fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                          fold_result *out) {
+    if (out == NULL || (src == NULL && src_len > 0)) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    fold_allocator resolved_alloc = {0};
+    fold_status st = fold_internal_resolve_alloc(alloc, &resolved_alloc);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_tables storage = {0};
+    const fold_tables *t = NULL;
+    st = fold_internal_resolve_tables(tables, &storage, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    if (try_fold_ascii_utf8(&resolved_alloc, src, src_len, false, out, &st)) {
+        return st;
+    }
+    decoded_input in = {0};
+    st = decode_and_compose(t, &resolved_alloc, src, src_len, false, &in);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_all_result all = {0};
+    st = fold_internal_all_folds_utf32(t, &resolved_alloc, in.cps, in.len, NULL, false, false, &all, NULL);
+    decoded_input_free(&resolved_alloc, &in);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    if (all.count == 1) {
+        *out = all.items[0];
+        all.items[0] = (fold_result){0};
+        fold_all_free(&resolved_alloc, &all);
+        return FOLD_OK;
+    }
+    size_t total = all.count > 0 ? all.count - 1 : 0;
+    for (size_t i = 0; i < all.count; i++) {
+        if (all.items[i].text_len > SIZE_MAX - 1 - total) {
+            fold_all_free(&resolved_alloc, &all);
+            return FOLD_OVERFLOW;
+        }
+        total += all.items[i].text_len;
+    }
+    char *joined = fold_internal_alloc(&resolved_alloc, total + 1, 1);
+    if (joined == NULL) {
+        fold_all_free(&resolved_alloc, &all);
+        return FOLD_NO_MEMORY;
+    }
+    size_t pos = 0;
+    for (size_t i = 0; i < all.count; i++) {
+        if (i > 0) {
+            joined[pos++] = FOLD_SEGMENT_SEPARATOR;
+        }
+        if (all.items[i].text_len > 0) {
+            memcpy(joined + pos, all.items[i].text, all.items[i].text_len);
+            pos += all.items[i].text_len;
+        }
+    }
+    joined[pos] = '\0';
+    fold_all_free(&resolved_alloc, &all);
+    *out = (fold_result){
+        .text = joined,
+        .text_len = pos,
+        .text_cap = total + 1,
+    };
+    return FOLD_OK;
+}
+
+fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                     fold_all_result *out) {
+    if (out == NULL || (src == NULL && src_len > 0)) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    fold_allocator resolved_alloc = {0};
+    fold_status st = fold_internal_resolve_alloc(alloc, &resolved_alloc);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_tables storage = {0};
+    const fold_tables *t = NULL;
+    st = fold_internal_resolve_tables(tables, &storage, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_result ascii = {0};
+    if (try_fold_ascii_utf8(&resolved_alloc, src, src_len, true, &ascii, &st)) {
+        if (st != FOLD_OK) {
+            return st;
+        }
+        fold_result *items = fold_internal_alloc(&resolved_alloc, sizeof(fold_result), alignof(fold_result));
+        if (items == NULL) {
+            fold_result_free(&resolved_alloc, &ascii);
+            return FOLD_NO_MEMORY;
+        }
+        items[0] = ascii;
+        *out = (fold_all_result){
+            .items = items,
+            .count = 1,
+            .capacity = 1,
+        };
+        return FOLD_OK;
+    }
+    decoded_input in = {0};
+    st = decode_and_compose(t, &resolved_alloc, src, src_len, true, &in);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    st = fold_internal_all_folds_utf32(t, &resolved_alloc, in.cps, in.len, in.map, true, false, out, NULL);
+    decoded_input_free(&resolved_alloc, &in);
+    return st;
+}
+
+fold_status fold_census(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                        fold_census_info *out) {
+    if (out == NULL || (src == NULL && src_len > 0)) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    fold_allocator resolved_alloc = {0};
+    fold_status st = fold_internal_resolve_alloc(alloc, &resolved_alloc);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_tables storage = {0};
+    const fold_tables *t = NULL;
+    st = fold_internal_resolve_tables(tables, &storage, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    decoded_input in = {0};
+    st = decode_and_compose(t, &resolved_alloc, src, src_len, false, &in);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    st = fold_internal_all_folds_utf32(t, &resolved_alloc, in.cps, in.len, NULL, false, false, NULL, out);
+    decoded_input_free(&resolved_alloc, &in);
+    return st;
+}

@@ -1,0 +1,1639 @@
+#!/usr/bin/env python3
+"""Compile libfold tables into MZFT v2 binary format and C array includes.
+
+Reads the script JSON tables in data/tables/, authored Han tables in
+data/tables/han/, Japanese tables in data/tables/ja/, optional Unihan tables in
+data/unihan/, and Python's Unicode character database, and emits one
+little-endian binary blob (MZFT v2) documented in data/FORMAT.md.
+
+Usage:
+  tools/foldgen.py <tables-dir> [--profile full|unlicense-core]
+                   [--binary FILE] [--c-array FILE]
+"""
+
+import argparse
+import hashlib
+import json
+import pathlib
+import struct
+import sys
+import unicodedata
+from typing import Optional
+
+# Entry layout (data/FORMAT.md and src/fold_internal.h).
+
+KEEP, CHAR, POOL, DROP, SCRIPT, EXPAND = range(6)
+
+SCRIPTS = [
+    "None", "Inherited", "Latin", "LatinAlt", "Greek", "Cyrillic", "CyrillicUk",
+    "CyrillicBe", "CyrillicSr", "Armenian", "Georgian", "Hebrew", "Arabic", "Syriac",
+    "Thaana", "Brahmic", "Thai", "Lao", "Tibetan", "Kana", "Han", "Hangul",
+]
+S = {name: i for i, name in enumerate(SCRIPTS)}
+
+PAYLOAD_BITS = 17
+MAX_LEN = 63
+
+PROFILE_FULL = 1
+PROFILE_UNLICENSE_CORE = 2
+CORE_HAN_FILES = ("gb2312.tsv", "big5.tsv", "jis.tsv", "ksx.tsv")
+
+# Unified ideograph output ranges; reference graphs may contain other vertices.
+UNIFIED_HAN_RANGES = [
+    (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0x20000, 0x2A6DF), (0x2A700, 0x2B73F),
+    (0x2B740, 0x2B81F), (0x2B820, 0x2CEAF), (0x2CEB0, 0x2EBEF), (0x2EBF0, 0x2EE5F),
+    (0x30000, 0x3134F), (0x31350, 0x323AF),
+]
+
+BINARY_MAGIC = b"MZFT"
+BINARY_VERSION = 2
+
+KANA_KINDS = [
+    "None", "Syllable", "Moraic", "Small", "Sokuon", "Long", "Iteration",
+    "VoicedIteration", "Dakuten", "Handakuten",
+]
+GREEK_PAIR_KINDS = ["Plain", "Initial", "Voicing"]
+THAI_ROLES = [
+    "None", "Consonant", "Pre", "Above", "Post", "Tone", "Silencer", "Repeat",
+    "Letter", "Cluster", "Space",
+]
+TIBETAN_ROLES = ["None", "Base", "Subjoined", "Vowel", "Coda", "Tsheg"]
+ABJAD_ROLE_NAMES = [
+    "None", "Consonant", "Alef", "Ain", "Waw", "Yeh", "Maksura", "Marbuta",
+    "Hamza", "VowelLetter", "He", "Shin", "Vowel", "Shadda", "Sukun", "Dagesh",
+    "ShinDot", "SinDot", "Rafe", "Geresh", "Sheva",
+]
+BRAHMIC_ROLES = [
+    "None", "Consonant", "Vowel", "Sign", "Virama", "Anusvara", "Candrabindu",
+    "Visarga", "Nukta", "Medial", "Final", "Geminate",
+]
+BRAHMIC_READINGS = ["plain", "north", "bengali", "south", "khmer"]
+
+
+def in_ranges(cp: int, ranges) -> bool:
+    return any(lo <= cp <= hi for lo, hi in ranges)
+
+
+def is_unified_han(ch: str, ranges=None) -> bool:
+    """Test output support in this interpreter's Unicode database."""
+    return (
+        len(ch) == 1
+        and in_ranges(ord(ch), UNIFIED_HAN_RANGES if ranges is None else ranges)
+        and unicodedata.category(ch) == "Lo"
+    )
+
+
+def pack(kind: int, script: int, payload: int = 0, length: int = 0, decomp: bool = False) -> int:
+    assert 0 <= payload < (1 << PAYLOAD_BITS), payload
+    assert 0 <= length <= MAX_LEN, length
+    return kind | (script << 3) | (int(decomp) << 8) | (length << 9) | (payload << 15)
+
+
+def unpack(entry: int) -> tuple[int, int, int, int, int]:
+    return entry & 7, (entry >> 3) & 31, (entry >> 8) & 1, (entry >> 9) & 63, entry >> 15
+
+
+# Input loaders.
+
+
+def load_json(path: pathlib.Path) -> dict:
+    def reject_duplicates(pairs):
+        seen = {}
+        for key, value in pairs:
+            if key in seen:
+                sys.exit(f"{path}: duplicate key {key!r}")
+            seen[key] = value
+        return seen
+
+    with open(path, encoding="utf-8") as f:
+        return json.load(f, object_pairs_hook=reject_duplicates)
+
+
+def tsv_rows(path: pathlib.Path, columns: int | tuple[int, ...]):
+    accepted = (columns,) if isinstance(columns, int) else columns
+    expected = " or ".join(str(count) for count in accepted)
+    with open(path, encoding="utf-8") as f:
+        for line_number, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            fields = line.split("\t")
+            if len(fields) not in accepted:
+                sys.exit(f"{path}:{line_number}: expected {expected} tab-separated fields")
+            yield line_number, fields
+
+
+def toneless_pinyin(reading: str) -> Optional[str]:
+    plain = "".join(
+        ch for ch in unicodedata.normalize("NFD", reading)
+        if not unicodedata.category(ch).startswith("M")
+    ).lower()
+    return plain if plain and plain.isascii() and plain.isalpha() else None
+
+
+def load_authored_han(
+    directory: pathlib.Path,
+    allowed_files: Optional[tuple[str, ...]] = None,
+) -> tuple[dict[str, tuple[list[str], str]], dict[str, tuple[pathlib.Path, int]]]:
+    entries: dict[str, tuple[list[str], str]] = {}
+    locations: dict[str, tuple[pathlib.Path, int]] = {}
+    if allowed_files is None:
+        paths = [p for p in sorted(directory.glob("*.tsv")) if p.name != "words.tsv"]
+    else:
+        paths = [directory / name for name in sorted(allowed_files)]
+        for path in paths:
+            if not path.exists():
+                sys.exit(f"{path}: missing required Han table")
+    for path in paths:
+        for line_number, fields in tsv_rows(path, 3):
+            ideograph, readings_field, simplified = fields
+            if not is_unified_han(ideograph):
+                sys.exit(f"{path}:{line_number}: expected one Han ideograph")
+            if simplified and not is_unified_han(simplified):
+                sys.exit(f"{path}:{line_number}: simplified form must be empty or one Han ideograph")
+            if readings_field == "-":
+                readings: list[str] = []
+            else:
+                tokens = readings_field.split()
+                if not tokens:
+                    sys.exit(f"{path}:{line_number}: readings must be '-' or space-separated pinyin")
+                readings = []
+                for token in tokens:
+                    reading = toneless_pinyin(token)
+                    if reading is None:
+                        sys.exit(f"{path}:{line_number}: invalid Hanyu Pinyin reading {token!r}")
+                    readings.append(reading)
+            if ideograph in locations:
+                first_path, first_line = locations[ideograph]
+                sys.exit(
+                    f"{path}:{line_number}: duplicate authored ideograph {ideograph!r}; "
+                    f"first listed at {first_path}:{first_line}"
+                )
+            entries[ideograph] = (list(dict.fromkeys(readings)), simplified)
+            locations[ideograph] = (path, line_number)
+    return entries, locations
+
+
+def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, tuple[str, str]]:
+    """Load Han words under their simplified keys with up to two readings."""
+    words: dict[str, tuple[str, str]] = {}
+    spellings: dict[str, int] = {}
+    first_rows: dict[str, tuple[str, int]] = {}
+    for line_number, fields in tsv_rows(path, (2, 3)):
+        word, *reading_fields = fields
+        if not word or any(not is_han(ord(ch)) for ch in word):
+            sys.exit(f"{path}:{line_number}: word must contain only Han ideographs")
+        normalized_readings = [
+            " ".join(unicodedata.normalize("NFC", field).split())
+            for field in reading_fields
+        ]
+        if len(normalized_readings) == 2 and normalized_readings[0] == normalized_readings[1]:
+            sys.exit(f"{path}:{line_number}: second reading must differ from the first")
+        plain_readings = []
+        for reading_index, reading_field in enumerate(reading_fields):
+            syllables = reading_field.split()
+            label = "second reading: " if reading_index == 1 else ""
+            if len(syllables) != len(word):
+                sys.exit(f"{path}:{line_number}: {label}{len(word)} characters but {len(syllables)} syllables")
+            plain = []
+            for syllable in syllables:
+                reading = toneless_pinyin(syllable)
+                if reading is None:
+                    sys.exit(f"{path}:{line_number}: {label}invalid tone-marked Hanyu Pinyin syllable {syllable!r}")
+                plain.append(reading)
+            plain_readings.append(" ".join(plain))
+        if word in spellings:
+            sys.exit(f"{path}:{line_number}: duplicate Han word {word!r}; first listed at {path}:{spellings[word]}")
+        spellings[word] = line_number
+        key = "".join(simplified.get(ch, ch) for ch in word)
+        existing = [reading for reading in words.get(key, ()) if reading]
+        for reading in plain_readings:
+            if reading not in existing:
+                existing.append(reading)
+        if len(existing) > 2:
+            first_word, first_row = first_rows[key]
+            sys.exit(
+                f"{path}:{line_number}: {word!r} merges with {first_word!r} at {path}:{first_row}; "
+                "a word row holds at most two readings"
+            )
+        first_rows.setdefault(key, (word, line_number))
+        words[key] = (existing[0], existing[1] if len(existing) == 2 else "")
+    return words
+
+
+def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
+    """Load Japanese word or name readings: key<TAB>reading[<TAB>alternate]."""
+    entries: dict[str, tuple[str, str]] = {}
+    if not path.exists():
+        return entries
+    seen: dict[str, int] = {}
+    for line_number, fields in tsv_rows(path, (2, 3)):
+        key = fields[0]
+        reading = fields[1]
+        alternate = fields[2] if len(fields) == 3 else ""
+        if not key or not reading:
+            sys.exit(f"{path}:{line_number}: key and reading must be non-empty")
+        if key in seen:
+            sys.exit(f"{path}:{line_number}: duplicate Japanese entry {key!r}; first at line {seen[key]}")
+        seen[key] = line_number
+        entries[key] = (reading, alternate)
+    return entries
+
+
+def load_ja_okurigana(path: pathlib.Path) -> dict[tuple[str, str], tuple[str, str]]:
+    """Load Japanese okurigana entries: stem<TAB>okurigana<TAB>reading[<TAB>alternate]."""
+    entries: dict[tuple[str, str], tuple[str, str]] = {}
+    if not path.exists():
+        return entries
+    seen: dict[tuple[str, str], int] = {}
+    for line_number, fields in tsv_rows(path, (3, 4)):
+        stem, okurigana, reading = fields[0], fields[1], fields[2]
+        alternate = fields[3] if len(fields) == 4 else ""
+        if not stem or not okurigana or not reading:
+            sys.exit(f"{path}:{line_number}: stem, okurigana, and reading must be non-empty")
+        pair = (stem, okurigana)
+        if pair in seen:
+            sys.exit(f"{path}:{line_number}: duplicate okurigana entry {pair!r}; first at line {seen[pair]}")
+        seen[pair] = line_number
+        entries[pair] = (reading, alternate)
+    return entries
+
+
+def load_ja_kanji(path: pathlib.Path) -> dict[int, tuple[str, str]]:
+    """Load Japanese single-kanji readings: kanji<TAB>reading[<TAB>alternate]."""
+    entries: dict[int, tuple[str, str]] = {}
+    if not path.exists():
+        return entries
+    seen: dict[int, int] = {}
+    for line_number, fields in tsv_rows(path, (2, 3)):
+        kanji = fields[0]
+        reading = fields[1]
+        alternate = fields[2] if len(fields) == 3 else ""
+        if len(kanji) != 1 or not reading:
+            sys.exit(f"{path}:{line_number}: expected one kanji scalar and non-empty reading")
+        cp = ord(kanji)
+        if cp in seen:
+            sys.exit(f"{path}:{line_number}: duplicate Japanese kanji {kanji!r}; first at line {seen[cp]}")
+        seen[cp] = line_number
+        entries[cp] = (reading, alternate)
+    return entries
+
+
+def reject_authored_overlap(
+    path: pathlib.Path,
+    line_number: int,
+    ideograph: str,
+    locations: dict[str, tuple[pathlib.Path, int]],
+) -> None:
+    if ideograph in locations:
+        authored_path, authored_line = locations[ideograph]
+        sys.exit(
+            f"{path}:{line_number}: Unihan ideograph {ideograph!r} is also authored at "
+            f"{authored_path}:{authored_line}"
+        )
+
+
+def without_doc(table: dict) -> dict:
+    return {k: v for k, v in table.items() if k != "_doc"}
+
+
+# UTF-8 string pool and MZFT v2 binary writer.
+
+
+class Pool:
+    """UTF-8 byte pool; identical non-empty strings share one slice."""
+
+    def __init__(self) -> None:
+        self.data = bytearray()
+        self.index: dict[str, tuple[int, int]] = {}
+
+    def add(self, text: str) -> tuple[int, int]:
+        if not text:
+            return 0, 0
+        if text in self.index:
+            return self.index[text]
+        raw = text.encode("utf-8")
+        off = len(self.data)
+        length = len(raw)
+        self.data.extend(raw)
+        ref = (off, length)
+        self.index[text] = ref
+        return ref
+
+    def pack_str(self, text: str) -> int:
+        """Pack as fold_str = (byte_offset << 8) | byte_length; empty string is 0."""
+        if not text:
+            return 0
+        off, length = self.add(text)
+        if off >= (1 << 24):
+            sys.exit(f"string pool offset {off} exceeds 24-bit fold_str limit")
+        if length > 255:
+            sys.exit(f"pooled string byte length {length} exceeds 255: {text!r}")
+        return (off << 8) | length
+
+
+class Binary:
+    """Little-endian MZFT v2 sections under a directory of 4-byte ASCII tags."""
+
+    def __init__(self) -> None:
+        self.sections: list[tuple[bytes, int, int, bytes]] = []
+
+    def raw(self, tag: str, payload: bytes) -> None:
+        self.add(tag, len(payload), 1, payload)
+
+    def u32(self, tag: str, records: list, width: int) -> None:
+        """A section of `width` u32 fields per record (an int is a one-field record)."""
+        flat: list[int] = []
+        for record in records:
+            fields = (record,) if isinstance(record, int) else tuple(record)
+            assert len(fields) == width, (tag, fields)
+            flat.extend(fields)
+        self.add(tag, len(records), 4 * width, struct.pack(f"<{len(flat)}I", *flat))
+
+    def u16(self, tag: str, values: list[int]) -> None:
+        self.add(tag, len(values), 2, struct.pack(f"<{len(values)}H", *values))
+
+    def add(self, tag: str, count: int, stride: int, payload: bytes) -> None:
+        name = tag.encode("ascii")
+        assert len(name) == 4 and all(name != s[0] for s in self.sections), tag
+        self.sections.append((name, count, stride, payload))
+
+    def digest(self) -> int:
+        h = hashlib.sha256()
+        for name, count, stride, payload in self.sections:
+            h.update(struct.pack("<4sII", name, count, stride))
+            h.update(payload)
+        return int(h.hexdigest()[:8], 16)
+
+    def render(self) -> bytes:
+        digest = self.digest()
+        header = struct.pack("<4sIII", BINARY_MAGIC, BINARY_VERSION, digest, len(self.sections))
+        offset = len(header) + 16 * len(self.sections)
+        directory = b""
+        body = b""
+        for name, count, stride, payload in self.sections:
+            padding = -(offset + len(body)) % 4
+            body += b"\0" * padding
+            directory += struct.pack("<4sIII", name, offset + len(body), count, stride)
+            body += payload
+        return header + directory + body
+
+
+def c_array_body(data: bytes) -> str:
+    """Emit bytes as hex elements for a C unsigned char array initializer."""
+    lines = [
+        "    " + ", ".join(f"0x{b:02X}" for b in data[i:i + 16]) + ","
+        for i in range(0, len(data), 16)
+    ]
+    return "\n".join(lines) + "\n"
+
+
+# Unicode helpers.
+
+
+def name(ch: str) -> str:
+    return unicodedata.name(ch, "")
+
+
+GENERIC_MARK_RANGES = [
+    (0x0300, 0x036F), (0x0483, 0x0489), (0x1AB0, 0x1AFF), (0x1DC0, 0x1DFF),
+    (0x20D0, 0x20FF), (0xFE20, 0xFE2F), (0x302A, 0x302F), (0x180B, 0x180D), (0x180F, 0x180F),
+]
+
+HAN_RANGES = sorted([*UNIFIED_HAN_RANGES, (0xF900, 0xFAFF), (0x2F800, 0x2FA1F)])
+HAN_ITERATION = {0x3005, 0x303B}
+
+KANA_RANGES = [(0x3041, 0x3096), (0x3099, 0x309F), (0x30A1, 0x30FA), (0x30FC, 0x30FF), (0x31F0, 0x31FF)]
+HANGUL_SYLLABLES = (0xAC00, 0xD7A3)
+
+
+def is_generic_mark(ch: str) -> bool:
+    return in_ranges(ord(ch), GENERIC_MARK_RANGES)
+
+
+def is_dropped_control(ch: str) -> bool:
+    cat = unicodedata.category(ch)
+    return (cat == "Cc" and ch not in "\t\n\x0b\x0c\r\x85") or cat == "Cf"
+
+
+def is_han(cp: int) -> bool:
+    return in_ranges(cp, HAN_RANGES) and unicodedata.category(chr(cp)) == "Lo"
+
+
+def resolve_simplification_chains(mappings: dict[str, str]) -> dict[str, str]:
+    """Replace every simplified mapping target with its terminal form."""
+    resolved: dict[str, str] = {}
+    for source in mappings:
+        if source in resolved:
+            continue
+        path: list[str] = []
+        positions: dict[str, int] = {}
+        current = source
+        while current in mappings and current not in resolved:
+            if current in positions:
+                cycle = path[positions[current]:] + [current]
+                raise ValueError("Han simplification cycle: " + " -> ".join(cycle))
+            positions[current] = len(path)
+            path.append(current)
+            current = mappings[current]
+        terminal = resolved.get(current, current)
+        for ch in reversed(path):
+            resolved[ch] = terminal
+    return resolved
+
+
+# Table generator.
+
+
+class Generator:
+    def __init__(self, tables: pathlib.Path, profile: str = "full") -> None:
+        if profile not in ("full", "unlicense-core"):
+            sys.exit(f"unknown profile {profile!r}")
+        self.tables = tables
+        self.profile = profile
+        self.profile_flags = PROFILE_FULL if profile == "full" else PROFILE_UNLICENSE_CORE
+        self.pool = Pool()
+
+        self.latin = load_json(tables / "latin.json")
+        self.punct = without_doc(load_json(tables / "punctuation.json")["map"])
+        self.greek = load_json(tables / "greek.json")
+        self.cyrillic = load_json(tables / "cyrillic.json")
+        self.armenian = load_json(tables / "armenian.json")
+        self.georgian = load_json(tables / "georgian.json")
+        self.kana = load_json(tables / "kana.json")
+        self.hangul = load_json(tables / "hangul.json")
+        self.other = load_json(tables / "other.json")
+        self.thai = load_json(tables / "thai.json")
+        self.brahmic = load_json(tables / "brahmic.json")
+        self.abjad = load_json(tables / "abjad.json")
+        self.brahmic_blocks = [
+            (block_name, int(b["first"], 16), int(b["last"], 16), b["reading"])
+            for block_name, b in self.brahmic["blocks"].items()
+        ]
+
+        self.german = without_doc(self.latin["german"])
+        self.u_as_i = without_doc(self.latin["u_as_i"])
+        self.cyrillic_letters = self.cyrillic["letters"]
+        self.language_of: dict[str, str] = {}
+        for lang, letters in self.cyrillic["language_letters"].items():
+            for letter in letters:
+                self.language_of[letter] = lang
+        self.cyrillic_by_name = {
+            name(ch).replace("CYRILLIC SMALL LETTER ", ""): ch
+            for ch in self.cyrillic_letters
+        }
+        self.georgian_by_name = {
+            name(ch).replace("GEORGIAN LETTER ", ""): ch
+            for ch in self.georgian["letters"]
+        }
+
+        # Plain letter tables consulted by transliterate(), after NFKC,
+        # lowercasing, and NFD have run.
+        surfaces = [self.abjad[s].get("surface", {}) for s in ("arabic", "hebrew", "syriac")]
+        drops = [{ch: "" for ch in self.abjad[s].get("drop", "")} for s in ("arabic", "hebrew", "syriac")]
+        self.letters: dict[str, str] = {}
+        for table in (
+            without_doc(self.latin["letters"]), self.punct, self.greek["letters"],
+            self.cyrillic_letters, self.georgian["letters"], self.armenian["punctuation"],
+            self.other["ol_chiki"], *surfaces, *drops,
+        ):
+            for key, value in table.items():
+                if key in self.letters and self.letters[key] != value:
+                    sys.exit(f"conflicting readings for {key!r}")
+                self.letters[key] = value
+
+        allowed_han = None if profile == "full" else CORE_HAN_FILES
+        self.han_authored, self.han_authored_locations = load_authored_han(tables / "han", allowed_han)
+        self.han_pinyin: dict[str, str] = {}
+        self.han_readings: dict[str, list[str]] = {}
+        self.simplified: dict[str, str] = {}
+
+        if profile == "full":
+            pinyin_path = tables.parent / "unihan" / "han_pinyin.tsv"
+            for line_number, (reading_field, characters) in tsv_rows(pinyin_path, 2):
+                reading = toneless_pinyin(reading_field)
+                if reading is None or reading != reading_field:
+                    sys.exit(f"{pinyin_path}:{line_number}: invalid toneless pinyin {reading_field!r}")
+                for ch in characters:
+                    if not is_unified_han(ch):
+                        sys.exit(f"{pinyin_path}:{line_number}: expected unified Han ideographs")
+                    reject_authored_overlap(pinyin_path, line_number, ch, self.han_authored_locations)
+                    if ch in self.han_pinyin:
+                        sys.exit(f"{pinyin_path}:{line_number}: duplicate Unihan pinyin ideograph {ch!r}")
+                    self.han_pinyin[ch] = reading
+
+            simplified_path = tables.parent / "unihan" / "han_simplified.tsv"
+            for line_number, (simple, traditional) in tsv_rows(simplified_path, 2):
+                if not is_unified_han(simple):
+                    sys.exit(f"{simplified_path}:{line_number}: expected one simplified Han ideograph")
+                for ch in traditional:
+                    reject_authored_overlap(simplified_path, line_number, ch, self.han_authored_locations)
+                    if not is_unified_han(ch):
+                        sys.exit(f"{simplified_path}:{line_number}: expected traditional Han ideographs")
+                    self.simplified[ch] = simple
+
+        for ch, (readings, simplified) in self.han_authored.items():
+            if readings:
+                self.han_pinyin[ch] = readings[0]
+            if len(readings) > 1:
+                self.han_readings[ch] = readings
+            if simplified:
+                self.simplified[ch] = simplified
+        try:
+            self.simplified = resolve_simplification_chains(self.simplified)
+        except ValueError as exc:
+            sys.exit(str(exc))
+
+        self.chinese_words = load_han_words(tables / "han" / "words.tsv", self.simplified)
+        ja_dir = tables / "ja"
+        self.ja_words = load_ja_words(ja_dir / "words.tsv")
+        self.ja_names = load_ja_words(ja_dir / "names.tsv")
+        self.ja_okurigana = load_ja_okurigana(ja_dir / "okurigana.tsv")
+        self.ja_kanji = load_ja_kanji(ja_dir / "kanji.tsv")
+        self.kana_ids: dict[str, int] = {}
+
+    # Transliteration of one normalized, lowercase, mark-free character.
+
+    def transliterate(self, ch: str) -> Optional[str]:
+        if ch in self.letters:
+            return self.letters[ch]
+        digit = unicodedata.decimal(ch, None)
+        if digit is not None:
+            return str(digit)
+        n = name(ch)
+        for rule in (
+            self.latin_by_name, self.cyrillic_by_base, self.georgian_by_base,
+            self.syllable_by_name,
+        ):
+            value = rule(ch, n)
+            if value is not None:
+                return value
+        return None
+
+    SHAPE_WORDS = {
+        "SMALL", "CAPITAL", "TURNED", "REVERSED", "INVERTED", "SCRIPT", "CLOSED", "OPEN", "BARRED",
+        "DOTLESS", "LONG", "SIDEWAYS", "INSULAR", "MIDDLE-WELSH", "BLACKLETTER", "STRETCHED",
+        "BROKEN", "BOTTOM", "TOP", "HALF", "LEFT", "RIGHT", "ROUND", "VOLAPUK", "OLD", "POLISH",
+        "LIGATURE", "SUBSCRIPT", "RETROFLEX", "MODIFIER", "LETTER", "DIGRAPH", "VISIGOTHIC",
+    }
+
+    def latin_by_name(self, ch: str, n: str) -> Optional[str]:
+        if not n.startswith("LATIN "):
+            return None
+        stem = n.split(" WITH ")[0].split()[1:]
+        named = " ".join(w for w in stem if w not in {"SMALL", "CAPITAL", "LETTER", "LIGATURE"})
+        if named in self.latin["named"]:
+            return self.latin["named"][named]
+        words = [w for w in stem if w not in self.SHAPE_WORDS]
+        if len(words) == 1 and words[0].isalpha() and words[0].isascii() and len(words[0]) <= 3:
+            return words[0].lower()
+        joined = " ".join(words)
+        return self.latin["named"].get(joined)
+
+    CYRILLIC_QUALIFIERS = {
+        "ABKHASIAN", "KOMI", "BASHKIR", "ALEUT", "BYELORUSSIAN-UKRAINIAN",
+        "SEMISOFT", "OLD", "SLAVONIC", "CLOSED", "REVERSED", "BARRED", "ROUNDED",
+        "IOTIFIED", "DOUBLE", "BROAD", "MONOGRAPH", "MONOCULAR", "BINOCULAR",
+        "DOUBLE MONOCULAR", "MULTIOCULAR", "CROSSED", "TALL", "NARROW", "SOFT",
+    }
+
+    def cyrillic_by_base(self, ch: str, n: str) -> Optional[str]:
+        if not n.startswith("CYRILLIC SMALL LETTER "):
+            return None
+        stem = n[len("CYRILLIC SMALL LETTER "):].split(" WITH ")[0]
+        words = stem.split()
+        for start in range(len(words)):
+            key = " ".join(words[start:])
+            if key in self.cyrillic_by_name:
+                return self.cyrillic_letters[self.cyrillic_by_name[key]]
+        words = [w for w in words if w not in self.CYRILLIC_QUALIFIERS]
+        key = " ".join(words)
+        base = self.cyrillic_by_name.get(key)
+        return self.cyrillic_letters[base] if base else None
+
+    def georgian_by_base(self, ch: str, n: str) -> Optional[str]:
+        if not n.startswith("GEORGIAN SMALL LETTER "):
+            return None
+        base = self.georgian_by_name.get(n[len("GEORGIAN SMALL LETTER "):])
+        return self.georgian["letters"][base] if base else None
+
+    @staticmethod
+    def syllable_by_name(ch: str, n: str) -> Optional[str]:
+        """Scripts whose character names spell the sound: syllabaries and a few alphabets."""
+        cp = ord(ch)
+        words = n.split()
+        if n.startswith((
+            "NEGATIVE CIRCLED LATIN CAPITAL LETTER ",
+            "NEGATIVE SQUARED LATIN CAPITAL LETTER ",
+            "REGIONAL INDICATOR SYMBOL LETTER ",
+        )):
+            return words[-1].lower()
+        if n.startswith("ETHIOPIC SYLLABLE "):
+            tokens = [w for w in words[2:] if w not in {"SEBATBEIT", "GURAGE", "BENCH", "OROMO"}]
+            vowel_only = tokens[0] in {"GLOTTAL", "PHARYNGEAL"}
+            syl = tokens[-1]
+            if syl.endswith("EE"):
+                syl = syl[:-2] + "E"
+            elif syl.endswith("AA"):
+                syl = syl[:-2] + "A"
+            elif syl.endswith("E") and len(syl) > 1 and syl[-2] not in "AEIOU" and not vowel_only:
+                syl = syl[:-1]
+            return syl.lower()
+        if n.startswith(("CHEROKEE LETTER ", "CHEROKEE SMALL LETTER ", "YI SYLLABLE ", "VAI SYLLABLE ")):
+            return words[-1].lower() if words[-1].isalpha() else None
+        if n.startswith("CANADIAN SYLLABICS "):
+            last = words[-1]
+            stop = {
+                "DOT", "RING", "ACUTE", "GRAVE", "BOTTOM", "TOP", "HALF", "SMALL", "RAISED",
+                "DOUBLE", "HYPHEN", "FULL", "STOP", "SYLLABICS", "MIDDLE", "HOOK", "CROSS",
+                "TRIANGLE", "BAR", "DIAMOND", "SEPARATOR",
+            }
+            return last.lower() if last.isalpha() and len(last) <= 4 and last not in stop else None
+        if n.startswith(("BOPOMOFO LETTER ", "BOPOMOFO FINAL LETTER ")):
+            sound = words[-1]
+            special = {"IU": "u", "EH": "e", "AU": "ao", "IH": "i"}
+            return special.get(sound, sound.lower())
+        if n.startswith("MONGOLIAN LETTER "):
+            tokens = [w for w in words[2:] if w not in {"TODO", "SIBE", "MANCHU", "ALI", "GALI"}]
+            if not tokens:
+                return None
+            sound = tokens[-1]
+            vowels = {"A": "a", "E": "e", "I": "i", "O": "o", "U": "u", "OE": "o", "UE": "u", "EE": "e"}
+            if sound in vowels:
+                return vowels[sound]
+            special = {"ANG": "ng", "HAA": "h", "ZHI": "zh", "CHI": "ch"}
+            if sound in special:
+                return special[sound]
+            return sound[:-1].lower() if sound.endswith("A") and len(sound) > 1 else sound.lower()
+        if n.startswith(("NKO LETTER ", "LISU LETTER ")):
+            tokens = [w for w in words[2:] if w not in {"WOLOSO", "JONA", "TONE"}]
+            if not tokens or not tokens[-1].isalpha():
+                return None
+            sound = tokens[0] if n.startswith("NKO") else tokens[-1]
+            vowels = {"A": "a", "EE": "e", "I": "i", "E": "e", "U": "u", "OO": "o", "O": "o",
+                      "AE": "a", "EU": "e", "UE": "u", "UH": "u", "OE": "o"}
+            if sound == "DAGBASINNA":
+                return "e"
+            if sound in vowels:
+                return vowels[sound]
+            return sound[:-1].lower() if sound.endswith("A") and len(sound) > 1 else sound.lower()
+        if n.startswith("TIFINAGH LETTER "):
+            sound = words[-1]
+            base = {"YA": "a", "YI": "i", "YU": "u", "YEY": "e", "YAA": "", "YE": "e", "YO": "o"}
+            if sound in base:
+                return base[sound]
+            if sound.startswith("YA") and len(sound) > 2:
+                cons = sound[2:]
+                if len(cons) == 2 and cons[0] == cons[1]:
+                    cons = cons[0]
+                return cons.lower()
+            return None
+        if n.startswith("HENTAIGANA LETTER "):
+            return words[-1].split("-")[0].lower()
+        if cp > 0xFFFF and n.startswith(("HIRAGANA LETTER ", "KATAKANA LETTER ")):
+            sound = words[-1]
+            return sound.lower() if sound.isalpha() else None
+        if n.startswith("RUNIC LETTER "):
+            last = words[-1]
+            return last.lower() if last.isalpha() and len(last) <= 2 else None
+        return None
+
+    # Primary fold of a code point.
+
+    def handler_script(self, ch: str) -> Optional[int]:
+        """The script whose handler reads this code point in every pass, or None."""
+        cp = ord(ch)
+        if cp in (0x309B, 0x309C):
+            return S["Kana"]
+        if in_ranges(cp, KANA_RANGES) or ch in self.kana["katakana"]:
+            return S["Kana"] if len(unicodedata.normalize("NFKC", ch)) == 1 else None
+        if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1] or 0x1100 <= cp <= 0x11FF:
+            return S["Hangul"]
+        if cp in HAN_ITERATION:
+            return S["Han"]
+        low = ch.lower()
+        if len(low) == 1 and low in self.armenian["letters"]:
+            return S["Armenian"]
+        return None
+
+    def primary_text(self, ch: str, depth: int = 0) -> Optional[str]:
+        """Primary fold of one character, or None when a handler has to read it."""
+        assert depth < 8, ch
+        if self.handler_script(ch) is not None:
+            return None
+        if is_dropped_control(ch):
+            return ""
+        if ch in self.punct:
+            return self.punct[ch]
+        nfkc = unicodedata.normalize("NFKC", ch)
+        if nfkc != ch:
+            return self.join(self.primary_text(c, depth + 1) for c in nfkc)
+        if is_han(ord(ch)):
+            return self.simplified.get(ch, ch)
+        low = ch.lower()
+        if low != ch:
+            return self.join(self.primary_text(c, depth + 1) for c in low)
+        if ch in self.letters:
+            return self.letters[ch]
+        nfd = unicodedata.normalize("NFD", ch)
+        if nfd != ch:
+            return self.join(self.primary_text(c, depth + 1) for c in nfd if not is_generic_mark(c))
+        if is_generic_mark(ch):
+            return ""
+        value = self.transliterate(ch)
+        return ch if value is None else value
+
+    @staticmethod
+    def join(parts) -> Optional[str]:
+        parts = list(parts)
+        return None if any(p is None for p in parts) else "".join(parts)
+
+    def script_of(self, ch: str) -> int:
+        """Script id recorded in an entry: which alternate reading applies to it."""
+        cp = ord(ch)
+        if in_ranges(cp, GENERIC_MARK_RANGES) or cp in (0x200C, 0x200D):
+            return S["Inherited"]
+        nfkc = unicodedata.normalize("NFKC", ch)
+        first = nfkc[0] if nfkc else ch
+        if is_han(ord(first)) or ord(first) in HAN_ITERATION:
+            return S["Han"]
+        if unicodedata.category(first)[0] in "LM":
+            for script, (lo, hi) in (("Thai", (0x0E00, 0x0E7F)), ("Lao", (0x0E80, 0x0EFF))):
+                if lo <= ord(first) <= hi:
+                    return S[script]
+            if self.brahmic_block(ord(ch)) is not None:
+                return S["Brahmic"]
+            abjad = self.abjad_script(ord(first))
+            if abjad is not None:
+                return S[abjad]
+            if 0x0F00 <= ord(first) <= 0x0FFF:
+                return S["Tibetan"]
+        if ord(first) in (0x0F0B, 0x0F0C):
+            return S["Tibetan"]
+        if ord(first) == 0x05F3:
+            return S["Hebrew"]
+        low = first.lower()
+        composed = unicodedata.normalize("NFC", low)
+        if composed in self.german:
+            return S["LatinAlt"]
+        n = name(first)
+        if n.startswith("LATIN "):
+            return S["Latin"]
+        if n.startswith("GREEK ") and "LETTER" in n:
+            return S["Greek"]
+        if n.startswith("CYRILLIC ") and "LETTER" in n:
+            lang = self.language_of.get(composed)
+            return S[{"uk": "CyrillicUk", "be": "CyrillicBe", "sr": "CyrillicSr"}[lang]] if lang else S["Cyrillic"]
+        return S["None"]
+
+    def handler_form(self, ch: str, script: int) -> str:
+        """The code points a script handler reads for `ch`."""
+        if script == S["Greek"]:
+            return unicodedata.normalize("NFD", unicodedata.normalize("NFKC", ch).lower())
+        if script in (
+            S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
+            S["Armenian"], S["LatinAlt"],
+        ):
+            return unicodedata.normalize("NFC", unicodedata.normalize("NFKC", ch).lower())
+        if script == S["Han"]:
+            return unicodedata.normalize("NFKC", ch)
+        if script == S["Lao"] and ord(ch) in (0x0EDC, 0x0EDD):
+            return unicodedata.normalize("NFKC", ch)
+        if script in (S["Arabic"], S["Hebrew"]) and ord(ch) >= 0xFB1D:
+            return unicodedata.normalize("NFKC", ch)
+        if script == S["Tibetan"]:
+            return unicodedata.normalize("NFD", ch)
+        return ch
+
+    def entry_for(self, cp: int) -> tuple[int, Optional[str]]:
+        """(entry, handler form or None) for one code point."""
+        ch = chr(cp)
+        if 0xD800 <= cp <= 0xDFFF:
+            return pack(KEEP, S["None"]), None
+        if cp < 0x80:
+            if is_dropped_control(ch):
+                return pack(DROP, S["None"]), None
+            if "A" <= ch <= "Z":
+                return pack(CHAR, S["Latin"], ord(ch.lower())), None
+            return pack(KEEP, S["Latin"] if ch.isalpha() else S["None"]), None
+
+        handler = self.handler_script(ch)
+        if handler is not None:
+            return self.handler_entry(ch, handler)
+        nfkc = unicodedata.normalize("NFKC", ch)
+        if len(nfkc) == 1 and nfkc != ch and self.handler_script(nfkc) is not None:
+            return self.handler_entry(nfkc, self.handler_script(nfkc))
+
+        text = self.primary_text(ch)
+        script = self.script_of(ch)
+        if text is None:
+            off, length = self.pool.add(nfkc)
+            return pack(EXPAND, S["None"], off, length), None
+        form = None
+        if script in (
+            S["Greek"], S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
+            S["LatinAlt"], S["Han"], S["Lao"], S["Arabic"], S["Hebrew"], S["Tibetan"],
+        ):
+            candidate = self.handler_form(ch, script)
+            if candidate != ch:
+                form = candidate
+        if text == ch:
+            entry = pack(KEEP, script, decomp=form is not None)
+        elif text == "":
+            entry = pack(DROP, script, decomp=form is not None)
+        elif len(text) == 1 and ord(text) < 0x10000:
+            entry = pack(CHAR, script, ord(text), decomp=form is not None)
+        else:
+            off, length = self.pool.add(text)
+            entry = pack(POOL, script, off, length, decomp=form is not None)
+        return entry, form
+
+    def handler_entry(self, ch: str, script: int) -> tuple[int, Optional[str]]:
+        cp = ord(ch)
+        if script == S["Kana"]:
+            return pack(SCRIPT, script, self.kana_id(ch)), None
+        if script == S["Hangul"]:
+            return pack(SCRIPT, script, self.hangul_payload(cp)), None
+        if script == S["Han"]:
+            return pack(SCRIPT, script), None
+        if script == S["Armenian"]:
+            low = unicodedata.normalize("NFC", ch.lower())
+            return pack(SCRIPT, script, decomp=low != ch), (low if low != ch else None)
+        raise AssertionError(ch)
+
+    # Abjads.
+
+    ABJAD_BLOCKS = [
+        ("Arabic", 0x0600, 0x06FF), ("Arabic", 0x0750, 0x077F), ("Arabic", 0x08A0, 0x08FF),
+        ("Arabic", 0xFB50, 0xFDFF), ("Arabic", 0xFE70, 0xFEFF), ("Hebrew", 0x0590, 0x05FF),
+        ("Hebrew", 0xFB1D, 0xFB4F), ("Syriac", 0x0700, 0x074F), ("Syriac", 0x0860, 0x086F),
+        ("Thaana", 0x0780, 0x07BF),
+    ]
+    ABJAD_READER_BLOCKS = [
+        ("Arabic", 0x0600, 0x06FF), ("Arabic", 0x0750, 0x077F), ("Arabic", 0x08A0, 0x08FF),
+        ("Hebrew", 0x0590, 0x05FF), ("Syriac", 0x0700, 0x074F), ("Syriac", 0x0860, 0x086F),
+        ("Thaana", 0x0780, 0x07BF),
+    ]
+
+    def abjad_script(self, cp: int) -> Optional[str]:
+        for script, lo, hi in self.ABJAD_BLOCKS:
+            if lo <= cp <= hi:
+                return script
+        return None
+
+    ABJAD_ROLES = {
+        "alef": "Alef", "ain": "Ain", "waw": "Waw", "yeh": "Yeh", "maksura": "Maksura",
+        "marbuta": "Marbuta", "hamza": "Hamza", "vowel": "VowelLetter", "vav": "Waw",
+        "yod": "Yeh", "he": "He", "shin": "Shin",
+    }
+    ABJAD_MARKS = {
+        "shadda": "Shadda", "sukun": "Sukun", "dagesh": "Dagesh", "shin": "ShinDot",
+        "sin": "SinDot", "rafe": "Rafe", "geresh": "Geresh", "sheva": "Sheva",
+    }
+
+    def abjad_info(self, script: str, cp: int) -> tuple[str, list[str], str, str]:
+        """(role, [style 1-3 spellings], soft spelling, geresh spelling) of an abjad code point."""
+        table = self.abjad[script.lower()]
+        ch = chr(cp)
+
+        def styles(value) -> list[str]:
+            values = [value] if isinstance(value, str) else list(value)
+            while len(values) < 3:
+                values.append(values[-1])
+            return values
+
+        soft = self.abjad["hebrew"]["soft"].get(ch, "") if script == "Hebrew" else ""
+        geresh = self.abjad["hebrew"]["geresh"].get(ch, "") if script == "Hebrew" else ""
+        roles = table.get("roles", {})
+        if ch in roles:
+            role = roles[ch]
+            kind, value = (role, "") if isinstance(role, str) else (role[0], role[1])
+            spelled = styles(value)
+            if kind == "alef" and isinstance(role, str):
+                spelled = styles("a")
+            if script == "Hebrew" and kind == "shin":
+                spelled = styles("sh")
+            return self.ABJAD_ROLES[kind], spelled, soft, geresh
+        if ch in table.get("letters", {}):
+            return "Consonant", styles(table["letters"][ch]), soft, geresh
+        marks = table.get("marks", {})
+        if ch in marks:
+            mark = marks[ch]
+            if mark in self.ABJAD_MARKS:
+                return self.ABJAD_MARKS[mark], styles(""), "", ""
+            return "Vowel", styles(mark), "", ""
+        n = name(ch)
+        if script == "Arabic" and n.startswith("ARABIC LETTER "):
+            stem = n[len("ARABIC LETTER "):].split(" WITH ")[0]
+            for words in (stem, stem.split()[-1]):
+                if words in table["names"]:
+                    return "Consonant", styles(table["names"][words]), "", ""
+        return "None", styles(""), "", ""
+
+    # Tibetan.
+
+    TIBETAN_SOUNDS = {
+        "K": "k", "KH": "kh", "G": "g", "NG": "ng", "C": "c", "CH": "ch", "J": "j", "NY": "ny",
+        "TT": "t", "TTH": "th", "DD": "d", "NN": "n", "T": "t", "TH": "th", "D": "d", "N": "n",
+        "P": "p", "PH": "ph", "B": "b", "M": "m", "TS": "ts", "TSH": "tsh", "DZ": "dz", "W": "w",
+        "ZH": "zh", "Z": "z", "-": "'", "": "", "Y": "y", "R": "r", "L": "l", "SH": "sh",
+        "SS": "sh", "S": "s", "H": "h", "FIXED-FORM R": "r", "KK": "k", "RR": "r",
+    }
+    TIBETAN_VOWELS = {
+        "AA": "", "I": "i", "U": "u", "E": "e", "EE": "ai", "O": "o", "OO": "au",
+        "REVERSED I": "i", "VOCALIC RR": "ri", "VOCALIC LL": "li",
+    }
+
+    def tibetan_info(self, cp: int) -> tuple[str, str]:
+        """(role, spelling) of a Tibetan code point."""
+        n = name(chr(cp))
+        if cp in (0x0F0B, 0x0F0C):
+            return "Tsheg", ""
+        for prefix, role in (("TIBETAN LETTER ", "Base"), ("TIBETAN SUBJOINED LETTER ", "Subjoined")):
+            if n.startswith(prefix):
+                stem = n[len(prefix):]
+                stem = stem[:-1] if stem.endswith("A") else stem
+                sound = self.TIBETAN_SOUNDS.get(stem.strip())
+                return (role, sound) if sound is not None else ("None", "")
+        if n.startswith("TIBETAN VOWEL SIGN "):
+            vowel = self.TIBETAN_VOWELS.get(n[len("TIBETAN VOWEL SIGN "):])
+            return ("Vowel", vowel) if vowel is not None else ("None", "")
+        if cp in (0x0F7E, 0x0F82, 0x0F83):
+            return "Coda", "m"
+        if cp == 0x0F7F:
+            return "Coda", "h"
+        return "None", ""
+
+    # Brahmic.
+
+    def brahmic_block(self, cp: int):
+        for block in self.brahmic_blocks:
+            if block[1] <= cp <= block[2]:
+                return block
+        return None
+
+    def strip_qualifiers(self, words: list[str]) -> list[str]:
+        qualifiers = set(self.brahmic["qualifiers"])
+        return [w for w in words if w not in qualifiers]
+
+    def brahmic_vowel(self, stem: str) -> Optional[str]:
+        stem = " ".join(self.strip_qualifiers(stem.split()))
+        return self.brahmic["vowels"].get(stem)
+
+    def brahmic_info(self, cp: int) -> tuple[str, str, str, str]:
+        """(role, inherent vowel, spelling, alternate spelling) of a Brahmic code point."""
+        ch = chr(cp)
+        block = self.brahmic_block(cp)
+        script = block[0]
+        if unicodedata.category(ch)[0] not in "LM":
+            return "None", "", "", ""
+        if script == "SINHALA":
+            table = self.brahmic["sinhala"]
+            if ch in table["consonants"]:
+                return "Consonant", "a", table["consonants"][ch], table["consonants"][ch]
+            if ch in table["vowels"]:
+                return "Vowel", "", table["vowels"][ch], ""
+            if ch in table["signs"]:
+                return "Sign", "", table["signs"][ch], ""
+        n = name(ch)
+        rest = n[len(script) + 1:]
+        if rest.startswith("LETTER "):
+            stem = rest[len("LETTER "):]
+            if stem.startswith("CHILLU "):
+                sound = self.brahmic["consonants"].get(stem[len("CHILLU "):], stem[len("CHILLU "):].lower())
+                return "Final", "", sound, sound
+            if stem in ("KHANDA TA", "DOT REPH"):
+                sound = "t" if stem == "KHANDA TA" else "r"
+                return "Final", "", sound, sound
+            if script == "MYANMAR" and stem == "A":
+                return "Consonant", "a", "", ""
+            if script == "KHMER" and stem == "QA":
+                return "Consonant", "a", self.brahmic["consonants"]["Q_KHMER"], ""
+            if " ".join(self.strip_qualifiers(stem.split())) in self.brahmic["vowel_letters"]:
+                return "Vowel", "", self.brahmic_vowel(stem) or "", ""
+            words = self.strip_qualifiers(stem.split())
+            stem = " ".join(words)
+            inherent = "a"
+            if script == "KHMER" and stem.endswith("O"):
+                base, inherent = stem[:-1], "o"
+            elif stem.endswith("A"):
+                base = stem[:-1]
+            else:
+                base = stem
+            if script == "KHMER" and base == "NY":
+                base = "NY_KHMER"
+            sound = self.brahmic["consonants"].get(base.strip(), base.strip().lower().replace(" ", ""))
+            alt = "w" if sound == "v" and block[3] in ("north", "bengali") else sound
+            return "Consonant", inherent, sound, alt
+        if rest.startswith("VOWEL SIGN "):
+            vowel = self.brahmic_vowel(rest[len("VOWEL SIGN "):])
+            return ("Sign", "", vowel, "") if vowel is not None else ("None", "", "", "")
+        if rest.startswith("INDEPENDENT VOWEL "):
+            vowel = self.brahmic_vowel(rest[len("INDEPENDENT VOWEL "):])
+            return ("Vowel", "", vowel, "") if vowel is not None else ("None", "", "", "")
+        if rest.startswith("CONSONANT SIGN MEDIAL "):
+            spelled = self.brahmic["medials"].get(rest.split()[-1])
+            return ("Medial", "", spelled[0], spelled[1]) if spelled else ("None", "", "", "")
+        roles = {
+            "SIGN VIRAMA": "Virama", "SIGN ASAT": "Virama", "SIGN COENG": "Virama",
+            "SIGN AL-LAKUNA": "Virama", "SIGN VIRIAM": "Virama", "SIGN ANUSVARA": "Anusvara",
+            "SIGN NIKAHIT": "Anusvara", "SIGN BINDI": "Anusvara", "TIPPI": "Anusvara",
+            "SIGN ANUSVARAYA": "Anusvara", "SIGN CANDRABINDU": "Candrabindu",
+            "SIGN VISARGA": "Visarga", "SIGN REAHMUK": "Visarga",
+            "SIGN VISARGAYA": "Visarga", "SIGN NUKTA": "Nukta", "ADDAK": "Geminate",
+        }
+        role = roles.get(rest, "None")
+        if script == "MYANMAR" and role == "Visarga":
+            role = "None"
+        if rest == "OM":
+            return "Vowel", "", "om", ""
+        return role, "", "", ""
+
+    # Kana.
+
+    def build_kana(self) -> None:
+        """Assign kana ids and build the kana table."""
+        rows: list[dict] = [dict(
+            kind="None", reading=("", ""), consonant="", combine="", vowel="",
+            voiced=0, semivoiced=0, hira=0,
+        )]
+        by_char: dict[str, int] = {}
+
+        def reading(value) -> tuple[str, str]:
+            return (value, value) if isinstance(value, str) else (value[0], value[1])
+
+        kana = self.kana["kana"]
+        small = self.kana["small"]
+        combine = self.kana["combine"]
+        for ch in sorted(set(kana) | set(small)):
+            if ch in kana:
+                wapuro, hepburn = reading(kana[ch])
+                vowel = wapuro[-1] if wapuro and wapuro[-1] in "aiueo" else ""
+                consonant = wapuro[:-1] if vowel else wapuro
+                row = dict(
+                    kind="Syllable", reading=(wapuro, hepburn), consonant=consonant,
+                    combine=combine.get(ch, consonant), vowel=vowel, voiced=0,
+                    semivoiced=0, hira=ord(ch),
+                )
+                if ch == "ん":
+                    row["kind"] = "Moraic"
+            else:
+                value = small[ch]
+                row = dict(
+                    kind="Small" if value not in ("ka", "ke") else "Syllable",
+                    reading=(value, value), consonant="", combine="", vowel=value[-1],
+                    voiced=0, semivoiced=0, hira=ord(ch),
+                )
+            by_char[ch] = len(rows)
+            rows.append(row)
+        for ch, value in self.kana["katakana"].items():
+            by_char[ch] = len(rows)
+            vowel = value[-1] if value[-1] in "aiueo" else ""
+            rows.append(dict(
+                kind="Syllable", reading=(value, value),
+                consonant=value[:-1] if vowel else value,
+                combine=value[:-1] if vowel else value,
+                vowel=vowel, voiced=0, semivoiced=0, hira=0,
+            ))
+        for kind, chars in (
+            ("Sokuon", "っ"), ("Long", "ー"), ("Iteration", "ゝ"),
+            ("VoicedIteration", "ゞ"), ("Dakuten", "゙"), ("Handakuten", "゚"),
+        ):
+            by_char[chars] = len(rows)
+            rows.append(dict(
+                kind=kind, reading=("", ""), consonant="", combine="", vowel="",
+                voiced=0, semivoiced=0, hira=ord(chars),
+            ))
+        for ch, row_id in list(by_char.items()):
+            row = rows[row_id]
+            if row["kind"] not in ("Syllable", "Moraic"):
+                continue
+            for mark, field in (("゙", "voiced"), ("゚", "semivoiced")):
+                composed = unicodedata.normalize("NFC", ch + mark)
+                if len(composed) == 1 and composed in by_char:
+                    row[field] = by_char[composed]
+        aliases = {
+            "ゕ": "ゕ", "ゖ": "ゖ", "゛": "゙", "゜": "゚",
+            "ヽ": "ゝ", "ヾ": "ゞ", "ゟ": None, "ヿ": None, "ゐ": "ゐ",
+        }
+        for cp in range(0x30A1, 0x30F7):
+            kata = chr(cp)
+            hira = chr(cp - 0x60)
+            if hira in by_char:
+                by_char[kata] = by_char[hira]
+        for kata, hira in aliases.items():
+            if hira is not None and hira in by_char:
+                by_char[kata] = by_char[hira]
+        self.kana_rows = rows
+        self.kana_ids = by_char
+
+    def kana_id(self, ch: str) -> int:
+        if ch in self.kana_ids:
+            return self.kana_ids[ch]
+        nfkc = unicodedata.normalize("NFKC", ch)
+        if nfkc in self.kana_ids:
+            return self.kana_ids[nfkc]
+        if len(nfkc) == 2 and nfkc[0] == " " and nfkc[1] in self.kana_ids:
+            return self.kana_ids[nfkc[1]]
+        return 0
+
+    # Hangul.
+
+    @staticmethod
+    def hangul_payload(cp: int) -> int:
+        """0 for a syllable; 1 + kind * 32 + index for a modern jamo; 127 for others."""
+        if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1]:
+            return 0
+        jamo = unicodedata.normalize("NFKC", chr(cp))
+        j = ord(jamo[0]) if len(jamo) == 1 else 0
+        if 0x1100 <= j <= 0x1112:
+            return 1 + 0 * 32 + (j - 0x1100)
+        if 0x1161 <= j <= 0x1175:
+            return 1 + 1 * 32 + (j - 0x1161)
+        if 0x11A8 <= j <= 0x11C2:
+            return 1 + 2 * 32 + (j - 0x11A7)
+        return 127
+
+    # Whole tables.
+
+    def build(self) -> bytes:
+        """Build the complete MZFT v2 binary blob."""
+        self.build_kana()
+        bmp: list[int] = []
+        forms: dict[int, str] = {}
+        # Populate BMP and ASTR first so all Pool/Expand entry offsets stay < 131072.
+        for cp in range(0x10000):
+            entry, form = self.entry_for(cp)
+            bmp.append(entry)
+            if form is not None:
+                forms[cp] = form
+        for cp in list(range(0x3131, 0x318F)) + list(range(0xFFA0, 0xFFDD)):
+            if self.hangul_payload(cp) != 127:
+                bmp[cp] = pack(SCRIPT, S["Hangul"], self.hangul_payload(cp))
+        astral: list[tuple[int, int]] = []
+        for cp in range(0x10000, 0x110000):
+            ch = chr(cp)
+            if unicodedata.category(ch) == "Cn":
+                continue
+            if is_han(cp) and not 0x2F800 <= cp <= 0x2FA1F and ch not in self.simplified:
+                continue
+            entry, form = self.entry_for(cp)
+            kind, script, _, _, _ = unpack(entry)
+            if kind == KEEP and script == S["None"] and form is None:
+                continue
+            astral.append((cp, entry))
+            if form is not None:
+                forms[cp] = form
+        if len(self.pool.data) >= (1 << PAYLOAD_BITS):
+            sys.exit(f"primary entry pool prefix has {len(self.pool.data)} bytes; limit is {1 << PAYLOAD_BITS}")
+        return self.emit(bmp, astral, forms)
+
+    def emit(self, bmp: list[int], astral: list[tuple[int, int]], forms: dict[int, str]) -> bytes:
+        pool = self.pool
+        ps = pool.pack_str
+
+        han_astral = [(lo, hi) for lo, hi in HAN_RANGES if lo >= 0x10000 and lo != 0x2F800]
+        decomp_records = [(cp, ps(form)) for cp, form in sorted(forms.items())]
+
+        # Kana.
+        kana_records = [
+            (
+                KANA_KINDS.index(row["kind"]),
+                ps(row["reading"][0]),
+                ps(row["reading"][1]),
+                ps(row["consonant"]),
+                ps(row["combine"]),
+                ord(row["vowel"]) if row["vowel"] else 0,
+                row["voiced"],
+                row["semivoiced"],
+                row["hira"],
+            )
+            for row in self.kana_rows
+        ]
+
+        # Hangul.
+        coda_order = ["k", "n", "t", "l", "m", "p", "ng"]
+        rr, mr = self.hangul["rr"], self.hangul["mr"]
+        names = self.hangul["names"]
+        hangul_records = [
+            (
+                [ps(s) for s in style["initials"]]
+                + [ps(s) for s in style[voiced]]
+                + [ps(s) for s in style["vowels"]]
+                + [ps(style["codas"][c]) for c in coda_order]
+                + [ps(style["lateral"])]
+            )
+            for style, voiced in ((rr, "initials"), (mr, "voiced_initials"))
+        ]
+        surname_records = []
+        for key in sorted(names["surnames"], key=lambda k: k.encode("utf-8")):
+            syllables = names["surnames"][key]
+            if len(key) not in (1, 2) or len(syllables) != len(key):
+                sys.exit(f"hangul.json: surname {key!r} must have one spelling per one or two syllables")
+            surname_records.append((
+                ps(key),
+                ps(syllables[0]),
+                ps(syllables[1]) if len(syllables) == 2 else 0,
+            ))
+        given_name_records = []
+        for key in sorted(names["given"], key=lambda k: k.encode("utf-8")):
+            if len(key) != 1 or not (0xAC00 <= ord(key) <= 0xD7A3):
+                sys.exit(f"hangul.json: given-name key {key!r} must be one precomposed Hangul syllable")
+            given_name_records.append((ps(key), ps(names["given"][key]), 0))
+
+        # Han pinyin and readings.
+        pinyin_syllables: list[str] = []
+        syllable_id: dict[str, int] = {}
+
+        def pinyin_id(reading: str) -> int:
+            if reading not in syllable_id:
+                syllable_id[reading] = len(pinyin_syllables) + 1
+                pinyin_syllables.append(reading)
+            return syllable_id[reading]
+
+        bmp_pinyin = [0] * (0xA000 - 0x3400)
+        astral_pinyin: list[tuple[int, int]] = []
+        for ch, reading in sorted(self.han_pinyin.items()):
+            cp = ord(ch)
+            if 0x3400 <= cp < 0xA000:
+                bmp_pinyin[cp - 0x3400] = pinyin_id(reading)
+            elif cp >= 0x10000:
+                astral_pinyin.append((cp, pinyin_id(reading)))
+        reading_lists = [
+            (ord(ch), [pinyin_id(reading) for reading in readings])
+            for ch, readings in sorted(self.han_readings.items())
+        ]
+        reading_offsets: list[tuple[int, int, int]] = []
+        reading_ids: list[int] = []
+        for cp, ids in reading_lists:
+            reading_offsets.append((cp, len(reading_ids), len(ids)))
+            reading_ids.extend(ids)
+        pinyin_records = [0] + [ps(s) for s in pinyin_syllables]
+
+        # Word tables (sorted by UTF-8 key, longest measured in Unicode scalar count).
+        def build_word_records(table: dict[str, tuple[str, str]], check_chinese: bool = False):
+            records = []
+            longest = 0
+            for key in sorted(table, key=lambda k: k.encode("utf-8")):
+                value, alternate = table[key]
+                longest = max(longest, len(key))
+                if check_chinese:
+                    syllables = value.split()
+                    if len(syllables) != len(key):
+                        sys.exit(f"Chinese word table: {key} has {len(key)} characters but {len(syllables)} syllables")
+                records.append((ps(key), ps(value), ps(alternate)))
+            return records, longest
+
+        ja_word_records, ja_word_longest = build_word_records(self.ja_words)
+        ja_name_records, ja_name_longest = build_word_records(self.ja_names)
+        ja_oku_records = []
+        ja_oku_stem_longest = 0
+        for (stem, okurigana) in sorted(
+            self.ja_okurigana,
+            key=lambda pair: (pair[0].encode("utf-8"), pair[1].encode("utf-8")),
+        ):
+            reading, alternate = self.ja_okurigana[(stem, okurigana)]
+            ja_oku_stem_longest = max(ja_oku_stem_longest, len(stem))
+            ja_oku_records.append((ps(stem), ps(okurigana), ps(reading), ps(alternate)))
+        ja_kanji_records = [
+            (cp, ps(reading), ps(alternate))
+            for cp, (reading, alternate) in sorted(self.ja_kanji.items())
+        ]
+        chinese_records, chinese_longest = build_word_records(self.chinese_words, check_chinese=True)
+
+        # Greek.
+        greek_style_records = []
+        greek_pair_records = []
+        for style in self.greek["styles"]:
+            letters = [
+                style["letters"].get(chr(cp), self.greek["letters"].get(chr(cp), ""))
+                for cp in range(0x03B1, 0x03CA)
+            ]
+            pairs = []
+            for key, value in style["pairs"].items():
+                initial, medial = (value, value) if isinstance(value, str) else value
+                kind = "Plain" if isinstance(value, str) else "Initial"
+                pairs.append((key, initial, medial, kind))
+            for key, (voiced, voiceless) in style["u_diphthongs"].items():
+                pairs.append((key, voiced, voiceless, "Voicing"))
+            pair_first = len(greek_pair_records)
+            greek_style_records.append((
+                *[ps(x) for x in letters],
+                pair_first,
+                len(pairs),
+                ps(style.get("front_gamma", "")),
+            ))
+            greek_pair_records.extend(
+                (ord(k[0]), ord(k[1]), ps(a), ps(b), GREEK_PAIR_KINDS.index(kind))
+                for k, a, b, kind in pairs
+            )
+
+        # Alphabet rules: Cyrillic styles and languages, Armenian, German.
+        alpha_records: list[tuple[int, int, int, int]] = []
+
+        def alpha_range(table: dict) -> tuple[int, int]:
+            begin = len(alpha_records)
+            items = []
+            for key, value in table.items():
+                if key == "_doc":
+                    continue
+                initial, medial = (value, value) if isinstance(value, str) else value
+                first = key[0]
+                second = key[1] if len(key) > 1 else "\0"
+                items.append((ord(first), ord(second), initial, medial))
+            for first, second, initial, medial in sorted(items):
+                alpha_records.append((first, second, ps(initial), ps(medial)))
+            return begin, len(alpha_records) - begin
+
+        cyr_style_records = []
+        for style in self.cyrillic["styles"]:
+            langs = style.get("languages", {})
+            r_map = alpha_range(style["map"])
+            r_uk = alpha_range(langs.get("uk", {}))
+            r_be = alpha_range(langs.get("be", {}))
+            r_sr = alpha_range(langs.get("sr", {}))
+            cyr_style_records.append((*r_map, *r_uk, *r_be, *r_sr))
+        armenian_eastern = alpha_range({**self.armenian["letters"], **self.armenian["pairs"]})
+        armenian_western = alpha_range(self.armenian["western"])
+        german = alpha_range(self.german)
+        u_as_i = alpha_range(self.u_as_i)
+
+        # Thai and Lao.
+        vowel_names = [
+            "A", "I", "II", "UE", "UEE", "U", "UU", "E", "AE", "O", "OO", "IA", "UEA", "UA",
+            "OE", "OEI", "AI", "AO", "AM", "IMPLICIT_A", "IMPLICIT_O", "RUE", "LUE", "RI",
+        ]
+        thai_vowels = self.thai["vowels"]
+        vowel_records = [(ps(thai_vowels[v][0]), ps(thai_vowels[v][1])) for v in vowel_names]
+        role_names = {
+            "pre": "Pre", "above": "Above", "post": "Post", "tone": "Tone",
+            "silencer": "Silencer", "repeat": "Repeat", "letter": "Letter",
+        }
+
+        def thai_block(table: dict, base: int, lao: bool) -> list[tuple[int, ...]]:
+            records = []
+            for cp in range(base, base + 128):
+                ch = chr(cp)
+                role, vowel, thai_eq, values = "None", "A", cp, ["", "", "", ""]
+                if ch in table["consonants"]:
+                    row = table["consonants"][ch]
+                    if lao:
+                        thai_eq, values = ord(row[0]), row[1:]
+                    else:
+                        values = row
+                    role = "Cluster" if ch == "ຼ" else "Consonant"
+                elif ch in table["marks"]:
+                    mark = table["marks"][ch]
+                    kind, detail = (mark, None) if isinstance(mark, str) else (mark[0], mark[1])
+                    role = role_names[kind]
+                    if detail in thai_vowels:
+                        vowel = detail
+                    elif detail is not None:
+                        thai_eq = ord(detail)
+                records.append((
+                    THAI_ROLES.index(role),
+                    vowel_names.index(vowel),
+                    thai_eq,
+                    ps(values[0]),
+                    ps(values[2]),
+                    ps(values[1]),
+                    ps(values[3]),
+                ))
+            return records
+
+        thai_records = thai_block(self.thai["thai"], 0x0E00, False)
+        lao_records = thai_block(self.thai["lao"], 0x0E80, True)
+        thai_word_table: dict[str, tuple[str, str]] = {}
+        for key, value in self.thai["words"].items():
+            readings = [value] if isinstance(value, str) else list(value)
+            thai_word_table[key] = (" ".join(readings), "")
+        thai_word_records, thai_longest = build_word_records(thai_word_table)
+
+        # Brahmic.
+        brahmic_records: list[tuple[int, ...]] = []
+        brahmic_block_records: list[tuple[int, ...]] = []
+        merges: list[tuple[int, int, str]] = []
+        nukta_of: dict[int, str] = {}
+        for _, first, last, _ in self.brahmic_blocks:
+            for cp in range(first, last + 1):
+                decomposed = unicodedata.normalize("NFD", chr(cp))
+                if len(decomposed) == 2 and name(decomposed[1]).endswith("SIGN NUKTA"):
+                    role, _, sound, _ = self.brahmic_info(cp)
+                    if role == "Consonant":
+                        nukta_of[ord(decomposed[0])] = sound
+        for _, first, last, reading in self.brahmic_blocks:
+            brahmic_block_records.append((first, last, len(brahmic_records), BRAHMIC_READINGS.index(reading)))
+            for cp in range(first, last + 1):
+                role, inherent, sound, alt = self.brahmic_info(cp)
+                brahmic_records.append((
+                    BRAHMIC_ROLES.index(role),
+                    ord(inherent) if inherent else 0,
+                    ps(sound),
+                    ps(alt),
+                    ps(nukta_of.get(cp, sound)),
+                ))
+                decomposed = unicodedata.normalize("NFD", chr(cp))
+                if role == "Sign" and len(decomposed) == 2:
+                    merges.append((ord(decomposed[0]), ord(decomposed[1]), sound))
+        merge_records = [(a, b, ps(s)) for a, b, s in sorted(merges)]
+        cluster_items = [
+            (ord(key[0]), ord(key[2]), sound)
+            for key, sound in self.brahmic["clusters"].items()
+        ]
+        cluster_records = [(a, b, ps(s)) for a, b, s in sorted(cluster_items)]
+
+        # Abjads.
+        abjad_records: list[tuple[int, ...]] = []
+        abjad_block_records: list[tuple[int, ...]] = []
+        for script, first, last in self.ABJAD_READER_BLOCKS:
+            abjad_block_records.append((first, last, len(abjad_records)))
+            for cp in range(first, last + 1):
+                role, spelled, soft, geresh = self.abjad_info(script, cp)
+                abjad_records.append((
+                    ABJAD_ROLE_NAMES.index(role),
+                    ps(spelled[0]),
+                    ps(spelled[1]),
+                    ps(spelled[2]),
+                    ps(soft),
+                    ps(geresh),
+                ))
+        arabic = self.abjad["arabic"]
+        abjad_constant_record = (
+            [ps(s) for s in arabic["article"]]
+            + [ps(s) for s in arabic["long"]["waw"]]
+            + [ps(s) for s in arabic["long"]["yeh"]]
+            + [ps(s) for s in arabic["long"]["marbuta"]]
+            + [ps(s) for s in self.abjad["hebrew"]["final_he"]]
+        )
+
+        # Tibetan.
+        tibetan_records = []
+        for cp in range(0x0F00, 0x1000):
+            role, sound = self.tibetan_info(cp)
+            tibetan_records.append((TIBETAN_ROLES.index(role), ps(sound)))
+
+        # NFC quick-check and starter composition tables.
+        composable_bmp = [0] * (0x10000 // 32)
+        composable_astral: list[int] = []
+        for cp in range(0x110000):
+            if 0xD800 <= cp <= 0xDFFF:
+                continue
+            if unicodedata.normalize("NFC", chr(cp)) != chr(cp):
+                if cp < 0x10000:
+                    composable_bmp[cp // 32] |= 1 << (cp % 32)
+                elif cp not in composable_astral:
+                    composable_astral.append(cp)
+            decomposition = unicodedata.decomposition(chr(cp))
+            if not decomposition or decomposition.startswith("<"):
+                continue
+            parts = [int(x, 16) for x in decomposition.split()]
+            if len(parts) != 2 or unicodedata.normalize("NFC", unicodedata.normalize("NFD", chr(cp))) != chr(cp):
+                continue
+            if parts[1] < 0x10000:
+                composable_bmp[parts[1] // 32] |= 1 << (parts[1] % 32)
+            elif parts[1] not in composable_astral:
+                composable_astral.append(parts[1])
+        composable_astral.sort()
+        for cp in range(0x11A8, 0x11C3):
+            composable_bmp[cp // 32] |= 1 << (cp % 32)
+
+        starter_pairs: list[tuple[int, int, int]] = []
+        mark_led: list[tuple[int, int]] = []
+        for cp in range(0x110000):
+            if 0xD800 <= cp <= 0xDFFF or 0xAC00 <= cp <= 0xD7A3:
+                continue
+            decomposition = unicodedata.decomposition(chr(cp))
+            if not decomposition or decomposition.startswith("<"):
+                continue
+            parts = [int(x, 16) for x in decomposition.split()]
+            nfd = unicodedata.normalize("NFD", chr(cp))
+            if unicodedata.combining(chr(cp)) == 0 and unicodedata.combining(nfd[0]):
+                mark_led.append((cp, unicodedata.combining(nfd[-1])))
+            elif (
+                len(parts) == 2
+                and unicodedata.combining(chr(parts[1])) == 0
+                and unicodedata.normalize("NFC", unicodedata.normalize("NFD", chr(cp))) == chr(cp)
+            ):
+                starter_pairs.append((parts[0], parts[1], cp))
+        starter_pairs.sort()
+
+        # Assemble binary sections in data/FORMAT.md order.
+        binary = Binary()
+        binary.raw("POOL", bytes(pool.data))
+        binary.u32("META", [(
+            chinese_longest,
+            ja_word_longest,
+            ja_name_longest,
+            ja_oku_stem_longest,
+            thai_longest,
+            *armenian_eastern,
+            *armenian_western,
+            *german,
+            *u_as_i,
+            self.profile_flags,
+        )], 14)
+        binary.u32("BMP ", bmp, 1)
+        binary.u32("ASTR", astral, 2)
+        binary.u32("AHAN", han_astral, 2)
+        binary.u32("DCMP", decomp_records, 2)
+        binary.u32("KANA", kana_records, 9)
+        binary.u32("HANG", hangul_records, 67)
+        binary.u32("HSUR", surname_records, 3)
+        binary.u32("HGIV", given_name_records, 3)
+        binary.u16("HPYB", bmp_pinyin)
+        binary.u32("HPYA", astral_pinyin, 2)
+        binary.u32("HRDL", reading_offsets, 3)
+        binary.u16("HRDI", reading_ids)
+        binary.u32("PINY", pinyin_records, 1)
+        binary.u32("JWRD", ja_word_records, 3)
+        binary.u32("JNAM", ja_name_records, 3)
+        binary.u32("JOKU", ja_oku_records, 4)
+        binary.u32("JKAN", ja_kanji_records, 3)
+        binary.u32("CWRD", chinese_records, 3)
+        binary.u32("GRKS", greek_style_records, 28)
+        binary.u32("GRKP", greek_pair_records, 5)
+        binary.u32("CMPB", composable_bmp, 1)
+        binary.u32("CMPA", composable_astral, 1)
+        binary.u32("SCMP", starter_pairs, 3)
+        binary.u32("MLED", mark_led, 2)
+        binary.u32("TIBT", tibetan_records, 2)
+        binary.u32("ABJB", abjad_block_records, 3)
+        binary.u32("ABJC", abjad_records, 6)
+        binary.u32("ABJK", [abjad_constant_record], 14)
+        binary.u32("BRHB", brahmic_block_records, 4)
+        binary.u32("BRHC", brahmic_records, 5)
+        binary.u32("BRHM", merge_records, 3)
+        binary.u32("BRHK", cluster_records, 3)
+        binary.u32("THAI", thai_records, 7)
+        binary.u32("LAOC", lao_records, 7)
+        binary.u32("THWD", thai_word_records, 3)
+        binary.u32("THVW", vowel_records, 2)
+        binary.u32("ALPH", alpha_records, 4)
+        binary.u32("CYRS", cyr_style_records, 8)
+        add_normalization(binary)
+        return binary.render()
+
+
+def add_normalization(binary: Binary) -> None:
+    """Emit UAX #15 NFC tables (CCCR, CDEC, CDCP, CCMP)."""
+    runs: list[list[int]] = []
+    decompositions: list[tuple[int, int, int]] = []
+    decomposed: list[int] = []
+    compositions: list[tuple[int, int, int]] = []
+    for cp in range(0x110000):
+        if 0xD800 <= cp <= 0xDFFF:
+            continue
+        ch = chr(cp)
+        cls = unicodedata.combining(ch)
+        if cls:
+            if runs and runs[-1][1] == cp - 1 and runs[-1][2] == cls:
+                runs[-1][1] = cp
+            else:
+                runs.append([cp, cp, cls])
+        if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1]:
+            continue
+        nfd = unicodedata.normalize("NFD", ch)
+        if nfd != ch:
+            decompositions.append((cp, len(decomposed), len(nfd)))
+            decomposed.extend(ord(c) for c in nfd)
+        mapping = unicodedata.decomposition(ch)
+        if mapping and not mapping.startswith("<"):
+            parts = [int(x, 16) for x in mapping.split()]
+            if len(parts) == 2 and unicodedata.normalize("NFC", ch) == ch:
+                compositions.append((parts[0], parts[1], cp))
+    compositions.sort()
+    binary.u32("CCCR", runs, 3)
+    binary.u32("CDEC", decompositions, 3)
+    binary.u32("CDCP", decomposed, 1)
+    binary.u32("CCMP", compositions, 3)
+
+
+def write_if_changed(path: pathlib.Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_bytes() != data:
+        path.write_bytes(data)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("tables", type=pathlib.Path, help="tables directory (data/tables)")
+    parser.add_argument(
+        "--profile",
+        choices=("full", "unlicense-core"),
+        default="full",
+        help="table profile to compile (default: full)",
+    )
+    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v2 binary file")
+    parser.add_argument("--c-array", type=pathlib.Path, help="output C array initializer body")
+    args = parser.parse_args()
+    if not (args.binary or args.c_array):
+        parser.error("name at least one output (--binary or --c-array)")
+    data = Generator(args.tables, profile=args.profile).build()
+    if args.binary:
+        write_if_changed(args.binary, data)
+    if args.c_array:
+        write_if_changed(args.c_array, c_array_body(data).encode("ascii"))
+
+
+if __name__ == "__main__":
+    main()

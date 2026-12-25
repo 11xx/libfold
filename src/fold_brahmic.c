@@ -1,0 +1,305 @@
+#include "fold_internal.h"
+
+enum {
+    BRAHMIC_STACK_CAP = 64,
+    BRAHMIC_CONS_CAP = 32,
+    BRAHMIC_VOWEL_CAP = 16,
+};
+
+typedef enum brahmic_vowel_kind {
+    BRAHMIC_VOWEL_INHERENT = 0,
+    BRAHMIC_VOWEL_WRITTEN = 1,
+    BRAHMIC_VOWEL_NONE = 2,
+} brahmic_vowel_kind;
+
+typedef struct brahmic_syllable {
+    char consonant[BRAHMIC_CONS_CAP];
+    size_t consonant_len;
+    char vowel[BRAHMIC_VOWEL_CAP];
+    size_t vowel_len;
+    char coda;
+    brahmic_vowel_kind kind;
+    bool has_consonant;
+    bool deleted;
+    bool nasal_coda;
+    uint32_t src;
+    uint32_t vowel_src;
+    uint32_t coda_src;
+} brahmic_syllable;
+
+static bool brahmic_has_coda(const brahmic_syllable *s) {
+    return s->nasal_coda || s->coda != '\0';
+}
+
+static void append_chars(char *dst, size_t *len, size_t cap, const char *src, size_t src_len) {
+    size_t avail = cap - *len;
+    size_t copy = src_len < avail ? src_len : avail;
+    if (copy > 0) {
+        memcpy(dst + *len, src, copy);
+        *len += copy;
+    }
+}
+
+static void append_view(char *dst, size_t *len, size_t cap, fold_str_view v) {
+    append_chars(dst, len, cap, v.data, v.len);
+}
+
+static bool is_vowel_letter(char c) {
+    return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
+}
+
+static void spell_vowel(const char *v, size_t v_len, int style, uint32_t src, fold_out *out) {
+    char buf[BRAHMIC_VOWEL_CAP * 2];
+    size_t out_len = 0;
+    for (size_t k = 0; k < v_len; ++k) {
+        char c = v[k];
+        if (k + 1 < v_len && v[k + 1] == c && is_vowel_letter(c)) {
+            if (style == 3 && (c == 'i' || c == 'u')) {
+                char long_ch = c == 'i' ? 'e' : 'o';
+                if (out_len + 2 <= sizeof buf) {
+                    buf[out_len++] = long_ch;
+                    buf[out_len++] = long_ch;
+                }
+            } else if (out_len + 1 <= sizeof buf) {
+                buf[out_len++] = c;
+            }
+            ++k;
+            continue;
+        }
+        if (out_len + 1 <= sizeof buf) {
+            buf[out_len++] = c;
+        }
+    }
+    fold_internal_out_put_bytes(out, buf, out_len, src);
+}
+
+static bool is_semivowel(const brahmic_syllable *s) {
+    if (s->consonant_len != 1) {
+        return false;
+    }
+    char c = s->consonant[0];
+    return c == 'y' || c == 'r' || c == 'l' || c == 'v' || c == 'w';
+}
+
+static bool is_voiced_syllable(const brahmic_syllable *syl, size_t n, size_t k) {
+    return k < n && syl[k].kind != BRAHMIC_VOWEL_NONE && !syl[k].deleted;
+}
+
+static void delete_schwas(brahmic_syllable *syl, size_t n, bool keep_semivowel_clusters) {
+    if (n < 2) {
+        return;
+    }
+    brahmic_syllable *last = &syl[n - 1];
+    bool after_cluster = syl[n - 2].kind == BRAHMIC_VOWEL_NONE;
+    if (last->kind == BRAHMIC_VOWEL_INHERENT && last->has_consonant && !brahmic_has_coda(last) &&
+        !(keep_semivowel_clusters && after_cluster && is_semivowel(last))) {
+        last->deleted = true;
+    }
+    if (n < 3) {
+        return;
+    }
+    for (size_t k = n - 1; k-- > 1;) {
+        brahmic_syllable *s = &syl[k];
+        if (s->kind != BRAHMIC_VOWEL_INHERENT || !s->has_consonant || brahmic_has_coda(s)) {
+            continue;
+        }
+        if (is_voiced_syllable(syl, n, k - 1) && !brahmic_has_coda(&syl[k - 1]) && syl[k + 1].has_consonant &&
+            is_voiced_syllable(syl, n, k + 1)) {
+            s->deleted = true;
+        }
+    }
+}
+
+static char first_letter(const brahmic_syllable *syl, size_t n, size_t k) {
+    return k < n && syl[k].consonant_len > 0 ? syl[k].consonant[0] : '\0';
+}
+
+static fold_str_view anusvara_str(fold_brahmic_reading reading, char next) {
+    if (next == 'p' || next == 'b' || next == 'm' || reading == FOLD_BRAHMIC_KHMER) {
+        return (fold_str_view){.data = "m", .len = 1};
+    }
+    if (reading == FOLD_BRAHMIC_BENGALI) {
+        return next == 'k' || next == 'g' ? (fold_str_view){.data = "n", .len = 1}
+                                          : (fold_str_view){.data = "ng", .len = 2};
+    }
+    if (reading == FOLD_BRAHMIC_SOUTH && next == '\0') {
+        return (fold_str_view){.data = "m", .len = 1};
+    }
+    return (fold_str_view){.data = "n", .len = 1};
+}
+
+static void emit_word(brahmic_syllable *syl, size_t n, int style, fold_brahmic_reading reading, fold_out *out) {
+    if (style != 2) {
+        if (reading == FOLD_BRAHMIC_NORTH || reading == FOLD_BRAHMIC_BENGALI) {
+            delete_schwas(syl, n, style == 3);
+        } else if (reading == FOLD_BRAHMIC_KHMER && n > 1) {
+            brahmic_syllable *last = &syl[n - 1];
+            if (last->kind == BRAHMIC_VOWEL_INHERENT && !brahmic_has_coda(last)) {
+                last->deleted = true;
+            }
+        }
+    }
+    for (size_t k = 0; k < n; ++k) {
+        const brahmic_syllable *s = &syl[k];
+        fold_internal_out_put_bytes(out, s->consonant, s->consonant_len, s->src);
+        if (s->kind != BRAHMIC_VOWEL_NONE && !s->deleted) {
+            spell_vowel(s->vowel, s->vowel_len, style, s->vowel_src, out);
+        }
+        if (s->nasal_coda) {
+            fold_str_view av = anusvara_str(reading, first_letter(syl, n, k + 1));
+            fold_internal_out_put_bytes(out, av.data, av.len, s->coda_src);
+        } else if (s->coda != '\0') {
+            fold_internal_out_put_bytes(out, &s->coda, 1, s->coda_src);
+        }
+    }
+}
+
+static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
+                              int style, bool *geminate_next, brahmic_syllable *word, size_t *word_len) {
+    brahmic_syllable s = {
+        .kind = BRAHMIC_VOWEL_NONE,
+        .has_consonant = true,
+        .src = u[k].src,
+    };
+    fold_str_view sound = fold_pool_view(t, style == 3 ? c->alt : c->roman);
+    fold_brahmic_char next;
+    bool has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    if (has_next && next.role == FOLD_BRAHMIC_NUKTA) {
+        sound = fold_pool_view(t, c->nukta);
+        ++k;
+        has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    }
+    if (*word_len > 0 && word[*word_len - 1].kind == BRAHMIC_VOWEL_NONE && word[*word_len - 1].has_consonant && k > 0) {
+        for (size_t back = k; back-- > 0;) {
+            fold_brahmic_char prev;
+            bool has_prev = fold_internal_brahmic_char(t, u[back].cp, &prev, NULL);
+            if (has_prev && prev.role == FOLD_BRAHMIC_CONSONANT) {
+                fold_str cluster_roman;
+                if (fold_internal_brahmic_pair(t, &t->brahmic_clusters, u[back].cp, u[k].cp, &cluster_roman)) {
+                    word[*word_len - 1].consonant_len = 0;
+                    append_view(word[*word_len - 1].consonant, &word[*word_len - 1].consonant_len, BRAHMIC_CONS_CAP,
+                                fold_pool_view(t, cluster_roman));
+                    sound = (fold_str_view){.data = "", .len = 0};
+                }
+                break;
+            }
+            if (has_prev && prev.role != FOLD_BRAHMIC_VIRAMA) {
+                break;
+            }
+        }
+    }
+    if (*geminate_next && sound.len > 0) {
+        append_chars(s.consonant, &s.consonant_len, BRAHMIC_CONS_CAP, sound.data, 1);
+    }
+    *geminate_next = false;
+    append_view(s.consonant, &s.consonant_len, BRAHMIC_CONS_CAP, sound);
+    if (c->role == FOLD_BRAHMIC_FINAL) {
+        word[(*word_len)++] = s;
+        return k;
+    }
+    while (has_next && next.role == FOLD_BRAHMIC_MEDIAL) {
+        append_view(s.consonant, &s.consonant_len, BRAHMIC_CONS_CAP,
+                    fold_pool_view(t, style == 2 ? next.alt : next.roman));
+        ++k;
+        has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    }
+    if (has_next && next.role == FOLD_BRAHMIC_SIGN) {
+        ++k;
+        fold_str vowel_str = next.roman;
+        fold_str merged;
+        if (k + 1 < n && fold_internal_brahmic_pair(t, &t->brahmic_merges, u[k].cp, u[k + 1].cp, &merged)) {
+            vowel_str = merged;
+            ++k;
+        }
+        append_view(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, vowel_str));
+        s.kind = BRAHMIC_VOWEL_WRITTEN;
+        s.vowel_src = u[k].src;
+    } else if (has_next && next.role == FOLD_BRAHMIC_VIRAMA) {
+        ++k;
+        s.kind = BRAHMIC_VOWEL_NONE;
+    } else {
+        if (c->inherent != 0u) {
+            char utf8[4];
+            size_t len = fold_internal_encode_utf8(c->inherent, utf8);
+            append_chars(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, utf8, len);
+        }
+        s.kind = BRAHMIC_VOWEL_INHERENT;
+        s.vowel_src = s.src;
+    }
+    word[(*word_len)++] = s;
+    return k;
+}
+
+void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    brahmic_syllable stack_buf[BRAHMIC_STACK_CAP];
+    brahmic_syllable *word = stack_buf;
+    size_t alloc_bytes = 0;
+    if (n > BRAHMIC_STACK_CAP) {
+        if (n > SIZE_MAX / sizeof *word) {
+            out->status = FOLD_OVERFLOW;
+            return;
+        }
+        alloc_bytes = n * sizeof *word;
+        word = fold_internal_alloc(ctx->alloc, alloc_bytes, alignof(brahmic_syllable));
+        if (word == NULL) {
+            out->status = FOLD_NO_MEMORY;
+            return;
+        }
+    }
+
+    size_t word_len = 0;
+    fold_brahmic_reading reading = FOLD_BRAHMIC_PLAIN;
+    bool geminate_next = false;
+    for (size_t k = 0; k < n; ++k) {
+        fold_brahmic_char c;
+        if (!fold_internal_brahmic_char(t, u[k].cp, &c, k == 0 ? &reading : NULL)) {
+            continue;
+        }
+        switch ((fold_brahmic_role)c.role) {
+        case FOLD_BRAHMIC_CONSONANT:
+        case FOLD_BRAHMIC_FINAL:
+            k = parse_consonant(t, u, n, k, &c, style, &geminate_next, word, &word_len);
+            break;
+        case FOLD_BRAHMIC_VOWEL:
+        case FOLD_BRAHMIC_SIGN: {
+            brahmic_syllable s = {
+                .kind = BRAHMIC_VOWEL_WRITTEN,
+                .src = u[k].src,
+                .vowel_src = u[k].src,
+            };
+            append_view(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, c.roman));
+            word[word_len++] = s;
+            break;
+        }
+        case FOLD_BRAHMIC_ANUSVARA:
+        case FOLD_BRAHMIC_CANDRABINDU:
+        case FOLD_BRAHMIC_VISARGA:
+            if (word_len == 0) {
+                break;
+            }
+            word[word_len - 1].coda_src = u[k].src;
+            if (c.role == FOLD_BRAHMIC_VISARGA) {
+                word[word_len - 1].coda = 'h';
+            } else if (c.role == FOLD_BRAHMIC_ANUSVARA) {
+                word[word_len - 1].nasal_coda = true;
+            } else {
+                word[word_len - 1].coda = 'n';
+            }
+            break;
+        case FOLD_BRAHMIC_GEMINATE:
+            geminate_next = true;
+            break;
+        case FOLD_BRAHMIC_NONE:
+        case FOLD_BRAHMIC_VIRAMA:
+        case FOLD_BRAHMIC_NUKTA:
+        case FOLD_BRAHMIC_MEDIAL:
+            break;
+        }
+    }
+    emit_word(word, word_len, style, reading, out);
+
+    if (alloc_bytes > 0) {
+        fold_internal_free(ctx->alloc, word, alloc_bytes, alignof(brahmic_syllable));
+    }
+}

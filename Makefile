@@ -1,0 +1,310 @@
+CC ?= cc
+AR ?= ar
+NM ?= nm
+CC_GCC ?= gcc
+CC_CLANG ?= clang
+CXX_GXX ?= g++
+CXX_CLANGXX ?= clang++
+PYTHON ?= python3
+PKG_CONFIG ?= pkg-config
+NODE ?= $(shell if [ -x /home/lobo/.ghc-wasm/nodejs/bin/node ]; then echo /home/lobo/.ghc-wasm/nodejs/bin/node; elif command -v node >/dev/null 2>&1; then command -v node; fi)
+
+FOLD_DATA_PROFILE ?= full
+ifneq ($(filter $(FOLD_DATA_PROFILE),full unlicense-core),$(FOLD_DATA_PROFILE))
+$(error FOLD_DATA_PROFILE must be 'full' or 'unlicense-core' (got '$(FOLD_DATA_PROFILE)'))
+endif
+
+BUILD_DIR := build
+VERSION := $(shell cat VERSION)
+
+PREFIX ?= $(HOME)/.local
+LIBDIR ?= $(PREFIX)/lib
+INCLUDEDIR ?= $(PREFIX)/include
+PKGCONFIGDIR ?= $(LIBDIR)/pkgconfig
+LICENSEDIR ?= $(PREFIX)/share/licenses/libfold
+
+IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null | head -n 1))
+
+C11_COMMON_FLAGS := -std=c11 \
+	-Wall -Wextra -Wpedantic -Wshadow -Wconversion \
+	-Wstrict-prototypes -Wmissing-prototypes -Wmissing-variable-declarations \
+	-Wvla -Wundef -Wcast-qual -Wwrite-strings -Wformat=2 -Wimplicit-fallthrough \
+	-Werror
+
+C11_GCC_FLAGS := $(C11_COMMON_FLAGS)
+C11_CLANG_FLAGS := $(C11_COMMON_FLAGS) -Wcomma
+CPP26_FLAGS := -std=c++26 -Wall -Wextra -Wpedantic -Werror
+
+INC_FLAGS := -Iinclude -Isrc
+ifeq ($(FOLD_DATA_PROFILE),unlicense-core)
+PROFILE_DEFINE := -DFOLD_USE_CORE_TABLES
+TABLE_INC := src/fold_tables_core.inc
+else
+PROFILE_DEFINE :=
+TABLE_INC := src/fold_tables_full.inc
+endif
+
+LIB_CFLAGS := $(strip $(CFLAGS) $(C11_COMMON_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 $(INC_FLAGS) $(PROFILE_DEFINE))
+CLI_CFLAGS := $(strip $(CFLAGS) $(C11_COMMON_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 -Iinclude)
+
+LIB_SRCS := $(sort $(wildcard src/*.c))
+LIB_HEADERS := include/fold.h $(sort $(wildcard src/*.h))
+LIB_OBJ_DIR := $(BUILD_DIR)/obj/$(FOLD_DATA_PROFILE)
+PIC_OBJ_DIR := $(BUILD_DIR)/pic/$(FOLD_DATA_PROFILE)
+LIB_OBJS := $(patsubst src/%.c,$(LIB_OBJ_DIR)/%.o,$(LIB_SRCS))
+PIC_OBJS := $(patsubst src/%.c,$(PIC_OBJ_DIR)/%.o,$(LIB_SRCS))
+
+FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/fold_cli.c tests/*.c tests/*.cpp))
+
+.PHONY: FORCE all lib tables install check check-style check-install clean \
+	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
+	test-asan test-wasm32
+
+all: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc $(BUILD_DIR)/fold-cli
+
+lib: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc
+
+$(BUILD_DIR):
+	@mkdir -p $(BUILD_DIR)
+
+$(BUILD_DIR)/profile.stamp: FORCE | $(BUILD_DIR)
+	@printf '%s\n' '$(FOLD_DATA_PROFILE)' > $@.tmp
+	@if ! cmp -s $@.tmp $@ 2>/dev/null; then mv $@.tmp $@; else rm -f $@.tmp; fi
+
+tables:
+	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array src/fold_tables_full.inc
+	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array src/fold_tables_core.inc
+
+src/fold_tables_full.inc: tools/foldgen.py
+	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $@
+
+src/fold_tables_core.inc: tools/foldgen.py
+	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $@
+
+$(LIB_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
+	@mkdir -p $(dir $@)
+	$(CC) $(LIB_CFLAGS) -c $< -o $@
+
+$(PIC_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
+	@mkdir -p $(dir $@)
+	$(CC) $(LIB_CFLAGS) -fPIC -c $< -o $@
+
+$(BUILD_DIR)/libfold.a: $(LIB_OBJS) $(BUILD_DIR)/profile.stamp | $(BUILD_DIR)
+	rm -f $@
+	$(AR) rcs $@ $(LIB_OBJS)
+
+$(BUILD_DIR)/libfold.so: $(PIC_OBJS) $(BUILD_DIR)/profile.stamp | $(BUILD_DIR)
+	$(CC) -shared $(PIC_OBJS) -o $@
+
+$(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/libfold.a include/fold.h | $(BUILD_DIR)
+	$(CC) $(CLI_CFLAGS) tools/fold_cli.c $(BUILD_DIR)/libfold.a -o $@
+
+# Install paths may change between build and install invocations.
+PC_LIBDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LIBDIR))
+PC_INCLUDEDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(INCLUDEDIR))
+$(BUILD_DIR)/fold.pc: fold.pc.in VERSION FORCE | $(BUILD_DIR)
+	sed -e 's|@PREFIX@|$(PREFIX)|g' \
+	    -e 's|@LIBDIR@|$(PC_LIBDIR)|g' \
+	    -e 's|@INCLUDEDIR@|$(PC_INCLUDEDIR)|g' \
+	    -e 's|@VERSION@|$(VERSION)|g' "$<" > "$@"
+
+install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc
+	install -d "$(DESTDIR)$(INCLUDEDIR)" "$(DESTDIR)$(LIBDIR)" "$(DESTDIR)$(PKGCONFIGDIR)" "$(DESTDIR)$(LICENSEDIR)"
+	install -m 644 include/fold.h "$(DESTDIR)$(INCLUDEDIR)/fold.h"
+	install -m 644 $(BUILD_DIR)/libfold.a "$(DESTDIR)$(LIBDIR)/libfold.a"
+	install -m 755 $(BUILD_DIR)/libfold.so "$(DESTDIR)$(LIBDIR)/libfold.so"
+	install -m 644 $(BUILD_DIR)/fold.pc "$(DESTDIR)$(PKGCONFIGDIR)/fold.pc"
+ifeq ($(FOLD_DATA_PROFILE),full)
+	install -d "$(DESTDIR)$(LICENSEDIR)/licenses"
+	install -m 644 UNLICENSE "$(DESTDIR)$(LICENSEDIR)/UNLICENSE"
+	install -m 644 data/tables/han/NOTICE "$(DESTDIR)$(LICENSEDIR)/NOTICE"
+	install -m 644 data/tables/han/licenses/* "$(DESTDIR)$(LICENSEDIR)/licenses/"
+	install -m 644 data/unihan/UNICODE-LICENSE.txt "$(DESTDIR)$(LICENSEDIR)/UNICODE-LICENSE.txt"
+else
+	install -m 644 UNLICENSE "$(DESTDIR)$(LICENSEDIR)/UNLICENSE"
+endif
+
+check-style:
+	$(PYTHON) tools/check_style.py
+	@if command -v clang-format >/dev/null 2>&1; then \
+		clang-format --dry-run -Werror $(FORMAT_FILES); \
+	else \
+		echo "NOTE: clang-format not found; skipped formatter dry-run"; \
+	fi
+
+test-c11-gcc: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_gcc_full_o0
+	$(BUILD_DIR)/test_fold_gcc_full_o0
+	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_gcc_full_o2
+	$(BUILD_DIR)/test_fold_gcc_full_o2
+	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_gcc_core_o0
+	$(BUILD_DIR)/test_fold_gcc_core_o0
+	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_gcc_core_o2
+	$(BUILD_DIR)/test_fold_gcc_core_o2
+	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tools/fold_cli.c \
+		-o $(BUILD_DIR)/fold_cli_gcc
+	$(BUILD_DIR)/fold_cli_gcc --profile >/dev/null
+	$(BUILD_DIR)/fold_cli_gcc --signature >/dev/null
+
+test-c11-clang: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_clang_full_o0
+	$(BUILD_DIR)/test_fold_clang_full_o0
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_clang_full_o2
+	$(BUILD_DIR)/test_fold_clang_full_o2
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_clang_core_o0
+	$(BUILD_DIR)/test_fold_clang_core_o0
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+		-o $(BUILD_DIR)/test_fold_clang_core_o2
+	$(BUILD_DIR)/test_fold_clang_core_o2
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tools/fold_cli.c \
+		-o $(BUILD_DIR)/fold_cli_clang
+
+test-cpp26-gxx: $(BUILD_DIR)/libfold.a | $(BUILD_DIR)
+	$(CXX_GXX) $(CPP26_FLAGS) -O2 -Iinclude tests/test_cpp26.cpp $(BUILD_DIR)/libfold.a \
+		-o $(BUILD_DIR)/test_cpp26_gxx
+	$(BUILD_DIR)/test_cpp26_gxx
+
+test-cpp26-clangxx: $(BUILD_DIR)/libfold.a | $(BUILD_DIR)
+	$(CXX_CLANGXX) $(CPP26_FLAGS) -O2 -Iinclude tests/test_cpp26.cpp $(BUILD_DIR)/libfold.a \
+		-o $(BUILD_DIR)/test_cpp26_clangxx
+	$(BUILD_DIR)/test_cpp26_clangxx
+
+test-asan: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c -o $(BUILD_DIR)/test_fold_asan
+	$(BUILD_DIR)/test_fold_asan
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c -o $(BUILD_DIR)/test_fold_core_asan
+	$(BUILD_DIR)/test_fold_core_asan
+	@mkdir -p $(BUILD_DIR)/asan_obj
+	@for f in $(LIB_SRCS); do \
+		obj="$(BUILD_DIR)/asan_obj/$$(basename "$$f" .c).o"; \
+		$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+			$(INC_FLAGS) -c "$$f" -o "$$obj" || exit 1; \
+	done
+	$(CXX_CLANGXX) $(CPP26_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		-Iinclude -c tests/test_cpp26.cpp -o $(BUILD_DIR)/test_cpp26_asan.o
+	$(CXX_CLANGXX) -fsanitize=address,undefined $(BUILD_DIR)/asan_obj/*.o $(BUILD_DIR)/test_cpp26_asan.o \
+		-o $(BUILD_DIR)/test_cpp26_asan
+	$(BUILD_DIR)/test_cpp26_asan
+
+test-wasm32: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -DFOLD_FREESTANDING -msimd128 -O2 \
+		-nostdlib -Wl,--no-entry -Wl,--export-all \
+		$(C11_CLANG_FLAGS) $(INC_FLAGS) $(LIB_SRCS) tests/test_wasm32.c \
+		-o $(BUILD_DIR)/fold_full_test.wasm
+	$(PYTHON) tools/check_wasm.py $(BUILD_DIR)/fold_full_test.wasm
+	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -DFOLD_FREESTANDING -DFOLD_USE_CORE_TABLES \
+		-msimd128 -O2 -nostdlib -Wl,--no-entry -Wl,--export-all \
+		$(C11_CLANG_FLAGS) $(INC_FLAGS) $(LIB_SRCS) tests/test_wasm32.c \
+		-o $(BUILD_DIR)/fold_core_test.wasm
+	$(PYTHON) tools/check_wasm.py $(BUILD_DIR)/fold_core_test.wasm
+	@if [ -n "$(NODE)" ]; then \
+		"$(NODE)" -e 'const fs=require("fs");for(const p of ["$(BUILD_DIR)/fold_full_test.wasm","$(BUILD_DIR)/fold_core_test.wasm"]){const m=new WebAssembly.Module(fs.readFileSync(p));const i=new WebAssembly.Instance(m,{});const rc=i.exports.wasm_run_smoke();console.log("wasm32 smoke "+p+": rc="+rc);if(rc!==0)process.exit(1);}'; \
+	else \
+		echo "FAIL: node runtime not found for wasm32 smoke test" >&2; \
+		exit 1; \
+	fi
+
+check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
+	NM="$(NM)" $(PYTHON) tools/check_symbols.py $(BUILD_DIR)/libfold.a
+	@set -e; \
+	rm -rf "$(BUILD_DIR)/stage-destdir" "$(BUILD_DIR)/stage-install" "$(BUILD_DIR)/stage-core" "$(BUILD_DIR)/stage-check"; \
+	mkdir -p "$(BUILD_DIR)/stage-check"; \
+	$(MAKE) --no-print-directory \
+		FOLD_DATA_PROFILE=full \
+		PREFIX="/fold-destdir" \
+		LIBDIR="/fold-destdir/lib64" \
+		INCLUDEDIR="/fold-destdir/headers" \
+		PKGCONFIGDIR="/fold-destdir/lib64/pkgconfig" \
+		DESTDIR="$(CURDIR)/$(BUILD_DIR)/stage-destdir" \
+		install; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/headers/fold.h"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/libfold.a"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/libfold.so"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/pkgconfig/fold.pc"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/licenses/libfold/NOTICE"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/licenses/libfold/UNICODE-LICENSE.txt"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/licenses/libfold/licenses/APACHE-2.0.txt"; \
+	destdir_pcdir="$(CURDIR)/$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/pkgconfig"; \
+	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=prefix fold)" = "/fold-destdir"; \
+	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=libdir fold)" = "/fold-destdir/lib64"; \
+	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=includedir fold)" = "/fold-destdir/headers"; \
+	rm -rf "$(BUILD_DIR)/stage-destdir"; \
+	core_prefix="$(CURDIR)/$(BUILD_DIR)/stage-core"; \
+	$(MAKE) --no-print-directory \
+		FOLD_DATA_PROFILE=unlicense-core \
+		DESTDIR="" \
+		PREFIX="$$core_prefix" \
+		LIBDIR="$$core_prefix/lib" \
+		INCLUDEDIR="$$core_prefix/include" \
+		PKGCONFIGDIR="$$core_prefix/lib/pkgconfig" \
+		install; \
+	test "$$(find "$$core_prefix/share/licenses/libfold" -type f | sort)" = "$$core_prefix/share/licenses/libfold/UNLICENSE"; \
+	rm -rf "$(BUILD_DIR)/stage-core"; \
+	stage_prefix="$(CURDIR)/$(BUILD_DIR)/stage-install"; \
+	stage_pcdir="$$stage_prefix/lib/pkgconfig"; \
+	$(MAKE) --no-print-directory \
+		FOLD_DATA_PROFILE=full \
+		DESTDIR="" \
+		PREFIX="$$stage_prefix" \
+		LIBDIR="$$stage_prefix/lib" \
+		INCLUDEDIR="$$stage_prefix/include" \
+		PKGCONFIGDIR="$$stage_pcdir" \
+		install; \
+	test -f "$$stage_prefix/include/fold.h"; \
+	test -f "$$stage_prefix/lib/libfold.a"; \
+	test -f "$$stage_prefix/lib/libfold.so"; \
+	test -f "$$stage_pcdir/fold.pc"; \
+	if [ "$$(find "$$stage_prefix/include" -type f | sort)" != "$$stage_prefix/include/fold.h" ]; then \
+		echo "FAIL: unexpected headers installed under $$stage_prefix/include" >&2; \
+		exit 1; \
+	fi; \
+	if grep -q -- '-Werror' "$$stage_pcdir/fold.pc"; then \
+		echo "FAIL: fold.pc must not contain -Werror" >&2; \
+		exit 1; \
+	fi; \
+	test "$$(PKG_CONFIG_PATH="$$stage_pcdir" $(PKG_CONFIG) --modversion fold)" = "$(VERSION)"; \
+	pc_flags="$$(PKG_CONFIG_PATH="$$stage_pcdir" $(PKG_CONFIG) --static --cflags --libs fold)"; \
+	case " $$pc_flags " in *-Werror*) \
+		echo "FAIL: pkg-config flags contain -Werror: $$pc_flags" >&2; \
+		exit 1;; \
+	esac; \
+	printf '%s\n' \
+		'#include <fold.h>' \
+		'#include <string.h>' \
+		'int main(void) {' \
+		'    fold_result r = {0};' \
+		'    if (fold_text(NULL, NULL, "Caf\xC3\xA9", 5, &r) != FOLD_OK) return 1;' \
+		'    int ok = (r.text_len == 4 && memcmp(r.text, "cafe", 4) == 0);' \
+		'    fold_result_free(NULL, &r);' \
+		'    return ok ? 0 : 1;' \
+		'}' > "$(BUILD_DIR)/stage-check/consumer_c11.c"; \
+	$(CC) -std=c11 -Wall -Wextra -Wpedantic -Werror "$(BUILD_DIR)/stage-check/consumer_c11.c" $$pc_flags \
+		-Wl,-rpath,"$$stage_prefix/lib" -o "$(BUILD_DIR)/stage-check/consumer_c11"; \
+	"$(BUILD_DIR)/stage-check/consumer_c11"; \
+	$(CXX_GXX) -std=c++26 -Wall -Wextra -Wpedantic -Werror tests/test_cpp26.cpp $$pc_flags \
+		-Wl,-rpath,"$$stage_prefix/lib" -o "$(BUILD_DIR)/stage-check/consumer_cpp26_gxx"; \
+	"$(BUILD_DIR)/stage-check/consumer_cpp26_gxx"; \
+	$(CXX_CLANGXX) -std=c++26 -Wall -Wextra -Wpedantic -Werror tests/test_cpp26.cpp $$pc_flags \
+		-Wl,-rpath,"$$stage_prefix/lib" -o "$(BUILD_DIR)/stage-check/consumer_cpp26_clangxx"; \
+	"$(BUILD_DIR)/stage-check/consumer_cpp26_clangxx"; \
+	$(MAKE) --no-print-directory FOLD_DATA_PROFILE="$(FOLD_DATA_PROFILE)" \
+		PREFIX="$(PREFIX)" LIBDIR="$(LIBDIR)" INCLUDEDIR="$(INCLUDEDIR)" \
+		$(BUILD_DIR)/fold.pc $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so; \
+	echo "OK: check-install passed ($$pc_flags)"
+
+check: check-style test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
+	@echo "ALL CHECKS PASSED"
+
+clean:
+	rm -rf $(BUILD_DIR)
+
+FORCE:
