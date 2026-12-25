@@ -1,9 +1,5 @@
 #include "fold_internal.h"
 
-#include <limits.h>
-
-fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
-
 typedef struct u32_vec {
     const fold_allocator *alloc;
     uint32_t *data;
@@ -174,29 +170,62 @@ static bool append_canonical_decomp(const fold_tables *t, uint32_t cp, u32_vec *
     return u32_vec_push(dst, cp);
 }
 
-static void canonical_reorder(const fold_tables *t, uint32_t *buf, size_t n) {
+enum {
+    CCC_COUNT = 256,
+    REORDER_INSERTION_MAX = 32,
+};
+
+static void insertion_sort_marks(const fold_tables *t, uint32_t *marks, size_t n) {
+    for (size_t k = 1; k < n; k++) {
+        uint32_t key = marks[k];
+        uint32_t key_ccc = fold_internal_combining_class(t, key);
+        size_t m = k;
+        while (m > 0 && fold_internal_combining_class(t, marks[m - 1]) > key_ccc) {
+            marks[m] = marks[m - 1];
+            m--;
+        }
+        marks[m] = key;
+    }
+}
+
+/* Stable counting sort by combining class; tmp holds n scalars. */
+static void counting_sort_marks(const fold_tables *t, uint32_t *marks, uint32_t *tmp, size_t n) {
+    size_t starts[CCC_COUNT + 1] = {0};
+    for (size_t k = 0; k < n; k++) {
+        starts[(fold_internal_combining_class(t, marks[k]) & 0xFFu) + 1u]++;
+    }
+    for (size_t c = 1; c <= CCC_COUNT; c++) {
+        starts[c] += starts[c - 1];
+    }
+    for (size_t k = 0; k < n; k++) {
+        tmp[starts[fold_internal_combining_class(t, marks[k]) & 0xFFu]++] = marks[k];
+    }
+    memcpy(marks, tmp, n * sizeof *marks);
+}
+
+static bool canonical_reorder(const fold_tables *t, u32_vec *v) {
     size_t i = 0;
-    while (i < n) {
-        if (fold_internal_combining_class(t, buf[i]) == 0u) {
+    while (i < v->len) {
+        if (fold_internal_combining_class(t, v->data[i]) == 0u) {
             i++;
             continue;
         }
         size_t j = i + 1;
-        while (j < n && fold_internal_combining_class(t, buf[j]) != 0u) {
+        while (j < v->len && fold_internal_combining_class(t, v->data[j]) != 0u) {
             j++;
         }
-        for (size_t k = i + 1; k < j; k++) {
-            uint32_t key = buf[k];
-            uint32_t key_ccc = fold_internal_combining_class(t, key);
-            size_t m = k;
-            while (m > i && fold_internal_combining_class(t, buf[m - 1]) > key_ccc) {
-                buf[m] = buf[m - 1];
-                m--;
+        size_t run = j - i;
+        if (run <= REORDER_INSERTION_MAX) {
+            insertion_sort_marks(t, v->data + i, run);
+        } else {
+            if (!u32_vec_reserve(v, run)) {
+                return false;
             }
-            buf[m] = key;
+            counting_sort_marks(t, v->data + i, v->data + v->len, run);
         }
         i = j;
     }
+    return true;
 }
 
 static size_t canonical_compose_inplace(const fold_tables *t, uint32_t *buf, size_t n) {
@@ -232,7 +261,9 @@ static bool nfc_slice(const fold_tables *t, const uint32_t *src, size_t n, u32_v
             return false;
         }
     }
-    canonical_reorder(t, scratch->data, scratch->len);
+    if (!canonical_reorder(t, scratch)) {
+        return false;
+    }
     scratch->len = canonical_compose_inplace(t, scratch->data, scratch->len);
     return true;
 }

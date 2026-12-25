@@ -61,6 +61,9 @@ typedef struct thai_parser {
     uint32_t style;
     fold_out *out;
     size_t run_start;
+    size_t bare_run_begin;
+    size_t bare_run_end;
+    bool bare_run_closed;
     char syllable[THAI_SYL_CAP];
     size_t syllable_len;
     char last[THAI_SYL_CAP];
@@ -210,26 +213,41 @@ static bool is_nasal_final(uint32_t t) {
     return t == THAI_NGO || t == THAI_NO || t == THAI_MO;
 }
 
-static ptrdiff_t bare_tail(const thai_parser *p, size_t j) {
-    ptrdiff_t count = 0;
-    for (size_t k = j; k < p->count; ++k) {
+/* Bare consonants from j to the end of their run, or -1 when a vowel sign ends it.
+   The run is remembered, so a parse scans each run once. */
+static ptrdiff_t bare_tail(thai_parser *p, size_t j) {
+    if (j >= p->bare_run_begin && j < p->bare_run_end) {
+        return p->bare_run_closed ? (ptrdiff_t)(p->bare_run_end - j) : -1;
+    }
+    size_t k = j;
+    bool closed = true;
+    for (; k < p->count; ++k) {
         if (role_at(p, k) == FOLD_THAI_REPEAT || role_at(p, k) == FOLD_THAI_SPACE ||
             role_at(p, k + 1) == FOLD_THAI_SILENCER) {
-            return count;
+            break;
         }
         if (role_at(p, k) == FOLD_THAI_CONSONANT && role_at(p, k + 1) == FOLD_THAI_CONSONANT &&
             role_at(p, k + 2) == FOLD_THAI_SILENCER) {
-            return count == 0 ? 1 : count;
+            if (k == j) {
+                return 1;
+            }
+            break;
         }
         if (role_at(p, k) != FOLD_THAI_CONSONANT || attaches_to_consonant(p, k + 1)) {
-            return -1;
+            closed = false;
+            break;
         }
-        ++count;
     }
-    return count;
+    if (k == j) {
+        return closed ? 0 : -1;
+    }
+    p->bare_run_begin = j;
+    p->bare_run_end = k;
+    p->bare_run_closed = closed;
+    return closed ? (ptrdiff_t)(k - j) : -1;
 }
 
-static bool is_final_consonant(const thai_parser *p, size_t j) {
+static bool is_final_consonant(thai_parser *p, size_t j) {
     if (role_at(p, j) != FOLD_THAI_CONSONANT || attaches_to_consonant(p, j + 1)) {
         return false;
     }
@@ -244,7 +262,7 @@ static bool is_final_consonant(const thai_parser *p, size_t j) {
     return tail < 0 || tail == 1 || tail >= 4;
 }
 
-static bool can_take_final(const thai_parser *p, size_t j, uint32_t vowel) {
+static bool can_take_final(thai_parser *p, size_t j, uint32_t vowel) {
     if (is_final_consonant(p, j)) {
         return true;
     }

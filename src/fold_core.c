@@ -1,9 +1,5 @@
 #include "fold_internal.h"
 
-#include <limits.h>
-
-fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
-
 static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {

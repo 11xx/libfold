@@ -12,8 +12,6 @@ static const unsigned char fold_rodata_bytes[] = {
 
 static const fold_tables fold_default_marker = {0};
 
-fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
-
 typedef struct section_spec {
     char tag[5];
     uint32_t rec_size;
@@ -117,14 +115,14 @@ static bool parse_meta(const unsigned char *p, fold_tables *t) {
 }
 
 static bool parse_directory_entry(const unsigned char *data, size_t size, const unsigned char *dir, fold_tables *t,
-                                  uint64_t *seen) {
+                                  int *next_spec, uint64_t *seen) {
     uint32_t off = fold_read_u32(dir, 4);
     uint32_t count = fold_read_u32(dir, 8);
     uint32_t rec_size = fold_read_u32(dir, 12);
     if ((off & 3u) != 0u) {
         return false;
     }
-    uint64_t bytes = (uint64_t)count * (uint64_t)rec_size;
+    uint64_t bytes = (uint64_t)count * rec_size;
     if ((uint64_t)off > (uint64_t)size || bytes > (uint64_t)size - (uint64_t)off) {
         return false;
     }
@@ -144,7 +142,8 @@ static bool parse_directory_entry(const unsigned char *data, size_t size, const 
         *seen |= UINT64_C(1) << BIT_META;
         return parse_meta(data + off, t);
     }
-    for (int i = 0; i < SECTION_SPEC_COUNT; i++) {
+    for (int step = 0; step < SECTION_SPEC_COUNT; step++) {
+        int i = (*next_spec + step) % SECTION_SPEC_COUNT;
         const section_spec *spec = &section_specs[i];
         if (!tag_eq(dir, spec->tag)) {
             continue;
@@ -166,6 +165,7 @@ static bool parse_directory_entry(const unsigned char *data, size_t size, const 
         };
         memcpy((unsigned char *)t + spec->field_off, &sec, sizeof sec);
         *seen |= bit;
+        *next_spec = i + 1;
         return true;
     }
     return true;
@@ -186,9 +186,11 @@ static bool parse_tables_directory(const unsigned char *data, size_t size, fold_
         .data_digest = fold_read_u32(data, 8),
     };
     uint64_t seen = 0;
+    /* foldgen writes sections in spec order, so each lookup starts where the last one ended. */
+    int next_spec = 0;
     for (uint32_t i = 0; i < sec_count; i++) {
         const unsigned char *dir = data + 16u + (size_t)i * 16u;
-        if (!parse_directory_entry(data, size, dir, t, &seen)) {
+        if (!parse_directory_entry(data, size, dir, t, &next_spec, &seen)) {
             return false;
         }
     }
@@ -209,12 +211,42 @@ static bool validate_str_section(const fold_tables *t, const fold_section *sec, 
     return true;
 }
 
+/* Expansions are one level deep: a nested Expand scalar would let a table recurse without bound. */
+static bool validate_expansion(const fold_tables *t, uint32_t e) {
+    fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
+    size_t pos = 0;
+    while (pos < v.len) {
+        uint32_t cp = 0;
+        pos += fold_internal_decode_utf8(v.data, v.len, pos, &cp);
+        if (fold_kind_of(fold_internal_entry_for(t, cp)) == FOLD_KIND_EXPAND) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool validate_jamo_payload(uint32_t payload) {
+    static const uint32_t kind_counts[] = {FOLD_JAMO_INITIAL_COUNT, FOLD_JAMO_VOWEL_COUNT, FOLD_JAMO_FINAL_COUNT};
+    if (payload == 0u || payload == FOLD_JAMO_ARCHAIC) {
+        return true;
+    }
+    uint32_t kind = (payload - 1u) / FOLD_JAMO_KIND_STRIDE;
+    uint32_t index = (payload - 1u) % FOLD_JAMO_KIND_STRIDE;
+    return kind < sizeof kind_counts / sizeof kind_counts[0] && index < kind_counts[kind];
+}
+
 static bool validate_entry(const fold_tables *t, uint32_t e) {
     fold_kind kind = fold_kind_of(e);
+    if (kind > FOLD_KIND_EXPAND) {
+        return false;
+    }
     if (kind == FOLD_KIND_POOL || kind == FOLD_KIND_EXPAND) {
         uint64_t off = (uint64_t)fold_payload_of(e);
         uint64_t len = (uint64_t)fold_length_of(e);
-        return off + len <= (uint64_t)t->pool_size;
+        return off + len <= (uint64_t)t->pool_size && (kind == FOLD_KIND_POOL || validate_expansion(t, e));
+    }
+    if (kind == FOLD_KIND_SCRIPT && fold_script_of(e) == FOLD_SCRIPT_HANGUL) {
+        return validate_jamo_payload(fold_payload_of(e));
     }
     if (kind == FOLD_KIND_SCRIPT && fold_script_of(e) == FOLD_SCRIPT_KANA) {
         return fold_payload_of(e) < t->kana.count;

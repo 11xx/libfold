@@ -1,9 +1,5 @@
 #include "fold_internal.h"
 
-#include <limits.h>
-
-fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
-
 static bool is_unspaced_script_cp(const fold_tables *t, uint32_t cp) {
     return fold_internal_is_unspaced(t, cp);
 }

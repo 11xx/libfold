@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #ifndef FOLD_CASES_PATH
 #define FOLD_CASES_PATH "tests/fold_cases.tsv"
@@ -727,6 +728,105 @@ static void test_tables_from_memory(void) {
     free(blob);
 }
 
+static uint32_t get_u32(const unsigned char *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static void put_u32(unsigned char *p, uint32_t v) {
+    for (int i = 0; i < 4; i++) {
+        p[i] = (unsigned char)(v >> (8 * i));
+    }
+}
+
+static unsigned char *blob_section(unsigned char *blob, const char *tag) {
+    uint32_t count = get_u32(blob + 12u);
+    for (uint32_t i = 0; i < count; i++) {
+        unsigned char *dir = blob + 16u + (size_t)i * 16u;
+        if (memcmp(dir, tag, 4u) == 0) {
+            return blob + get_u32(dir + 4u);
+        }
+    }
+    CHECK_MSG(false, tag);
+    return NULL;
+}
+
+static fold_status load_with_entry(unsigned char *blob, size_t blob_size, void *storage, uint32_t cp, uint32_t entry) {
+    unsigned char *slot = blob_section(blob, "BMP ") + (size_t)cp * 4u;
+    uint32_t saved = get_u32(slot);
+    put_u32(slot, entry);
+    const fold_tables *out = NULL;
+    fold_status st = fold_tables_from_memory(blob, blob_size, storage, fold_tables_storage_size(), &out);
+    put_u32(slot, saved);
+    return st;
+}
+
+/* Entries that are in range for the pool but would index or recurse out of bounds while folding. */
+static void test_tables_reject_bad_entries(void) {
+    enum { SCRIPT_HANGUL_ENTRY = 4 | (21 << 3), KIND_EXPAND = 5 };
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    void *storage = malloc(fold_tables_storage_size());
+    CHECK(storage != NULL);
+
+    const uint32_t bad_jamo[] = {1u + 19u, 1u + 32u + 21u, 1u + 64u + 28u, 1u + 96u};
+    for (size_t i = 0; i < sizeof bad_jamo / sizeof bad_jamo[0]; i++) {
+        uint32_t entry = (uint32_t)SCRIPT_HANGUL_ENTRY | (bad_jamo[i] << 15);
+        CHECK(load_with_entry(blob, size, storage, 0x1100u, entry) == FOLD_INVALID_TABLES);
+    }
+    CHECK(load_with_entry(blob, size, storage, 0x1100u, 7u) == FOLD_INVALID_TABLES);
+
+    /* U+309F expands to U+3088 U+308A, so giving U+3088 the same entry nests the expansion. */
+    uint32_t expand = get_u32(blob_section(blob, "BMP ") + 0x309Fu * 4u);
+    CHECK((expand & 7u) == (uint32_t)KIND_EXPAND);
+    CHECK(load_with_entry(blob, size, storage, 0x3088u, expand) == FOLD_INVALID_TABLES);
+    CHECK(load_with_entry(blob, size, storage, 0x309Fu, expand) == FOLD_OK);
+
+    free(storage);
+    free(blob);
+}
+
+/* Each pattern was or could be a run some parser rescans; a quadratic scan takes many seconds at this size. */
+static void test_long_runs_stay_linear(void) {
+    enum { PATTERN_REPEATS = 100000, MAX_SECONDS = 3 };
+    static const char *const patterns[] = {
+        "\xCC\x96\xCC\x81",         "\xE0\xB8\x81", "\xE0\xBA\x81", "\xE0\xA4\x95\xE0\xA5\x8D",
+        "\xE1\x9E\x80\xE1\x9F\x92", "\xE0\xBD\x80", "\xD9\x85",     "\xE1\x84\x80",
+    };
+    for (size_t i = 0; i < sizeof patterns / sizeof patterns[0]; i++) {
+        size_t unit = strlen(patterns[i]);
+        size_t len = unit * PATTERN_REPEATS;
+        char *text = malloc(len);
+        CHECK(text != NULL);
+        for (size_t k = 0; k < PATTERN_REPEATS; k++) {
+            memcpy(text + k * unit, patterns[i], unit);
+        }
+        clock_t start = clock();
+        fold_result r = {0};
+        CHECK(fold_segments(NULL, NULL, text, len, &r) == FOLD_OK);
+        double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
+        CHECK_MSG(seconds < (double)MAX_SECONDS, "fold_segments time grows faster than its input");
+        fold_result_free(NULL, &r);
+        free(text);
+    }
+}
+
+static void test_long_mark_run_is_canonical(void) {
+    enum { PAIRS = 40 };
+    char src[1 + PAIRS * 4];
+    char expected[1 + PAIRS * 4];
+    src[0] = 'q';
+    expected[0] = 'q';
+    for (size_t i = 0; i < PAIRS; i++) {
+        memcpy(src + 1 + i * 4, "\xCC\x81\xCC\x96", 4);
+        memcpy(expected + 1 + i * 2, "\xCC\x96", 2);
+        memcpy(expected + 1 + PAIRS * 2 + i * 2, "\xCC\x81", 2);
+    }
+    fold_result r = {0};
+    CHECK(fold_normalize_nfc(NULL, NULL, src, sizeof src, &r) == FOLD_OK);
+    CHECK(r.text_len == sizeof expected && memcmp(r.text, expected, sizeof expected) == 0);
+    fold_result_free(NULL, &r);
+}
+
 static void test_arena_and_oom(void) {
     unsigned char *backing = malloc(262144u);
     CHECK(backing != NULL);
@@ -988,6 +1088,9 @@ int main(void) {
     test_astral_han();
     test_census_and_polyphones();
     test_tables_from_memory();
+    test_tables_reject_bad_entries();
+    test_long_runs_stay_linear();
+    test_long_mark_run_is_canonical();
     test_arena_and_oom();
     test_fts_tokens();
     test_fts_tokens_latin();

@@ -374,17 +374,16 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
     }
 }
 
-/* Modern jamo payload packs 1 + kind * 32 + index (0 initial, 1 vowel, 2 final). */
 static int jamo_kind(const fold_unit *u) {
     uint32_t p = fold_payload_of(u->entry);
-    if (p == 0u || p == 127u) {
+    if (p == 0u || p == FOLD_JAMO_ARCHAIC) {
         return -1;
     }
-    return (int)((p - 1u) / 32u);
+    return (int)((p - 1u) / FOLD_JAMO_KIND_STRIDE);
 }
 
 static int jamo_index(const fold_unit *u) {
-    return (int)((fold_payload_of(u->entry) - 1u) % 32u);
+    return (int)((fold_payload_of(u->entry) - 1u) % FOLD_JAMO_KIND_STRIDE);
 }
 
 static int modern_vowel_for(const fold_unit *u, int style) {

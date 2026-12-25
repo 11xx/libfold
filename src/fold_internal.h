@@ -34,6 +34,15 @@ enum {
 #define FOLD_JA_KANJI_STANDALONE_BIT UINT32_C(0x80000000)
 #define FOLD_JA_KANJI_CP_MASK UINT32_C(0x7FFFFFFF)
 
+/* Hangul jamo payload: 1 + kind * stride + index (kind 0 initial, 1 vowel, 2 final), or the archaic marker. */
+enum {
+    FOLD_JAMO_KIND_STRIDE = 32,
+    FOLD_JAMO_INITIAL_COUNT = 19,
+    FOLD_JAMO_VOWEL_COUNT = 21,
+    FOLD_JAMO_FINAL_COUNT = 28,
+    FOLD_JAMO_ARCHAIC = 127,
+};
+
 typedef enum fold_kind {
     FOLD_KIND_KEEP = 0,
     FOLD_KIND_CHAR = 1,
@@ -232,7 +241,7 @@ typedef struct fold_word {
     fold_str value;
     fold_str alternate;
 } fold_word;
-_Static_assert(sizeof(fold_word) == 12, "fold_word must be 12 bytes");
+static_assert(sizeof(fold_word) == 12, "fold_word must be 12 bytes");
 
 typedef struct fold_ja_okurigana {
     fold_str stem;
@@ -241,7 +250,7 @@ typedef struct fold_ja_okurigana {
     fold_str alternate;
     uint32_t verb_class;
 } fold_ja_okurigana;
-_Static_assert(sizeof(fold_ja_okurigana) == 20, "fold_ja_okurigana must be 20 bytes");
+static_assert(sizeof(fold_ja_okurigana) == 20, "fold_ja_okurigana must be 20 bytes");
 
 typedef struct fold_ja_kanji {
     uint32_t cp;
@@ -249,7 +258,7 @@ typedef struct fold_ja_kanji {
     fold_str alternate;
     fold_str on_reading;
 } fold_ja_kanji;
-_Static_assert(sizeof(fold_ja_kanji) == 16, "fold_ja_kanji must be 16 bytes");
+static_assert(sizeof(fold_ja_kanji) == 16, "fold_ja_kanji must be 16 bytes");
 
 typedef struct fold_alpha_range {
     uint32_t begin;
