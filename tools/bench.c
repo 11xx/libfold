@@ -24,16 +24,26 @@ static fold_status run_segments(const line *in, fold_result *out) {
     return fold_segments(NULL, NULL, in->text, in->len, NULL, out);
 }
 
+static fold_status time_tokens(const line *in, uint32_t kinds) {
+    fold_token_list list = {0};
+    fold_status status = fold_tokens(NULL, NULL, in->text, in->len, kinds, NULL, &list);
+    fold_tokens_free(NULL, &list);
+    return status;
+}
+
 static fold_status run_tokens(const line *in, fold_result *out) {
-    return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_DEFAULT, NULL, out);
+    (void)out;
+    return time_tokens(in, FOLD_TOKENS_INDEX);
 }
 
 static fold_status run_query(const line *in, fold_result *out) {
-    return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES, NULL, out);
+    (void)out;
+    return time_tokens(in, FOLD_TOKEN_FOLD);
 }
 
 static fold_status run_surface(const line *in, fold_result *out) {
-    return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_SURFACE_ONLY, NULL, out);
+    (void)out;
+    return time_tokens(in, FOLD_TOKEN_SURFACE);
 }
 
 static fold_status run_all(const line *in, fold_result *out) {

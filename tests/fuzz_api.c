@@ -120,6 +120,20 @@ static void check_result(const fold_result *r, size_t src_scalars, bool indexed)
     }
 }
 
+static void check_tokens(const fold_token_list *list, size_t src_scalars, size_t src_len) {
+    for (size_t i = 0; i < list->count; i++) {
+        const fold_token *token = &list->items[i];
+        require(token->from < token->to && token->to <= list->last, "a token leads back");
+        require(i == 0 || token[-1].from <= token->from, "tokens out of order");
+        require(token->begin < token->end && token->end <= src_scalars, "token source out of range");
+        require(token->byte_begin < token->byte_end && token->byte_end <= src_len, "token bytes out of range");
+        require(token->text_len <= list->text_len && token->text <= list->text_len - token->text_len,
+                "token letters out of range");
+        require(token->conventions <= list->convention_count, "convention set out of range");
+        require(fold_styles_agree(token->styles), "a token no reading has");
+    }
+}
+
 int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size);
 
 int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
@@ -139,6 +153,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
 
     fold_result res = {0};
     fold_all_result all = {0};
+    fold_token_list tokens = {0};
     fold_census_info census = {0};
     fold_status st = FOLD_OK;
     switch (op & 7u) {
@@ -161,12 +176,13 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_normalize_nfc(NULL, &alloc, src, len, &res);
         break;
     default:
-        st = fold_fts_tokens(NULL, &alloc, src, len, data[2] & 7u, NULL, &res);
+        st = fold_tokens(NULL, &alloc, src, len, data[2] & 63u, NULL, &tokens);
         break;
     }
 
     if (st != FOLD_OK) {
-        require(res.text == NULL && all.items == NULL, "out-parameter changed on failure");
+        require(res.text == NULL && all.items == NULL && tokens.text == NULL && tokens.items == NULL,
+                "out-parameter changed on failure");
         require(st == FOLD_NO_MEMORY || st == FOLD_INVALID_ARGUMENT, "unexpected status");
     } else {
         require(track.calls <= track.fail_at, "allocation failure reported as success");
@@ -174,12 +190,15 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
             for (size_t i = 0; i < all.count; i++) {
                 check_result(&all.items[i], scalar_count(src, len), true);
             }
+        } else if ((op & 7u) > 5u) {
+            check_tokens(&tokens, scalar_count(src, len), len);
         } else if ((op & 7u) != 4u) {
             check_result(&res, scalar_count(src, len), (op & 7u) == 0u);
         }
     }
     fold_result_free(&alloc, &res);
     fold_all_free(&alloc, &all);
+    fold_tokens_free(&alloc, &tokens);
     require(track.live == 0, "leak");
     free(src);
     return 0;

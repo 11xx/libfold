@@ -11,8 +11,9 @@
 typedef enum cli_mode {
     CLI_MODE_SEGMENTS = 0,
     CLI_MODE_PRIMARY,
-    CLI_MODE_FTS,
-    CLI_MODE_FTS_SURFACE,
+    CLI_MODE_TOKENS,
+    CLI_MODE_TOKENS_SURFACE,
+    CLI_MODE_GRAPH,
     CLI_MODE_EXPLAIN,
     CLI_MODE_CENSUS,
     CLI_MODE_SIGNATURE,
@@ -34,8 +35,9 @@ static const struct {
 } MODES[] = {
     {"--segments", CLI_MODE_SEGMENTS, "the primary fold and each reading, separated by U+001F (default)"},
     {"--primary", CLI_MODE_PRIMARY, "the primary fold"},
-    {"--fts", CLI_MODE_FTS, "search tokens"},
-    {"--fts-surface", CLI_MODE_FTS_SURFACE, "search tokens as written"},
+    {"--tokens", CLI_MODE_TOKENS, "each word to put in a search index, once"},
+    {"--tokens-surface", CLI_MODE_TOKENS_SURFACE, "every word as written"},
+    {"--graph", CLI_MODE_GRAPH, "every token: places it joins, source scalars, kinds, letters, conventions"},
     {"--explain", CLI_MODE_EXPLAIN, "each reading with its conventions and the characters it changed"},
     {"--census", CLI_MODE_CENSUS, "how many Chinese readings the text has"},
     {"--list-conventions", CLI_MODE_LIST_CONVENTIONS, "every convention with its languages"},
@@ -69,7 +71,8 @@ static bool add_conventions(const char *names, fold_convention_set *set) {
 }
 
 static bool uses_conventions(cli_mode mode) {
-    return mode == CLI_MODE_SEGMENTS || mode == CLI_MODE_FTS || mode == CLI_MODE_EXPLAIN || mode == CLI_MODE_SIGNATURE;
+    return mode == CLI_MODE_SEGMENTS || mode == CLI_MODE_TOKENS || mode == CLI_MODE_GRAPH || mode == CLI_MODE_EXPLAIN ||
+           mode == CLI_MODE_SIGNATURE;
 }
 
 static bool parse_args(int argc, char **argv, cli_args *out) {
@@ -226,6 +229,96 @@ static int print_census(const char *line, size_t len) {
     return 0;
 }
 
+typedef struct token_ref {
+    const char *letters;
+    size_t len;
+    size_t index;
+} token_ref;
+
+static int compare_letters(const void *a, const void *b) {
+    const token_ref *x = a;
+    const token_ref *y = b;
+    size_t shorter = x->len < y->len ? x->len : y->len;
+    int order = memcmp(x->letters, y->letters, shorter);
+    if (order != 0 || x->len != y->len) {
+        return order != 0 ? order : (x->len < y->len ? -1 : 1);
+    }
+    return x->index < y->index ? -1 : 1;
+}
+
+/* Print the letters of each token, separated by spaces. With once, a token that came before is left out. */
+static bool print_tokens(const fold_token_list *list, bool once) {
+    token_ref *refs = calloc(list->count + 1, sizeof *refs);
+    bool *repeats = calloc(list->count + 1, sizeof *repeats);
+    bool ok = refs != NULL && repeats != NULL;
+    for (size_t i = 0; ok && i < list->count; i++) {
+        refs[i] = (token_ref){.letters = list->text + list->items[i].text, .len = list->items[i].text_len, .index = i};
+    }
+    if (ok && once) {
+        qsort(refs, list->count, sizeof *refs, compare_letters);
+        for (size_t i = 1; i < list->count; i++) {
+            repeats[refs[i].index] =
+                refs[i].len == refs[i - 1].len && memcmp(refs[i].letters, refs[i - 1].letters, refs[i].len) == 0;
+        }
+    }
+    for (size_t i = 0; ok && i < list->count; i++) {
+        if (!repeats[i]) {
+            printf("%s%.*s", i > 0 ? " " : "", (int)list->items[i].text_len, list->text + list->items[i].text);
+        }
+    }
+    putchar('\n');
+    free(refs);
+    free(repeats);
+    return ok;
+}
+
+static void print_graph(const fold_token_list *list) {
+    static const char *const kinds[] = {"surface", "character", "fold", "reading", "joined", "silent"};
+    for (size_t i = 0; i < list->count; i++) {
+        const fold_token *token = &list->items[i];
+        printf("%" PRIu32 "-%" PRIu32 "\t%" PRIu32 "-%" PRIu32 "\t", token->from, token->to, token->begin, token->end);
+        const char *separator = "";
+        for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
+            if ((token->kind >> k & 1u) != 0u) {
+                printf("%s%s", separator, kinds[k]);
+                separator = ",";
+            }
+        }
+        printf("\t%.*s", (int)token->text_len, list->text + token->text);
+        fold_convention_set used = fold_token_conventions(list, token);
+        if (!fold_conventions_is_empty(&used)) {
+            putchar('\t');
+            print_convention_names(&used);
+        }
+        putchar('\n');
+    }
+    if (!list->complete) {
+        puts("(more spellings than listed)");
+    }
+}
+
+static int tokens_of_line(cli_mode mode, const fold_options *options, const char *line, size_t len) {
+    uint32_t kinds = FOLD_TOKENS_INDEX;
+    if (mode == CLI_MODE_TOKENS_SURFACE) {
+        kinds = FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED;
+    } else if (mode == CLI_MODE_GRAPH) {
+        kinds = FOLD_TOKENS_INDEX | FOLD_TOKEN_SURFACE | FOLD_TOKEN_SILENT;
+    }
+    fold_token_list list = {0};
+    fold_status st = fold_tokens(NULL, NULL, line, len, kinds, options, &list);
+    if (st != FOLD_OK) {
+        return report_failure("fold_tokens", st);
+    }
+    bool ok = true;
+    if (mode == CLI_MODE_GRAPH) {
+        print_graph(&list);
+    } else {
+        ok = print_tokens(&list, mode == CLI_MODE_TOKENS);
+    }
+    fold_tokens_free(NULL, &list);
+    return ok ? 0 : report_failure("printing", FOLD_NO_MEMORY);
+}
+
 static int process_line(cli_mode mode, const fold_options *options, const char *line, size_t len) {
     if (mode == CLI_MODE_CENSUS) {
         return print_census(line, len);
@@ -234,13 +327,14 @@ static int process_line(cli_mode mode, const fold_options *options, const char *
         return explain_line(line, len, options);
     }
 
+    if (mode == CLI_MODE_TOKENS || mode == CLI_MODE_TOKENS_SURFACE || mode == CLI_MODE_GRAPH) {
+        return tokens_of_line(mode, options, line, len);
+    }
+
     fold_result res = {0};
     fold_status st = FOLD_OK;
     if (mode == CLI_MODE_PRIMARY) {
         st = fold_text(NULL, NULL, line, len, &res);
-    } else if (mode == CLI_MODE_FTS || mode == CLI_MODE_FTS_SURFACE) {
-        uint32_t flags = mode == CLI_MODE_FTS ? FOLD_FTS_DEFAULT : FOLD_FTS_SURFACE_ONLY;
-        st = fold_fts_tokens(NULL, NULL, line, len, flags, options, &res);
     } else {
         st = fold_segments(NULL, NULL, line, len, options, &res);
     }

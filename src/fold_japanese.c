@@ -4,6 +4,7 @@ enum {
     KANA_BUF_CAP = 32,
     KANA_READING_CAP = 256,
     HAN_STACK_CAP = 64,
+    HAN_JOINED_STRETCH = 4, /* Letters of a stretch whose readings are joined too: names and short titles. */
     HAN_MAX_CHAR_READINGS = 16,
     JA_OKU_MAX_KANA = 16,
     PINYIN_MAX_SPAN_OPTIONS = 64,
@@ -850,6 +851,107 @@ static void emit_chinese_tied(const fold_ctx *ctx, const zh_run *run, const zh_s
     }
 }
 
+/* Where the letter k of a run comes from; for k == n, where the run ends. */
+static uint32_t run_source(const fold_ctx *ctx, const fold_unit *u, size_t n, size_t k) {
+    return k < n ? u[k].src : ctx->graph->run_source_end;
+}
+
+/* The node before letter k of a run, which is that of the source position where the letter is the first there. */
+static uint32_t run_node(const fold_ctx *ctx, const fold_unit *u, size_t n, size_t k) {
+    fold_graph *g = ctx->graph;
+    if (k == 0 || k == n || g->status != FOLD_OK) {
+        return k == 0 ? g->run_from : g->run_to;
+    }
+    return !g->own_nodes && u[k].src > u[k - 1].src
+               ? fold_internal_graph_cut(g, u[k].src)
+               : fold_internal_graph_node(g, u[k].src, g->nodes[g->run_from].rank + (uint32_t)k);
+}
+
+/* Add one way to read the segments between two nodes, with every choice each segment has. The places inside belong to
+ * this way alone, since another way to divide the same letters can have different readings on either side of them. */
+static void add_chinese_parse(const fold_ctx *ctx, const zh_run *run, const zh_segment *segs, size_t first,
+                              size_t count, uint32_t from, uint32_t to, size_t first_edge, fold_out *out) {
+    fold_graph *g = ctx->graph;
+    bool own_nodes = g->own_nodes;
+    g->own_nodes = true;
+    for (size_t i = first; i < first + count; ++i) {
+        const zh_segment *seg = &segs[i];
+        size_t end = seg->first + seg->length;
+        uint32_t next = i + 1 < first + count ? run_node(ctx, run->u, run->n, end) : to;
+        uint32_t src = run->u[seg->first].src;
+        uint32_t src_end = run_source(ctx, run->u, run->n, end);
+        if (run->erhua_mode && zh_is_erhua_seg(ctx->tables, segs, i, run->cps, run->simp_cps)) {
+            fold_internal_graph_glue(g, first_edge, from, next, 'r', src_end);
+            from = next;
+            continue;
+        }
+        uint32_t readings = 1;
+        if (seg->has_word) {
+            readings = (seg->word.alternate & 0xFFu) != 0u ? 2u : 1u;
+        } else {
+            han_char_readings own;
+            han_resolve_char_readings(ctx->tables, run->cps[seg->first], run->simp_cps[seg->first], &own);
+            readings = own.count > 1u ? own.count : 1u;
+        }
+        for (uint32_t choice = 0; choice < readings; ++choice) {
+            fold_out_mark mark = fold_internal_out_mark(out);
+            emit_chinese_segment(ctx, run, seg, (uint8_t)choice, false, out);
+            if (!fold_internal_graph_words(g, out, mark, from, next, src, src_end, g->kind, seg->has_word)) {
+                fold_internal_graph_silence(g, from, next, src, src_end);
+            }
+        }
+        from = next;
+    }
+    g->own_nodes = own_nodes;
+}
+
+/* Add a run to the graph: both parses where they tie, and the whole run once more for the suffix r where it has one. */
+static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *fwd, size_t fwd_len,
+                            const zh_segment *bwd, size_t bwd_len, fold_out *out) {
+    fold_graph *g = ctx->graph;
+    size_t erhua_pos = 0;
+    bool has_erhua = zh_find_erhua(ctx->tables, bwd, bwd_len, run->cps, run->simp_cps, &erhua_pos) ||
+                     zh_find_erhua(ctx->tables, fwd, fwd_len, run->cps, run->simp_cps, &erhua_pos);
+    for (int mode = 0; mode <= (has_erhua ? 1 : 0); ++mode) {
+        run->erhua_mode = mode == 1;
+        g->own_nodes = run->erhua_mode;
+        size_t first_edge = g->edge_count;
+        uint32_t from = g->run_from;
+        for (size_t fi = 0, bi = 0; fi < fwd_len && bi < bwd_len;) {
+            size_t f_end = fi + 1;
+            size_t b_end = bi + 1;
+            size_t f_cut = fwd[fi].first + fwd[fi].length;
+            size_t b_cut = bwd[bi].first + bwd[bi].length;
+            while (f_cut != b_cut) {
+                if (f_cut < b_cut) {
+                    f_cut += fwd[f_end++].length;
+                } else {
+                    b_cut += bwd[b_end++].length;
+                }
+            }
+            uint32_t to = run_node(ctx, run->u, run->n, b_cut);
+            add_chinese_parse(ctx, run, bwd, bi, b_end - bi, from, to, first_edge, out);
+            if (!same_segment(&fwd[fi], &bwd[bi])) {
+                add_chinese_parse(ctx, run, fwd, fi, f_end - fi, from, to, first_edge, out);
+            }
+            from = to;
+            fi = f_end;
+            bi = b_end;
+        }
+    }
+    g->own_nodes = false;
+    for (size_t begin = 0; begin < run->n; ++begin) {
+        size_t end = begin;
+        while (end < run->n && han_char_has_reading(ctx->tables, run->cps[end], run->simp_cps[end])) {
+            ++end;
+        }
+        if (end >= begin + 2u && end <= begin + HAN_JOINED_STRETCH) {
+            fold_internal_graph_join(g, run_node(ctx, run->u, run->n, begin), run_node(ctx, run->u, run->n, end));
+        }
+        begin = end;
+    }
+}
+
 static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_segment *fwd, size_t fwd_len,
                                   const zh_segment *bwd, size_t bwd_len, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -862,6 +964,13 @@ static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_seg
     bool choose_fwd =
         fwd_len < bwd_len ||
         (fwd_len == bwd_len && (fwd_singles < bwd_singles || (fwd_singles == bwd_singles && fwd_funcs > bwd_funcs)));
+
+    if (ctx->graph != NULL) {
+        const zh_segment *backward = tied || !choose_fwd ? bwd : fwd;
+        size_t backward_len = tied || !choose_fwd ? bwd_len : fwd_len;
+        add_chinese_run(ctx, run, tied ? fwd : backward, tied ? fwd_len : backward_len, backward, backward_len, out);
+        return;
+    }
 
     size_t erhua_pos = 0;
     bool has_erhua = false;
@@ -1049,6 +1158,7 @@ typedef struct ja_keys {
     const size_t *var_off;
     const char *raw_var_keys;
     const size_t *raw_var_off;
+    uint32_t *nodes; /* For each letter, the graph's node before it once a word ends there; NULL without a graph. */
     uint64_t *lengths; /* For each letter, the lengths of the words any dictionary has there; bit 0 when looked up. */
     size_t n;
 } ja_keys;
@@ -1683,6 +1793,23 @@ static void ja_coalesce_oku_tail(const fold_ctx *ctx, const fold_unit *u, const 
     }
 }
 
+/* Add the word read from len letters at j, written to out since mark, to the graph. */
+static void ja_add_word(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
+                        fold_out_mark mark, const fold_out *out) {
+    fold_graph *g = ctx->graph;
+    if (g == NULL) {
+        return;
+    }
+    if (jk->nodes[j + len] == 0) {
+        jk->nodes[j + len] = run_node(ctx, u, jk->n, j + len);
+    }
+    uint32_t begin = u[j].src;
+    uint32_t end = run_source(ctx, u, jk->n, j + len);
+    if (!fold_internal_graph_words(g, out, mark, jk->nodes[j], jk->nodes[j + len], begin, end, g->kind, false)) {
+        fold_internal_graph_silence(g, jk->nodes[j], jk->nodes[j + len], begin, end);
+    }
+}
+
 static fold_str ja_pick_reading(const fold_ctx *ctx, fold_str primary, fold_str alternate, uint32_t src) {
     if ((alternate & 0xFFu) == 0u || ctx->pinyin == NULL) {
         return primary;
@@ -1695,10 +1822,30 @@ static fold_str ja_pick_reading(const fold_ctx *ctx, fold_str primary, fold_str 
     return choice == 1u ? alternate : primary;
 }
 
-static size_t ja_emit_okurigana(const fold_ctx *ctx, const ja_oku_match *m, const fold_unit *u, const ja_keys *jk,
-                                size_t j, int style, size_t run_start, fold_out *out) {
+/* Write the reading of a dictionary word: the one the plan picks, or for a graph each of them. */
+static void ja_emit_word(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
+                         fold_str primary, fold_str alternate, int style, size_t run_start, fold_out *out) {
+    if (ctx->pinyin != NULL && ctx->pinyin->counting) {
+        (void)ja_pick_reading(ctx, primary, alternate, u[j].src);
+        return;
+    }
+    fold_str chosen = ja_pick_reading(ctx, primary, alternate, u[j].src);
+    for (;;) {
+        fold_out_mark at = fold_internal_out_mark(out);
+        space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+        emit_kana_reading(ctx, chosen, u, j, len, style, out);
+        end_token_space(out, mark);
+        ja_add_word(ctx, u, jk, j, len, at, out);
+        if (ctx->graph == NULL || chosen == alternate || (alternate & 0xFFu) == 0u) {
+            return;
+        }
+        chosen = alternate;
+    }
+}
+
+static size_t ja_emit_okurigana(const fold_ctx *ctx, const ja_oku_match *m, fold_str chosen, const fold_unit *u,
+                                const ja_keys *jk, size_t j, int style, size_t run_start, fold_out *out) {
     const fold_tables *t = ctx->tables;
-    fold_str chosen = ja_pick_reading(ctx, m->entry.reading, m->entry.alternate, u[j].src);
     fold_str_view view = fold_pool_view(t, chosen);
     size_t read_bytes = view.len;
     size_t src_span = m->stem_len + m->fixed_chars;
@@ -1740,7 +1887,9 @@ static size_t ja_emit_okurigana(const fold_ctx *ctx, const ja_oku_match *m, cons
     ja_coalesce_oku_tail(ctx, u, jk, &pos, kbuf, &kana_len);
     if ((ctx->pinyin == NULL || !ctx->pinyin->counting) && kana_len > 0) {
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+        fold_out_mark at = fold_internal_out_mark(out);
         fold_internal_kana(ctx, kbuf, kana_len, style, out);
+        ja_add_word(ctx, u, jk, j, pos - j, at, out);
         end_token_space(out, mark);
     }
     return pos - j;
@@ -1825,10 +1974,35 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
     }
     if (kana_len > 0) {
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+        fold_out_mark at = fold_internal_out_mark(out);
         fold_internal_kana(ctx, kbuf, kana_len, style, out);
+        ja_add_word(ctx, u, jk, j, span, at, out);
         end_token_space(out, mark);
     }
     return span;
+}
+
+static void ja_emit_repeated(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t reps,
+                             fold_str chosen, int style, size_t run_start, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    uint32_t part[KANA_READING_CAP];
+    size_t plen = ja_decode_kana_str(t, chosen, part, KANA_READING_CAP);
+    fold_unit kbuf[KANA_READING_CAP];
+    size_t kana_len = 0;
+    for (size_t rep = 0; rep < reps; ++rep) {
+        for (size_t r = 0; r < plen && kana_len < KANA_READING_CAP; ++r) {
+            kbuf[kana_len++] = (fold_unit){
+                .cp = part[r],
+                .entry = fold_internal_entry_for(t, part[r]),
+                .src = u[j + rep].src,
+            };
+        }
+    }
+    fold_out_mark at = fold_internal_out_mark(out);
+    space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+    fold_internal_kana(ctx, kbuf, kana_len, style, out);
+    end_token_space(out, mark);
+    ja_add_word(ctx, u, jk, j, reps, at, out);
 }
 
 static size_t ja_emit_iterated_kanji(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
@@ -1850,23 +2024,9 @@ static size_t ja_emit_iterated_kanji(const fold_ctx *ctx, const fold_unit *u, co
     if (ctx->pinyin != NULL && ctx->pinyin->counting) {
         return reps;
     }
-    uint32_t part[KANA_READING_CAP];
-    size_t plen = ja_decode_kana_str(t, chosen, part, KANA_READING_CAP);
-    fold_unit kbuf[KANA_READING_CAP];
-    size_t kana_len = 0;
-    for (size_t rep = 0; rep < reps; ++rep) {
-        for (size_t r = 0; r < plen && kana_len < KANA_READING_CAP; ++r) {
-            kbuf[kana_len++] = (fold_unit){
-                .cp = part[r],
-                .entry = fold_internal_entry_for(t, part[r]),
-                .src = u[j + rep].src,
-            };
-        }
-    }
-    if (kana_len > 0) {
-        space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-        fold_internal_kana(ctx, kbuf, kana_len, style, out);
-        end_token_space(out, mark);
+    ja_emit_repeated(ctx, u, jk, j, reps, chosen, style, run_start, out);
+    if (ctx->graph != NULL && (jkan.alternate & 0xFFu) != 0u) {
+        ja_emit_repeated(ctx, u, jk, j, reps, jkan.alternate, style, run_start, out);
     }
     return reps;
 }
@@ -1887,6 +2047,7 @@ static bool ja_emit_special_symbol(const fold_ctx *ctx, const fold_unit *u, cons
         return false;
     }
     if (ctx->pinyin == NULL || !ctx->pinyin->counting) {
+        fold_out_mark at = fold_internal_out_mark(out);
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
         if (ke != 0u) {
             emit_kana_cps(ctx, &ke, 1u, u, j, 1u, style, out);
@@ -1894,6 +2055,7 @@ static bool ja_emit_special_symbol(const fold_ctx *ctx, const fold_unit *u, cons
             emit_kana_reading(ctx, reading, u, j, 1u, style, out);
         }
         end_token_space(out, mark);
+        ja_add_word(ctx, u, jk, j, 1u, at, out);
     }
     return true;
 }
@@ -1901,33 +2063,19 @@ static bool ja_emit_special_symbol(const fold_ctx *ctx, const fold_unit *u, cons
 static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                           fold_out *out) {
     const fold_tables *t = ctx->tables;
-    bool emit = ctx->pinyin == NULL || !ctx->pinyin->counting;
+    size_t run_start = out->len;
     fold_word w;
-    if (is_digit_cp(ctx->before) && ja_find_word_at_len(t, &t->ja_counters, jk, 0, 1u, false, &w)) {
-        fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[0].src);
-        if (emit) {
-            emit_kana_reading(ctx, chosen, u, 0, 1u, style, out);
-        }
-        return;
-    }
-    if (ja_match_piece_exact(t, jk, 0, 1u, false, false, false, &w)) {
-        fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[0].src);
-        if (emit) {
-            emit_kana_reading(ctx, chosen, u, 0, 1u, style, out);
-        }
-        return;
-    }
     fold_ja_kanji jkan;
-    if (is_han_entry(fold_internal_entry_for(t, jk->cps[0])) && ja_lookup_kanji(t, jk->cps[0], &jkan) &&
-        (jkan.cp & FOLD_JA_KANJI_STANDALONE_BIT) != 0u) {
-        fold_str chosen = ja_pick_reading(ctx, jkan.reading, jkan.alternate, u[0].src);
-        if (emit) {
-            emit_kana_reading(ctx, chosen, u, 0, 1u, style, out);
-        }
-        return;
-    }
-    if (emit) {
+    if ((is_digit_cp(ctx->before) && ja_find_word_at_len(t, &t->ja_counters, jk, 0, 1u, false, &w)) ||
+        ja_match_piece_exact(t, jk, 0, 1u, false, false, false, &w)) {
+        ja_emit_word(ctx, u, jk, 0, 1u, w.value, w.alternate, style, run_start, out);
+    } else if (is_han_entry(fold_internal_entry_for(t, jk->cps[0])) && ja_lookup_kanji(t, jk->cps[0], &jkan) &&
+               (jkan.cp & FOLD_JA_KANJI_STANDALONE_BIT) != 0u) {
+        ja_emit_word(ctx, u, jk, 0, 1u, jkan.reading, jkan.alternate, style, run_start, out);
+    } else if (ctx->pinyin == NULL || !ctx->pinyin->counting) {
+        fold_out_mark at = fold_internal_out_mark(out);
         emit_surface(t, jk->cps[0], u[0].src, out);
+        ja_add_word(ctx, u, jk, 0, 1u, at, out);
     }
 }
 
@@ -1944,10 +2092,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
     bool prefer_cnt = is_digit_cp(ctx->before);
     fold_word whole;
     if (ja_match_piece_exact(t, jk, 0, n, false, prefer_cnt, false, &whole)) {
-        fold_str chosen = ja_pick_reading(ctx, whole.value, whole.alternate, u[0].src);
-        if (emit) {
-            emit_kana_reading(ctx, chosen, u, 0, n, style, out);
-        }
+        ja_emit_word(ctx, u, jk, 0, n, whole.value, whole.alternate, style, run_start, out);
         return;
     }
 
@@ -1992,9 +2137,11 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
     }
     if (!reachable[0]) {
         if (emit) {
+            fold_out_mark at = fold_internal_out_mark(out);
             for (size_t k = 0; k < n; ++k) {
                 emit_surface(t, jk->cps[k], u[k].src, out);
             }
+            ja_add_word(ctx, u, jk, 0, n, at, out);
         }
         goto cleanup;
     }
@@ -2003,12 +2150,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         fold_word w = {0};
         bool pcnt = j == 0 && prefer_cnt;
         (void)ja_match_piece_exact(t, jk, j, len, false, pcnt, false, &w);
-        fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[j].src);
-        if (emit) {
-            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-            emit_kana_reading(ctx, chosen, u, j, len, style, out);
-            end_token_space(out, mark);
-        }
+        ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
     }
 
 cleanup:
@@ -2022,74 +2164,88 @@ cleanup:
     }
 }
 
+/* Read the word at j. Returns its length in letters. */
+static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
+                                    size_t run_start, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    fold_word w;
+    size_t len = 0;
+    if (ja_find_longest_entry(ctx, jk, j, true, &w, &len)) {
+        ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
+        return len;
+    }
+    ja_oku_match oku;
+    if (ja_find_okurigana(t, u, jk, j, &oku)) {
+        fold_str chosen = ja_pick_reading(ctx, oku.entry.reading, oku.entry.alternate, u[j].src);
+        len = ja_emit_okurigana(ctx, &oku, chosen, u, jk, j, style, run_start, out);
+        if (ctx->graph != NULL && (oku.entry.alternate & 0xFFu) != 0u) {
+            (void)ja_emit_okurigana(ctx, &oku, oku.entry.alternate, u, jk, j, style, run_start, out);
+        }
+        return len;
+    }
+    len = ja_emit_iterated_kanji(ctx, u, jk, j, style, run_start, out);
+    if (len > 0) {
+        return len;
+    }
+    if (ja_emit_special_symbol(ctx, u, jk, j, style, run_start, out)) {
+        return 1u;
+    }
+    len = ja_try_compound_synthesis(ctx, u, jk, j, style, run_start, out);
+    if (len > 0) {
+        return len;
+    }
+    fold_ja_kanji jkan;
+    if (is_han_entry(fold_internal_entry_for(t, jk->cps[j])) && ja_lookup_kanji(t, jk->cps[j], &jkan)) {
+        ja_emit_word(ctx, u, jk, j, 1u, jkan.reading, jkan.alternate, style, run_start, out);
+        return 1u;
+    }
+    bool kana = is_kana_unit(&u[j]);
+    len = 1u;
+    while (kana && j + len < jk->n && is_kana_unit(&u[j + len]) && u[j + len].cp != U'ヵ' && u[j + len].cp != U'ヶ') {
+        ++len;
+    }
+    if (ctx->pinyin == NULL || !ctx->pinyin->counting) {
+        fold_out_mark at = fold_internal_out_mark(out);
+        space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+        if (kana) {
+            fold_internal_kana(ctx, u + j, len, style, out);
+        } else {
+            emit_surface(t, jk->cps[j], u[j].src, out);
+        }
+        end_token_space(out, mark);
+        ja_add_word(ctx, u, jk, j, len, at, out);
+    }
+    return len;
+}
+
 static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                    fold_out *out) {
-    const fold_tables *t = ctx->tables;
-    bool emit = ctx->pinyin == NULL || !ctx->pinyin->counting;
     size_t run_start = out->len;
-    for (size_t j = 0; j < jk->n;) {
-        fold_word w;
-        size_t wlen = 0;
-        if (ja_find_longest_entry(ctx, jk, j, true, &w, &wlen)) {
-            fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[j].src);
-            if (emit) {
-                space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-                emit_kana_reading(ctx, chosen, u, j, wlen, style, out);
-                end_token_space(out, mark);
-            }
-            j += wlen;
-            continue;
+    if (jk->nodes == NULL) {
+        for (size_t j = 0; j < jk->n;) {
+            j += emit_japanese_word_at(ctx, u, jk, j, style, run_start, out);
         }
-        ja_oku_match oku;
-        if (ja_find_okurigana(t, u, jk, j, &oku)) {
-            j += ja_emit_okurigana(ctx, &oku, u, jk, j, style, run_start, out);
-            continue;
+        return;
+    }
+    /* The readings of one word can end at different letters, so every place that some word ends at is read. */
+    for (size_t j = 0; j < jk->n && ctx->graph->status == FOLD_OK && out->status == FOLD_OK; ++j) {
+        if (jk->nodes[j] != 0) {
+            (void)emit_japanese_word_at(ctx, u, jk, j, style, run_start, out);
         }
-        size_t iter_len = ja_emit_iterated_kanji(ctx, u, jk, j, style, run_start, out);
-        if (iter_len > 0) {
-            j += iter_len;
-            continue;
+    }
+}
+
+/* Join the words of each short stretch of Han in a Japanese run. */
+static void ja_join_han(const fold_ctx *ctx, const ja_keys *jk) {
+    for (size_t begin = 0; begin < jk->n; ++begin) {
+        size_t end = begin;
+        while (end < jk->n && is_han_entry(fold_internal_entry_for(ctx->tables, jk->cps[end]))) {
+            ++end;
         }
-        if (ja_emit_special_symbol(ctx, u, jk, j, style, run_start, out)) {
-            ++j;
-            continue;
+        if (end >= begin + 2u && end <= begin + HAN_JOINED_STRETCH && jk->nodes[begin] != 0 && jk->nodes[end] != 0) {
+            fold_internal_graph_join(ctx->graph, jk->nodes[begin], jk->nodes[end]);
         }
-        size_t synth_len = ja_try_compound_synthesis(ctx, u, jk, j, style, run_start, out);
-        if (synth_len > 0) {
-            j += synth_len;
-            continue;
-        }
-        fold_ja_kanji jkan;
-        if (is_han_entry(fold_internal_entry_for(t, jk->cps[j])) && ja_lookup_kanji(t, jk->cps[j], &jkan)) {
-            fold_str chosen = ja_pick_reading(ctx, jkan.reading, jkan.alternate, u[j].src);
-            if (emit) {
-                space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-                emit_kana_reading(ctx, chosen, u, j, 1u, style, out);
-                end_token_space(out, mark);
-            }
-            ++j;
-            continue;
-        }
-        if (is_kana_unit(&u[j])) {
-            size_t klen = 1u;
-            while (j + klen < jk->n && is_kana_unit(&u[j + klen]) && u[j + klen].cp != U'ヵ' &&
-                   u[j + klen].cp != U'ヶ') {
-                ++klen;
-            }
-            if (emit) {
-                space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-                fold_internal_kana(ctx, u + j, klen, style, out);
-                end_token_space(out, mark);
-            }
-            j += klen;
-            continue;
-        }
-        if (emit) {
-            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-            emit_surface(t, jk->cps[j], u[j].src, out);
-            end_token_space(out, mark);
-        }
-        ++j;
+        begin = end;
     }
 }
 
@@ -2104,7 +2260,7 @@ static void ja_encode_keys(const uint32_t *cps, size_t n, char *buf, size_t *off
 
 static bool ja_build_keys(const fold_ctx *ctx, const fold_unit *u, size_t n, uint32_t *cps, uint32_t *raw_cps,
                           uint32_t *var_cps, char *keys, size_t *offsets, size_t stride_k, size_t stride_o,
-                          uint64_t *lengths, ja_keys *out_jk) {
+                          uint64_t *lengths, uint32_t *nodes, ja_keys *out_jk) {
     const fold_tables *t = ctx->tables;
     char *raw_keys = keys + stride_k;
     char *var_keys = keys + stride_k * 2u;
@@ -2163,6 +2319,7 @@ static bool ja_build_keys(const fold_ctx *ctx, const fold_unit *u, size_t n, uin
         .var_off = has_var ? var_off : NULL,
         .raw_var_keys = has_raw_var ? raw_var_keys : NULL,
         .raw_var_off = has_raw_var ? raw_var_off : NULL,
+        .nodes = nodes,
         .lengths = lengths,
         .n = n,
     };
@@ -2174,8 +2331,10 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
     char key_stack[HAN_STACK_CAP * 16];
     size_t off_stack[(HAN_STACK_CAP + 1) * 4];
     uint64_t length_stack[HAN_STACK_CAP];
+    uint32_t node_stack[HAN_STACK_CAP + 1];
 
     uint32_t *cps = cp_stack;
+    uint32_t *nodes = node_stack;
     uint32_t *raw_cps = cp_stack + HAN_STACK_CAP;
     uint32_t *var_cps = cp_stack + HAN_STACK_CAP * 2;
     char *keys = key_stack;
@@ -2187,11 +2346,11 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
     size_t off_bytes = 0;
 
     if (n > HAN_STACK_CAP) {
-        if (n > SIZE_MAX / (3u * sizeof *cps) || n > SIZE_MAX / 16u || n + 1u > SIZE_MAX / (4u * sizeof *offsets)) {
+        if (n > SIZE_MAX / (8u * sizeof *cps) || n > SIZE_MAX / 16u || n + 1u > SIZE_MAX / (4u * sizeof *offsets)) {
             out->status = FOLD_OVERFLOW;
             return;
         }
-        cp_bytes = n * 3u * sizeof *cps;
+        cp_bytes = (n * 4u + 1u) * sizeof *cps;
         key_bytes = n * 16u;
         off_bytes = (n + 1u) * 4u * sizeof *offsets;
         cps = fold_internal_alloc(ctx->alloc, cp_bytes, alignof(uint32_t));
@@ -2204,18 +2363,27 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
         }
         raw_cps = cps + n;
         var_cps = cps + n * 2u;
+        nodes = cps + n * 3u;
+    }
+    if (ctx->graph != NULL) {
+        memset(nodes, 0, (n + 1u) * sizeof *nodes);
+        nodes[0] = ctx->graph->run_from;
+        nodes[n] = ctx->graph->run_to;
     }
 
     size_t stride_k = n > HAN_STACK_CAP ? n * 4u : (size_t)(HAN_STACK_CAP * 4);
     size_t stride_o = n > HAN_STACK_CAP ? n + 1u : (size_t)(HAN_STACK_CAP + 1);
     memset(lengths, 0, length_bytes);
     ja_keys jk;
-    bool has_ja_evidence =
-        ja_build_keys(ctx, u, n, cps, raw_cps, var_cps, keys, offsets, stride_k, stride_o, lengths, &jk);
+    bool has_ja_evidence = ja_build_keys(ctx, u, n, cps, raw_cps, var_cps, keys, offsets, stride_k, stride_o, lengths,
+                                         ctx->graph != NULL ? nodes : NULL, &jk);
     if (has_ja_evidence) {
         emit_japanese_run_body(ctx, u, &jk, style, out);
     } else {
         emit_japanese_pure_han(ctx, u, &jk, style, out);
+    }
+    if (ctx->graph != NULL) {
+        ja_join_han(ctx, &jk);
     }
 
 cleanup:

@@ -1,0 +1,729 @@
+#include "fold_internal.h"
+
+static bool is_unspaced_script_cp(const fold_tables *t, uint32_t cp) {
+    return cp >= 0x80u && fold_internal_is_unspaced(t, cp);
+}
+
+static bool is_ascii_alnum(uint32_t cp) {
+    return (cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z');
+}
+
+bool fold_internal_is_separator(uint32_t cp) {
+    if (cp <= 0x20u || cp == 0x7Fu || fold_internal_is_unicode_space(cp)) {
+        return true;
+    }
+    if (cp < 0x80u) {
+        return !is_ascii_alnum(cp);
+    }
+    if ((cp >= 0x0080u && cp <= 0x009Fu) || (cp >= 0x00A1u && cp <= 0x00BFu) || (cp >= 0x0F0Bu && cp <= 0x0F14u) ||
+        (cp >= 0x2010u && cp <= 0x206Fu)) {
+        return true;
+    }
+    if (cp >= 0x3000u && cp <= 0x303Fu && cp != 0x3005u && cp != 0x3006u && cp != 0x3007u &&
+        !(cp >= 0x3031u && cp <= 0x3035u) && cp != 0x303Bu && cp != 0x303Cu) {
+        return true;
+    }
+    if ((cp >= 0xFF01u && cp <= 0xFF0Fu) || (cp >= 0xFF1Au && cp <= 0xFF20u) || (cp >= 0xFF3Bu && cp <= 0xFF40u) ||
+        (cp >= 0xFF5Bu && cp <= 0xFF65u)) {
+        return true;
+    }
+    return false;
+}
+
+static bool is_unspaced_cluster_ext(const fold_tables *t, uint32_t prev_cp, uint32_t next_cp) {
+    if (fold_internal_is_separator(next_cp)) {
+        return false;
+    }
+    if (fold_internal_cluster_ext(t, next_cp) != FOLD_CEXT_NONE) {
+        return true;
+    }
+    if (fold_internal_cluster_ext(t, prev_cp) == FOLD_CEXT_LINKER) {
+        uint32_t prev_sid = fold_internal_brahmic_script_id(t, prev_cp);
+        fold_brahmic_char next_ch;
+        uint32_t next_sid = 0;
+        if (prev_sid != 0u && fold_internal_brahmic_char_ex(t, next_cp, &next_ch, NULL, &next_sid) &&
+            next_sid == prev_sid) {
+            fold_brahmic_role r = (fold_brahmic_role)next_ch.role;
+            if (r == FOLD_BRAHMIC_CONSONANT || r == FOLD_BRAHMIC_VOWEL || r == FOLD_BRAHMIC_MEDIAL) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+static bool is_latin_word_letter(const fold_tables *t, uint32_t cp) {
+    if ((cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z')) {
+        return true;
+    }
+    if (cp < 0x80u) {
+        return false;
+    }
+    fold_script s = fold_script_of(fold_internal_entry_for(t, cp));
+    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT || s == FOLD_SCRIPT_LATIN_VI ||
+           s == FOLD_SCRIPT_LATIN_VI_ALT;
+}
+
+static void take_scalar(fold_text_scan *scan, size_t step) {
+    scan->pos += step;
+    scan->index++;
+}
+
+/* Take one character of a script written without spaces, with the marks that belong to it. */
+static void scan_cluster(const fold_tables *t, fold_text_scan *scan, uint32_t cp) {
+    while (scan->pos < scan->len) {
+        uint32_t next = 0;
+        size_t step = fold_internal_decode_utf8(scan->text, scan->len, scan->pos, &next);
+        if (!is_unspaced_cluster_ext(t, cp, next)) {
+            return;
+        }
+        cp = next;
+        take_scalar(scan, step);
+    }
+}
+
+/* Whether the apostrophe at the scan's place stands between two Latin letters. */
+static bool is_elision(const fold_tables *t, const fold_text_scan *scan, uint32_t before) {
+    uint32_t after = 0;
+    if (scan->pos + 1 >= scan->len || !is_latin_word_letter(t, before)) {
+        return false;
+    }
+    (void)fold_internal_decode_utf8(scan->text, scan->len, scan->pos + 1, &after);
+    return is_latin_word_letter(t, after);
+}
+
+bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_text_word *word) {
+    uint32_t cp = 0;
+    size_t step = 0;
+    for (;; take_scalar(scan, step)) {
+        if (scan->pos >= scan->len) {
+            return false;
+        }
+        cp = (unsigned char)scan->text[scan->pos];
+        step = 1;
+        if (cp >= 0x80u) {
+            step = fold_internal_decode_utf8(scan->text, scan->len, scan->pos, &cp);
+        }
+        if (cp < 0x80u ? is_ascii_alnum(cp) : !fold_internal_is_separator(cp)) {
+            break;
+        }
+    }
+    *word = (fold_text_word){.begin = scan->pos, .index_begin = scan->index};
+    take_scalar(scan, step);
+    if (is_unspaced_script_cp(t, cp)) {
+        scan_cluster(t, scan, cp);
+    } else {
+        while (scan->pos < scan->len) {
+            uint32_t next = (unsigned char)scan->text[scan->pos];
+            step = 1;
+            if (!is_ascii_alnum(next)) {
+                step = fold_internal_decode_utf8(scan->text, scan->len, scan->pos, &next);
+                if (fold_internal_is_separator(next) || is_unspaced_script_cp(t, next)) {
+                    word->elided = next == '\'' && is_elision(t, scan, cp);
+                    break;
+                }
+            }
+            cp = next;
+            take_scalar(scan, step);
+        }
+    }
+    word->end = scan->pos;
+    word->index_end = scan->index;
+    return true;
+}
+
+typedef struct style_choice {
+    fold_script group;
+    uint8_t styles[FOLD_MAX_STYLES];
+    size_t count;
+    size_t at;
+} style_choice;
+
+/* The scripts of a part that have more than one selected style. The first style of each is the primary fold. */
+static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_STYLE_ARRAY_LEN]) {
+    size_t count = 0;
+    for (unsigned s = 0; s < FOLD_SCRIPT_COUNT; s++) {
+        if ((part->mask >> s & 1u) == 0u) {
+            continue;
+        }
+        fold_script group = fold_internal_style_group(fold_family_of((fold_script)s));
+        size_t known = 0;
+        while (known < count && choices[known].group != group) {
+            known++;
+        }
+        if (known < count) {
+            continue;
+        }
+        style_choice choice = {.group = group, .count = 1};
+        int styles = group == FOLD_SCRIPT_HAN ? FOLD_HAN_PINYIN_STYLE + 1 : fold_internal_style_count(group);
+        for (int style = 1; style < styles; style++) {
+            if (style == FOLD_HAN_PINYIN_STYLE && group == FOLD_SCRIPT_HAN &&
+                (part->mask & fold_mask_of(FOLD_SCRIPT_HAN)) == 0u) {
+                continue;
+            }
+            if (fold_internal_group_selected(part->selection, group, style)) {
+                choice.styles[choice.count++] = (uint8_t)style;
+            }
+        }
+        if (choice.count > 1) {
+            choices[count++] = choice;
+        }
+    }
+    return count;
+}
+
+static void limit_style(uint64_t styles[2], fold_script group, unsigned style) {
+    unsigned shift = (unsigned)group % 16u * FOLD_MAX_STYLES;
+    styles[(unsigned)group / 16u] &= ~(UINT64_C(0xF) << shift) | (UINT64_C(1) << style) << shift;
+}
+
+/* Which styles the words of a part allow when it is read this way: any style of a script that is not in it. */
+static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
+    g->styles[0] = UINT64_MAX;
+    g->styles[1] = UINT64_MAX;
+    for (unsigned s = 0; mask >> s != 0u; s++) {
+        if ((mask >> s & 1u) != 0u) {
+            fold_script group = fold_internal_style_group(fold_family_of((fold_script)s));
+            if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
+                limit_style(g->styles, group, styles[group]);
+            }
+        }
+    }
+    /* Chinese leaves kana as the primary fold does, so a part without Han is not read again for it. */
+    if (styles[FOLD_SCRIPT_HAN] == 0u && (mask & fold_mask_of(FOLD_SCRIPT_HAN)) == 0u) {
+        g->styles[FOLD_SCRIPT_HAN / 16u] |= UINT64_C(1)
+                                            << (FOLD_SCRIPT_HAN % 16u * FOLD_MAX_STYLES + FOLD_HAN_PINYIN_STYLE);
+    }
+}
+
+/* Read a part in every combination of the styles of its scripts other than the primary fold. */
+static void read_alternates(const fold_part *part, fold_graph *g, fold_out *out) {
+    style_choice choices[FOLD_STYLE_ARRAY_LEN];
+    size_t count = collect_choices(part, choices);
+    size_t read = 0;
+    for (size_t at = 0; at < count;) {
+        /* Count up, the first script fastest. */
+        if (++choices[at].at == choices[at].count) {
+            choices[at++].at = 0;
+            continue;
+        }
+        at = 0;
+        if (read++ == FOLD_MAX_COMBINATIONS) {
+            g->complete = false;
+            return;
+        }
+        uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
+        size_t unused = 0;
+        for (size_t c = 0; c < count; c++) {
+            fold_internal_assign_style(styles, choices[c].group, choices[c].styles[choices[c].at], &unused);
+        }
+        set_styles(g, part->mask, styles);
+        uint32_t seen = 0;
+        fold_internal_read_part(part, styles, &seen, g, out);
+        if (g->status != FOLD_OK || out->status != FOLD_OK) {
+            return;
+        }
+    }
+}
+
+static bool has_unspaced(const fold_part *part, const fold_graph *g) {
+    uint32_t i = part->begin;
+    while (i < part->end && !is_unspaced_script_cp(g->tables, g->cps[i])) {
+        i++;
+    }
+    return i < part->end;
+}
+
+static void read_surface(const fold_part *part, fold_graph *g, fold_out *out) {
+    out->len = 0;
+    out->idx_len = 0;
+    out->conventions = (fold_convention_set){0};
+    for (uint32_t i = part->begin; i < part->written_end; i++) {
+        (void)fold_internal_out_put_cp(out, g->cps[i], i);
+    }
+    if (!fold_internal_graph_words(g, out, (fold_out_mark){0}, part->from, part->to, part->begin, part->written_end,
+                                   g->kind, false)) {
+        fold_internal_graph_silence(g, part->from, part->to, part->begin, part->written_end);
+    }
+}
+
+typedef struct part_list {
+    fold_part first[8];
+    fold_part *items;
+    size_t count;
+    size_t capacity;
+} part_list;
+
+static bool add_part(part_list *list, fold_graph *g, const fold_part *part) {
+    if (list->count == list->capacity) {
+        size_t next = list->capacity * 2;
+        bool is_first = list->items == list->first;
+        fold_part *moved = next > SIZE_MAX / sizeof *moved
+                               ? NULL
+                               : fold_internal_realloc(g->alloc, is_first ? NULL : list->items,
+                                                       is_first ? 0 : list->capacity * sizeof *moved,
+                                                       next * sizeof *moved, alignof(fold_part));
+        if (moved == NULL) {
+            g->status = FOLD_NO_MEMORY;
+            return false;
+        }
+        if (is_first) {
+            memcpy(moved, list->first, list->count * sizeof *moved);
+        }
+        list->items = moved;
+        list->capacity = next;
+    }
+    list->items[list->count++] = *part;
+    return true;
+}
+
+/* The primary fold allows the first style of each script in the part. Which those are shows only once it is read. */
+static void limit_primary(fold_graph *g, size_t first_edge, uint32_t mask) {
+    uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
+    set_styles(g, mask, primary);
+    for (size_t i = first_edge; i < g->edge_count; i++) {
+        g->edges[i].token.styles[0] = g->styles[0];
+        g->edges[i].token.styles[1] = g->styles[1];
+    }
+}
+
+static uint32_t scripts_in(const fold_graph *g, uint32_t begin, uint32_t end) {
+    uint32_t mask = 0;
+    for (uint32_t i = begin; i < end; i++) {
+        mask |= fold_mask_of(fold_script_of(fold_internal_entry_for(g->tables, g->cps[i])));
+    }
+    return mask;
+}
+
+/* Whether a character is a mark that has no sound, such as the one that chooses a form of a Han character. */
+static bool is_unread_mark(const fold_tables *t, uint32_t cp) {
+    return cp >= 0x80u && fold_kind_of(fold_internal_entry_for(t, cp)) == FOLD_KIND_DROP &&
+           fold_internal_cluster_ext(t, cp) == FOLD_CEXT_EXTEND;
+}
+
+/* Divide the text into parts, and read each as the primary fold unless only the text as written is asked for. Returns
+ * the scripts of the text and sets last to the node after it. */
+static uint32_t read_primary(fold_graph *g, const fold_decoded *in, bool folds, part_list *parts, uint32_t *last,
+                             fold_out *out) {
+    const uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
+    uint32_t mask = 0;
+    uint32_t at = fold_internal_graph_node(g, 0, 0);
+    g->kind = FOLD_TOKEN_FOLD;
+    for (size_t i = 0; i < in->len && g->status == FOLD_OK && out->status == FOLD_OK;) {
+        uint32_t cp = in->cps[i];
+        if (cp != '\'' && fold_internal_is_separator(cp) &&
+            fold_kind_of(fold_internal_entry_for(g->tables, cp)) == FOLD_KIND_KEEP) {
+            i++;
+            continue;
+        }
+        size_t end = fold_internal_part_end(g->tables, in->cps, in->len, i);
+        size_t written_end = end;
+        while (written_end < in->len && !fold_internal_is_separator(in->cps[written_end - 1]) &&
+               is_unread_mark(g->tables, in->cps[written_end])) {
+            written_end++;
+        }
+        fold_part part = {
+            .begin = (uint32_t)i,
+            .end = (uint32_t)end,
+            .written_end = (uint32_t)written_end,
+            .from = at,
+            .to = fold_internal_graph_cut(g, (uint32_t)end),
+            .full_mask = mask,
+        };
+        size_t first_edge = g->edge_count;
+        if (!folds) {
+            part.mask = scripts_in(g, part.begin, part.end);
+        } else if (g->status == FOLD_OK) {
+            fold_internal_read_part(&part, primary, &part.mask, g, out);
+            limit_primary(g, first_edge, part.mask);
+        }
+        if (g->status == FOLD_OK) {
+            (void)add_part(parts, g, &part);
+        }
+        mask |= part.mask;
+        at = part.to;
+        i = written_end;
+    }
+    *last = at;
+    return mask;
+}
+
+static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, const fold_options *options,
+                      uint32_t *last, fold_out *out) {
+    part_list parts;
+    parts.items = parts.first;
+    parts.count = 0;
+    parts.capacity = sizeof parts.first / sizeof parts.first[0];
+    bool folds = (kinds & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) != 0u;
+    uint32_t mask = read_primary(g, in, folds, &parts, last, out);
+    if ((kinds & FOLD_TOKEN_READING) != 0u) {
+        fold_selection selection;
+        fold_internal_select(g->tables, options, &selection);
+        fold_internal_detect_ukrainian(g->tables, in->cps, in->len, &mask);
+        g->kind = FOLD_TOKEN_READING;
+        for (size_t i = 0; i < parts.count && g->status == FOLD_OK && out->status == FOLD_OK; i++) {
+            parts.items[i].full_mask = mask;
+            parts.items[i].selection = &selection;
+            read_alternates(&parts.items[i], g, out);
+        }
+    }
+    if ((kinds & (FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER)) != 0u) {
+        const uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
+        g->kind = FOLD_TOKEN_SURFACE;
+        for (size_t i = 0; i < parts.count && g->status == FOLD_OK && out->status == FOLD_OK; i++) {
+            if ((kinds & FOLD_TOKEN_SURFACE) != 0u || has_unspaced(&parts.items[i], g)) {
+                set_styles(g, parts.items[i].mask, primary);
+                read_surface(&parts.items[i], g, out);
+            }
+        }
+    }
+    if (parts.items != parts.first) {
+        fold_internal_free(g->alloc, parts.items, parts.capacity * sizeof *parts.items, alignof(fold_part));
+    }
+}
+
+static bool is_wanted(const fold_token *token, uint32_t kinds) {
+    uint32_t forms = FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT;
+    return (token->kind & kinds & ~forms) != 0u && (token->kind & forms & ~kinds) == 0u;
+}
+
+/* Lists of numbers for putting the finished graph in order. */
+typedef struct sorting {
+    uint32_t first[256];
+    uint32_t *number; /* Of each node in the list, plus one; 0 for a node no token uses. */
+    uint32_t *order; /* The nodes in text order. */
+    uint32_t *starts; /* Where the entries with each key begin. */
+    uint32_t *offsets; /* The byte each source scalar begins at, and the end of the text. */
+    size_t scalars;
+    size_t capacity;
+} sorting;
+
+static fold_status sorting_init(sorting *s, const fold_graph *g, const fold_decoded *in, const char *src,
+                                size_t src_len) {
+    size_t keys = in->len > g->node_count ? in->len : g->node_count;
+    size_t capacity = 0;
+    if (g->node_count > UINT32_MAX / 2u || keys > SIZE_MAX / 16u || src_len > SIZE_MAX / 16u ||
+        (capacity = g->node_count * 2 + keys + 2 + src_len + 1) > SIZE_MAX / sizeof(uint32_t)) {
+        return FOLD_OVERFLOW;
+    }
+    uint32_t *all = s->first;
+    if (capacity > sizeof s->first / sizeof s->first[0]) {
+        all = fold_internal_alloc(g->alloc, capacity * sizeof *all, alignof(uint32_t));
+        if (all == NULL) {
+            return FOLD_NO_MEMORY;
+        }
+    }
+    memset(all, 0, capacity * sizeof *all);
+    s->number = all;
+    s->order = all + g->node_count;
+    s->starts = all + g->node_count * 2;
+    s->offsets = s->starts + keys + 2;
+    s->scalars = 0;
+    s->capacity = capacity;
+    for (size_t pos = 0; pos < src_len;) {
+        uint32_t cp = 0;
+        s->offsets[s->scalars++] = (uint32_t)pos;
+        pos += fold_internal_decode_utf8(src, src_len, pos, &cp);
+    }
+    s->offsets[s->scalars] = (uint32_t)src_len;
+    return FOLD_OK;
+}
+
+/* Turn counts at starts[key + 1] into the place where each key begins. */
+static void add_up(uint32_t *starts, size_t keys) {
+    for (size_t i = 1; i <= keys; i++) {
+        starts[i] += starts[i - 1];
+    }
+}
+
+/* Number the nodes that are in use by source position, then rank, then age. Returns how many there are. */
+static uint32_t number_nodes(const fold_graph *g, size_t len, sorting *s) {
+    for (size_t i = 1; i < g->node_count; i++) {
+        s->starts[g->nodes[i].cut + 1u]++;
+    }
+    add_up(s->starts, len + 1);
+    for (uint32_t i = 1; i < g->node_count; i++) {
+        s->order[s->starts[g->nodes[i].cut]++] = i;
+    }
+    uint32_t used = 0;
+    for (size_t i = 0; i + 1 < g->node_count; i++) {
+        const fold_graph_node *node = &g->nodes[s->order[i]];
+        uint32_t moving = s->order[i];
+        size_t at = i;
+        for (; at > 0; at--) {
+            const fold_graph_node *before = &g->nodes[s->order[at - 1]];
+            if (before->cut != node->cut || before->rank <= node->rank) {
+                break;
+            }
+            s->order[at] = s->order[at - 1];
+        }
+        s->order[at] = moving;
+    }
+    for (size_t i = 0; i + 1 < g->node_count; i++) {
+        uint32_t node = s->order[i];
+        if (s->number[node] != 0) {
+            s->number[node] = ++used;
+        }
+    }
+    return used;
+}
+
+/* Allocate size bytes and copy the first used of them. Nothing to allocate is a success. */
+static bool copy_out(const fold_graph *g, void **to, const void *from, size_t size, size_t used, size_t align) {
+    if (size > 0) {
+        *to = fold_internal_alloc(g->alloc, size, align);
+        if (*to != NULL && used > 0) {
+            memcpy(*to, from, used);
+        }
+    }
+    return size == 0 || *to != NULL;
+}
+
+/* Turn a token's composed scalars into those of the text as given. Marks can be composed out of their order, and one
+ * scalar can turn into two, so the token also covers every scalar that it was composed from. */
+static void place_in_source(const fold_decoded *in, uint32_t scalars, fold_token *token) {
+    uint32_t begin = in->map[token->begin];
+    uint32_t end = token->end < in->len ? in->map[token->end] : scalars;
+    for (uint32_t i = token->begin; i < token->end; i++) {
+        begin = in->map[i] < begin ? in->map[i] : begin;
+        end = in->map[i] >= end ? in->map[i] + 1u : end;
+    }
+    token->begin = begin;
+    token->end = end;
+}
+
+/* Copy the tokens asked for, in the order of the nodes they start from, and with places in the text as given. */
+static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t kinds, uint32_t last, sorting *s,
+                               fold_token_list *list) {
+    size_t count = 0;
+    s->number[1] = 1;
+    s->number[last] = 1;
+    for (size_t i = 0; i < g->edge_count; i++) {
+        fold_token *token = &g->edges[i].token;
+        if (is_wanted(token, kinds)) {
+            s->number[token->from] = 1;
+            s->number[token->to] = 1;
+            count++;
+        } else {
+            token->kind = 0;
+        }
+    }
+    uint32_t nodes = number_nodes(g, in->len, s);
+    fold_token_list result = {
+        .text_len = g->text_len,
+        .text_cap = g->text_len + 1,
+        .count = count,
+        .capacity = count,
+        .convention_count = g->convention_count,
+        .convention_cap = g->convention_count,
+        .last = s->number[last] - 1u,
+        .complete = g->complete,
+    };
+    if (!copy_out(g, (void **)&result.text, g->text, g->text_len + 1, g->text_len, 1) ||
+        !copy_out(g, (void **)&result.conventions, g->conventions, g->convention_count * sizeof *g->conventions,
+                  g->convention_count * sizeof *g->conventions, alignof(fold_convention_set)) ||
+        !copy_out(g, (void **)&result.items, NULL, count * sizeof(fold_token), 0, alignof(fold_token))) {
+        fold_tokens_free(g->alloc, &result);
+        return FOLD_NO_MEMORY;
+    }
+    result.text[g->text_len] = '\0';
+    memset(s->starts, 0, (nodes + 1u) * sizeof *s->starts);
+    for (size_t i = 0; i < g->edge_count; i++) {
+        s->starts[s->number[g->edges[i].token.from]] += g->edges[i].token.kind != 0 ? 1u : 0u;
+    }
+    add_up(s->starts, nodes);
+    for (size_t i = 0; i < g->edge_count; i++) {
+        fold_token token = g->edges[i].token;
+        if (token.kind == 0) {
+            continue;
+        }
+        token.from = s->number[token.from] - 1u;
+        token.to = s->number[token.to] - 1u;
+        if (in->map != NULL) {
+            place_in_source(in, (uint32_t)s->scalars, &token);
+        }
+        token.byte_begin = s->offsets[token.begin];
+        token.byte_end = s->offsets[token.end];
+        result.items[s->starts[token.from]++] = token;
+    }
+    *list = result;
+    return FOLD_OK;
+}
+
+static fold_status tokens_of(const fold_tables *t, const fold_allocator *alloc, const char *src, size_t src_len,
+                             uint32_t kinds, const fold_options *options, fold_token_list *list) {
+    fold_decoded in = {0};
+    fold_status st = fold_internal_decode(t, alloc, src, src_len, true, &in);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    fold_graph g;
+    fold_graph_space space;
+    fold_internal_graph_init(&g, &space, t, alloc, in.cps, in.len);
+    g.joins = (kinds & FOLD_TOKEN_JOINED) != 0u;
+    fold_out out;
+    fold_internal_out_init(&out, alloc, true, 0);
+    uint32_t last = 0;
+    read_text(&g, &in, kinds, options, &last, &out);
+    st = g.status != FOLD_OK ? g.status : out.status;
+    if (st == FOLD_OK) {
+        sorting s;
+        st = sorting_init(&s, &g, &in, src, src_len);
+        if (st == FOLD_OK) {
+            st = list_tokens(&g, &in, kinds, last, &s, list);
+            if (s.number != s.first) {
+                fold_internal_free(alloc, s.number, s.capacity * sizeof(uint32_t), alignof(uint32_t));
+            }
+        }
+    }
+    fold_internal_out_deinit(&out);
+    fold_internal_graph_deinit(&g);
+    fold_internal_decoded_free(alloc, &in);
+    return st;
+}
+
+/* ASCII has one spelling per word, so its words need no graph. Takes over the folded or copied text. */
+static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *alloc, char *text, size_t len,
+                                uint32_t kind, bool joins, fold_token_list *list) {
+    size_t words = 0;
+    size_t joined = 0; /* Or more: not every apostrophe joins. */
+    bool in_word = false;
+    for (size_t i = 0; i < len; i++) {
+        bool letter = is_ascii_alnum((unsigned char)text[i]);
+        words += letter && !in_word ? 1u : 0u;
+        joined += joins && text[i] == '\'' ? 1u : 0u;
+        in_word = letter;
+    }
+    fold_text_word word;
+    size_t capacity = words + joined;
+    size_t text_cap = len + 1;
+    fold_token *items = NULL;
+    if (capacity > SIZE_MAX / sizeof *items || len > UINT32_MAX / 2u) {
+        fold_internal_free(alloc, text, text_cap, 1);
+        return FOLD_CAPACITY;
+    }
+    if (capacity > 0) {
+        items = fold_internal_alloc(alloc, capacity * sizeof *items, alignof(fold_token));
+    }
+    if (joined > 0 && items != NULL) {
+        char *longer = fold_internal_realloc(alloc, text, text_cap, len * 2 + 1, 1);
+        if (longer == NULL) {
+            fold_internal_free(alloc, items, capacity * sizeof *items, alignof(fold_token));
+            items = NULL;
+        } else {
+            text = longer;
+            text_cap = len * 2 + 1;
+        }
+    }
+    if (capacity > 0 && items == NULL) {
+        fold_internal_free(alloc, text, text_cap, 1);
+        return FOLD_NO_MEMORY;
+    }
+    size_t count = 0;
+    size_t text_len = len;
+    size_t first = SIZE_MAX; /* The token for several words around apostrophes, once it has begun. */
+    uint32_t node = 0;
+    for (fold_text_scan scan = {.text = text, .len = len}; fold_internal_next_word(t, &scan, &word); node++) {
+        fold_token token = {
+            .text = (uint32_t)word.begin,
+            .text_len = (uint32_t)(word.end - word.begin),
+            .begin = (uint32_t)word.begin,
+            .end = (uint32_t)word.end,
+            .byte_begin = (uint32_t)word.begin,
+            .byte_end = (uint32_t)word.end,
+            .from = node,
+            .to = node + 1u,
+            .kind = kind,
+            .styles = {UINT64_MAX, UINT64_MAX},
+        };
+        items[count++] = token;
+        if (joins && word.elided && first == SIZE_MAX) {
+            first = count++;
+            items[first] = token;
+            items[first].kind |= FOLD_TOKEN_JOINED;
+            items[first].text = (uint32_t)text_len;
+            items[first].text_len = 0;
+        }
+        if (first != SIZE_MAX) {
+            memcpy(text + text_len, text + word.begin, token.text_len);
+            text_len += token.text_len;
+            items[first].text_len += token.text_len;
+            items[first].end = token.end;
+            items[first].byte_end = token.end;
+            items[first].to = token.to;
+            first = word.elided ? first : SIZE_MAX;
+        }
+    }
+    *list = (fold_token_list){
+        .text = text,
+        .text_len = text_len,
+        .text_cap = text_cap,
+        .items = items,
+        .count = count,
+        .capacity = capacity,
+        .last = node,
+        .complete = true,
+    };
+    return FOLD_OK;
+}
+
+static bool is_ascii(const char *src, size_t len) {
+    size_t i = 0;
+    while (i < len && (unsigned char)src[i] < 0x80u) {
+        i++;
+    }
+    return i == len;
+}
+
+fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                        uint32_t kinds, const fold_options *options, fold_token_list *out) {
+    uint32_t written = FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER;
+    uint32_t origins = written | FOLD_TOKEN_FOLD | FOLD_TOKEN_READING;
+    if (out == NULL || (src == NULL && src_len > 0) || (kinds & origins) == 0u ||
+        (kinds & ~(origins | FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT)) != 0u || !fold_internal_valid_options(options)) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    fold_allocator resolved = {0};
+    fold_status st = fold_internal_resolve_alloc(alloc, &resolved);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    const fold_tables *t = NULL;
+    st = fold_internal_resolve_tables(tables, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    if (src_len >= UINT32_MAX) {
+        return FOLD_CAPACITY;
+    }
+    bool joins = (kinds & FOLD_TOKEN_JOINED) != 0u;
+    fold_result ascii = {0};
+    if ((kinds & FOLD_TOKEN_FOLD) != 0u && (kinds & FOLD_TOKEN_SURFACE) == 0u &&
+        fold_internal_fold_ascii(&resolved, src, src_len, false, &ascii, &st)) {
+        return st == FOLD_OK ? ascii_tokens(t, &resolved, ascii.text, ascii.text_len, FOLD_TOKEN_FOLD, joins, out) : st;
+    }
+    if ((kinds & FOLD_TOKEN_SURFACE) != 0u && (kinds & origins & ~written) == 0u && is_ascii(src, src_len)) {
+        char *copy = fold_internal_alloc(&resolved, src_len + 1, 1);
+        if (copy == NULL) {
+            return FOLD_NO_MEMORY;
+        }
+        if (src_len > 0) {
+            memcpy(copy, src, src_len);
+        }
+        copy[src_len] = '\0';
+        return ascii_tokens(t, &resolved, copy, src_len, FOLD_TOKEN_SURFACE, joins, out);
+    }
+    return tokens_of(t, &resolved, src, src_len, kinds, options, out);
+}
+
+void fold_tokens_free(const fold_allocator *alloc, fold_token_list *list) {
+    fold_allocator resolved = {0};
+    if (list == NULL || fold_internal_resolve_alloc(alloc, &resolved) != FOLD_OK) {
+        return;
+    }
+    fold_internal_free(&resolved, list->text, list->text_cap, 1);
+    fold_internal_free(&resolved, list->items, list->capacity * sizeof *list->items, alignof(fold_token));
+    fold_internal_free(&resolved, list->conventions, list->convention_cap * sizeof *list->conventions,
+                       alignof(fold_convention_set));
+    *list = (fold_token_list){0};
+}

@@ -29,7 +29,7 @@ def ensure_cli() -> pathlib.Path:
     return CLI
 
 
-def fts_tokens(text: str, flag: str = "--fts") -> str:
+def search_tokens(text: str, flag: str = "--tokens") -> str:
     cli = ensure_cli()
     out = subprocess.check_output([str(cli), flag], input=text + "\n", text=True)
     return out.rstrip("\n")
@@ -65,7 +65,7 @@ class SqliteFts5IntegrationTests(unittest.TestCase):
         for doc_id, text in self.docs.items():
             self.conn.execute(
                 "INSERT INTO docs(doc_id, tokens) VALUES (?, ?)",
-                (doc_id, fts_tokens(text)),
+                (doc_id, search_tokens(text)),
             )
 
     def tearDown(self) -> None:
@@ -99,22 +99,22 @@ class SqliteFts5IntegrationTests(unittest.TestCase):
         self.assertIn("tai_viet", self.query("viad"))
 
     def test_fts_cluster_safety_fixes(self) -> None:
-        khmer_toks = fts_tokens(self.docs["khmer_latin"]).split()
+        khmer_toks = search_tokens(self.docs["khmer_latin"]).split()
         self.assertIn("ក្រ", khmer_toks)
         self.assertIn("a", khmer_toks)
         self.assertNotIn("ក្រa", khmer_toks)
 
-        ivs_toks = fts_tokens(self.docs["ivs_han"]).split()
+        ivs_toks = search_tokens(self.docs["ivs_han"]).split()
         self.assertIn("漢\U000e0100", ivs_toks)
         self.assertIn("han", ivs_toks)
         self.assertIn("zi", ivs_toks)
         self.assertNotIn("\U000e0100", ivs_toks)
 
-        long_toks = fts_tokens(self.docs["long_cluster"]).split()
+        long_toks = search_tokens(self.docs["long_cluster"]).split()
         self.assertIn(self.docs["long_cluster"], long_toks)
 
     def test_portuguese_latin_arabic_ukrainian_cree_jeju(self) -> None:
-        surf = fts_tokens(self.docs["portuguese"], "--fts-surface").split()
+        surf = search_tokens(self.docs["portuguese"], "--tokens-surface").split()
         self.assertIn("São", surf)
         self.assertIn("portuguese", self.query("sao paulo"))
 

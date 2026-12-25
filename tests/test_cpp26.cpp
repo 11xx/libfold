@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -78,25 +79,28 @@ static void test_segments_and_all() {
     fold_all_free(nullptr, &all);
 }
 
-static void test_fts_and_census() {
-    const std::string_view music = "\xE9\x9F\xB3\xE4\xB9\x90";
-    fold_result fts{};
-    check(fold_fts_tokens(nullptr, nullptr, music.data(), music.size(), FOLD_FTS_DEFAULT, nullptr, &fts) == FOLD_OK,
-          __LINE__);
-    const std::string_view view(fts.text, fts.text_len);
-    check(view.find(FOLD_SEGMENT_SEPARATOR) == std::string_view::npos, __LINE__);
-    check(has_token(view, "yin") && has_token(view, "yue") && has_token(view, "yinyue"), __LINE__);
-    fold_result_free(nullptr, &fts);
+static std::string letters_of(const std::string_view text, std::uint32_t kinds) {
+    fold_token_list list{};
+    check(fold_tokens(nullptr, nullptr, text.data(), text.size(), kinds, nullptr, &list) == FOLD_OK, __LINE__);
+    std::string letters;
+    for (const fold_token &token : std::span(list.items, list.count)) {
+        letters.append(list.text + token.text, token.text_len).push_back(' ');
+        check(fold_styles_agree(token.styles), __LINE__);
+        const bool primary = (token.kind & FOLD_TOKEN_FOLD) != 0u;
+        const fold_convention_set used = fold_token_conventions(&list, &token);
+        check(!primary || fold_conventions_is_empty(&used), __LINE__);
+    }
+    fold_tokens_free(nullptr, &list);
+    return letters;
+}
 
-    const std::string_view muller = "M\xC3\xBC"
-                                    "ller";
-    fold_result qtok{};
-    check(fold_fts_tokens(nullptr, nullptr, muller.data(), muller.size(), FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES,
-                          nullptr, &qtok) == FOLD_OK,
-          __LINE__);
-    const std::string_view qview(qtok.text, qtok.text_len);
-    check(has_token(qview, "muller") && !has_token(qview, "mueller"), __LINE__);
-    fold_result_free(nullptr, &qtok);
+static void test_tokens_and_census() {
+    const std::string music = letters_of("\xE9\x9F\xB3\xE4\xB9\x90", FOLD_TOKENS_INDEX);
+    check(has_token(music, "yin") && has_token(music, "yue") && has_token(music, "yinyue"), __LINE__);
+    const std::string muller = letters_of("M\xC3\xBC"
+                                          "ller",
+                                          FOLD_TOKEN_FOLD);
+    check(has_token(muller, "muller") && !has_token(muller, "mueller"), __LINE__);
 
     const std::string_view three = "\xE9\x83\xBD\xE9\x83\xBD\xE9\x83\xBD";
     fold_census_info info{};
@@ -126,7 +130,7 @@ int main() {
 
     test_primary_and_text();
     test_segments_and_all();
-    test_fts_and_census();
+    test_tokens_and_census();
     test_arena_and_nfc();
 
     std::printf("test_cpp26: all checks passed\n");

@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 15,
+    FOLD_PIPELINE_VERSION = 16,
     FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
@@ -509,6 +509,12 @@ typedef struct fold_unit {
     uint32_t src;
 } fold_unit;
 
+/* A place in the output: bytes of text and entries of the source index. */
+typedef struct fold_out_mark {
+    size_t text;
+    size_t index;
+} fold_out_mark;
+
 typedef struct fold_out {
     const fold_allocator *alloc;
     char *text;
@@ -561,6 +567,62 @@ typedef struct fold_pinyin_plan {
     fold_status status;
 } fold_pinyin_plan;
 
+typedef struct fold_graph_node {
+    uint32_t cut;
+    uint32_t rank;
+    uint32_t first_edge; /* Edges count from one here. */
+    uint32_t last_edge;
+    bool inner; /* Lies inside a spelling, so another that begins alike may use it. */
+} fold_graph_node;
+
+typedef struct fold_graph_edge {
+    fold_token token; /* from and to are nodes, begin and end composed scalars; kind 0 is a removed edge. */
+    uint32_t next; /* The next edge from the same node. */
+} fold_graph_edge;
+
+/* First storage for a graph, so that a short text needs no allocation for it. */
+typedef struct fold_graph_space {
+    uint32_t cuts[48];
+    fold_graph_node nodes[32];
+    fold_graph_edge edges[32];
+    char text[256];
+} fold_graph_space;
+
+/* The words of a text and their spellings, being collected (fold_graph.c). */
+typedef struct fold_graph {
+    fold_graph_space *space;
+    const fold_tables *tables;
+    const fold_allocator *alloc;
+    const uint32_t *cps;
+    size_t len;
+    uint32_t *cuts; /* For each source position, the node there that every reading can use, or 0. */
+    fold_graph_node *nodes;
+    size_t node_count;
+    size_t node_capacity;
+    fold_graph_edge *edges;
+    size_t edge_count;
+    size_t edge_capacity;
+    char *text;
+    size_t text_len;
+    size_t text_capacity;
+    fold_convention_set *conventions;
+    size_t convention_count;
+    size_t convention_capacity;
+    uint32_t kind; /* Of the reading being added, and the styles it allows. */
+    uint64_t styles[2];
+    bool joins;
+    bool own_nodes; /* The words being added depend on each other in a way that their styles do not show. */
+    bool complete;
+    fold_status status;
+    uint32_t part_end; /* Node after the part being read. */
+    uint32_t at; /* Node before what was not added yet. */
+    uint32_t at_source;
+    fold_out_mark pending;
+    uint32_t run_from; /* The run being read, for the handlers that add its words themselves. */
+    uint32_t run_to;
+    uint32_t run_source_end;
+} fold_graph;
+
 typedef struct fold_ctx {
     const fold_tables *tables;
     const fold_allocator *alloc;
@@ -570,6 +632,7 @@ typedef struct fold_ctx {
     size_t variant;
     bool token_spaces;
     const fold_selection *selection;
+    fold_graph *graph; /* Where to add words with all their choices, or NULL to write one reading. */
 } fold_ctx;
 
 /* Runs of one text that were already read, for the readings that share them (fold_runs.c). */
@@ -677,6 +740,44 @@ uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp);
 
 bool fold_internal_valid_str(const fold_tables *t, fold_str s);
 
+enum {
+    FOLD_MAX_COMBINATIONS = 256, /* Of the spellings of one word, or of a short stretch joined into one. */
+    FOLD_MAX_JOINED_RUN = 64, /* Letters of a run that is also one token without its breaks. */
+};
+
+typedef struct fold_text_scan {
+    const char *text;
+    size_t len;
+    size_t pos;
+    size_t index; /* Scalars before pos. */
+} fold_text_scan;
+
+typedef struct fold_text_word {
+    size_t begin;
+    size_t end;
+    size_t index_begin;
+    size_t index_end;
+    bool elided; /* An apostrophe between letters ties it to the next word. */
+} fold_text_word;
+
+bool fold_internal_is_separator(uint32_t cp);
+bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_text_word *word);
+
+void fold_internal_graph_init(fold_graph *g, fold_graph_space *space, const fold_tables *t, const fold_allocator *alloc,
+                              const uint32_t *cps, size_t len);
+void fold_internal_graph_deinit(fold_graph *g);
+uint32_t fold_internal_graph_node(fold_graph *g, uint32_t cut, uint32_t rank);
+uint32_t fold_internal_graph_cut(fold_graph *g, uint32_t cut);
+bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark mark, uint32_t from, uint32_t to,
+                               uint32_t begin, uint32_t end, uint32_t kind, bool joined);
+void fold_internal_graph_silence(fold_graph *g, uint32_t from, uint32_t to, uint32_t begin, uint32_t end);
+void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, uint32_t to, char suffix, uint32_t end);
+void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to);
+
+static inline fold_out_mark fold_internal_out_mark(const fold_out *out) {
+    return (fold_out_mark){.text = out->len, .index = out->idx_len};
+}
+
 /* Naming and choosing conventions (fold_conventions.c). */
 bool fold_internal_valid_conventions(const fold_tables *t);
 bool fold_internal_valid_options(const fold_options *options);
@@ -698,7 +799,41 @@ bool fold_internal_needs_composition(const fold_tables *t, const uint32_t *cps, 
 fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                       size_t len, uint32_t **out_cps, uint32_t **out_map, size_t *out_len);
 
+/* A text as composed scalars, with the place of each in the text's own scalars when composing changed any. */
+typedef struct fold_decoded {
+    uint32_t *cps;
+    uint32_t *map;
+    size_t len;
+    size_t cap;
+    bool map_owned;
+} fold_decoded;
+
+/* A stretch of the text whose words do not depend on the readings chosen elsewhere, between two nodes. */
+typedef struct fold_part {
+    uint32_t begin;
+    uint32_t end;
+    uint32_t written_end; /* After the marks that belong to its last character but are not read. */
+    uint32_t from;
+    uint32_t to;
+    uint32_t mask; /* The scripts in it. */
+    uint32_t full_mask; /* The scripts in the text. */
+    const fold_selection *selection;
+} fold_part;
+
 /* Core pass and pinyin plan helpers (fold_core.c). */
+fold_status fold_internal_decode(const fold_tables *t, const fold_allocator *alloc, const char *src, size_t src_len,
+                                 bool with_index, fold_decoded *out);
+void fold_internal_decoded_free(const fold_allocator *alloc, fold_decoded *in);
+size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t len, size_t begin);
+/* Add the words of a part to the graph, read in one style per script. Adds the part's scripts to mask. */
+void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t *mask,
+                             fold_graph *g, fold_out *out);
+/* Kana follows Han: both are read in one language at a time. */
+fold_script fold_internal_style_group(fold_script family);
+void fold_internal_assign_style(uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_script group, int option, size_t *variant);
+bool fold_internal_group_selected(const fold_selection *selection, fold_script group, int option);
+/* Ukrainian without a letter of its own is known by its words. */
+void fold_internal_detect_ukrainian(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t *mask);
 void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out);
 int fold_internal_style_count(fold_script family);
 void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_t src, uint32_t primary_radix);

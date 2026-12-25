@@ -1,0 +1,423 @@
+#include "check.h"
+#include "fold.h"
+#include "fold_internal.h"
+
+/* Text must find itself: every token of either primary-only query form is in the default index form. */
+static void check_query_finds_text(const char *text, size_t len) {
+    const uint32_t query_forms[] = {FOLD_TOKEN_CHARACTER | FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED,
+                                    FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED};
+    fold_result index = {0};
+    CHECK(token_text(NULL, text, len, FOLD_TOKENS_INDEX, NULL, &index) == FOLD_OK);
+    for (size_t form = 0; form < sizeof query_forms / sizeof query_forms[0]; form++) {
+        fold_result query = {0};
+        CHECK(token_text(NULL, text, len, query_forms[form], NULL, &query) == FOLD_OK);
+        CHECK_MSG(query.text_len > 0 || index.text_len == 0, text);
+        for (char *token = strtok(query.text, " "); token != NULL; token = strtok(NULL, " ")) {
+            CHECK_MSG(has_token(index.text, index.text_len, token), text);
+        }
+        fold_result_free(NULL, &query);
+    }
+    fold_result_free(NULL, &index);
+}
+
+static void check_tokens(const char *text, uint32_t flags, const char *expected) {
+    fold_result r = {0};
+    CHECK(token_text(NULL, text, strlen(text), flags, NULL, &r) == FOLD_OK);
+    CHECK_MSG(strcmp(r.text, expected) == 0, r.text);
+    fold_result_free(NULL, &r);
+}
+
+static void test_tokens_queries_find_their_text(void) {
+    const uint32_t folded_query = FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED;
+    check_tokens("3\xE3\x83\xB6\xE6\x9C\x88", folded_query, "3 ke \xE6\x9C\x88");
+    check_tokens("Caf\xC3\xA9 Caf\xC3\xA9", folded_query, "cafe cafe");
+    check_tokens("Caf\xC3\xA9 Caf\xC3\xA9", FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED, "Caf\xC3\xA9 Caf\xC3\xA9");
+
+    FILE *cases = fopen(FOLD_CASES_PATH, "rb");
+    CHECK(cases != NULL);
+    char line[4096];
+    size_t checked = 0;
+    while (fgets(line, sizeof line, cases) != NULL) {
+        size_t len = strcspn(line, "\t\r\n");
+        if (line[0] == '#' || len == 0) {
+            continue;
+        }
+        line[len] = '\0';
+        check_query_finds_text(line, len);
+        checked++;
+    }
+    CHECK(checked > 300);
+    fclose(cases);
+}
+
+static void test_tokens_of(void) {
+    fold_result r = {0};
+
+    /* Chinese: syllable + compound + character surface tokens. */
+    const char *music = "\xE9\x9F\xB3\xE4\xB9\x90";
+    CHECK(token_text(NULL, music, strlen(music), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
+    CHECK(has_token(r.text, r.text_len, "yin"));
+    CHECK(has_token(r.text, r.text_len, "yue"));
+    CHECK(has_token(r.text, r.text_len, "yinyue"));
+    CHECK(has_token(r.text, r.text_len, "\xE9\x9F\xB3"));
+    CHECK(has_token(r.text, r.text_len, "\xE4\xB9\x90"));
+    fold_result_free(NULL, &r);
+
+    /* Japanese: 東京の夜, 夜に駆ける, 生きる, 美しい, 花々, 東京事変. */
+    const char *jp = "\xE6\x9D\xB1\xE4\xBA\xAC\xE3\x81\xAE\xE5\xA4\x9C";
+    CHECK(token_text(NULL, jp, strlen(jp), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
+    CHECK(has_token(r.text, r.text_len, "tokyonoyoru") && has_token(r.text, r.text_len, "tokyo"));
+    fold_result_free(NULL, &r);
+
+    const char *yoru_kakeru = "\xE5\xA4\x9C\xE3\x81\xAB\xE9\xA7\x86\xE3\x81\x91\xE3\x82\x8B";
+    CHECK(token_text(NULL, yoru_kakeru, strlen(yoru_kakeru), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "yoru") && has_token(r.text, r.text_len, "kakeru"));
+    CHECK(has_token(r.text, r.text_len, "yorunikakeru"));
+    fold_result_free(NULL, &r);
+
+    const char *ikiru = "\xE7\x94\x9F\xE3\x81\x8D\xE3\x82\x8B";
+    CHECK(token_text(NULL, ikiru, strlen(ikiru), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "ikiru"));
+    fold_result_free(NULL, &r);
+
+    const char *utsukushii = "\xE7\xBE\x8E\xE3\x81\x97\xE3\x81\x84";
+    CHECK(token_text(NULL, utsukushii, strlen(utsukushii), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "utsukushii"));
+    fold_result_free(NULL, &r);
+
+    const char *hanabana = "\xE8\x8A\xB1\xE3\x80\x85";
+    CHECK(token_text(NULL, hanabana, strlen(hanabana), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "hanabana") && has_token(r.text, r.text_len, "huahua"));
+    fold_result_free(NULL, &r);
+
+    const char *jihen = "\xE6\x9D\xB1\xE4\xBA\xAC\xE4\xBA\x8B\xE5\xA4\x89";
+    CHECK(token_text(NULL, jihen, strlen(jihen), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "toukyoujihen") && has_token(r.text, r.text_len, "tokyojihen"));
+    fold_result_free(NULL, &r);
+
+    /* Tied Chinese polyphone FTS: 音樂觀 emits both yinleguan and yinyueguan. */
+    const char *yinyueguan = "\xE9\x9F\xB3\xE6\xA8\x82\xE8\xA7\x80";
+    CHECK(token_text(NULL, yinyueguan, strlen(yinyueguan), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "yinleguan") && has_token(r.text, r.text_len, "yinyueguan"));
+    fold_result_free(NULL, &r);
+
+    /* Thai: สวัสดี emits joined tokens and intact surface clusters. */
+    const char *thai = "\xE0\xB8\xAA\xE0\xB8\xA7\xE0\xB8\xB1\xE0\xB8\xAA\xE0\xB8\x94\xE0\xB8\xB5";
+    CHECK(token_text(NULL, thai, strlen(thai), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
+    CHECK(has_token(r.text, r.text_len, "sawatdi"));
+    CHECK(has_token(r.text, r.text_len, "sawasdee"));
+    CHECK(!has_token(r.text, r.text_len, "\xE0\xB8\xB1"));
+    fold_result_free(NULL, &r);
+
+    /* Tibetan: བོད་སྐད་ emits tsheg-split syllables and Wylie tokens. */
+    const char *tibetan =
+        "\xE0\xBD\x96\xE0\xBD\xBC\xE0\xBD\x91\xE0\xBC\x8B\xE0\xBD\xA6\xE0\xBE\x90\xE0\xBD\x91\xE0\xBC\x8B";
+    CHECK(token_text(NULL, tibetan, strlen(tibetan), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "bod") && has_token(r.text, r.text_len, "skad"));
+    CHECK(has_token(r.text, r.text_len, "bodskad"));
+    CHECK(!has_token(r.text, r.text_len, "\xE0\xBC\x8B"));
+    fold_result_free(NULL, &r);
+}
+
+static void test_tokens_of_latin(void) {
+    check_tokens("Hello", FOLD_TOKENS_INDEX, "hello");
+    check_tokens("Hello, hello AB12", FOLD_TOKENS_INDEX, "hello hello ab12");
+    check_tokens("Hello, hello AB12", FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED, "Hello hello AB12");
+    check_tokens("Can't", FOLD_TOKENS_INDEX, "can cant t");
+    check_tokens("Can't", FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED, "Can Cant t");
+    check_tokens("--", FOLD_TOKENS_INDEX, "");
+    fold_result r = {0};
+
+    /* Apostrophe elision: O'Connor, N'Dour, Hawaiʻi. */
+    const char *oconnor = "Sin\xC3\xA9"
+                          "ad O'Connor";
+    CHECK(token_text(NULL, oconnor, strlen(oconnor), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "sinead") && has_token(r.text, r.text_len, "oconnor"));
+    fold_result_free(NULL, &r);
+
+    const char *ndour = "Youssou N'Dour";
+    CHECK(token_text(NULL, ndour, strlen(ndour), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "youssou") && has_token(r.text, r.text_len, "ndour"));
+    fold_result_free(NULL, &r);
+
+    const char *hawaii = "Hawai\xCA\xBBi";
+    CHECK(token_text(NULL, hawaii, strlen(hawaii), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "hawaii"));
+    fold_result_free(NULL, &r);
+
+    /* Portuguese surface vs folded: país vs pai, recomendação. */
+    const char *pais = "pa\xC3\xADs";
+    CHECK(token_text(NULL, pais, strlen(pais), FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, pais));
+    CHECK(!has_token(r.text, r.text_len, "pai"));
+    fold_result_free(NULL, &r);
+
+    const char *rec = "recomenda\xC3\xA7\xC3\xA3o";
+    CHECK(token_text(NULL, rec, strlen(rec), FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, rec));
+    CHECK(!has_token(r.text, r.text_len, "recomendacao"));
+    fold_result_free(NULL, &r);
+
+    CHECK(token_text(NULL, rec, strlen(rec), FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED, NULL, &r) ==
+          FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "recomendacao"));
+    CHECK(!has_token(r.text, r.text_len, rec));
+    fold_result_free(NULL, &r);
+
+    /* Query mode FOLD_TOKEN_CHARACTER | FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED suppresses alternate spellings. */
+    const char *muller = "M\xC3\xBCller";
+    CHECK(token_text(NULL, muller, strlen(muller), FOLD_TOKENS_INDEX, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "muller") && has_token(r.text, r.text_len, "mueller"));
+    fold_result_free(NULL, &r);
+
+    CHECK(token_text(NULL, muller, strlen(muller), FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED, NULL, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "muller"));
+    CHECK(!has_token(r.text, r.text_len, "mueller") && !has_token(r.text, r.text_len, "miller"));
+    fold_result_free(NULL, &r);
+}
+
+/* Tokens as "from-to letters", joined by commas. */
+static void check_graph(const char *text, uint32_t kinds, const char *expected) {
+    fold_token_list list = {0};
+    char seen[4096];
+    size_t at = 0;
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, NULL, &list) == FOLD_OK);
+    CHECK(list.complete);
+    for (size_t i = 0; i < list.count; i++) {
+        const fold_token *token = &list.items[i];
+        int wrote = snprintf(seen + at, sizeof seen - at, "%s%u-%u %.*s", i > 0 ? "," : "", (unsigned)token->from,
+                             (unsigned)token->to, (int)token->text_len, list.text + token->text);
+        CHECK(wrote > 0 && (size_t)wrote < sizeof seen - at);
+        at += (size_t)wrote;
+    }
+    seen[at] = '\0';
+    CHECK_MSG(strcmp(seen, expected) == 0, seen);
+    fold_tokens_free(NULL, &list);
+}
+
+/* Words that depend on each other keep places of their own. */
+static void test_tokens_line_up(void) {
+    const uint32_t readings = FOLD_TOKEN_READING;
+    check_graph("rock'n'roll it", FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED, "0-1 rock,0-3 rocknroll,1-2 n,2-3 roll,3-4 it");
+    check_graph("\u2154", FOLD_TOKEN_FOLD, "0-1 2,1-2 3");
+    check_graph("\u00fc\u0416", readings, "0-1 uzh,0-1 uezh,0-1 izh,0-1 uz,0-1 uez,0-1 iz");
+    check_graph("\u30fc", FOLD_TOKEN_FOLD, "");
+    check_graph("\u30fc", FOLD_TOKEN_FOLD | FOLD_TOKEN_SILENT, "0-1 ");
+    /* A mark after a separator is a word of its own, as written. */
+    check_graph("\u1107\u302a\u0749", FOLD_TOKEN_SURFACE, "0-1 \u1107,1-2 \u0749");
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u) {
+        return;
+    }
+    /* Two ways to divide the letters: only the first has su, and only the second qiang. */
+    check_graph("\u4e00\u5bbf\u5c06", readings,
+                "0-1 \u4e00,0-3 yi,0-2 yi,1-4 \u5bbf,2-6 xiu,3-5 su,4-7 \u5c06,5-7 jiang,6-7 jiang,6-7 qiang");
+    /* The suffix r belongs to the whole run, and to each reading of the word before it. */
+    check_graph("\u957f\u513f", readings, "0-1 \u957f,0-1 chang,0-1 zhang,0-2 changr,0-2 zhangr,1-2 \u513f,1-2 er");
+    /* A reading can begin a word inside a word of the primary fold. */
+    check_graph("\u6b69\u3044\u3066\u3044\u308b\u306e", FOLD_TOKEN_FOLD | FOLD_TOKEN_READING,
+                "0-1 \u6b65,0-2 aruiteiru,0-1 bu,1-3 iteiruno,2-3 no");
+}
+
+static void test_tokens_have_sources(void) {
+    /* One scalar that normalizes to two, each a token's end and beginning. */
+    fold_token_list split = {0};
+    CHECK(fold_tokens(NULL, NULL, "\u0958\u0344x", strlen("\u0958\u0344x"), FOLD_TOKENS_INDEX, NULL, &split) ==
+          FOLD_OK);
+    for (size_t i = 0; i < split.count; i++) {
+        CHECK(split.items[i].begin < split.items[i].end && split.items[i].end <= 3);
+    }
+    fold_tokens_free(NULL, &split);
+
+    /* Decomposed é, an elided apostrophe, and a Thai word whose last letters are silent. */
+    const char *text = "Ame\u0301lie, l'e\u0301te\u0301 \u0e17\u0e23\u0e31\u0e21\u0e1b\u0e4c";
+    /* A separator that turns into letters. */
+    CHECK(fold_tokens(NULL, NULL, "\u00be", strlen("\u00be"), FOLD_TOKENS_INDEX, NULL, &split) == FOLD_OK);
+    CHECK(split.count == 2 && split.items[0].begin == 0 && split.items[1].end == 1);
+    fold_tokens_free(NULL, &split);
+
+    static const struct {
+        const char *letters;
+        uint32_t begin;
+        uint32_t end;
+    } expected[] = {{"amelie", 0, 7}, {"l", 9, 10}, {"lete", 9, 16}, {"ete", 11, 16}, {"tram", 17, 23}};
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    for (size_t e = 0; e < sizeof expected / sizeof expected[0]; e++) {
+        size_t i = 0;
+        while (i < list.count &&
+               (list.items[i].text_len != strlen(expected[e].letters) ||
+                memcmp(list.text + list.items[i].text, expected[e].letters, list.items[i].text_len) != 0)) {
+            i++;
+        }
+        CHECK_MSG(i < list.count, expected[e].letters);
+        const fold_token *token = &list.items[i];
+        CHECK_MSG(token->begin == expected[e].begin && token->end == expected[e].end, expected[e].letters);
+        size_t byte = 0;
+        uint32_t scalar = 0;
+        for (; scalar < token->begin; scalar++) {
+            uint32_t cp = 0;
+            byte += fold_internal_decode_utf8(text, strlen(text), byte, &cp);
+        }
+        CHECK(byte == token->byte_begin);
+    }
+    fold_tokens_free(NULL, &list);
+}
+
+enum {
+    MAX_WAYS = 4096,
+    MAX_LETTERS = 1024,
+};
+
+typedef struct ways {
+    const fold_token_list *list;
+    char letters[MAX_LETTERS];
+    char *found[MAX_WAYS];
+    size_t count;
+} ways;
+
+/* Collect the letters of every coherent way through the graph. */
+static void follow(ways *w, uint32_t from, size_t len, const uint64_t styles[2]) {
+    if (from == w->list->last) {
+        CHECK(w->count < MAX_WAYS);
+        w->found[w->count] = malloc(len + 1);
+        CHECK(w->found[w->count] != NULL);
+        memcpy(w->found[w->count], w->letters, len);
+        w->found[w->count++][len] = '\0';
+        return;
+    }
+    for (size_t i = 0; i < w->list->count; i++) {
+        const fold_token *token = &w->list->items[i];
+        uint64_t both[2] = {styles[0] & token->styles[0], styles[1] & token->styles[1]};
+        if (token->from == from && (token->kind & FOLD_TOKEN_JOINED) == 0u && fold_styles_agree(both)) {
+            CHECK(len + token->text_len < MAX_LETTERS);
+            memcpy(w->letters + len, w->list->text + token->text, token->text_len);
+            follow(w, token->to, len + token->text_len, both);
+        }
+    }
+}
+
+static bool has_way(const ways *w, const char *letters) {
+    size_t i = 0;
+    while (i < w->count && strcmp(w->found[i], letters) != 0) {
+        i++;
+    }
+    return i < w->count;
+}
+
+/* The coherent ways through a text are its readings, no more and no fewer. */
+static void check_ways_are_readings(const char *text) {
+    const fold_tables *t = fold_tables_default();
+    fold_allocator alloc;
+    CHECK(fold_internal_resolve_alloc(NULL, &alloc) == FOLD_OK);
+    fold_decoded in = {0};
+    CHECK(fold_internal_decode(t, &alloc, text, strlen(text), true, &in) == FOLD_OK);
+    fold_selection selection;
+    fold_internal_select(t, NULL, &selection);
+    fold_all_result all = {0};
+    fold_census_info census = {0};
+    CHECK(fold_internal_all_folds_utf32(t, &alloc, in.cps, in.len, NULL, false, true, &selection, &all, &census) ==
+          FOLD_OK);
+    fold_internal_decoded_free(&alloc, &in);
+    fold_token_list list = {0};
+    uint32_t kinds = FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT;
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, NULL, &list) == FOLD_OK);
+    if (all.count < FOLD_MAX_SEGMENTS && !census.capped) {
+        ways *w = calloc(1, sizeof *w);
+        ways *readings = calloc(1, sizeof *readings);
+        CHECK(w != NULL && readings != NULL);
+        w->list = &list;
+        follow(w, 0, 0, (const uint64_t[2]){UINT64_MAX, UINT64_MAX});
+        for (size_t i = 0; i < all.count; i++) {
+            fold_text_scan scan = {.text = all.items[i].text, .len = all.items[i].text_len};
+            fold_text_word word;
+            char *letters = calloc(1, scan.len + 1);
+            CHECK(letters != NULL);
+            for (size_t len = 0; fold_internal_next_word(t, &scan, &word); len += word.end - word.begin) {
+                memcpy(letters + len, scan.text + word.begin, word.end - word.begin);
+            }
+            CHECK_MSG(has_way(w, letters), text);
+            readings->found[readings->count++] = letters;
+        }
+        for (size_t i = 0; i < w->count; i++) {
+            CHECK_MSG(has_way(readings, w->found[i]), text);
+            free(w->found[i]);
+        }
+        for (size_t i = 0; i < readings->count; i++) {
+            free(readings->found[i]);
+        }
+        free(readings);
+        free(w);
+    }
+    for (size_t i = 0; i < list.count; i++) {
+        const fold_token *token = &list.items[i];
+        CHECK(token->from < token->to && token->to <= list.last && token->begin < token->end);
+        CHECK(token->byte_begin < token->byte_end && token->byte_end <= strlen(text));
+        CHECK(i == 0 || token->from >= token[-1].from);
+        CHECK((token->text_len == 0) == ((token->kind & FOLD_TOKEN_SILENT) != 0u));
+    }
+    fold_tokens_free(NULL, &list);
+    fold_all_free(&alloc, &all);
+}
+
+static void test_ways_are_readings(void) {
+    FILE *cases = fopen(FOLD_CASES_PATH, "rb");
+    CHECK(cases != NULL);
+    char line[4096];
+    while (fgets(line, sizeof line, cases) != NULL) {
+        line[strcspn(line, "\t\r\n")] = '\0';
+        if (line[0] != '#' && line[0] != '\0') {
+            check_ways_are_readings(line);
+        }
+    }
+    fclose(cases);
+}
+
+/* Every alternate of a long text is there, in space that grows with the text alone. */
+static void test_tokens_of_long_text(void) {
+    enum { WORDS = 3000 };
+    static const char word[] = "\u97f3\u6a02\u89c0\u957f\u91cd";
+    size_t len = sizeof word - 1;
+    char *text = malloc(len * WORDS);
+    CHECK(text != NULL);
+    size_t counts[2] = {0};
+    for (size_t i = 0; i < WORDS; i++) {
+        memcpy(text + i * len, word, len);
+    }
+    for (size_t half = 0; half < 2; half++) {
+        fold_token_list list = {0};
+        CHECK(fold_tokens(NULL, NULL, text, len * (WORDS / 2) * (half + 1), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+        CHECK(list.complete);
+        counts[half] = list.count;
+        fold_tokens_free(NULL, &list);
+    }
+    free(text);
+    CHECK(counts[0] >= WORDS && counts[1] <= counts[0] * 2 + 8 && counts[1] + 8 >= counts[0] * 2);
+}
+
+static void test_tokens_arguments(void) {
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, "a", 1, 0, NULL, &list) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_tokens(NULL, NULL, "a", 1, FOLD_TOKEN_JOINED, NULL, &list) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_tokens(NULL, NULL, "a", 1, FOLD_TOKEN_FOLD | UINT32_C(1) << 30, NULL, &list) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_tokens(NULL, NULL, NULL, 1, FOLD_TOKEN_FOLD, NULL, &list) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_tokens(NULL, NULL, "a", 1, FOLD_TOKEN_FOLD, NULL, NULL) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_tokens(NULL, NULL, NULL, 0, FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    CHECK(list.count == 0 && list.last == 0 && list.complete);
+    fold_tokens_free(NULL, &list);
+    fold_tokens_free(NULL, &list);
+    fold_tokens_free(NULL, NULL);
+}
+
+void test_tokens(void) {
+    test_tokens_of();
+    test_tokens_of_latin();
+    test_tokens_queries_find_their_text();
+    test_tokens_line_up();
+    test_tokens_have_sources();
+    test_ways_are_readings();
+    test_tokens_of_long_text();
+    test_tokens_arguments();
+}

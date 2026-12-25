@@ -29,42 +29,6 @@ static bool str_eq(const char *a, size_t a_len, const char *b) {
     return true;
 }
 
-static bool has_token(const char *s, size_t len, const char *needle) {
-    size_t nlen = cstr_len(needle);
-    size_t pos = 0;
-    while (pos < len) {
-        while (pos < len && s[pos] == ' ') {
-            pos++;
-        }
-        size_t start = pos;
-        while (pos < len && s[pos] != ' ') {
-            pos++;
-        }
-        if (pos - start == nlen) {
-            bool match = true;
-            for (size_t i = 0; i < nlen; i++) {
-                if (s[start + i] != needle[i]) {
-                    match = false;
-                    break;
-                }
-            }
-            if (match) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-static bool has_byte(const char *s, size_t len, char target) {
-    for (size_t i = 0; i < len; i++) {
-        if (s[i] == target) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static int32_t check_fold_ops(const fold_allocator *alloc) {
     fold_result res = {0};
 
@@ -99,14 +63,20 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
     fold_result_free(alloc, &res);
 
     const char *music = "\xE9\x9F\xB3\xE4\xB9\x90";
-    if (fold_fts_tokens(NULL, alloc, music, cstr_len(music), FOLD_FTS_DEFAULT, NULL, &res) != FOLD_OK) {
+    fold_token_list list;
+    if (fold_tokens(NULL, alloc, music, cstr_len(music), FOLD_TOKENS_INDEX, NULL, &list) != FOLD_OK) {
         return 16;
     }
-    if (has_byte(res.text, res.text_len, FOLD_SEGMENT_SEPARATOR) || !has_token(res.text, res.text_len, "yin") ||
-        !has_token(res.text, res.text_len, "yue") || !has_token(res.text, res.text_len, "yinyue")) {
+    bool has_joined = false;
+    for (size_t i = 0; i < list.count; i++) {
+        const fold_token *token = &list.items[i];
+        has_joined = has_joined || (token->from == 0 && token->to == list.last &&
+                                    str_eq(list.text + token->text, token->text_len, "yinyue"));
+    }
+    if (!has_joined || !list.complete) {
         return 17;
     }
-    fold_result_free(alloc, &res);
+    fold_tokens_free(alloc, &list);
 
     const char *nfd = "e\xCC\x81";
     if (fold_normalize_nfc(NULL, alloc, nfd, cstr_len(nfd), &res) != FOLD_OK) {
