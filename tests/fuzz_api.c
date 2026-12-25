@@ -149,10 +149,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_text(NULL, &alloc, src, len, &res);
         break;
     case 2:
-        st = fold_segments(NULL, &alloc, src, len, &res);
+        st = fold_segments(NULL, &alloc, src, len, NULL, &res);
         break;
     case 3:
-        st = fold_all(NULL, &alloc, src, len, &all);
+        st = fold_all(NULL, &alloc, src, len, NULL, &all);
         break;
     case 4:
         st = fold_census(NULL, &alloc, src, len, &census);
@@ -161,7 +161,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_normalize_nfc(NULL, &alloc, src, len, &res);
         break;
     default:
-        st = fold_fts_tokens(NULL, &alloc, src, len, data[2] & 7u, &res);
+        st = fold_fts_tokens(NULL, &alloc, src, len, data[2] & 7u, NULL, &res);
         break;
     }
 

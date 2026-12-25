@@ -73,6 +73,32 @@ typedef struct fold_arena {
     size_t offset;
 } fold_arena;
 
+enum {
+    FOLD_MAX_CONVENTIONS = 128,
+};
+
+/* A set of conventions by id. */
+typedef struct fold_convention_set {
+    uint64_t bits[FOLD_MAX_CONVENTIONS / 64];
+} fold_convention_set;
+
+/* One named way to spell a script in Latin letters. An id keeps its meaning in every version. Strings are borrowed
+ * from the tables and not NUL-terminated; languages holds ISO 639 codes separated by spaces. */
+typedef struct fold_convention {
+    uint32_t id;
+    bool is_expansion; /* A spelling people type although it does not follow the letter, such as miller for Müller. */
+    const char *name;
+    size_t name_len;
+    const char *languages;
+    size_t languages_len;
+    const char *summary;
+    size_t summary_len;
+} fold_convention;
+
+typedef struct fold_options {
+    const fold_convention_set *conventions; /* Which alternate readings to produce; NULL for every one. */
+} fold_options;
+
 typedef struct fold_result {
     char *text;
     size_t text_len;
@@ -80,6 +106,7 @@ typedef struct fold_result {
     uint32_t *src_index;
     size_t src_index_len;
     size_t src_index_cap;
+    fold_convention_set conventions; /* What this reading uses; empty for the primary fold. */
 } fold_result;
 
 typedef struct fold_all_result {
@@ -97,17 +124,49 @@ typedef struct fold_census_info {
 } fold_census_info;
 
 FOLD_API uint32_t fold_version(void);
-FOLD_API uint32_t fold_cache_signature(const fold_tables *tables);
+/* Changes whenever a function can return different bytes for the same input and options. Store it beside saved
+ * output. fold_version covers the engine alone. */
+FOLD_API uint32_t fold_cache_signature(const fold_tables *tables, const fold_options *options);
 FOLD_API uint32_t fold_tables_profile_flags(const fold_tables *tables);
 
 FOLD_API const fold_tables *fold_tables_default(void);
 FOLD_API size_t fold_tables_storage_size(void);
 FOLD_API size_t fold_tables_storage_align(void);
 
-/* Validate an MZFT v5 byte buffer into caller storage; borrows data. An accepted buffer is safe to fold with.
+/* Validate an MZFT byte buffer into caller storage; borrows data. An accepted buffer is safe to fold with.
  * Whether its readings make sense is the generator's responsibility. */
 FOLD_API fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                              const fold_tables **out);
+
+static inline bool fold_conventions_has(const fold_convention_set *set, uint32_t id) {
+    return id < FOLD_MAX_CONVENTIONS && ((set->bits[id / 64u] >> (id % 64u)) & 1u) != 0u;
+}
+
+static inline void fold_conventions_add(fold_convention_set *set, uint32_t id) {
+    if (id < FOLD_MAX_CONVENTIONS) {
+        set->bits[id / 64u] |= UINT64_C(1) << (id % 64u);
+    }
+}
+
+static inline void fold_conventions_remove(fold_convention_set *set, uint32_t id) {
+    if (id < FOLD_MAX_CONVENTIONS) {
+        set->bits[id / 64u] &= ~(UINT64_C(1) << (id % 64u));
+    }
+}
+
+static inline fold_convention_set fold_conventions_all(void) {
+    fold_convention_set all = {{UINT64_MAX, UINT64_MAX}};
+    return all;
+}
+
+/* The conventions the tables hold, in order of id. */
+FOLD_API size_t fold_convention_count(const fold_tables *tables);
+FOLD_API fold_status fold_convention_at(const fold_tables *tables, size_t index, fold_convention *out);
+
+/* Add to set the convention with this name (latin-german), or every convention that serves this language (pt).
+ * FOLD_INVALID_ARGUMENT when there is none. */
+FOLD_API fold_status fold_conventions_find(const fold_tables *tables, const char *key, size_t len,
+                                           fold_convention_set *set);
 
 /* Initialize a freestanding bump allocator over caller-supplied storage. */
 FOLD_API fold_allocator fold_arena_allocator(fold_arena *arena, unsigned char *buffer, size_t capacity);
@@ -124,17 +183,18 @@ FOLD_API fold_status fold_text(const fold_tables *tables, const fold_allocator *
 /* Primary fold followed by distinct alternate readings joined by U+001F. At most 128 readings are returned, so
  * long ambiguous text gets a selection of its combinations. */
 FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src,
-                                   size_t src_len, fold_result *out);
+                                   size_t src_len, const fold_options *options, fold_result *out);
 
-/* The readings fold_segments returns, each with a scalar source-index map, primary first. */
+/* The readings fold_segments returns, each with a scalar source-index map and the conventions it uses, primary
+ * first. A spelling that several conventions share is listed once, under the first of them. */
 FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                              fold_all_result *out);
+                              const fold_options *options, fold_all_result *out);
 
 /* Space-delimited FTS5 tokens, each once: they show that a word occurs, not how often or next to what.
  * FOLD_FTS_SURFACE_ONLY keeps every occurrence and needs an index built the same way. A default index also
  * answers FOLD_FTS_FOLDED_ONLY queries, and either kind of query may add FOLD_FTS_NO_ALTERNATES. */
 FOLD_API fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
-                                     size_t src_len, uint32_t flags, fold_result *out);
+                                     size_t src_len, uint32_t flags, const fold_options *options, fold_result *out);
 
 /* Count Han polyphone positions, product, variants, and alternate length. */
 FOLD_API fold_status fold_census(const fold_tables *tables, const fold_allocator *alloc, const char *src,

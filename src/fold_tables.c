@@ -73,6 +73,7 @@ typedef struct section_spec {
     X(CCMP, "CCMP", 12, 0, 0, ccmp)                                                                                   \
     X(UNSP, "UNSP", 8, 0, 0, unspaced_ranges)                                                                         \
     X(CEXT, "CEXT", 12, 0, 0, cluster_ext)                                                                            \
+    X(CONV, "CONV", 28, 0, 0, conventions)                                                                            \
     X(RDIR, "RDIR", 8, FOLD_RULE_COUNT, 0, rule_directory)                                                            \
     X(RULE, "RULE", 8, 0, 0, rules)
 
@@ -87,10 +88,10 @@ typedef struct section_spec {
     X(6, armenian_eastern.count)                                                                                      \
     X(7, armenian_western.begin)                                                                                      \
     X(8, armenian_western.count)                                                                                      \
-    X(9, german.begin)                                                                                                \
-    X(10, german.count)                                                                                               \
-    X(11, umlaut_as_i.begin)                                                                                          \
-    X(12, umlaut_as_i.count)                                                                                          \
+    X(9, latin_styles[0].begin)                                                                                       \
+    X(10, latin_styles[0].count)                                                                                      \
+    X(11, latin_styles[1].begin)                                                                                      \
+    X(12, latin_styles[1].count)                                                                                      \
     X(13, profile_flags)                                                                                              \
     X(14, japanese_counter_longest)                                                                                   \
     X(15, abjad_word_longest)                                                                                         \
@@ -127,6 +128,10 @@ static bool valid_str(uint32_t pool_size, fold_str s) {
     uint64_t off = (uint64_t)(s >> 8);
     uint64_t len = (uint64_t)(s & 0xFFu);
     return off + len <= (uint64_t)pool_size;
+}
+
+bool fold_internal_valid_str(const fold_tables *t, fold_str s) {
+    return valid_str(t->pool_size, s);
 }
 
 static bool valid_range(fold_alpha_range r, uint32_t limit) {
@@ -344,8 +349,7 @@ static bool validate_japanese_and_fts(const fold_tables *t) {
 
 static bool validate_core_and_han(const fold_tables *t) {
     if (!valid_range(t->armenian_eastern, t->alpha_rules.count) ||
-        !valid_range(t->armenian_western, t->alpha_rules.count) || !valid_range(t->german, t->alpha_rules.count) ||
-        !valid_range(t->umlaut_as_i, t->alpha_rules.count)) {
+        !valid_range(t->armenian_western, t->alpha_rules.count)) {
         return false;
     }
     for (uint32_t i = 0; i < t->bmp.count; i++) {
@@ -517,7 +521,7 @@ fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void
         return FOLD_INVALID_TABLES;
     }
     if (!validate_core_and_han(&parsed) || !validate_script_blocks(&parsed) || !validate_script_strings(&parsed) ||
-        !validate_rules(&parsed)) {
+        !validate_rules(&parsed) || !fold_internal_valid_conventions(&parsed)) {
         return FOLD_INVALID_TABLES;
     }
     memcpy(storage, &parsed, sizeof parsed);
@@ -534,12 +538,13 @@ fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_t
     return FOLD_OK;
 }
 
-uint32_t fold_cache_signature(const fold_tables *tables) {
+uint32_t fold_cache_signature(const fold_tables *tables, const fold_options *options) {
     const fold_tables *t = NULL;
     if (fold_internal_resolve_tables(tables, &t) != FOLD_OK) {
         return 0;
     }
-    return ((uint32_t)FOLD_PIPELINE_VERSION * UINT32_C(0x9E3779B1)) ^ t->data_digest;
+    return ((uint32_t)FOLD_PIPELINE_VERSION * UINT32_C(0x9E3779B1)) ^ t->data_digest ^
+           fold_internal_selection_hash(t, options);
 }
 
 uint32_t fold_tables_profile_flags(const fold_tables *tables) {

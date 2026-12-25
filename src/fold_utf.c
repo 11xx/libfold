@@ -454,6 +454,7 @@ fold_status fold_internal_out_take(fold_out *out, fold_result *res) {
         .src_index = out->src_index,
         .src_index_len = out->idx_len,
         .src_index_cap = out->idx_cap,
+        .conventions = out->conventions,
     };
     *out = (fold_out){0};
     return FOLD_OK;

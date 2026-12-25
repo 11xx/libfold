@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compile libfold tables into MZFT v5 binary format and C array includes.
+"""Compile libfold tables into MZFT binary format and C array includes.
 
 Reads the script JSON tables in data/tables/, authored Han tables in
 data/tables/han/, Japanese tables in data/tables/ja/, optional Unihan tables in
 data/unihan/, and the Unicode Character Database in data/ucd/, and emits one
-little-endian binary blob (MZFT v5) documented in data/FORMAT.md.
+little-endian binary blob (MZFT) documented in data/FORMAT.md.
 
 Usage:
   tools/foldgen.py <tables-dir> [--profile full|unlicense-core]
@@ -51,7 +51,7 @@ UNIFIED_HAN_RANGES = [
 ]
 
 BINARY_MAGIC = b"MZFT"
-BINARY_VERSION = 5
+BINARY_VERSION = 6
 
 KANA_KINDS = [
     "None", "Syllable", "Moraic", "Small", "Sokuon", "Long", "Iteration",
@@ -73,6 +73,9 @@ BRAHMIC_ROLES = [
     "Visarga", "Nukta", "Medial", "Final", "Geminate", "Silencer", "Shifter",
     "PreSign",
 ]
+CONVENTION_KINDS = ["transliteration", "expansion"]
+MAX_CONVENTIONS = 128
+
 BRAHMIC_READINGS = ["plain", "north", "bengali", "south", "khmer"]
 
 CEXT_EXTEND = 1
@@ -380,7 +383,32 @@ def without_doc(table: dict) -> dict:
     return {k: v for k, v in table.items() if k != "_doc"}
 
 
-# UTF-8 string pool and MZFT v5 binary writer.
+def load_conventions(table: dict) -> list[dict]:
+    rows = table["conventions"]
+    fields = {"id", "name", "script", "reading", "kind", "languages", "summary"}
+    for row in rows:
+        label = f"conventions.json: {row.get('name', row)}"
+        if set(row) != fields:
+            sys.exit(f"{label}: expected the fields {', '.join(sorted(fields))}")
+        if not re.fullmatch(r"[a-z]{3,}(-[a-z]+)+", row["name"]):
+            sys.exit(f"{label}: a name is a script or language, a hyphen and a word")
+        if type(row["id"]) is not int or not 0 <= row["id"] < MAX_CONVENTIONS:
+            sys.exit(f"{label}: id must be 0 to {MAX_CONVENTIONS - 1}")
+        if row["script"] not in S or row["kind"] not in CONVENTION_KINDS or row["reading"] not in (1, 2, 3):
+            sys.exit(f"{label}: unknown script, kind or reading")
+        if not row["languages"] or not all(re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
+            sys.exit(f"{label}: languages are one or more ISO 639 codes")
+        if row["script"] != "LatinAlt" and sum(
+                (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:
+            sys.exit(f"{label}: only Latin conventions can share a reading")
+    for field in ("id", "name"):
+        values = [row[field] for row in rows]
+        if len(set(values)) != len(values):
+            sys.exit(f"conventions.json: repeated {field}")
+    return sorted(rows, key=lambda row: row["id"])
+
+
+# UTF-8 string pool and MZFT binary writer.
 
 
 class Pool:
@@ -416,7 +444,7 @@ class Pool:
 
 
 class Binary:
-    """Little-endian MZFT v5 sections under a directory of 4-byte ASCII tags."""
+    """Little-endian MZFT sections under a directory of 4-byte ASCII tags."""
 
     def __init__(self) -> None:
         self.sections: list[tuple[bytes, int, int, bytes]] = []
@@ -797,6 +825,7 @@ class Generator:
         for letters, rows in self.rules.lists["letters"]:
             if letters.startswith("hangul_modern_vowels") and any(not 0x1161 <= vowel <= 0x1175 for _, vowel in rows):
                 sys.exit(f"hangul rules: letters.{letters.removeprefix('hangul_')}: a value is not a modern vowel letter")
+        self.conventions = load_conventions(load("conventions"))
         if unread:
             sys.exit(f"{tables}: no loader reads {', '.join(sorted(unread))}.json")
 
@@ -834,8 +863,8 @@ class Generator:
                     f"and {self.brahmic_blocks[i][0]!r}"
                 )
 
-        self.german = without_doc(self.latin["german"])
-        self.u_as_i = without_doc(self.latin["u_as_i"])
+        self.latin_alternates = self.load_latin_alternates()
+        self.latin_alternate_letters = {letter for rows in self.latin_alternates.values() for letter, _ in rows}
         self.cyrillic_letters = self.cyrillic["letters"]
         self.language_of: dict[str, str] = {}
         for lang, letters in self.cyrillic["language_letters"].items():
@@ -1186,7 +1215,7 @@ class Generator:
             return S["Hebrew"]
         low = ucd.lower(first)
         composed = ucd.normalize("NFC", low)
-        if composed in self.german:
+        if composed in self.latin_alternate_letters:
             return S["LatinAlt"]
         if len(composed) == 1 and (composed in LATIN_VI_CHARS or 0x1EA0 <= ord(composed) <= 0x1EF9):
             return S["LatinVi"]
@@ -1343,6 +1372,23 @@ class Generator:
                 if words in table["names"]:
                     return "Consonant", styles(table["names"][words]), "", ""
         return "None", styles(""), "", ""
+
+    def load_latin_alternates(self) -> dict[int, dict[tuple[str, int], str]]:
+        """Reading -> {(letter, convention id): spelling}."""
+        by_name = {row["name"]: row for row in self.conventions if row["script"] == "LatinAlt"}
+        table = without_doc(self.latin["alternates"])
+        if set(table) != set(by_name):
+            sys.exit(f"latin.json: alternates and the Latin conventions differ: {sorted(set(table) ^ set(by_name))}")
+        alternates: dict[int, dict[tuple[str, int], str]] = {1: {}, 2: {}}
+        for convention, letters in table.items():
+            row = by_name[convention]
+            for letter, spelling in letters.items():
+                shared = {text for (other, _), text in alternates[row["reading"]].items() if other == letter}
+                if shared - {spelling}:
+                    sys.exit(f"latin.json: {convention} spells {letter} as {spelling}, but a convention with the "
+                             f"same reading spells it {shared.pop()}")
+                alternates[row["reading"]][letter, row["id"]] = spelling
+        return alternates
 
     # Tibetan.
 
@@ -1617,7 +1663,7 @@ class Generator:
     # Whole tables.
 
     def build(self) -> bytes:
-        """Build the complete MZFT v5 binary blob."""
+        """Build the complete MZFT binary blob."""
         self.build_kana()
         bmp: list[int] = []
         forms: dict[int, str] = {}
@@ -1829,8 +1875,17 @@ class Generator:
         cyr_word_records = [(ps(w), 0, 0) for w in cyr_uk_words]
         armenian_eastern = alpha_range({**self.armenian["letters"], **self.armenian["pairs"]})
         armenian_western = alpha_range(self.armenian["western"])
-        german = alpha_range(self.german)
-        u_as_i = alpha_range(self.u_as_i)
+        latin_ranges = []
+        for reading in (1, 2):
+            rows = sorted((ord(letter), convention, spelling)
+                          for (letter, convention), spelling in self.latin_alternates[reading].items())
+            latin_ranges += [len(alpha_records), len(rows)]
+            alpha_records += [(letter, convention, ps(spelling), ps(spelling)) for letter, convention, spelling in rows]
+        convention_records = [
+            (row["id"], S[row["script"]], row["reading"], CONVENTION_KINDS.index(row["kind"]) + 1,
+             ps(row["name"]), ps(" ".join(row["languages"])), ps(row["summary"]))
+            for row in self.conventions
+        ]
 
         # Thai and Lao.
         vowel_names = [
@@ -2041,8 +2096,7 @@ class Generator:
             thai_longest,
             *armenian_eastern,
             *armenian_western,
-            *german,
-            *u_as_i,
+            *latin_ranges,
             self.profile_flags,
             ja_counter_longest,
             abjad_word_longest,
@@ -2091,6 +2145,7 @@ class Generator:
         add_normalization(binary)
         binary.u32("UNSP", unspaced_records, 2)
         binary.u32("CEXT", cext_records, 3)
+        binary.u32("CONV", convention_records, 7)
         binary.u32("RDIR", rule_directory, 2)
         binary.u32("RULE", rule_records, 2)
         return binary.render()
@@ -2145,7 +2200,7 @@ def main() -> None:
         default="full",
         help="table profile to compile (default: full)",
     )
-    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v5 binary file")
+    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT binary file")
     parser.add_argument("--c-array", type=pathlib.Path, help="output C array initializer body; its section "
                         "positions go to the same name ending in _view.inc")
     parser.add_argument("--rule-names", type=pathlib.Path, help="output C enumeration of the rule lists")

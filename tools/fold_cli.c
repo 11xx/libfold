@@ -10,63 +10,167 @@
 
 typedef enum cli_mode {
     CLI_MODE_SEGMENTS = 0,
-    CLI_MODE_PRIMARY = 1,
-    CLI_MODE_FTS = 2,
-    CLI_MODE_FTS_SURFACE = 3,
-    CLI_MODE_CENSUS = 4,
-    CLI_MODE_SIGNATURE = 5,
-    CLI_MODE_PROFILE = 6,
+    CLI_MODE_PRIMARY,
+    CLI_MODE_FTS,
+    CLI_MODE_FTS_SURFACE,
+    CLI_MODE_EXPLAIN,
+    CLI_MODE_CENSUS,
+    CLI_MODE_SIGNATURE,
+    CLI_MODE_PROFILE,
+    CLI_MODE_LIST_CONVENTIONS,
+    CLI_MODE_HELP,
 } cli_mode;
 
+typedef struct cli_args {
+    cli_mode mode;
+    bool chooses;
+    fold_convention_set chosen;
+} cli_args;
+
+static const struct {
+    const char *flag;
+    cli_mode mode;
+    const char *help;
+} MODES[] = {
+    {"--segments", CLI_MODE_SEGMENTS, "the primary fold and each reading, separated by U+001F (default)"},
+    {"--primary", CLI_MODE_PRIMARY, "the primary fold"},
+    {"--fts", CLI_MODE_FTS, "search tokens"},
+    {"--fts-surface", CLI_MODE_FTS_SURFACE, "search tokens as written"},
+    {"--explain", CLI_MODE_EXPLAIN, "each reading with its conventions and the characters it changed"},
+    {"--census", CLI_MODE_CENSUS, "how many readings the text has"},
+    {"--list-conventions", CLI_MODE_LIST_CONVENTIONS, "every convention with its languages"},
+    {"--signature", CLI_MODE_SIGNATURE, "the value to store beside saved output"},
+    {"--profile", CLI_MODE_PROFILE, "the data profile"},
+    {"--help", CLI_MODE_HELP, "this text"},
+};
+
 static void print_usage(FILE *stream, const char *prog) {
-    fprintf(stream, "usage: %s [--segments | --primary | --fts | --fts-surface | --census | --signature | --profile]\n",
-            prog);
+    fprintf(stream, "usage: %s [MODE] [--conventions NAME[,NAME]...] < lines\n\n", prog);
+    for (size_t i = 0; i < sizeof MODES / sizeof MODES[0]; i++) {
+        fprintf(stream, "  %-19s %s\n", MODES[i].flag, MODES[i].help);
+    }
+    fputs("\nA NAME is a convention (latin-german) or a language (pt). Without --conventions, every one is used.\n",
+          stream);
 }
 
-static bool parse_mode(int argc, char **argv, cli_mode *out_mode, bool *out_help) {
-    *out_mode = CLI_MODE_SEGMENTS;
-    *out_help = false;
-    if (argc <= 1) {
-        return true;
+static bool add_conventions(const char *names, fold_convention_set *set) {
+    for (const char *name = names;; name++) {
+        size_t len = strcspn(name, ",");
+        if (fold_conventions_find(NULL, name, len, set) != FOLD_OK) {
+            fprintf(stderr, "fold-cli: no convention or language is called '%.*s'; see --list-conventions\n", (int)len,
+                    name);
+            return false;
+        }
+        name += len;
+        if (*name == '\0') {
+            return true;
+        }
     }
-    if (argc > 2) {
-        return false;
-    }
+}
 
-    const char *arg = argv[1];
-    if (strcmp(arg, "-h") == 0 || strcmp(arg, "--help") == 0) {
-        *out_help = true;
-        return true;
+static bool parse_args(int argc, char **argv, cli_args *out) {
+    *out = (cli_args){.mode = CLI_MODE_SEGMENTS};
+    bool has_mode = false;
+    for (int a = 1; a < argc; a++) {
+        if (strcmp(argv[a], "--conventions") == 0 && a + 1 < argc) {
+            out->chooses = true;
+            if (!add_conventions(argv[++a], &out->chosen)) {
+                return false;
+            }
+            continue;
+        }
+        const char *flag = strcmp(argv[a], "-h") == 0 ? "--help" : argv[a];
+        size_t m = 0;
+        while (m < sizeof MODES / sizeof MODES[0] && strcmp(flag, MODES[m].flag) != 0) {
+            m++;
+        }
+        if (m == sizeof MODES / sizeof MODES[0] || has_mode) {
+            print_usage(stderr, argv[0]);
+            return false;
+        }
+        out->mode = MODES[m].mode;
+        has_mode = true;
     }
-    if (strcmp(arg, "--segments") == 0) {
-        *out_mode = CLI_MODE_SEGMENTS;
-        return true;
+    return true;
+}
+
+static int report_failure(const char *function, fold_status status) {
+    fprintf(stderr, "fold-cli: %s failed (%d)\n", function, (int)status);
+    return 1;
+}
+
+static int list_conventions(void) {
+    for (size_t i = 0; i < fold_convention_count(NULL); i++) {
+        fold_convention c;
+        fold_status st = fold_convention_at(NULL, i, &c);
+        if (st != FOLD_OK) {
+            return report_failure("fold_convention_at", st);
+        }
+        printf("%-20.*s %s%.*s [%.*s]\n", (int)c.name_len, c.name, c.is_expansion ? "expansion: " : "",
+               (int)c.summary_len, c.summary, (int)c.languages_len, c.languages);
     }
-    if (strcmp(arg, "--primary") == 0) {
-        *out_mode = CLI_MODE_PRIMARY;
-        return true;
+    return 0;
+}
+
+static void print_convention_names(const fold_convention_set *used) {
+    const char *separator = "";
+    for (size_t i = 0; i < fold_convention_count(NULL); i++) {
+        fold_convention c;
+        if (fold_convention_at(NULL, i, &c) == FOLD_OK && fold_conventions_has(used, c.id)) {
+            printf("%s%.*s", separator, (int)c.name_len, c.name);
+            separator = ", ";
+        }
     }
-    if (strcmp(arg, "--fts") == 0) {
-        *out_mode = CLI_MODE_FTS;
-        return true;
+    if (*separator == '\0') {
+        fputs("primary", stdout);
     }
-    if (strcmp(arg, "--fts-surface") == 0) {
-        *out_mode = CLI_MODE_FTS_SURFACE;
-        return true;
+}
+
+/* Offset just past the scalar at pos. */
+static size_t next_scalar(const char *text, size_t len, size_t pos) {
+    do {
+        pos++;
+    } while (pos < len && ((unsigned char)text[pos] & 0xC0u) == 0x80u);
+    return pos;
+}
+
+/* The characters that changed and what each became, such as M>m ü>ue. */
+static void print_changes(const char *line, size_t len, const fold_result *reading) {
+    size_t pos = 0;
+    for (size_t i = 0; i < reading->src_index_len;) {
+        size_t begin = pos;
+        uint32_t index = reading->src_index[i];
+        for (; i < reading->src_index_len && reading->src_index[i] == index; i++) {
+            pos = next_scalar(reading->text, reading->text_len, pos);
+        }
+        size_t src = 0;
+        for (uint32_t k = 0; k < index && src < len; k++) {
+            src = next_scalar(line, len, src);
+        }
+        size_t src_len = src < len ? next_scalar(line, len, src) - src : 0;
+        if (src_len != pos - begin || memcmp(line + src, reading->text + begin, src_len) != 0) {
+            printf(" %.*s>%.*s", (int)src_len, line + src, (int)(pos - begin), reading->text + begin);
+        }
     }
-    if (strcmp(arg, "--census") == 0) {
-        *out_mode = CLI_MODE_CENSUS;
-        return true;
+}
+
+static int explain_line(const char *line, size_t len, const fold_options *options) {
+    fold_all_result all = {0};
+    fold_status st = fold_all(NULL, NULL, line, len, options, &all);
+    if (st != FOLD_OK) {
+        return report_failure("fold_all", st);
     }
-    if (strcmp(arg, "--signature") == 0) {
-        *out_mode = CLI_MODE_SIGNATURE;
-        return true;
+    printf("%.*s\n", (int)len, line);
+    for (size_t i = 0; i < all.count; i++) {
+        const fold_result *reading = &all.items[i];
+        printf("  %.*s  (", (int)reading->text_len, reading->text);
+        print_convention_names(&reading->conventions);
+        putchar(')');
+        print_changes(line, len, reading);
+        putchar('\n');
     }
-    if (strcmp(arg, "--profile") == 0) {
-        *out_mode = CLI_MODE_PROFILE;
-        return true;
-    }
-    return false;
+    fold_all_free(NULL, &all);
+    return 0;
 }
 
 static bool read_stdin_line(FILE *fp, char **buf, size_t *cap, size_t *out_len) {
@@ -103,43 +207,37 @@ static bool read_stdin_line(FILE *fp, char **buf, size_t *cap, size_t *out_len) 
     return true;
 }
 
-static int process_line(cli_mode mode, const char *line, size_t len) {
+static int print_census(const char *line, size_t len) {
+    fold_census_info info = {0};
+    fold_status st = fold_census(NULL, NULL, line, len, &info);
+    if (st != FOLD_OK) {
+        return report_failure("fold_census", st);
+    }
+    printf("positions=%" PRIu32 " product=%" PRIu64 " variants=%" PRIu32 " capped=%s alternate_scalars=%zu\n",
+           info.positions, info.product, info.variants, info.capped ? "true" : "false", info.alternate_scalars);
+    return 0;
+}
+
+static int process_line(cli_mode mode, const fold_options *options, const char *line, size_t len) {
     if (mode == CLI_MODE_CENSUS) {
-        fold_census_info info = {0};
-        fold_status st = fold_census(NULL, NULL, line, len, &info);
-        if (st != FOLD_OK) {
-            fprintf(stderr, "fold-cli: fold_census failed (%d)\n", (int)st);
-            return 1;
-        }
-        printf("positions=%" PRIu32 " product=%" PRIu64 " variants=%" PRIu32 " capped=%s alternate_scalars=%zu\n",
-               info.positions, info.product, info.variants, info.capped ? "true" : "false", info.alternate_scalars);
-        return 0;
+        return print_census(line, len);
+    }
+    if (mode == CLI_MODE_EXPLAIN) {
+        return explain_line(line, len, options);
     }
 
     fold_result res = {0};
-    fold_status st = FOLD_INVALID_ARGUMENT;
-    switch (mode) {
-    case CLI_MODE_SEGMENTS:
-        st = fold_segments(NULL, NULL, line, len, &res);
-        break;
-    case CLI_MODE_PRIMARY:
+    fold_status st = FOLD_OK;
+    if (mode == CLI_MODE_PRIMARY) {
         st = fold_text(NULL, NULL, line, len, &res);
-        break;
-    case CLI_MODE_FTS:
-        st = fold_fts_tokens(NULL, NULL, line, len, FOLD_FTS_DEFAULT, &res);
-        break;
-    case CLI_MODE_FTS_SURFACE:
-        st = fold_fts_tokens(NULL, NULL, line, len, FOLD_FTS_SURFACE_ONLY, &res);
-        break;
-    case CLI_MODE_CENSUS:
-    case CLI_MODE_SIGNATURE:
-    case CLI_MODE_PROFILE:
-        break;
+    } else if (mode == CLI_MODE_FTS || mode == CLI_MODE_FTS_SURFACE) {
+        uint32_t flags = mode == CLI_MODE_FTS ? FOLD_FTS_DEFAULT : FOLD_FTS_SURFACE_ONLY;
+        st = fold_fts_tokens(NULL, NULL, line, len, flags, options, &res);
+    } else {
+        st = fold_segments(NULL, NULL, line, len, options, &res);
     }
-
     if (st != FOLD_OK) {
-        fprintf(stderr, "fold-cli: fold failed (%d)\n", (int)st);
-        return 1;
+        return report_failure("fold", st);
     }
     if (res.text_len > 0) {
         fwrite(res.text, 1, res.text_len, stdout);
@@ -149,31 +247,36 @@ static int process_line(cli_mode mode, const char *line, size_t len) {
     return 0;
 }
 
+static void print_profile(void) {
+    uint32_t flags = fold_tables_profile_flags(NULL);
+    if ((flags & FOLD_PROFILE_FULL) != 0u) {
+        puts("full");
+    } else if ((flags & FOLD_PROFILE_UNLICENSE_CORE) != 0u) {
+        puts("unlicense-core");
+    } else {
+        puts("unknown");
+    }
+}
+
 int main(int argc, char **argv) {
-    cli_mode mode = CLI_MODE_SEGMENTS;
-    bool help = false;
-    if (!parse_mode(argc, argv, &mode, &help)) {
-        print_usage(stderr, argv[0]);
+    cli_args args;
+    if (!parse_args(argc, argv, &args)) {
         return 2;
     }
-    if (help) {
+    fold_options options = {.conventions = args.chooses ? &args.chosen : NULL};
+    if (args.mode == CLI_MODE_HELP) {
         print_usage(stdout, argv[0]);
         return 0;
     }
-
-    if (mode == CLI_MODE_SIGNATURE) {
-        printf("0x%08" PRIx32 "\n", fold_cache_signature(NULL));
+    if (args.mode == CLI_MODE_LIST_CONVENTIONS) {
+        return list_conventions();
+    }
+    if (args.mode == CLI_MODE_SIGNATURE) {
+        printf("0x%08" PRIx32 "\n", fold_cache_signature(NULL, &options));
         return 0;
     }
-    if (mode == CLI_MODE_PROFILE) {
-        uint32_t flags = fold_tables_profile_flags(NULL);
-        if ((flags & FOLD_PROFILE_FULL) != 0u) {
-            puts("full");
-        } else if ((flags & FOLD_PROFILE_UNLICENSE_CORE) != 0u) {
-            puts("unlicense-core");
-        } else {
-            puts("unknown");
-        }
+    if (args.mode == CLI_MODE_PROFILE) {
+        print_profile();
         return 0;
     }
 
@@ -181,12 +284,8 @@ int main(int argc, char **argv) {
     size_t cap = 0;
     size_t len = 0;
     int rc = 0;
-    while (read_stdin_line(stdin, &buf, &cap, &len)) {
-        const char *line = (buf != NULL) ? buf : "";
-        if (process_line(mode, line, len) != 0) {
-            rc = 1;
-            break;
-        }
+    while (rc == 0 && read_stdin_line(stdin, &buf, &cap, &len)) {
+        rc = process_line(args.mode, &options, buf != NULL ? buf : "", len);
     }
     free(buf);
     return rc;

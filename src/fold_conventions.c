@@ -1,0 +1,171 @@
+#include "fold_internal.h"
+
+enum {
+    CONVENTION_RECORD_SIZE = 28,
+};
+
+typedef struct convention_record {
+    uint32_t id;
+    fold_script script;
+    uint32_t style;
+    uint32_t kind;
+    fold_str name;
+    fold_str languages;
+    fold_str summary;
+} convention_record;
+
+static convention_record convention_record_at(const fold_tables *t, uint32_t index) {
+    const unsigned char *p = t->conventions.data + (size_t)index * CONVENTION_RECORD_SIZE;
+    return (convention_record){
+        .id = fold_read_u32(p, 0),
+        .script = (fold_script)fold_read_u32(p, 4),
+        .style = fold_read_u32(p, 8),
+        .kind = fold_read_u32(p, 12),
+        .name = fold_read_u32(p, 16),
+        .languages = fold_read_u32(p, 20),
+        .summary = fold_read_u32(p, 24),
+    };
+}
+
+/* Han has one style of its own; its first two belong to Kana, which reads mixed Japanese text. */
+static bool has_style(fold_script script, uint32_t style) {
+    if (script == FOLD_SCRIPT_HAN) {
+        return style == FOLD_HAN_PINYIN_STYLE;
+    }
+    return style >= 1u && style < (uint32_t)fold_internal_style_count(script);
+}
+
+/* Records are in order of id, and each id a Latin spelling names has one. */
+bool fold_internal_valid_conventions(const fold_tables *t) {
+    fold_convention_set named = {0};
+    for (uint32_t i = 0; i < t->conventions.count; i++) {
+        convention_record r = convention_record_at(t, i);
+        if (i > 0 && r.id <= convention_record_at(t, i - 1).id) {
+            return false;
+        }
+        fold_conventions_add(&named, r.id);
+        bool strings = fold_internal_valid_str(t, r.name) && fold_internal_valid_str(t, r.languages) &&
+                       fold_internal_valid_str(t, r.summary);
+        if (r.id >= FOLD_MAX_CONVENTIONS || (uint32_t)r.script >= FOLD_SCRIPT_COUNT || !has_style(r.script, r.style) ||
+            !strings) {
+            return false;
+        }
+    }
+    for (size_t s = 0; s < sizeof t->latin_styles / sizeof t->latin_styles[0]; s++) {
+        fold_alpha_range range = t->latin_styles[s];
+        if (range.begin > t->alpha_rules.count || range.count > t->alpha_rules.count - range.begin) {
+            return false;
+        }
+        for (uint32_t i = 0; i < range.count; i++) {
+            if (!fold_conventions_has(&named,
+                                      fold_read_u32(t->alpha_rules.data, (size_t)(range.begin + i) * 16u + 4u))) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out) {
+    *out = (fold_selection){.conventions = fold_conventions_all()};
+    if (options != NULL && options->conventions != NULL) {
+        out->conventions = *options->conventions;
+    }
+    for (uint32_t i = 0; i < t->conventions.count; i++) {
+        convention_record r = convention_record_at(t, i);
+        if (fold_conventions_has(&out->conventions, r.id)) {
+            fold_conventions_add(&out->styles[r.script][r.style], r.id);
+        }
+    }
+}
+
+bool fold_internal_selected(const fold_selection *selection, fold_script script, int style) {
+    const fold_convention_set *set = &selection->styles[script][style];
+    return style == 0 || (set->bits[0] | set->bits[1]) != 0u;
+}
+
+size_t fold_convention_count(const fold_tables *tables) {
+    const fold_tables *t = NULL;
+    return fold_internal_resolve_tables(tables, &t) == FOLD_OK ? t->conventions.count : 0;
+}
+
+fold_status fold_convention_at(const fold_tables *tables, size_t index, fold_convention *out) {
+    const fold_tables *t = NULL;
+    fold_status st = fold_internal_resolve_tables(tables, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    if (out == NULL || index >= t->conventions.count) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    convention_record r = convention_record_at(t, (uint32_t)index);
+    fold_str_view name = fold_pool_view(t, r.name);
+    fold_str_view languages = fold_pool_view(t, r.languages);
+    fold_str_view summary = fold_pool_view(t, r.summary);
+    *out = (fold_convention){
+        .id = r.id,
+        .is_expansion = r.kind == FOLD_CONVENTION_EXPANSION,
+        .name = name.data,
+        .name_len = name.len,
+        .languages = languages.data,
+        .languages_len = languages.len,
+        .summary = summary.data,
+        .summary_len = summary.len,
+    };
+    return FOLD_OK;
+}
+
+static bool has_language(fold_str_view languages, const char *code, size_t len) {
+    size_t begin = 0;
+    for (size_t i = 0; i <= languages.len; i++) {
+        if (i < languages.len && languages.data[i] != ' ') {
+            continue;
+        }
+        if (i - begin == len && len > 0 && memcmp(languages.data + begin, code, len) == 0) {
+            return true;
+        }
+        begin = i + 1;
+    }
+    return false;
+}
+
+fold_status fold_conventions_find(const fold_tables *tables, const char *key, size_t len, fold_convention_set *set) {
+    const fold_tables *t = NULL;
+    fold_status st = fold_internal_resolve_tables(tables, &t);
+    if (st != FOLD_OK) {
+        return st;
+    }
+    if (key == NULL || set == NULL) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    bool found = false;
+    fold_convention_set found_set = *set;
+    for (uint32_t i = 0; i < t->conventions.count; i++) {
+        convention_record r = convention_record_at(t, i);
+        fold_str_view name = fold_pool_view(t, r.name);
+        bool named = name.len == len && len > 0 && memcmp(name.data, key, len) == 0;
+        if (named || has_language(fold_pool_view(t, r.languages), key, len)) {
+            fold_conventions_add(&found_set, r.id);
+            found = true;
+        }
+    }
+    if (!found) {
+        return FOLD_INVALID_ARGUMENT;
+    }
+    *set = found_set;
+    return FOLD_OK;
+}
+
+/* Zero when every convention the tables hold is selected, so the default signature depends on the tables alone. */
+uint32_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options) {
+    fold_selection selection;
+    fold_internal_select(t, options, &selection);
+    uint32_t hash = 0;
+    for (uint32_t i = 0; i < t->conventions.count; i++) {
+        uint32_t id = convention_record_at(t, i).id;
+        if (!fold_conventions_has(&selection.conventions, id)) {
+            hash = (hash ^ (id + 1u)) * UINT32_C(0x01000193);
+        }
+    }
+    return hash;
+}

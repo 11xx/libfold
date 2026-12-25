@@ -213,15 +213,31 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
     }
 }
 
+/* Conventions that share a style agree on a letter, so every selected one that spells it is credited. */
+static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uint32_t cp, fold_str *out,
+                                fold_convention_set *used) {
+    bool found = false;
+    for (uint32_t i = 0; i < table.count; ++i) {
+        const unsigned char *rule = ctx->tables->alpha_rules.data + (size_t)(table.begin + i) * 16u;
+        uint32_t convention = fold_read_u32(rule, 4);
+        if (fold_read_u32(rule, 0) == cp && fold_conventions_has(&ctx->selection->conventions, convention)) {
+            *out = fold_read_u32(rule, 12);
+            fold_conventions_add(used, convention);
+            found = true;
+        }
+    }
+    return found;
+}
+
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
-    fold_alpha_range table = style == 1 ? t->german : t->umlaut_as_i;
+    fold_alpha_range table = t->latin_styles[style - 1];
     bool vietnamese = (ctx->mask & fold_mask_of(FOLD_SCRIPT_LATIN_VI)) != 0u;
     for (size_t k = 0; k < n; ++k) {
         bool suppress_dj = vietnamese && (u[k].cp == LATIN_SMALL_D_STROKE || u[k].cp == LATIN_CAPITAL_D_STROKE);
-        fold_alpha_rule rule;
-        if (!suppress_dj && fold_internal_find_rule(t, table, u[k].cp, 0, &rule)) {
-            fold_internal_out_put_str(out, t, rule.medial, u[k].src);
+        fold_str spelling = 0;
+        if (!suppress_dj && find_latin_spelling(ctx, table, u[k].cp, &spelling, &out->conventions)) {
+            fold_internal_out_put_str(out, t, spelling, u[k].src);
         } else {
             fold_internal_emit_primary(t, &u[k], out);
         }

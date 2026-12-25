@@ -128,8 +128,8 @@ static void check_text_eq(const char *input, const char *expected, int line) {
 static void check_segments_eq(const char *a, const char *b, int line) {
     fold_result ra = {0};
     fold_result rb = {0};
-    if (fold_segments(NULL, NULL, a, strlen(a), &ra) != FOLD_OK ||
-        fold_segments(NULL, NULL, b, strlen(b), &rb) != FOLD_OK) {
+    if (fold_segments(NULL, NULL, a, strlen(a), NULL, &ra) != FOLD_OK ||
+        fold_segments(NULL, NULL, b, strlen(b), NULL, &rb) != FOLD_OK) {
         fail_at(line, "fold_segments", "call failed");
     }
     if (ra.text_len != rb.text_len || memcmp(ra.text, rb.text, ra.text_len) != 0) {
@@ -205,7 +205,7 @@ static void check_corpus_row(const char *line, size_t line_len) {
     }
 
     fold_all_result all = {0};
-    CHECK(fold_all(NULL, NULL, input, input_len, &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, input, input_len, NULL, &all) == FOLD_OK);
     if (all.count != nfields - 1u) {
         fprintf(stderr, "FAIL corpus segments count: input='%.*s' got=%zu expected=%zu\n", (int)input_len, input,
                 all.count, nfields - 1u);
@@ -228,7 +228,7 @@ static void check_corpus_row(const char *line, size_t line_len) {
     fold_all_free(NULL, &all);
 
     fold_result segs = {0};
-    CHECK(fold_segments(NULL, NULL, input, input_len, &segs) == FOLD_OK);
+    CHECK(fold_segments(NULL, NULL, input, input_len, NULL, &segs) == FOLD_OK);
     CHECK(segs.text_len == expected_seg_bytes);
     size_t off = 0;
     for (size_t i = 1u; i < nfields; i++) {
@@ -382,7 +382,7 @@ static void test_src_index_alternates(void) {
     fold_all_result all = {0};
 
     const char *tokyo = "\xE6\x9D\xB1\xE4\xBA\xAC";
-    CHECK(fold_all(NULL, NULL, tokyo, strlen(tokyo), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, tokyo, strlen(tokyo), NULL, &all) == FOLD_OK);
     const fold_result *hepburn = all_find(&all, "tokyo");
     CHECK(hepburn != NULL);
     const uint32_t exp_tokyo[] = {0, 0, 1, 1, 1};
@@ -390,7 +390,7 @@ static void test_src_index_alternates(void) {
     fold_all_free(NULL, &all);
 
     const char *music_view = "\xE9\x9F\xB3\xE6\xA8\x82\xE8\xA7\x80";
-    CHECK(fold_all(NULL, NULL, music_view, strlen(music_view), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, music_view, strlen(music_view), NULL, &all) == FOLD_OK);
     const fold_result *yyg = all_find(&all, "yinyueguan");
     CHECK(yyg != NULL);
     const uint32_t exp_yyg[] = {0, 0, 0, 1, 1, 1, 2, 2, 2, 2};
@@ -398,7 +398,7 @@ static void test_src_index_alternates(void) {
     fold_all_free(NULL, &all);
 
     const char *namgung = "\xEB\x82\xA8\xEA\xB6\x81\xEB\xAF\xBC";
-    CHECK(fold_all(NULL, NULL, namgung, strlen(namgung), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, namgung, strlen(namgung), NULL, &all) == FOLD_OK);
     const fold_result *ngm = all_find(&all, "namgoongmin");
     CHECK(ngm != NULL);
     const uint32_t exp_ngm[] = {0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2};
@@ -406,7 +406,7 @@ static void test_src_index_alternates(void) {
     fold_all_free(NULL, &all);
 
     const char *iter = "\xE3\x81\xA4\xE3\x82\x9E";
-    CHECK(fold_all(NULL, NULL, iter, strlen(iter), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, iter, strlen(iter), NULL, &all) == FOLD_OK);
     const fold_result *tsuzu = all_find(&all, "tsuzu");
     CHECK(tsuzu != NULL);
     const uint32_t exp_tsuzu[] = {0, 0, 0, 1, 1};
@@ -504,7 +504,7 @@ static void test_astral_han(void) {
     /* Astral pinyin lookup and word composition next to an astral ideograph. */
     fold_all_result all = {0};
     const char *astral_word = "\xF0\xA0\xB2\x8E\xE9\x9F\xB3\xE4\xB9\x90";
-    CHECK(fold_all(NULL, NULL, astral_word, strlen(astral_word), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, astral_word, strlen(astral_word), NULL, &all) == FOLD_OK);
     CHECK(all_contains(&all, "feiyinyue"));
     CHECK(all_contains(&all, "fayinyue"));
     CHECK(all_contains(&all, "wayinyue"));
@@ -528,7 +528,7 @@ static void test_census_and_polyphones(void) {
     CHECK(info.product == 81u && info.variants == 64u && info.capped);
 
     fold_all_result all = {0};
-    CHECK(fold_all(NULL, NULL, four_zha, strlen(four_zha), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, four_zha, strlen(four_zha), NULL, &all) == FOLD_OK);
     CHECK(all.count == 65u);
     CHECK(strcmp(all.items[1].text, "yayayaya") == 0);
     CHECK(strcmp(all.items[2].text, "zhazhazhazha") == 0);
@@ -538,7 +538,7 @@ static void test_census_and_polyphones(void) {
     fold_all_free(NULL, &all);
 
     const char *four_zha_du = "\xE8\xBD\xA7\xE8\xBD\xA7\xE8\xBD\xA7\xE8\xBD\xA7\xE9\x83\xBD";
-    CHECK(fold_all(NULL, NULL, four_zha_du, strlen(four_zha_du), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, four_zha_du, strlen(four_zha_du), NULL, &all) == FOLD_OK);
     CHECK(all_contains(&all, "gagagagadou"));
     fold_all_free(NULL, &all);
 
@@ -554,7 +554,7 @@ static void test_census_and_polyphones(void) {
 
     const char *mixed =
         "\xE7\xA8\xB2\xE5\x9E\xA3\xE8\xB2\xB4\xE7\xB9\x81/\xE8\xAA\xB0\xE3\x81\x9D\xE3\x81\xAE\xE5\xA4\xA2";
-    CHECK(fold_all(NULL, NULL, mixed, strlen(mixed), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, NULL, mixed, strlen(mixed), NULL, &all) == FOLD_OK);
     CHECK(all_contains(&all, "daoyuanguifan/sheisonomeng"));
     CHECK(all_contains(&all, "daoyuanguifan/shuisonomeng"));
     CHECK(all_contains(&all, "daoyuanguipo/shuisonomeng"));
@@ -613,7 +613,7 @@ static unsigned char *load_mzft_bytes_from_inc(const char *path, size_t *out_siz
 }
 
 static void check_tables_match_default(const fold_tables *mem_t) {
-    CHECK(fold_cache_signature(mem_t) == fold_cache_signature(NULL));
+    CHECK(fold_cache_signature(mem_t, NULL) == fold_cache_signature(NULL, NULL));
     CHECK(fold_tables_profile_flags(mem_t) == fold_tables_profile_flags(NULL));
 
     const char *samples[] = {
@@ -643,14 +643,14 @@ static void check_tables_match_default(const fold_tables *mem_t) {
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);
 
-        CHECK(fold_segments(NULL, NULL, samples[i], slen, &a) == FOLD_OK);
-        CHECK(fold_segments(mem_t, NULL, samples[i], slen, &b) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, samples[i], slen, NULL, &a) == FOLD_OK);
+        CHECK(fold_segments(mem_t, NULL, samples[i], slen, NULL, &b) == FOLD_OK);
         CHECK(a.text_len == b.text_len && memcmp(a.text, b.text, a.text_len) == 0);
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);
 
-        CHECK(fold_fts_tokens(NULL, NULL, samples[i], slen, FOLD_FTS_DEFAULT, &a) == FOLD_OK);
-        CHECK(fold_fts_tokens(mem_t, NULL, samples[i], slen, FOLD_FTS_DEFAULT, &b) == FOLD_OK);
+        CHECK(fold_fts_tokens(NULL, NULL, samples[i], slen, FOLD_FTS_DEFAULT, NULL, &a) == FOLD_OK);
+        CHECK(fold_fts_tokens(mem_t, NULL, samples[i], slen, FOLD_FTS_DEFAULT, NULL, &b) == FOLD_OK);
         CHECK(a.text_len == b.text_len && memcmp(a.text, b.text, a.text_len) == 0);
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);
@@ -872,7 +872,8 @@ static void test_default_view_matches_loader(void) {
     CHECK(view->rule_names_digest == parsed->rule_names_digest);
     CHECK(same_range(view->armenian_eastern, parsed->armenian_eastern));
     CHECK(same_range(view->armenian_western, parsed->armenian_western));
-    CHECK(same_range(view->german, parsed->german) && same_range(view->umlaut_as_i, parsed->umlaut_as_i));
+    CHECK(same_range(view->latin_styles[0], parsed->latin_styles[0]) &&
+          same_range(view->latin_styles[1], parsed->latin_styles[1]));
     CHECK(view->pool_size == parsed->pool_size);
     for (size_t at = offsetof(fold_tables, bmp); at < sizeof loaded; at += sizeof(fold_section)) {
         fold_section a = {0};
@@ -888,10 +889,10 @@ static void test_default_view_matches_loader(void) {
 static void check_query_finds_text(const char *text, size_t len) {
     const uint32_t query_forms[] = {FOLD_FTS_NO_ALTERNATES, FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES};
     fold_result index = {0};
-    CHECK(fold_fts_tokens(NULL, NULL, text, len, FOLD_FTS_DEFAULT, &index) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, text, len, FOLD_FTS_DEFAULT, NULL, &index) == FOLD_OK);
     for (size_t form = 0; form < sizeof query_forms / sizeof query_forms[0]; form++) {
         fold_result query = {0};
-        CHECK(fold_fts_tokens(NULL, NULL, text, len, query_forms[form], &query) == FOLD_OK);
+        CHECK(fold_fts_tokens(NULL, NULL, text, len, query_forms[form], NULL, &query) == FOLD_OK);
         CHECK_MSG(query.text_len > 0 || index.text_len == 0, text);
         for (char *token = strtok(query.text, " "); token != NULL; token = strtok(NULL, " ")) {
             CHECK_MSG(has_token(index.text, index.text_len, token), text);
@@ -903,7 +904,7 @@ static void check_query_finds_text(const char *text, size_t len) {
 
 static void check_tokens(const char *text, uint32_t flags, const char *expected) {
     fold_result r = {0};
-    CHECK(fold_fts_tokens(NULL, NULL, text, strlen(text), flags, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, text, strlen(text), flags, NULL, &r) == FOLD_OK);
     CHECK_MSG(strcmp(r.text, expected) == 0, r.text);
     fold_result_free(NULL, &r);
 }
@@ -946,8 +947,8 @@ static void test_marks_are_not_jamo(void) {
         int marked_len = snprintf(marked, sizeof marked, "%s\xCC\x81", jamo[i]);
         fold_result alone = {0};
         fold_result with_mark = {0};
-        CHECK(fold_segments(tables, NULL, jamo[i], strlen(jamo[i]), &alone) == FOLD_OK);
-        CHECK(fold_segments(tables, NULL, marked, (size_t)marked_len, &with_mark) == FOLD_OK);
+        CHECK(fold_segments(tables, NULL, jamo[i], strlen(jamo[i]), NULL, &alone) == FOLD_OK);
+        CHECK(fold_segments(tables, NULL, marked, (size_t)marked_len, NULL, &with_mark) == FOLD_OK);
         CHECK_MSG(alone.text_len > 0 && strncmp(with_mark.text, alone.text, alone.text_len) == 0, with_mark.text);
         fold_result_free(NULL, &alone);
         fold_result_free(NULL, &with_mark);
@@ -972,7 +973,7 @@ static void test_long_runs_stay_linear(void) {
         }
         clock_t start = clock();
         fold_result r = {0};
-        CHECK(fold_segments(NULL, NULL, text, len, &r) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, text, len, NULL, &r) == FOLD_OK);
         double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
         CHECK_MSG(seconds < (double)MAX_SECONDS, "fold_segments time grows faster than its input");
         fold_result_free(NULL, &r);
@@ -1070,7 +1071,7 @@ static void test_arena_and_oom(void) {
 
     const char *src = "\xE6\x9D\xB1\xE4\xBA\xAC\xE3\x81\xAE\xE5\xA4\x9C";
     fold_all_result all = {0};
-    CHECK(fold_all(NULL, &alloc, src, strlen(src), &all) == FOLD_OK);
+    CHECK(fold_all(NULL, &alloc, src, strlen(src), NULL, &all) == FOLD_OK);
     CHECK(all.count == 4u);
     CHECK(all_contains(&all, "tokyonoyoru"));
     fold_all_free(&alloc, &all);
@@ -1093,7 +1094,7 @@ static void test_arena_and_oom(void) {
             .src_index_len = 99u,
             .src_index_cap = 111u,
         };
-        fold_status st = fold_segments(NULL, &small_alloc, src, strlen(src), &res);
+        fold_status st = fold_segments(NULL, &small_alloc, src, strlen(src), NULL, &res);
         CHECK(st == FOLD_NO_MEMORY);
         CHECK(res.text == &sentinel_char && res.text_len == 77u && res.text_cap == 88u && res.src_index_len == 99u);
     }
@@ -1106,7 +1107,7 @@ static void test_fts_tokens(void) {
 
     /* Chinese: syllable + compound + character surface tokens. */
     const char *music = "\xE9\x9F\xB3\xE4\xB9\x90";
-    CHECK(fold_fts_tokens(NULL, NULL, music, strlen(music), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, music, strlen(music), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
     CHECK(has_token(r.text, r.text_len, "yin"));
     CHECK(has_token(r.text, r.text_len, "yue"));
@@ -1117,46 +1118,46 @@ static void test_fts_tokens(void) {
 
     /* Japanese: 東京の夜, 夜に駆ける, 生きる, 美しい, 花々, 東京事変. */
     const char *jp = "\xE6\x9D\xB1\xE4\xBA\xAC\xE3\x81\xAE\xE5\xA4\x9C";
-    CHECK(fold_fts_tokens(NULL, NULL, jp, strlen(jp), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, jp, strlen(jp), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
     CHECK(has_token(r.text, r.text_len, "tokyonoyoru") && has_token(r.text, r.text_len, "tokyo"));
     fold_result_free(NULL, &r);
 
     const char *yoru_kakeru = "\xE5\xA4\x9C\xE3\x81\xAB\xE9\xA7\x86\xE3\x81\x91\xE3\x82\x8B";
-    CHECK(fold_fts_tokens(NULL, NULL, yoru_kakeru, strlen(yoru_kakeru), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, yoru_kakeru, strlen(yoru_kakeru), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "yoru") && has_token(r.text, r.text_len, "kakeru"));
     CHECK(has_token(r.text, r.text_len, "yorunikakeru"));
     fold_result_free(NULL, &r);
 
     const char *ikiru = "\xE7\x94\x9F\xE3\x81\x8D\xE3\x82\x8B";
-    CHECK(fold_fts_tokens(NULL, NULL, ikiru, strlen(ikiru), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, ikiru, strlen(ikiru), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "ikiru"));
     fold_result_free(NULL, &r);
 
     const char *utsukushii = "\xE7\xBE\x8E\xE3\x81\x97\xE3\x81\x84";
-    CHECK(fold_fts_tokens(NULL, NULL, utsukushii, strlen(utsukushii), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, utsukushii, strlen(utsukushii), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "utsukushii"));
     fold_result_free(NULL, &r);
 
     const char *hanabana = "\xE8\x8A\xB1\xE3\x80\x85";
-    CHECK(fold_fts_tokens(NULL, NULL, hanabana, strlen(hanabana), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, hanabana, strlen(hanabana), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "hanabana") && has_token(r.text, r.text_len, "huahua"));
     fold_result_free(NULL, &r);
 
     const char *jihen = "\xE6\x9D\xB1\xE4\xBA\xAC\xE4\xBA\x8B\xE5\xA4\x89";
-    CHECK(fold_fts_tokens(NULL, NULL, jihen, strlen(jihen), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, jihen, strlen(jihen), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "toukyoujihen") && has_token(r.text, r.text_len, "tokyojihen"));
     fold_result_free(NULL, &r);
 
     /* Tied Chinese polyphone FTS: 音樂觀 emits both yinleguan and yinyueguan. */
     const char *yinyueguan = "\xE9\x9F\xB3\xE6\xA8\x82\xE8\xA7\x80";
-    CHECK(fold_fts_tokens(NULL, NULL, yinyueguan, strlen(yinyueguan), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, yinyueguan, strlen(yinyueguan), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "yinleguan") && has_token(r.text, r.text_len, "yinyueguan"));
     fold_result_free(NULL, &r);
 
     /* Thai: สวัสดี emits joined tokens and intact surface clusters. */
     const char *thai = "\xE0\xB8\xAA\xE0\xB8\xA7\xE0\xB8\xB1\xE0\xB8\xAA\xE0\xB8\x94\xE0\xB8\xB5";
-    CHECK(fold_fts_tokens(NULL, NULL, thai, strlen(thai), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, thai, strlen(thai), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
     CHECK(has_token(r.text, r.text_len, "sawatdi"));
     CHECK(has_token(r.text, r.text_len, "sawasdee"));
@@ -1166,7 +1167,7 @@ static void test_fts_tokens(void) {
     /* Tibetan: བོད་སྐད་ emits tsheg-split syllables and Wylie tokens. */
     const char *tibetan =
         "\xE0\xBD\x96\xE0\xBD\xBC\xE0\xBD\x91\xE0\xBC\x8B\xE0\xBD\xA6\xE0\xBE\x90\xE0\xBD\x91\xE0\xBC\x8B";
-    CHECK(fold_fts_tokens(NULL, NULL, tibetan, strlen(tibetan), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, tibetan, strlen(tibetan), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "bod") && has_token(r.text, r.text_len, "skad"));
     CHECK(has_token(r.text, r.text_len, "bodskad"));
     CHECK(!has_token(r.text, r.text_len, "\xE0\xBC\x8B"));
@@ -1179,46 +1180,46 @@ static void test_fts_tokens_latin(void) {
     /* Apostrophe elision: O'Connor, N'Dour, Hawaiʻi. */
     const char *oconnor = "Sin\xC3\xA9"
                           "ad O'Connor";
-    CHECK(fold_fts_tokens(NULL, NULL, oconnor, strlen(oconnor), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, oconnor, strlen(oconnor), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "sinead") && has_token(r.text, r.text_len, "oconnor"));
     fold_result_free(NULL, &r);
 
     const char *ndour = "Youssou N'Dour";
-    CHECK(fold_fts_tokens(NULL, NULL, ndour, strlen(ndour), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, ndour, strlen(ndour), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "youssou") && has_token(r.text, r.text_len, "ndour"));
     fold_result_free(NULL, &r);
 
     const char *hawaii = "Hawai\xCA\xBBi";
-    CHECK(fold_fts_tokens(NULL, NULL, hawaii, strlen(hawaii), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, hawaii, strlen(hawaii), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "hawaii"));
     fold_result_free(NULL, &r);
 
     /* Portuguese surface vs folded: país vs pai, recomendação. */
     const char *pais = "pa\xC3\xADs";
-    CHECK(fold_fts_tokens(NULL, NULL, pais, strlen(pais), FOLD_FTS_SURFACE_ONLY, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, pais, strlen(pais), FOLD_FTS_SURFACE_ONLY, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, pais));
     CHECK(!has_token(r.text, r.text_len, "pai"));
     fold_result_free(NULL, &r);
 
     const char *rec = "recomenda\xC3\xA7\xC3\xA3o";
-    CHECK(fold_fts_tokens(NULL, NULL, rec, strlen(rec), FOLD_FTS_SURFACE_ONLY, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, rec, strlen(rec), FOLD_FTS_SURFACE_ONLY, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, rec));
     CHECK(!has_token(r.text, r.text_len, "recomendacao"));
     fold_result_free(NULL, &r);
 
-    CHECK(fold_fts_tokens(NULL, NULL, rec, strlen(rec), FOLD_FTS_FOLDED_ONLY, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, rec, strlen(rec), FOLD_FTS_FOLDED_ONLY, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "recomendacao"));
     CHECK(!has_token(r.text, r.text_len, rec));
     fold_result_free(NULL, &r);
 
     /* Query mode FOLD_FTS_NO_ALTERNATES suppresses alternate spellings. */
     const char *muller = "M\xC3\xBCller";
-    CHECK(fold_fts_tokens(NULL, NULL, muller, strlen(muller), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, muller, strlen(muller), FOLD_FTS_DEFAULT, NULL, &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "muller") && has_token(r.text, r.text_len, "mueller"));
     fold_result_free(NULL, &r);
 
-    CHECK(fold_fts_tokens(NULL, NULL, muller, strlen(muller), FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES, &r) ==
-          FOLD_OK);
+    CHECK(fold_fts_tokens(NULL, NULL, muller, strlen(muller), FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES, NULL,
+                          &r) == FOLD_OK);
     CHECK(has_token(r.text, r.text_len, "muller"));
     CHECK(!has_token(r.text, r.text_len, "mueller") && !has_token(r.text, r.text_len, "miller"));
     fold_result_free(NULL, &r);
@@ -1253,7 +1254,7 @@ static void test_invalid_utf8(void) {
         CHECK(r.src_index_len == utf8_scalar_count(r.text, r.text_len));
         fold_result_free(NULL, &r);
 
-        CHECK(fold_segments(NULL, NULL, cases[i].bytes, cases[i].len, &r) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, cases[i].bytes, cases[i].len, NULL, &r) == FOLD_OK);
         CHECK(strstr(r.text, fffd) != NULL);
         fold_result_free(NULL, &r);
 
@@ -1293,7 +1294,7 @@ static void test_profile_flags(void) {
         };
         for (size_t i = 0; i < sizeof full_cases / sizeof full_cases[0]; i++) {
             fold_result r = {0};
-            CHECK(fold_segments(NULL, NULL, full_cases[i].in, strlen(full_cases[i].in), &r) == FOLD_OK);
+            CHECK(fold_segments(NULL, NULL, full_cases[i].in, strlen(full_cases[i].in), NULL, &r) == FOLD_OK);
             CHECK(strcmp(r.text, full_cases[i].exp) == 0);
             fold_result_free(NULL, &r);
         }
@@ -1303,14 +1304,162 @@ static void test_profile_flags(void) {
     {
         const char *takahashi = "\xE9\xAB\x99\xE6\xA9\x8B";
         fold_result r = {0};
-        CHECK(fold_segments(NULL, NULL, takahashi, strlen(takahashi), &r) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, takahashi, strlen(takahashi), NULL, &r) == FOLD_OK);
         CHECK(strstr(r.text, "\x1F"
                              "takahashi") != NULL);
         fold_result_free(NULL, &r);
     }
     CHECK(fold_version() > 0u);
-    uint32_t sig = fold_cache_signature(NULL);
-    CHECK(sig != 0u && sig == fold_cache_signature(NULL));
+    uint32_t sig = fold_cache_signature(NULL, NULL);
+    CHECK(sig != 0u && sig == fold_cache_signature(NULL, NULL));
+}
+
+static fold_convention_set named(const char *name) {
+    fold_convention_set set = {0};
+    CHECK_MSG(fold_conventions_find(NULL, name, strlen(name), &set) == FOLD_OK, name);
+    return set;
+}
+
+/* The primary fold and the readings that the named conventions give, separated by '|'. */
+static void check_chosen(const char *text, const char *names, const char *expected) {
+    fold_convention_set set = {0};
+    for (const char *name = names; *name != '\0';) {
+        size_t len = strcspn(name, " ");
+        CHECK_MSG(fold_conventions_find(NULL, name, len, &set) == FOLD_OK, name);
+        name += len + (name[len] == ' ');
+    }
+    fold_options options = {.conventions = &set};
+    fold_result r = {0};
+    CHECK(fold_segments(NULL, NULL, text, strlen(text), &options, &r) == FOLD_OK);
+    for (size_t i = 0; i < r.text_len; i++) {
+        r.text[i] = r.text[i] == '\x1F' ? '|' : r.text[i];
+    }
+    CHECK_MSG(strcmp(r.text, expected) == 0, r.text);
+    fold_result_free(NULL, &r);
+}
+
+static void test_choosing_conventions(void) {
+    check_chosen("Müller", "", "muller");
+    check_chosen("Müller", "latin-german", "muller|mueller");
+    check_chosen("Müller", "latin-u-as-i", "muller|miller");
+    check_chosen("Müller", "pt", "muller|miller");
+    check_chosen("Müller", "de en", "muller|mueller|miller");
+    check_chosen("Müller", "hu", "muller");
+    check_chosen("Đorđe", "sr", "dorde|djordje");
+    check_chosen("東京", "japanese-hepburn", "东京|tokyo");
+    check_chosen("東京", "ja", "东京|toukyou|tokyo");
+    check_chosen("東京", "zh", "东京|dongjing");
+    check_chosen("東京", "de", "东京");
+    check_chosen("重庆", "chinese-pinyin", "重庆|chongqing");
+    check_chosen("Чайковский", "cyrillic-common", "chaikovskii|chaykovskiy");
+
+    static const char thai[] = "สวัสดี";
+    fold_convention_set japanese = named("ja");
+    fold_options options = {.conventions = &japanese};
+    fold_result r = {0};
+    CHECK(fold_fts_tokens(NULL, NULL, thai, sizeof thai - 1, FOLD_FTS_DEFAULT, &options, &r) == FOLD_OK);
+    CHECK_MSG(!has_token(r.text, r.text_len, "sawasdee") && !has_token(r.text, r.text_len, "sawatdi"), r.text);
+    fold_result_free(NULL, &r);
+}
+
+/* Each alternate names the conventions behind it, and choosing only those gives the reading back. */
+static void check_reading_provenance(const char *text) {
+    fold_all_result all = {0};
+    CHECK(fold_all(NULL, NULL, text, strlen(text), NULL, &all) == FOLD_OK);
+    CHECK(all.items[0].conventions.bits[0] == 0 && all.items[0].conventions.bits[1] == 0);
+    for (size_t i = 1; i < all.count; i++) {
+        const fold_result *reading = &all.items[i];
+        CHECK_MSG((reading->conventions.bits[0] | reading->conventions.bits[1]) != 0, reading->text);
+        fold_options options = {.conventions = &reading->conventions};
+        fold_all_result chosen = {0};
+        CHECK(fold_all(NULL, NULL, text, strlen(text), &options, &chosen) == FOLD_OK);
+        CHECK_MSG(chosen.count <= all.count && all_contains(&chosen, reading->text), reading->text);
+        fold_all_free(NULL, &chosen);
+    }
+    fold_all_free(NULL, &all);
+}
+
+static void test_readings_name_their_conventions(void) {
+    static const char *const texts[] = {
+        "Müller Ørsted Đorđe",
+        "Γιώργος",
+        "Чайковский",
+        "Երևան",
+        "שלום",
+        "محمد",
+        "ܫܠܡܐ",
+        "ދިވެހި",
+        "राम",
+        "สวัสดี",
+        "ວຽງຈັນ",
+        "བོད་ཡིག",
+        "東京",
+        "重庆",
+        "독립",
+        "坂本龍一",
+        "Müller 東京",
+    };
+    fold_convention_set seen = {0};
+    for (size_t i = 0; i < sizeof texts / sizeof texts[0]; i++) {
+        check_reading_provenance(texts[i]);
+        fold_all_result all = {0};
+        CHECK(fold_all(NULL, NULL, texts[i], strlen(texts[i]), NULL, &all) == FOLD_OK);
+        for (size_t k = 0; k < all.count; k++) {
+            seen.bits[0] |= all.items[k].conventions.bits[0];
+        }
+        fold_all_free(NULL, &all);
+    }
+    CHECK(seen.bits[0] != 0);
+    size_t used = 0;
+    for (size_t i = 0; i < fold_convention_count(NULL); i++) {
+        fold_convention c;
+        CHECK(fold_convention_at(NULL, i, &c) == FOLD_OK && c.name_len > 0 && c.summary_len > 0 && c.languages_len > 0);
+        used += fold_conventions_has(&seen, c.id);
+    }
+    CHECK(used >= 24);
+}
+
+static void test_convention_arguments(void) {
+    fold_convention_set set = {0};
+    fold_convention c;
+    CHECK(fold_conventions_find(NULL, "klingon", 7, &set) == FOLD_INVALID_ARGUMENT && set.bits[0] == 0);
+    CHECK(fold_conventions_find(NULL, "", 0, &set) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_conventions_find(NULL, NULL, 0, &set) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_convention_at(NULL, fold_convention_count(NULL), &c) == FOLD_INVALID_ARGUMENT);
+
+    fold_convention_set all = fold_conventions_all();
+    fold_convention_set german = named("latin-german");
+    fold_convention_set without = fold_conventions_all();
+    fold_conventions_remove(&without, 0);
+    CHECK(fold_conventions_has(&german, 0) && !fold_conventions_has(&without, 0));
+    CHECK(!fold_conventions_has(&all, FOLD_MAX_CONVENTIONS));
+    uint32_t signature = fold_cache_signature(NULL, NULL);
+    CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &all}) == signature);
+    CHECK(fold_cache_signature(NULL, &(fold_options){0}) == signature);
+    CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &without}) != signature);
+    CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &german}) !=
+          fold_cache_signature(NULL, &(fold_options){.conventions = &without}));
+}
+
+static void test_tables_reject_bad_conventions(void) {
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    void *storage = malloc(fold_tables_storage_size());
+    CHECK(storage != NULL);
+    CHECK(load_with_u32(blob, size, storage, "CONV", 0u, 0u) == FOLD_OK);
+    CHECK(load_with_u32(blob, size, storage, "CONV", 0u, 1u) == FOLD_INVALID_TABLES); /* repeated id */
+    CHECK(load_with_u32(blob, size, storage, "CONV", 1u, UINT32_MAX) == FOLD_INVALID_TABLES); /* script */
+    CHECK(load_with_u32(blob, size, storage, "CONV", 2u, 0u) == FOLD_INVALID_TABLES); /* reading */
+    CHECK(load_with_u32(blob, size, storage, "CONV", 2u, 4u) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "CONV", 4u, UINT32_MAX) == FOLD_INVALID_TABLES); /* name */
+    size_t last = (fold_convention_count(NULL) - 1) * 7u;
+    CHECK(load_with_u32(blob, size, storage, "CONV", last, FOLD_MAX_CONVENTIONS) == FOLD_INVALID_TABLES);
+    /* A Latin spelling must name a convention that has a record. */
+    size_t rule = get_u32(blob_section(blob, "META") + 9u * 4u) * 4u + 1u;
+    CHECK(load_with_u32(blob, size, storage, "ALPH", rule, 0u) == FOLD_OK);
+    CHECK(load_with_u32(blob, size, storage, "ALPH", rule, FOLD_MAX_CONVENTIONS - 1) == FOLD_INVALID_TABLES);
+    free(storage);
+    free(blob);
 }
 
 int main(void) {
@@ -1326,6 +1475,10 @@ int main(void) {
     test_tables_reject_bad_entries();
     test_default_view_matches_loader();
     test_tables_reject_bad_rules();
+    test_tables_reject_bad_conventions();
+    test_choosing_conventions();
+    test_readings_name_their_conventions();
+    test_convention_arguments();
     test_marks_are_not_jamo();
     test_long_runs_stay_linear();
     test_long_mark_run_is_canonical();

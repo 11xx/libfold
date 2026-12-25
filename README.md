@@ -52,7 +52,7 @@ Index them separately so a match can't start in one spelling and end in another.
 int main(void) {
     const char name[] = "坂本龍一";
     fold_all_result readings = {0};
-    if (fold_all(NULL, NULL, name, sizeof name - 1, &readings) != FOLD_OK) {
+    if (fold_all(NULL, NULL, name, sizeof name - 1, NULL, &readings) != FOLD_OK) {
         return 1;
     }
 

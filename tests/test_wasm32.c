@@ -90,7 +90,7 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
 
     const char *muller = "M\xC3\xBC"
                          "ller";
-    if (fold_segments(NULL, alloc, muller, cstr_len(muller), &res) != FOLD_OK) {
+    if (fold_segments(NULL, alloc, muller, cstr_len(muller), NULL, &res) != FOLD_OK) {
         return 14;
     }
     if (!str_eq(res.text, res.text_len, "muller\x1Fmueller\x1Fmiller")) {
@@ -99,7 +99,7 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
     fold_result_free(alloc, &res);
 
     const char *music = "\xE9\x9F\xB3\xE4\xB9\x90";
-    if (fold_fts_tokens(NULL, alloc, music, cstr_len(music), FOLD_FTS_DEFAULT, &res) != FOLD_OK) {
+    if (fold_fts_tokens(NULL, alloc, music, cstr_len(music), FOLD_FTS_DEFAULT, NULL, &res) != FOLD_OK) {
         return 16;
     }
     if (has_byte(res.text, res.text_len, FOLD_SEGMENT_SEPARATOR) || !has_token(res.text, res.text_len, "yin") ||
@@ -152,7 +152,7 @@ static int32_t check_tables_validation(void) {
 int32_t wasm_run_smoke(void);
 
 int32_t wasm_run_smoke(void) {
-    if (fold_version() == 0u || fold_cache_signature(NULL) == 0u || fold_tables_profile_flags(NULL) == 0u) {
+    if (fold_version() == 0u || fold_cache_signature(NULL, NULL) == 0u || fold_tables_profile_flags(NULL) == 0u) {
         return 1;
     }
 

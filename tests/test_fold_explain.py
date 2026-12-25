@@ -1,0 +1,59 @@
+"""Check the commands that show where a reading comes from."""
+
+import pathlib
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import explain  # noqa: E402
+
+
+def cli(*args: str, text: str = "") -> str:
+    return subprocess.run([ROOT / "build/fold-cli", *args], input=text + "\n", capture_output=True, text=True,
+                          check=True).stdout
+
+
+class Explain(unittest.TestCase):
+    def test_rows_name_their_file_and_line(self) -> None:
+        for text, key, file in (
+            ("重庆", "重庆", "han/words.tsv"),
+            ("三線", "三線", "ja/words.tsv"),
+            ("Müller", "ü", "latin.json"),
+            ("غزل", "غزل", "abjad.json"),
+            ("重い", "重", "ja/okurigana.tsv"),
+        ):
+            with self.subTest(text=text):
+                rows = [row for row in explain.table_rows(explain.pieces(text)) if row[0] == key]
+                self.assertIn(explain.TABLES / file, [path for _, path, _, _ in rows])
+                for _, path, number, line in rows:
+                    self.assertEqual(path.read_text(encoding="utf-8").splitlines()[number - 1].strip(), line)
+
+    def test_verb_rows_need_a_kana_ending(self) -> None:
+        self.assertNotIn("okurigana.tsv", [path.name for _, path, _, _ in explain.table_rows(explain.pieces("重慶"))])
+
+    def test_cli_names_the_convention_of_each_reading(self) -> None:
+        lines = cli("--explain", text="Müller").splitlines()
+        self.assertEqual([line.split("  ")[0] for line in lines], ["Müller", "", "", ""])
+        self.assertIn("muller", lines[1])
+        self.assertIn("latin-german", lines[2])
+        self.assertIn("M>m ü>ue", lines[2])
+        self.assertNotIn("l>l", lines[2])
+        self.assertIn("latin-u-as-i", lines[3])
+
+    def test_cli_chooses_conventions(self) -> None:
+        self.assertEqual(cli("--conventions", "pt", text="Müller"), "muller\x1fmiller\n")
+        self.assertEqual(cli("--conventions", "latin-german,ja", "--segments", text="Müller"), "muller\x1fmueller\n")
+        self.assertNotEqual(cli("--conventions", "pt", "--signature"), cli("--signature"))
+        listed = [line.split()[0] for line in cli("--list-conventions").splitlines()]
+        self.assertIn("latin-u-as-i", listed)
+        refused = subprocess.run([ROOT / "build/fold-cli", "--conventions", "pt,klingon"], input="", text=True,
+                                 capture_output=True, check=False)
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("klingon", refused.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

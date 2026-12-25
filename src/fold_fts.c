@@ -380,8 +380,8 @@ static bool emit_joined_reading(const fold_tables *t, fold_out *out, token_set *
     return emit_token(out, set, joined, jlen);
 }
 
-static bool emit_han_run_joined(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                const uint32_t *cps, size_t n) {
+static bool emit_han_run_joined(const fold_tables *t, const fold_selection *selection, const fold_allocator *alloc,
+                                fold_out *out, token_set *set, const uint32_t *cps, size_t n) {
     if (n < 2 || t->chinese_longest < 2) {
         return true;
     }
@@ -410,7 +410,8 @@ static bool emit_han_run_joined(const fold_tables *t, const fold_allocator *allo
     }
     offs[n] = klen;
 
-    for (size_t first = 0; first < n && out->status == FOLD_OK;) {
+    size_t words_end = fold_internal_selected(selection, FOLD_SCRIPT_HAN, FOLD_HAN_PINYIN_STYLE) ? n : 0;
+    for (size_t first = 0; first < words_end && out->status == FOLD_OK;) {
         size_t avail = n - first;
         size_t max_c = (size_t)t->chinese_longest < avail ? (size_t)t->chinese_longest : avail;
         size_t matched = 1;
@@ -425,7 +426,7 @@ static bool emit_han_run_joined(const fold_tables *t, const fold_allocator *allo
         }
         first += matched;
     }
-    for (size_t end = n; end > 0 && out->status == FOLD_OK;) {
+    for (size_t end = words_end; end > 0 && out->status == FOLD_OK;) {
         size_t max_c = (size_t)t->chinese_longest < end ? (size_t)t->chinese_longest : end;
         size_t matched = 1;
         for (size_t c = max_c; c >= 2; c--) {
@@ -445,7 +446,7 @@ static bool emit_han_run_joined(const fold_tables *t, const fold_allocator *allo
     fold_internal_free(alloc, keys, n * 4, 1);
     if (n <= 4 && out->status == FOLD_OK) {
         fold_all_result sub = {0};
-        fold_status st = fold_internal_all_folds_utf32(t, alloc, cps, n, NULL, false, false, &sub, NULL);
+        fold_status st = fold_internal_all_folds_utf32(t, alloc, cps, n, NULL, false, false, selection, &sub, NULL);
         if (st == FOLD_OK) {
             for (size_t i = 1; i < sub.count && out->status == FOLD_OK; i++) {
                 (void)tokenize_utf8(t, out, set, sub.items[i].text, sub.items[i].text_len);
@@ -458,8 +459,9 @@ static bool emit_han_run_joined(const fold_tables *t, const fold_allocator *allo
     return out->status == FOLD_OK;
 }
 
-static bool emit_chinese_joined_words(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                      const uint32_t *cps, size_t n) {
+static bool emit_chinese_joined_words(const fold_tables *t, const fold_selection *selection,
+                                      const fold_allocator *alloc, fold_out *out, token_set *set, const uint32_t *cps,
+                                      size_t n) {
     size_t i = 0;
     while (i < n && out->status == FOLD_OK) {
         if (fold_script_of(fold_internal_entry_for(t, cps[i])) != FOLD_SCRIPT_HAN) {
@@ -470,7 +472,7 @@ static bool emit_chinese_joined_words(const fold_tables *t, const fold_allocator
         while (j < n && fold_script_of(fold_internal_entry_for(t, cps[j])) == FOLD_SCRIPT_HAN) {
             j++;
         }
-        if (j - i >= 2 && !emit_han_run_joined(t, alloc, out, set, cps + i, j - i)) {
+        if (j - i >= 2 && !emit_han_run_joined(t, selection, alloc, out, set, cps + i, j - i)) {
             return false;
         }
         i = j;
@@ -478,8 +480,8 @@ static bool emit_chinese_joined_words(const fold_tables *t, const fold_allocator
     return out->status == FOLD_OK;
 }
 
-static bool emit_thai_run_joined(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                 const uint32_t *cps, size_t n) {
+static bool emit_thai_run_joined(const fold_tables *t, const fold_selection *selection, const fold_allocator *alloc,
+                                 fold_out *out, token_set *set, const uint32_t *cps, size_t n) {
     if (n < 2 || n > 64) {
         return true;
     }
@@ -492,6 +494,9 @@ static bool emit_thai_run_joined(const fold_tables *t, const fold_allocator *all
         };
     }
     for (int style = 1; style <= 2 && out->status == FOLD_OK; style++) {
+        if (!fold_internal_selected(selection, fold_script_of(units[0].entry), style)) {
+            continue;
+        }
         fold_out joined = {0};
         fold_internal_out_init(&joined, alloc, false, n * 4);
         fold_ctx ctx = {
@@ -510,8 +515,8 @@ static bool emit_thai_run_joined(const fold_tables *t, const fold_allocator *all
     return out->status == FOLD_OK;
 }
 
-static bool emit_thai_joined_words(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                   const uint32_t *cps, size_t n) {
+static bool emit_thai_joined_words(const fold_tables *t, const fold_selection *selection, const fold_allocator *alloc,
+                                   fold_out *out, token_set *set, const uint32_t *cps, size_t n) {
     size_t i = 0;
     while (i < n && out->status == FOLD_OK) {
         fold_script s = fold_script_of(fold_internal_entry_for(t, cps[i]));
@@ -527,7 +532,7 @@ static bool emit_thai_joined_words(const fold_tables *t, const fold_allocator *a
             }
             j++;
         }
-        if (j - i >= 2 && !emit_thai_run_joined(t, alloc, out, set, cps + i, j - i)) {
+        if (j - i >= 2 && !emit_thai_run_joined(t, selection, alloc, out, set, cps + i, j - i)) {
             return false;
         }
         i = j;
@@ -535,8 +540,8 @@ static bool emit_thai_joined_words(const fold_tables *t, const fold_allocator *a
     return out->status == FOLD_OK;
 }
 
-static bool emit_tibetan_run_joined(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                    const uint32_t *cps, size_t n) {
+static bool emit_tibetan_run_joined(const fold_tables *t, const fold_selection *selection, const fold_allocator *alloc,
+                                    fold_out *out, token_set *set, const uint32_t *cps, size_t n) {
     if (n < 2 || n > 64) {
         return true;
     }
@@ -549,6 +554,9 @@ static bool emit_tibetan_run_joined(const fold_tables *t, const fold_allocator *
         };
     }
     for (int style = 1; style <= 2 && out->status == FOLD_OK; style++) {
+        if (!fold_internal_selected(selection, FOLD_SCRIPT_TIBETAN, style)) {
+            continue;
+        }
         fold_out joined = {0};
         fold_internal_out_init(&joined, alloc, false, n * 4);
         fold_ctx ctx = {
@@ -567,8 +575,9 @@ static bool emit_tibetan_run_joined(const fold_tables *t, const fold_allocator *
     return out->status == FOLD_OK;
 }
 
-static bool emit_tibetan_joined_words(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                      const uint32_t *cps, size_t n) {
+static bool emit_tibetan_joined_words(const fold_tables *t, const fold_selection *selection,
+                                      const fold_allocator *alloc, fold_out *out, token_set *set, const uint32_t *cps,
+                                      size_t n) {
     size_t i = 0;
     while (i < n && out->status == FOLD_OK) {
         fold_script s = fold_script_of(fold_internal_entry_for(t, cps[i]));
@@ -587,7 +596,7 @@ static bool emit_tibetan_joined_words(const fold_tables *t, const fold_allocator
             }
             j++;
         }
-        if (j - i >= 2 && !emit_tibetan_run_joined(t, alloc, out, set, cps + i, j - i)) {
+        if (j - i >= 2 && !emit_tibetan_run_joined(t, selection, alloc, out, set, cps + i, j - i)) {
             return false;
         }
         i = j;
@@ -595,8 +604,9 @@ static bool emit_tibetan_joined_words(const fold_tables *t, const fold_allocator
     return out->status == FOLD_OK;
 }
 
-static bool emit_japanese_run_joined(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                     const uint32_t *cps, size_t n, uint32_t mask, uint32_t before) {
+static bool emit_japanese_run_joined(const fold_tables *t, const fold_selection *selection, const fold_allocator *alloc,
+                                     fold_out *out, token_set *set, const uint32_t *cps, size_t n, uint32_t mask,
+                                     uint32_t before) {
     if (n < 2 || n > 32) {
         return true;
     }
@@ -609,6 +619,9 @@ static bool emit_japanese_run_joined(const fold_tables *t, const fold_allocator 
         };
     }
     for (int style = 1; style <= 2 && out->status == FOLD_OK; style++) {
+        if (!fold_internal_selected(selection, FOLD_SCRIPT_KANA, style)) {
+            continue;
+        }
         fold_out joined = {0};
         fold_internal_out_init(&joined, alloc, false, n * 6);
         fold_ctx ctx = {
@@ -629,8 +642,9 @@ static bool emit_japanese_run_joined(const fold_tables *t, const fold_allocator 
     return out->status == FOLD_OK;
 }
 
-static bool emit_japanese_joined_words(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
-                                       const uint32_t *cps, size_t n) {
+static bool emit_japanese_joined_words(const fold_tables *t, const fold_selection *selection,
+                                       const fold_allocator *alloc, fold_out *out, token_set *set, const uint32_t *cps,
+                                       size_t n) {
     uint32_t full_mask = 0;
     for (size_t k = 0; k < n; k++) {
         full_mask |= fold_mask_of(fold_script_of(fold_internal_entry_for(t, cps[k])));
@@ -651,7 +665,7 @@ static bool emit_japanese_joined_words(const fold_tables *t, const fold_allocato
             j++;
         }
         uint32_t before = i > 0 ? cps[i - 1] : 0u;
-        if (j - i >= 2 && !emit_japanese_run_joined(t, alloc, out, set, cps + i, j - i, full_mask, before)) {
+        if (j - i >= 2 && !emit_japanese_run_joined(t, selection, alloc, out, set, cps + i, j - i, full_mask, before)) {
             return false;
         }
         i = j;
@@ -721,7 +735,7 @@ static fold_status fts_surface_only(const fold_tables *t, const fold_allocator *
 }
 
 fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                            uint32_t flags, fold_result *out) {
+                            uint32_t flags, const fold_options *options, fold_result *out) {
     uint32_t valid_flags = FOLD_FTS_SURFACE_ONLY | FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES;
     if (out == NULL || (src == NULL && src_len > 0) || (flags & ~valid_flags) != 0u) {
         return FOLD_INVALID_ARGUMENT;
@@ -779,18 +793,20 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
             tok_out.status = st;
         }
     } else if (tok_out.status == FOLD_OK) {
+        fold_selection selection;
+        fold_internal_select(t, options, &selection);
         fold_all_result all = {0};
-        st = fold_internal_all_folds_utf32(t, &resolved_alloc, cps, cp_len, NULL, false, true, &all, NULL);
+        st = fold_internal_all_folds_utf32(t, &resolved_alloc, cps, cp_len, NULL, false, true, &selection, &all, NULL);
         if (st == FOLD_OK) {
             for (size_t i = 0; i < all.count && tok_out.status == FOLD_OK; i++) {
                 (void)tokenize_utf8(t, &tok_out, &set, all.items[i].text, all.items[i].text_len);
             }
             fold_all_free(&resolved_alloc, &all);
             if (tok_out.status == FOLD_OK) {
-                (void)emit_chinese_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
-                (void)emit_thai_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
-                (void)emit_tibetan_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
-                (void)emit_japanese_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
+                (void)emit_chinese_joined_words(t, &selection, &resolved_alloc, &tok_out, &set, cps, cp_len);
+                (void)emit_thai_joined_words(t, &selection, &resolved_alloc, &tok_out, &set, cps, cp_len);
+                (void)emit_tibetan_joined_words(t, &selection, &resolved_alloc, &tok_out, &set, cps, cp_len);
+                (void)emit_japanese_joined_words(t, &selection, &resolved_alloc, &tok_out, &set, cps, cp_len);
             }
         } else {
             tok_out.status = st;

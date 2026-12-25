@@ -9,11 +9,14 @@ generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
 
    ```sh
    make
-   echo 三線 | build/fold-cli --segments
+   tools/explain.py 三線
    ```
 
-2. Edit the row in the table that owns the text. Each file starts with its
-   column layout.
+   It prints every reading with the convention it follows and the
+   characters it changed, then the file and line of each table row behind it.
+
+2. Edit that row, or add one to the table that owns the text. Each file starts
+   with its column layout.
 
    | Text | Table |
    | --- | --- |
@@ -74,6 +77,30 @@ step 3 above.
 
 What stays in C is the order of steps: how syllables are divided, how sounds
 meet at a boundary, how competing words are compared.
+
+## Add or change a convention
+
+Every alternate reading follows a named convention in
+`data/tables/conventions.json`: `japanese-hepburn`, `greek-elot`,
+`latin-german`. Callers choose among them by name or by language.
+
+- `id` identifies the convention in saved settings. Never change or reuse one.
+  Use the next free number for a new convention.
+- `script` and `reading` say which spelling column of the script's table it
+  names. A reading of a script has one convention.
+- `kind` is `transliteration` when the spelling follows the letters and
+  `expansion` when people type it although it does not, such as miller for
+  Müller.
+- `languages` are the ISO 639 codes that select it.
+
+Latin conventions can share a reading: `latin-german` and `latin-hungarian`
+are both reading 1. Their letters are under `alternates` in
+`data/tables/latin.json`. To give a language its own spelling of accented
+letters, add an entry to both files. Two conventions that share a reading must
+spell a letter alike; the generator refuses them otherwise.
+
+A third reading of a script needs a handler that writes it, and `styles` for
+the script in `src/fold_core.c`.
 
 ## Adopt a Unicode version
 

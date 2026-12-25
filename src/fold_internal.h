@@ -24,12 +24,19 @@ void *memchr(const void *s, int c, size_t n);
 
 enum {
     FOLD_PIPELINE_VERSION = 14,
-    FOLD_MZFT_VERSION = 5,
+    FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
     FOLD_MAX_JA_VARIANTS = 8,
     FOLD_COMBINATION_LIMIT = 16,
     FOLD_STYLE_ARRAY_LEN = 32,
+};
+
+/* Readings per script handler, and the one that spells Han by pinyin. */
+enum {
+    FOLD_MAX_STYLES = 4,
+    FOLD_HAN_PINYIN_STYLE = 3,
+    FOLD_CONVENTION_EXPANSION = 2,
 };
 
 #define FOLD_JA_KANJI_STANDALONE_BIT UINT32_C(0x80000000)
@@ -374,8 +381,7 @@ struct fold_tables {
     uint32_t rule_names_digest;
     fold_alpha_range armenian_eastern;
     fold_alpha_range armenian_western;
-    fold_alpha_range german;
-    fold_alpha_range umlaut_as_i;
+    fold_alpha_range latin_styles[2];
     const unsigned char *pool;
     uint32_t pool_size;
     fold_section bmp;
@@ -424,6 +430,7 @@ struct fold_tables {
     fold_section ccmp;
     fold_section unspaced_ranges;
     fold_section cluster_ext;
+    fold_section conventions;
     fold_section rule_directory;
     fold_section rules;
 };
@@ -507,8 +514,15 @@ typedef struct fold_out {
     size_t idx_len;
     size_t idx_cap;
     bool with_index;
+    fold_convention_set conventions;
     fold_status status;
 } fold_out;
+
+/* The caller's conventions, and which of them each script style stands for. */
+typedef struct fold_selection {
+    fold_convention_set conventions;
+    fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_MAX_STYLES];
+} fold_selection;
 
 typedef struct fold_pinyin_plan {
     const fold_allocator *alloc;
@@ -542,6 +556,7 @@ typedef struct fold_ctx {
     fold_pinyin_plan *pinyin;
     size_t variant;
     bool token_spaces;
+    const fold_selection *selection;
 } fold_ctx;
 
 /* Allocator and UTF-8 / UTF-32 helpers (fold_utf.c). */
@@ -602,6 +617,14 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
 bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp);
 uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp);
 
+bool fold_internal_valid_str(const fold_tables *t, fold_str s);
+
+/* Naming and choosing conventions (fold_conventions.c). */
+bool fold_internal_valid_conventions(const fold_tables *t);
+void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out);
+bool fold_internal_selected(const fold_selection *selection, fold_script script, int style);
+uint32_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options);
+
 /* Named rule lists from the tables' "rules" (fold_tables.c). */
 bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp);
 bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second);
@@ -626,7 +649,8 @@ fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocat
                                         size_t len, bool token_spaces, fold_result *out);
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
-                                          fold_all_result *out, fold_census_info *out_census);
+                                          const fold_selection *selection, fold_all_result *out,
+                                          fold_census_info *out_census);
 
 /* Script handlers. */
 void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);

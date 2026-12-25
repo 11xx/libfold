@@ -59,10 +59,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
     if (fold_tables_from_memory(blob, sizeof shipped, storage, fold_tables_storage_size(), &tables) == FOLD_OK) {
         fold_result tokens = {0};
         fold_all_result all = {0};
-        if (fold_fts_tokens(tables, NULL, sample, sizeof sample - 1, FOLD_FTS_DEFAULT, &tokens) == FOLD_OK) {
+        if (fold_fts_tokens(tables, NULL, sample, sizeof sample - 1, FOLD_FTS_DEFAULT, NULL, &tokens) == FOLD_OK) {
             fold_result_free(NULL, &tokens);
         }
-        if (fold_all(tables, NULL, sample, sizeof sample - 1, &all) == FOLD_OK) {
+        if (fold_all(tables, NULL, sample, sizeof sample - 1, NULL, &all) == FOLD_OK) {
             fold_all_free(NULL, &all);
         }
     }

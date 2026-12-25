@@ -29,9 +29,9 @@ It preserves diacritics and repeated tokens.
 
 ## Saved indexes
 
-Store `fold_cache_signature(tables)` alongside folded text and tokens.
+Store `fold_cache_signature(tables, options)` alongside folded text and tokens.
 Rebuild them from the originals when the signature changes. It combines the
-engine version with a digest of the compiled data. `fold_version()` alone
+engine version, a digest of the compiled data and the chosen conventions. `fold_version()` alone
 cannot detect a table or profile change.
 
 Record the token options separately. Changing how you index text can require

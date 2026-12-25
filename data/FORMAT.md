@@ -1,4 +1,4 @@
-# Binary Fold Tables, Format 5 (MZFT v5)
+# Binary Fold Tables, Format 6 (MZFT)
 
 `tools/foldgen.py` compiles the script JSON tables, authored Han tables,
 Japanese kanji/okurigana/variant/counter/word/name tables, optional Unihan
@@ -68,7 +68,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | Tag | Record Size | Fields |
 | --- | --- | --- |
 | `POOL` | 1 | UTF-8 string pool bytes |
-| `META` | 68 (17 x u32) | `chinese_longest`, `ja_word_longest`, `ja_name_longest`, `ja_oku_stem_longest`, `thai_longest`, `armenian_eastern` (2), `armenian_western` (2), `german` (2), `umlaut_as_i` (2), `profile_flags`, `ja_counter_longest`, `abjad_word_longest`, `rule_names_digest` |
+| `META` | 68 (17 x u32) | `chinese_longest`, `ja_word_longest`, `ja_name_longest`, `ja_oku_stem_longest`, `thai_longest`, `armenian_eastern` (2), `armenian_western` (2), `latin_styles` (2 x 2), `profile_flags`, `ja_counter_longest`, `abjad_word_longest`, `rule_names_digest` |
 | `BMP ` | 4 (u32) | 65,536 entries for U+0000..U+FFFF |
 | `ASTR` | 8 (2 x u32) | `cp`, `entry`, sorted by `cp` |
 | `AHAN` | 8 (2 x u32) | `first`, `last` astral Han ranges |
@@ -106,7 +106,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `LAOC` | 28 (7 x u32) | same for U+0E80..U+0EFF |
 | `THWD` | 12 (3 x u32) | Thai words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `THVW` | 8 (2 x u32) | Thai vowel pairs (`style0`, `style1`) |
-| `ALPH` | 16 (4 x u32) | `first`, `second`, `initial`, `medial`, sorted per range |
+| `ALPH` | 16 (4 x u32) | `first`, `second`, `initial`, `medial`, sorted per range. In the `latin_styles` ranges `second` is the id of the convention that spells the letter so |
 | `CYRS` | 32 (8 x u32) | `map`, `uk`, `be`, `sr` alpha ranges (2 x u32 each) |
 | `CYRW` | 12 (3 x u32) | Ukrainian marker words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `CCCR` | 12 (3 x u32) | `first`, `last`, `cls` nonzero canonical combining class runs |
@@ -117,6 +117,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CEXT` | 12 (3 x u32) | `first`, `last`, `kind` (1 extend, 2 conjunct linker) sorted disjoint cluster-extension ranges for FTS5 |
 | `RDIR` | 8 (2 x u32) | `begin`, `count` of each named rule list in `RULE`, numbered as in `src/fold_rule_names.h` |
 | `RULE` | 8 (2 x u32) | rule records, see below |
+| `CONV` | 28 (7 x u32) | `id`, `script`, `reading`, `kind` (1 transliteration, 2 expansion), and `fold_str` `name`, `languages`, `summary`, sorted by `id` |
 
 ## Rule Lists (`RDIR`, `RULE`)
 

@@ -99,19 +99,12 @@
     "GLOTTAL STOP": "",
     "SALTILLO": ""
   },
-  "german": {
-    "_doc": "Alternate spelling for letters written with a digraph when the diacritic is unavailable: Müller also matches mueller, Ångström aangstroem.",
-    "ä": "ae",
-    "ö": "oe",
-    "ü": "ue",
-    "ø": "oe",
-    "å": "aa",
-    "ő": "oe",
-    "ű": "ue",
-    "đ": "dj"
-  },
-  "u_as_i": {
-    "_doc": "A second alternate for ü, the i that Portuguese and English spellings of German names use (Müller also matches miller).",
-    "ü": "i"
+  "alternates": {
+    "_doc": "Second spellings, by the convention in conventions.json that uses them. A letter may belong to several; those sharing a reading must spell it alike.",
+    "latin-german": {"ä": "ae", "ö": "oe", "ü": "ue"},
+    "latin-nordic": {"å": "aa", "ä": "ae", "ø": "oe", "ö": "oe"},
+    "latin-hungarian": {"ő": "oe", "ű": "ue"},
+    "latin-serbo-croatian": {"đ": "dj"},
+    "latin-u-as-i": {"ü": "i"}
   }
 }
