@@ -57,7 +57,8 @@ static bool is_latin_word_letter(const fold_tables *t, uint32_t cp) {
         return false;
     }
     fold_script s = fold_script_of(fold_internal_entry_for(t, cp));
-    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT || s == FOLD_SCRIPT_LATIN_VI;
+    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT || s == FOLD_SCRIPT_LATIN_VI ||
+           s == FOLD_SCRIPT_LATIN_VI_ALT;
 }
 
 typedef struct token_slot {
@@ -737,7 +738,8 @@ static fold_status fts_surface_only(const fold_tables *t, const fold_allocator *
 fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                             uint32_t flags, const fold_options *options, fold_result *out) {
     uint32_t valid_flags = FOLD_FTS_SURFACE_ONLY | FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES;
-    if (out == NULL || (src == NULL && src_len > 0) || (flags & ~valid_flags) != 0u) {
+    if (out == NULL || (src == NULL && src_len > 0) || (flags & ~valid_flags) != 0u ||
+        !fold_internal_valid_options(options)) {
         return FOLD_INVALID_ARGUMENT;
     }
     bool surface_only = (flags & FOLD_FTS_SURFACE_ONLY) != 0u;

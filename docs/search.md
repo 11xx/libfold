@@ -34,5 +34,8 @@ Rebuild them from the originals when the signature changes. It combines the
 engine version, a digest of the compiled data and the chosen conventions. `fold_version()` alone
 cannot detect a table or profile change.
 
+Choose the same conventions when you index and when you search. An index made
+with every convention can lack a token that a narrower choice looks for.
+
 Record the token options separately. Changing how you index text can require
 a rebuild even with the same engine and tables.

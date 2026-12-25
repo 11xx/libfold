@@ -19,7 +19,9 @@ endif
 
 BUILD_DIR := build
 VERSION := $(shell cat VERSION)
-SOVERSION := $(firstword $(subst ., ,$(VERSION)))
+# Before 1.0 a minor version can change the interface, so it is part of the name programs link to.
+VERSION_PARTS := $(subst ., ,$(VERSION))
+SOVERSION := $(firstword $(VERSION_PARTS))$(if $(filter 0,$(firstword $(VERSION_PARTS))),.$(word 2,$(VERSION_PARTS)))
 SONAME := libfold.so.$(SOVERSION)
 
 PREFIX ?= $(HOME)/.local

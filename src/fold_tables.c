@@ -538,13 +538,13 @@ fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_t
     return FOLD_OK;
 }
 
-uint32_t fold_cache_signature(const fold_tables *tables, const fold_options *options) {
+uint64_t fold_cache_signature(const fold_tables *tables, const fold_options *options) {
     const fold_tables *t = NULL;
     if (fold_internal_resolve_tables(tables, &t) != FOLD_OK) {
         return 0;
     }
-    return ((uint32_t)FOLD_PIPELINE_VERSION * UINT32_C(0x9E3779B1)) ^ t->data_digest ^
-           fold_internal_selection_hash(t, options);
+    uint64_t engine = (uint32_t)FOLD_PIPELINE_VERSION * UINT32_C(0x9E3779B1);
+    return (engine << 32 | t->data_digest) ^ fold_internal_selection_hash(t, options);
 }
 
 uint32_t fold_tables_profile_flags(const fold_tables *tables) {

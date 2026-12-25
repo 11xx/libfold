@@ -4,8 +4,8 @@
 usage: tools/explain.py TEXT [--cli build/fold-cli]
 
 First come the readings, each with its conventions and the letters every
-character became. Then come the rows in data/tables whose key occurs in the
-text, longest first, and the characters no row names, with the Unicode name
+character became. Then come the table rows whose key occurs in the text,
+longest first, and the characters no row names, with the Unicode name
 that decides their reading.
 """
 
@@ -19,6 +19,7 @@ import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TABLES = ROOT / "data" / "tables"
+UNIHAN = ROOT / "data" / "unihan" / "han_pinyin.tsv"
 LONGEST_KEY = 16
 HIRAGANA = "".join(map(chr, range(0x3041, 0x3097)))
 JSON_STRING = r'"(?:[^"\\]|\\.)*"'
@@ -30,7 +31,7 @@ def pieces(*texts: str) -> set[str]:
     """Every part of the texts that a table could use as a key."""
     found = set()
     for text in texts:
-        for form in (text, text.lower(), unicodedata.normalize("NFC", text), unicodedata.normalize("NFD", text)):
+        for form in {unicodedata.normalize(shape, cased) for shape in ("NFC", "NFD") for cased in (text, text.lower())}:
             found |= {form[i:j] for i in range(len(form)) for j in range(i + 1, min(len(form), i + LONGEST_KEY) + 1)}
     return {piece for piece in found if not piece.isascii()}
 
@@ -41,15 +42,17 @@ def applies(key: str, path: pathlib.Path, wanted: set[str]) -> bool:
 
 
 def line_keys(path: pathlib.Path, line: str) -> list[str]:
+    if path.parent.name == "unihan":
+        return [] if line.startswith("#") else list(line.split("\t")[-1])
     if path.suffix == ".tsv":
         return [] if line.startswith("#") else [line.split("\t", 1)[0]]
     return [json.loads(key or first) for key, first in JSON_KEY.findall(line)]
 
 
-def table_rows(wanted: set[str], tables: pathlib.Path = TABLES) -> list[tuple[str, pathlib.Path, int, str]]:
+def table_rows(wanted: set[str]) -> list[tuple[str, pathlib.Path, int, str]]:
     """(key, file, line number, line) of each row whose key is wanted, longest key first."""
     rows = []
-    for path in sorted([*tables.rglob("*.tsv"), *tables.rglob("*.json")]):
+    for path in [*sorted([*TABLES.rglob("*.tsv"), *TABLES.rglob("*.json")]), UNIHAN]:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             rows += [(key, path, number, line.strip()) for key in line_keys(path, line)
                      if applies(key, path, wanted)]

@@ -3,14 +3,15 @@
 static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
-    [FOLD_SCRIPT_NONE] = 1,        [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
-    [FOLD_SCRIPT_LATIN_ALT] = 3,   [FOLD_SCRIPT_GREEK] = 3,       [FOLD_SCRIPT_CYRILLIC] = 3,
-    [FOLD_SCRIPT_CYRILLIC_UK] = 1, [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
-    [FOLD_SCRIPT_ARMENIAN] = 3,    [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
-    [FOLD_SCRIPT_ARABIC] = 4,      [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
-    [FOLD_SCRIPT_BRAHMIC] = 4,     [FOLD_SCRIPT_THAI] = 3,        [FOLD_SCRIPT_LAO] = 3,
-    [FOLD_SCRIPT_TIBETAN] = 3,     [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
-    [FOLD_SCRIPT_HANGUL] = 4,      [FOLD_SCRIPT_ARABIC_FA] = 4,   [FOLD_SCRIPT_LATIN_VI] = 1,
+    [FOLD_SCRIPT_NONE] = 1,         [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
+    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 3,       [FOLD_SCRIPT_CYRILLIC] = 3,
+    [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
+    [FOLD_SCRIPT_ARMENIAN] = 3,     [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
+    [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
+    [FOLD_SCRIPT_BRAHMIC] = 4,      [FOLD_SCRIPT_THAI] = 3,        [FOLD_SCRIPT_LAO] = 3,
+    [FOLD_SCRIPT_TIBETAN] = 3,      [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
+    [FOLD_SCRIPT_HANGUL] = 4,       [FOLD_SCRIPT_ARABIC_FA] = 4,   [FOLD_SCRIPT_LATIN_VI] = 1,
+    [FOLD_SCRIPT_LATIN_VI_ALT] = 1,
 };
 static_assert(sizeof k_style_counts / sizeof k_style_counts[0] == FOLD_SCRIPT_COUNT, "style count table length");
 
@@ -346,8 +347,9 @@ void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fol
 static void credit_style(const fold_ctx *ctx, fold_script script, int style, fold_out *out) {
     if (style > 0 && ctx->selection != NULL) {
         const fold_convention_set *used = &ctx->selection->styles[script][style];
-        out->conventions.bits[0] |= used->bits[0];
-        out->conventions.bits[1] |= used->bits[1];
+        for (size_t w = 0; w < sizeof used->bits / sizeof used->bits[0]; w++) {
+            out->conventions.bits[w] |= used->bits[w];
+        }
     }
 }
 
@@ -437,6 +439,7 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
     case FOLD_SCRIPT_INHERITED:
     case FOLD_SCRIPT_LATIN:
     case FOLD_SCRIPT_LATIN_VI:
+    case FOLD_SCRIPT_LATIN_VI_ALT:
     case FOLD_SCRIPT_CYRILLIC_UK:
     case FOLD_SCRIPT_CYRILLIC_BE:
     case FOLD_SCRIPT_CYRILLIC_SR:
@@ -1876,7 +1879,7 @@ fold_status fold_text(const fold_tables *tables, const fold_allocator *alloc, co
 
 fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                           const fold_options *options, fold_result *out) {
-    if (out == NULL || (src == NULL && src_len > 0)) {
+    if (out == NULL || (src == NULL && src_len > 0) || !fold_internal_valid_options(options)) {
         return FOLD_INVALID_ARGUMENT;
     }
     fold_allocator resolved_alloc = {0};
@@ -1946,7 +1949,7 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
 
 fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                      const fold_options *options, fold_all_result *out) {
-    if (out == NULL || (src == NULL && src_len > 0)) {
+    if (out == NULL || (src == NULL && src_len > 0) || !fold_internal_valid_options(options)) {
         return FOLD_INVALID_ARGUMENT;
     }
     fold_allocator resolved_alloc = {0};

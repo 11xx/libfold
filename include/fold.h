@@ -74,7 +74,7 @@ typedef struct fold_arena {
 } fold_arena;
 
 enum {
-    FOLD_MAX_CONVENTIONS = 128,
+    FOLD_MAX_CONVENTIONS = 256,
 };
 
 /* A set of conventions by id. */
@@ -82,8 +82,8 @@ typedef struct fold_convention_set {
     uint64_t bits[FOLD_MAX_CONVENTIONS / 64];
 } fold_convention_set;
 
-/* One named way to spell a script in Latin letters. An id keeps its meaning in every version. Strings are borrowed
- * from the tables and not NUL-terminated; languages holds ISO 639 codes separated by spaces. */
+/* One named way to spell a script in Latin letters. An id keeps its meaning in every version. The strings belong to
+ * the tables, live as long as they do, and have no terminating NUL; languages holds ISO 639 codes and spaces. */
 typedef struct fold_convention {
     uint32_t id;
     bool is_expansion; /* A spelling people type although it does not follow the letter, such as miller for Müller. */
@@ -96,7 +96,10 @@ typedef struct fold_convention {
 } fold_convention;
 
 typedef struct fold_options {
-    const fold_convention_set *conventions; /* Which alternate readings to produce; NULL for every one. */
+    /* Which alternate readings to produce: NULL for every one, an empty set for none. Conventions that serve the same
+     * script variant combine, so German and Nordic together also give a text that uses letters of both. */
+    const fold_convention_set *conventions;
+    uint64_t reserved[3]; /* Zero, or the call fails. */
 } fold_options;
 
 typedef struct fold_result {
@@ -126,7 +129,7 @@ typedef struct fold_census_info {
 FOLD_API uint32_t fold_version(void);
 /* Changes whenever a function can return different bytes for the same input and options. Store it beside saved
  * output. fold_version covers the engine alone. */
-FOLD_API uint32_t fold_cache_signature(const fold_tables *tables, const fold_options *options);
+FOLD_API uint64_t fold_cache_signature(const fold_tables *tables, const fold_options *options);
 FOLD_API uint32_t fold_tables_profile_flags(const fold_tables *tables);
 
 FOLD_API const fold_tables *fold_tables_default(void);
@@ -154,8 +157,12 @@ static inline void fold_conventions_remove(fold_convention_set *set, uint32_t id
     }
 }
 
+static inline bool fold_conventions_is_empty(const fold_convention_set *set) {
+    return (set->bits[0] | set->bits[1] | set->bits[2] | set->bits[3]) == 0u;
+}
+
 static inline fold_convention_set fold_conventions_all(void) {
-    fold_convention_set all = {{UINT64_MAX, UINT64_MAX}};
+    fold_convention_set all = {{UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX}};
     return all;
 }
 
@@ -163,8 +170,8 @@ static inline fold_convention_set fold_conventions_all(void) {
 FOLD_API size_t fold_convention_count(const fold_tables *tables);
 FOLD_API fold_status fold_convention_at(const fold_tables *tables, size_t index, fold_convention *out);
 
-/* Add to set the convention with this name (latin-german), or every convention that serves this language (pt).
- * FOLD_INVALID_ARGUMENT when there is none. */
+/* Add to set the convention with this name (latin-german), or every convention that serves this language (pt), both
+ * in lower case. FOLD_INVALID_ARGUMENT, with set unchanged, when there is none. */
 FOLD_API fold_status fold_conventions_find(const fold_tables *tables, const char *key, size_t len,
                                            fold_convention_set *set);
 
@@ -181,18 +188,19 @@ FOLD_API fold_status fold_text(const fold_tables *tables, const fold_allocator *
                                fold_result *out);
 
 /* Primary fold followed by distinct alternate readings joined by U+001F. At most 128 readings are returned, so
- * long ambiguous text gets a selection of its combinations. */
+ * long ambiguous text gets a selection of its combinations. Fewer conventions can then select other ones. */
 FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                    size_t src_len, const fold_options *options, fold_result *out);
 
 /* The readings fold_segments returns, each with a scalar source-index map and the conventions it uses, primary
- * first. A spelling that several conventions share is listed once, under the first of them. */
+ * first. A text that two script variants spell alike is listed once, under the first of them. A letter that several
+ * chosen Latin conventions spell alike credits each. */
 FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                               const fold_options *options, fold_all_result *out);
 
-/* Space-delimited FTS5 tokens, each once: they show that a word occurs, not how often or next to what.
- * FOLD_FTS_SURFACE_ONLY keeps every occurrence and needs an index built the same way. A default index also
- * answers FOLD_FTS_FOLDED_ONLY queries, and either kind of query may add FOLD_FTS_NO_ALTERNATES. */
+/* Space-delimited FTS5 tokens, each once: they show that a word occurs, not how often or next to what. A default index
+ * also answers FOLD_FTS_FOLDED_ONLY and FOLD_FTS_NO_ALTERNATES queries made with the same conventions.
+ * FOLD_FTS_SURFACE_ONLY keeps every occurrence and needs an index built the same way. */
 FOLD_API fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                      size_t src_len, uint32_t flags, const fold_options *options, fold_result *out);
 

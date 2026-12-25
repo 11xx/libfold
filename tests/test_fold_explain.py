@@ -23,11 +23,13 @@ class Explain(unittest.TestCase):
             ("三線", "三線", "ja/words.tsv"),
             ("Müller", "ü", "latin.json"),
             ("غزل", "غزل", "abjad.json"),
+            ("MU\u0308LLER", "ü", "latin.json"),
+            ("𠼞", "𠼞", "../unihan/han_pinyin.tsv"),
             ("重い", "重", "ja/okurigana.tsv"),
         ):
             with self.subTest(text=text):
                 rows = [row for row in explain.table_rows(explain.pieces(text)) if row[0] == key]
-                self.assertIn(explain.TABLES / file, [path for _, path, _, _ in rows])
+                self.assertIn((explain.TABLES / file).resolve(), [path for _, path, _, _ in rows])
                 for _, path, number, line in rows:
                     self.assertEqual(path.read_text(encoding="utf-8").splitlines()[number - 1].strip(), line)
 
@@ -53,6 +55,8 @@ class Explain(unittest.TestCase):
                                  capture_output=True, check=False)
         self.assertEqual(refused.returncode, 2)
         self.assertIn("klingon", refused.stderr)
+        with self.assertRaises(subprocess.CalledProcessError):
+            cli("--census", "--conventions", "de")
 
 
 if __name__ == "__main__":

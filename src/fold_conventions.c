@@ -66,6 +66,10 @@ bool fold_internal_valid_conventions(const fold_tables *t) {
     return true;
 }
 
+bool fold_internal_valid_options(const fold_options *options) {
+    return options == NULL || (options->reserved[0] | options->reserved[1] | options->reserved[2]) == 0u;
+}
+
 void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out) {
     *out = (fold_selection){.conventions = fold_conventions_all()};
     if (options != NULL && options->conventions != NULL) {
@@ -80,8 +84,7 @@ void fold_internal_select(const fold_tables *t, const fold_options *options, fol
 }
 
 bool fold_internal_selected(const fold_selection *selection, fold_script script, int style) {
-    const fold_convention_set *set = &selection->styles[script][style];
-    return style == 0 || (set->bits[0] | set->bits[1]) != 0u;
+    return style == 0 || !fold_conventions_is_empty(&selection->styles[script][style]);
 }
 
 size_t fold_convention_count(const fold_tables *tables) {
@@ -157,14 +160,16 @@ fold_status fold_conventions_find(const fold_tables *tables, const char *key, si
 }
 
 /* Zero when every convention the tables hold is selected, so the default signature depends on the tables alone. */
-uint32_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options) {
-    fold_selection selection;
-    fold_internal_select(t, options, &selection);
-    uint32_t hash = 0;
+uint64_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options) {
+    if (options == NULL || options->conventions == NULL) {
+        return 0;
+    }
+    uint64_t hash = 0;
     for (uint32_t i = 0; i < t->conventions.count; i++) {
         uint32_t id = convention_record_at(t, i).id;
-        if (!fold_conventions_has(&selection.conventions, id)) {
-            hash = (hash ^ (id + 1u)) * UINT32_C(0x01000193);
+        if (!fold_conventions_has(options->conventions, id)) {
+            hash = (hash ^ (id + 1u)) * UINT64_C(0x9E3779B97F4A7C15);
+            hash ^= hash >> 32;
         }
     }
     return hash;

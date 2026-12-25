@@ -1,5 +1,6 @@
 {
-  "_doc": "Named ways to spell a script in Latin letters. `id` is permanent: a retired one is never given to another convention. `script` and `reading` say which reading of the C handler the convention switches on; conventions that share both divide its letters between them, by name, in the script's file. `kind` is `transliteration` for a standard or customary spelling, and `expansion` for a spelling people type although it does not follow the letter.",
+  "_doc": "Named ways to spell a script in Latin letters. `id` is permanent. When a convention is removed its id moves to `retired`, and no other convention may take it. `script` and `reading` say which reading of the C handler the convention switches on; conventions that share both divide its letters between them, by name, in the script's file. `kind` is `transliteration` for a standard or customary spelling, and `expansion` for a spelling people type although it does not follow the letter.",
+  "retired": [],
   "conventions": [
     {"id": 0, "name": "latin-german", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["de"], "summary": "umlauts written with an added e: Müller, mueller"},
     {"id": 1, "name": "latin-nordic", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["da", "nb", "nn", "sv"], "summary": "å as aa, ø and ö as oe, ä as ae"},

@@ -232,7 +232,8 @@ static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uin
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     fold_alpha_range table = t->latin_styles[style - 1];
-    bool vietnamese = (ctx->mask & fold_mask_of(FOLD_SCRIPT_LATIN_VI)) != 0u;
+    uint32_t vietnamese_letters = fold_mask_of(FOLD_SCRIPT_LATIN_VI) | fold_mask_of(FOLD_SCRIPT_LATIN_VI_ALT);
+    bool vietnamese = (ctx->mask & vietnamese_letters) != 0u;
     for (size_t k = 0; k < n; ++k) {
         bool suppress_dj = vietnamese && (u[k].cp == LATIN_SMALL_D_STROKE || u[k].cp == LATIN_CAPITAL_D_STROKE);
         fold_str spelling = 0;

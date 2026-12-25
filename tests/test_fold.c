@@ -1310,7 +1310,7 @@ static void test_profile_flags(void) {
         fold_result_free(NULL, &r);
     }
     CHECK(fold_version() > 0u);
-    uint32_t sig = fold_cache_signature(NULL, NULL);
+    uint64_t sig = fold_cache_signature(NULL, NULL);
     CHECK(sig != 0u && sig == fold_cache_signature(NULL, NULL));
 }
 
@@ -1366,10 +1366,10 @@ static void test_choosing_conventions(void) {
 static void check_reading_provenance(const char *text) {
     fold_all_result all = {0};
     CHECK(fold_all(NULL, NULL, text, strlen(text), NULL, &all) == FOLD_OK);
-    CHECK(all.items[0].conventions.bits[0] == 0 && all.items[0].conventions.bits[1] == 0);
+    CHECK(fold_conventions_is_empty(&all.items[0].conventions));
     for (size_t i = 1; i < all.count; i++) {
         const fold_result *reading = &all.items[i];
-        CHECK_MSG((reading->conventions.bits[0] | reading->conventions.bits[1]) != 0, reading->text);
+        CHECK_MSG(!fold_conventions_is_empty(&reading->conventions), reading->text);
         fold_options options = {.conventions = &reading->conventions};
         fold_all_result chosen = {0};
         CHECK(fold_all(NULL, NULL, text, strlen(text), &options, &chosen) == FOLD_OK);
@@ -1409,7 +1409,6 @@ static void test_readings_name_their_conventions(void) {
         }
         fold_all_free(NULL, &all);
     }
-    CHECK(seen.bits[0] != 0);
     size_t used = 0;
     for (size_t i = 0; i < fold_convention_count(NULL); i++) {
         fold_convention c;
@@ -1422,7 +1421,7 @@ static void test_readings_name_their_conventions(void) {
 static void test_convention_arguments(void) {
     fold_convention_set set = {0};
     fold_convention c;
-    CHECK(fold_conventions_find(NULL, "klingon", 7, &set) == FOLD_INVALID_ARGUMENT && set.bits[0] == 0);
+    CHECK(fold_conventions_find(NULL, "klingon", 7, &set) == FOLD_INVALID_ARGUMENT && fold_conventions_is_empty(&set));
     CHECK(fold_conventions_find(NULL, "", 0, &set) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_conventions_find(NULL, NULL, 0, &set) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_convention_at(NULL, fold_convention_count(NULL), &c) == FOLD_INVALID_ARGUMENT);
@@ -1433,12 +1432,60 @@ static void test_convention_arguments(void) {
     fold_conventions_remove(&without, 0);
     CHECK(fold_conventions_has(&german, 0) && !fold_conventions_has(&without, 0));
     CHECK(!fold_conventions_has(&all, FOLD_MAX_CONVENTIONS));
-    uint32_t signature = fold_cache_signature(NULL, NULL);
+    uint64_t signature = fold_cache_signature(NULL, NULL);
     CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &all}) == signature);
     CHECK(fold_cache_signature(NULL, &(fold_options){0}) == signature);
     CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &without}) != signature);
     CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &german}) !=
           fold_cache_signature(NULL, &(fold_options){.conventions = &without}));
+
+    fold_options unknown = {.reserved = {0, 1}};
+    fold_result r = {0};
+    fold_all_result readings = {0};
+    CHECK(fold_segments(NULL, NULL, "a\xC3\xBC", 3, &unknown, &r) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_fts_tokens(NULL, NULL, "a", 1, FOLD_FTS_DEFAULT, &unknown, &r) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_all(NULL, NULL, "a", 1, &unknown, &readings) == FOLD_INVALID_ARGUMENT);
+}
+
+static int compare_u64(const void *a, const void *b) {
+    uint64_t x = *(const uint64_t *)a;
+    uint64_t y = *(const uint64_t *)b;
+    return (x > y) - (x < y);
+}
+
+/* Many choices, each of which can give different output, have different signatures. */
+static void test_choices_have_distinct_signatures(void) {
+    enum { CHOICES = 1 << 16 };
+    uint64_t *seen = malloc(CHOICES * sizeof *seen);
+    CHECK(seen != NULL);
+    for (size_t i = 0; i < CHOICES; i++) {
+        fold_convention_set set = {.bits = {i | (uint64_t)i << 17}};
+        seen[i] = fold_cache_signature(NULL, &(fold_options){.conventions = &set});
+    }
+    qsort(seen, CHOICES, sizeof *seen, compare_u64);
+    for (size_t i = 1; i < CHOICES; i++) {
+        CHECK(seen[i] != seen[i - 1]);
+    }
+    free(seen);
+}
+
+/* A letter that both Vietnamese and another language's convention use still tells that a text is Vietnamese. */
+static void test_vietnamese_letter_with_an_alternate(void) {
+    enum { SCRIPT_SHIFT = 3, SCRIPT_BITS = 31 << SCRIPT_SHIFT };
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    unsigned char *slot = blob_section(blob, "BMP ") + 0x0103u * 4u;
+    CHECK(fold_script_of(get_u32(slot)) == FOLD_SCRIPT_LATIN_VI);
+    put_u32(slot, (get_u32(slot) & ~(uint32_t)SCRIPT_BITS) | (uint32_t)FOLD_SCRIPT_LATIN_VI_ALT << SCRIPT_SHIFT);
+    fold_tables storage = {0};
+    const fold_tables *tables = NULL;
+    CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
+    static const char dang[] = "\xC4\x90\xC4\x83ng";
+    fold_result r = {0};
+    CHECK(fold_segments(tables, NULL, dang, sizeof dang - 1, NULL, &r) == FOLD_OK);
+    CHECK_MSG(strcmp(r.text, "dang") == 0, r.text);
+    fold_result_free(NULL, &r);
+    free(blob);
 }
 
 static void test_tables_reject_bad_conventions(void) {
@@ -1479,6 +1526,8 @@ int main(void) {
     test_choosing_conventions();
     test_readings_name_their_conventions();
     test_convention_arguments();
+    test_choices_have_distinct_signatures();
+    test_vietnamese_letter_with_an_alternate();
     test_marks_are_not_jamo();
     test_long_runs_stay_linear();
     test_long_mark_run_is_canonical();

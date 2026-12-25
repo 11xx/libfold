@@ -37,7 +37,7 @@ static const struct {
     {"--fts", CLI_MODE_FTS, "search tokens"},
     {"--fts-surface", CLI_MODE_FTS_SURFACE, "search tokens as written"},
     {"--explain", CLI_MODE_EXPLAIN, "each reading with its conventions and the characters it changed"},
-    {"--census", CLI_MODE_CENSUS, "how many readings the text has"},
+    {"--census", CLI_MODE_CENSUS, "how many Chinese readings the text has"},
     {"--list-conventions", CLI_MODE_LIST_CONVENTIONS, "every convention with its languages"},
     {"--signature", CLI_MODE_SIGNATURE, "the value to store beside saved output"},
     {"--profile", CLI_MODE_PROFILE, "the data profile"},
@@ -68,6 +68,10 @@ static bool add_conventions(const char *names, fold_convention_set *set) {
     }
 }
 
+static bool uses_conventions(cli_mode mode) {
+    return mode == CLI_MODE_SEGMENTS || mode == CLI_MODE_FTS || mode == CLI_MODE_EXPLAIN || mode == CLI_MODE_SIGNATURE;
+}
+
 static bool parse_args(int argc, char **argv, cli_args *out) {
     *out = (cli_args){.mode = CLI_MODE_SEGMENTS};
     bool has_mode = false;
@@ -90,6 +94,10 @@ static bool parse_args(int argc, char **argv, cli_args *out) {
         }
         out->mode = MODES[m].mode;
         has_mode = true;
+    }
+    if (out->chooses && !uses_conventions(out->mode)) {
+        fputs("fold-cli: --conventions has no effect in this mode\n", stderr);
+        return false;
     }
     return true;
 }
@@ -272,7 +280,7 @@ int main(int argc, char **argv) {
         return list_conventions();
     }
     if (args.mode == CLI_MODE_SIGNATURE) {
-        printf("0x%08" PRIx32 "\n", fold_cache_signature(NULL, &options));
+        printf("0x%016" PRIx64 "\n", fold_cache_signature(NULL, &options));
         return 0;
     }
     if (args.mode == CLI_MODE_PROFILE) {

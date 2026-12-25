@@ -84,8 +84,9 @@ Every alternate reading follows a named convention in
 `data/tables/conventions.json`: `japanese-hepburn`, `greek-elot`,
 `latin-german`. Callers choose among them by name or by language.
 
-- `id` identifies the convention in saved settings. Never change or reuse one.
-  Use the next free number for a new convention.
+- `id` identifies the convention in saved settings. Never change one, and use
+  the next free number for a new convention. When you remove a convention, add
+  its id to `retired`.
 - `script` and `reading` say which spelling column of the script's table it
   names. A reading of a script has one convention.
 - `kind` is `transliteration` when the spelling follows the letters and

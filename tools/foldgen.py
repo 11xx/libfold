@@ -32,7 +32,7 @@ SCRIPTS = [
     "None", "Inherited", "Latin", "LatinAlt", "Greek", "Cyrillic", "CyrillicUk",
     "CyrillicBe", "CyrillicSr", "Armenian", "Georgian", "Hebrew", "Arabic", "Syriac",
     "Thaana", "Brahmic", "Thai", "Lao", "Tibetan", "Kana", "Han", "Hangul", "ArabicFa",
-    "LatinVi",
+    "LatinVi", "LatinViAlt",
 ]
 S = {name: i for i, name in enumerate(SCRIPTS)}
 
@@ -74,7 +74,13 @@ BRAHMIC_ROLES = [
     "PreSign",
 ]
 CONVENTION_KINDS = ["transliteration", "expansion"]
-MAX_CONVENTIONS = 128
+MAX_CONVENTIONS = 256
+# The alternate readings each script handler writes. Each needs a convention.
+SCRIPT_READINGS = {
+    "LatinAlt": {1, 2}, "Greek": {1, 2}, "Cyrillic": {1, 2}, "Armenian": {1, 2}, "Hebrew": {1, 2},
+    "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2},
+    "Tibetan": {1, 2}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
+}
 
 BRAHMIC_READINGS = ["plain", "north", "bengali", "south", "khmer"]
 
@@ -394,8 +400,15 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: a name is a script or language, a hyphen and a word")
         if type(row["id"]) is not int or not 0 <= row["id"] < MAX_CONVENTIONS:
             sys.exit(f"{label}: id must be 0 to {MAX_CONVENTIONS - 1}")
-        if row["script"] not in S or row["kind"] not in CONVENTION_KINDS or row["reading"] not in (1, 2, 3):
-            sys.exit(f"{label}: unknown script, kind or reading")
+        if row["id"] in table["retired"]:
+            sys.exit(f"{label}: id {row['id']} belonged to a retired convention")
+        if row["script"] not in SCRIPT_READINGS:
+            sys.exit(f"{label}: script must be one of {', '.join(SCRIPT_READINGS)}")
+        if row["reading"] not in SCRIPT_READINGS[row["script"]]:
+            sys.exit(f"{label}: {row['script']} has no reading {row['reading']}; it has "
+                     f"{', '.join(map(str, sorted(SCRIPT_READINGS[row['script']])))}")
+        if row["kind"] not in CONVENTION_KINDS:
+            sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
         if not row["languages"] or not all(re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
             sys.exit(f"{label}: languages are one or more ISO 639 codes")
         if row["script"] != "LatinAlt" and sum(
@@ -405,6 +418,11 @@ def load_conventions(table: dict) -> list[dict]:
         values = [row[field] for row in rows]
         if len(set(values)) != len(values):
             sys.exit(f"conventions.json: repeated {field}")
+    named = {(row["script"], row["reading"]) for row in rows}
+    for script, readings in SCRIPT_READINGS.items():
+        for reading in sorted(readings):
+            if (script, reading) not in named:
+                sys.exit(f"conventions.json: no convention names reading {reading} of {script}, so it is never given")
     return sorted(rows, key=lambda row: row["id"])
 
 
@@ -1215,9 +1233,10 @@ class Generator:
             return S["Hebrew"]
         low = ucd.lower(first)
         composed = ucd.normalize("NFC", low)
+        vietnamese = len(composed) == 1 and (composed in LATIN_VI_CHARS or 0x1EA0 <= ord(composed) <= 0x1EF9)
         if composed in self.latin_alternate_letters:
-            return S["LatinAlt"]
-        if len(composed) == 1 and (composed in LATIN_VI_CHARS or 0x1EA0 <= ord(composed) <= 0x1EF9):
+            return S["LatinViAlt" if vietnamese else "LatinAlt"]
+        if vietnamese:
             return S["LatinVi"]
         n = name(first)
         if n.startswith("LATIN "):
@@ -1383,6 +1402,10 @@ class Generator:
         for convention, letters in table.items():
             row = by_name[convention]
             for letter, spelling in letters.items():
+                if letter.isascii() or len(letter) != 1 or letter != ucd.normalize("NFC", ucd.lower(letter)):
+                    sys.exit(f"latin.json: {convention}: {letter!r} is not one lower-case letter beyond a to z")
+                if not isinstance(spelling, str) or not re.fullmatch(r"[a-z']+", spelling):
+                    sys.exit(f"latin.json: {convention}: {letter} is spelled {spelling!r}, not in a-z and apostrophe")
                 shared = {text for (other, _), text in alternates[row["reading"]].items() if other == letter}
                 if shared - {spelling}:
                     sys.exit(f"latin.json: {convention} spells {letter} as {spelling}, but a convention with the "

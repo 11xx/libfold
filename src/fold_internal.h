@@ -85,11 +85,12 @@ typedef enum fold_script {
     FOLD_SCRIPT_HAN = 20,
     FOLD_SCRIPT_HANGUL = 21,
     FOLD_SCRIPT_ARABIC_FA = 22,
-    FOLD_SCRIPT_LATIN_VI = 23,
+    FOLD_SCRIPT_LATIN_VI = 23, /* A letter of Vietnamese */
+    FOLD_SCRIPT_LATIN_VI_ALT = 24, /* A letter of Vietnamese that a convention of another language respells */
 } fold_script;
 
 enum {
-    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_LATIN_VI + 1,
+    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_LATIN_VI_ALT + 1,
 };
 
 typedef enum fold_kana_kind {
@@ -465,6 +466,9 @@ static inline fold_script fold_family_of(fold_script s) {
     if (s == FOLD_SCRIPT_LATIN_VI) {
         return FOLD_SCRIPT_LATIN;
     }
+    if (s == FOLD_SCRIPT_LATIN_VI_ALT) {
+        return FOLD_SCRIPT_LATIN_ALT;
+    }
     return s;
 }
 
@@ -621,9 +625,10 @@ bool fold_internal_valid_str(const fold_tables *t, fold_str s);
 
 /* Naming and choosing conventions (fold_conventions.c). */
 bool fold_internal_valid_conventions(const fold_tables *t);
+bool fold_internal_valid_options(const fold_options *options);
 void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out);
 bool fold_internal_selected(const fold_selection *selection, fold_script script, int style);
-uint32_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options);
+uint64_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options);
 
 /* Named rule lists from the tables' "rules" (fold_tables.c). */
 bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp);

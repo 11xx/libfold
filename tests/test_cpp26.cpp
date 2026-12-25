@@ -57,7 +57,7 @@ static void test_segments_and_all() {
     const std::string_view muller = "M\xC3\xBC"
                                     "ller";
     fold_result seg{};
-    check(fold_segments(nullptr, nullptr, muller.data(), muller.size(), NULL, &seg) == FOLD_OK, __LINE__);
+    check(fold_segments(nullptr, nullptr, muller.data(), muller.size(), nullptr, &seg) == FOLD_OK, __LINE__);
     const std::string expected =
         std::string("muller") + FOLD_SEGMENT_SEPARATOR + "mueller" + FOLD_SEGMENT_SEPARATOR + "miller";
     check(std::string_view(seg.text, seg.text_len) == expected, __LINE__);
@@ -65,7 +65,7 @@ static void test_segments_and_all() {
 
     const std::string_view tokyo = "\xE6\x9D\xB1\xE4\xBA\xAC";
     fold_all_result all{};
-    check(fold_all(nullptr, nullptr, tokyo.data(), tokyo.size(), NULL, &all) == FOLD_OK, __LINE__);
+    check(fold_all(nullptr, nullptr, tokyo.data(), tokyo.size(), nullptr, &all) == FOLD_OK, __LINE__);
     check(all.count == 4, __LINE__);
     check(std::string_view(all.items[0].text, all.items[0].text_len) == "\xE4\xB8\x9C\xE4\xBA\xAC", __LINE__);
     check(std::string_view(all.items[1].text, all.items[1].text_len) == "toukyou", __LINE__);
@@ -81,7 +81,7 @@ static void test_segments_and_all() {
 static void test_fts_and_census() {
     const std::string_view music = "\xE9\x9F\xB3\xE4\xB9\x90";
     fold_result fts{};
-    check(fold_fts_tokens(nullptr, nullptr, music.data(), music.size(), FOLD_FTS_DEFAULT, NULL, &fts) == FOLD_OK,
+    check(fold_fts_tokens(nullptr, nullptr, music.data(), music.size(), FOLD_FTS_DEFAULT, nullptr, &fts) == FOLD_OK,
           __LINE__);
     const std::string_view view(fts.text, fts.text_len);
     check(view.find(FOLD_SEGMENT_SEPARATOR) == std::string_view::npos, __LINE__);
@@ -92,7 +92,7 @@ static void test_fts_and_census() {
                                     "ller";
     fold_result qtok{};
     check(fold_fts_tokens(nullptr, nullptr, muller.data(), muller.size(), FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES,
-                          NULL, &qtok) == FOLD_OK,
+                          nullptr, &qtok) == FOLD_OK,
           __LINE__);
     const std::string_view qview(qtok.text, qtok.text_len);
     check(has_token(qview, "muller") && !has_token(qview, "mueller"), __LINE__);
@@ -120,8 +120,8 @@ static void test_arena_and_nfc() {
 
 int main() {
     check(fold_version() > 0, __LINE__);
-    const uint32_t sig = fold_cache_signature(nullptr, NULL);
-    check(sig != 0 && sig == fold_cache_signature(nullptr, NULL), __LINE__);
+    const uint64_t sig = fold_cache_signature(nullptr, nullptr);
+    check(sig != 0 && sig == fold_cache_signature(nullptr, nullptr), __LINE__);
     check(fold_tables_profile_flags(nullptr) != 0, __LINE__);
 
     test_primary_and_text();
