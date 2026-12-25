@@ -154,12 +154,17 @@ static bool append_token(fold_graph *g, const fold_token *token) {
 /* Whether one token can stand for both: their styles may differ in one script only, or the sum would also allow
  * pairs that neither has. */
 static bool styles_combine(const uint64_t a[2], const uint64_t b[2]) {
-    unsigned different = 0;
-    for (unsigned script = 0; script < 32u; script++) {
-        unsigned shift = script % 16u * FOLD_MAX_STYLES;
-        different += ((a[script / 16u] ^ b[script / 16u]) >> shift & 0xFu) != 0u ? 1u : 0u;
+    uint64_t low = a[0] ^ b[0];
+    uint64_t high = a[1] ^ b[1];
+    if (low != 0 && high != 0) {
+        return false;
     }
-    return different <= 1u;
+    /* Collapse each four-bit style field to one bit, then test for at most one set bit. */
+    uint64_t different = low | high;
+    different |= different >> 1;
+    different |= different >> 2;
+    different &= UINT64_C(0x1111111111111111);
+    return (different & (different - 1u)) == 0u;
 }
 
 /* Find an edge that says the same, and let it stand for this one too. Returns the node after it, or 0. A token that
