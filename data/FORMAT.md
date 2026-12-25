@@ -55,7 +55,7 @@ Each 32-bit entry packs:
 | Bits | Field |
 | --- | --- |
 | 0..2 | `kind`: 0 Keep, 1 Char, 2 Pool, 3 Drop, 4 Script, 5 Expand |
-| 3..7 | `script`: 0 None .. 21 Hangul, 22 ArabicFa (Persian/Urdu letters), 23 LatinVi (Vietnamese letters) |
+| 3..7 | `script`: 0 None .. 21 Hangul, 22 ArabicFa (Persian/Urdu letters), 23 LatinVi (Vietnamese letters), 24 LatinViAlt (Vietnamese letters that a convention of another language respells) |
 | 8 | `decomp`: 1 if script handlers read `DCMP` for this code point |
 | 9..14 | `length`: UTF-8 byte length in `POOL` (Pool, Expand) |
 | 15..31 | `payload`: BMP scalar (Char), pool offset (Pool, Expand), or handler id (Script) |

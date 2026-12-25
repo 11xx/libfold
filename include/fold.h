@@ -128,7 +128,7 @@ typedef struct fold_census_info {
 
 FOLD_API uint32_t fold_version(void);
 /* Changes whenever a function can return different bytes for the same input and options. Store it beside saved
- * output. fold_version covers the engine alone. */
+ * output. fold_version covers the engine alone. 0 when the options or tables are invalid. */
 FOLD_API uint64_t fold_cache_signature(const fold_tables *tables, const fold_options *options);
 FOLD_API uint32_t fold_tables_profile_flags(const fold_tables *tables);
 

@@ -548,6 +548,9 @@ fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_t
 }
 
 uint64_t fold_cache_signature(const fold_tables *tables, const fold_options *options) {
+    if (!fold_internal_valid_options(options)) {
+        return 0;
+    }
     const fold_tables *t = NULL;
     if (fold_internal_resolve_tables(tables, &t) != FOLD_OK) {
         return 0;

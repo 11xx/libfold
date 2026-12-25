@@ -28,7 +28,10 @@ class Conventions(unittest.TestCase):
             ({"script": "Latin"}, "script must be one of"),
             ({"reading": 3}, "LatinAlt has no reading 3; it has 1, 2"),
             ({"kind": "other"}, "kind must be"),
-            ({"languages": []}, "one or more ISO 639 codes"),
+            ({"languages": []}, "languages is"),
+            ({"languages": ["Spanish"]}, "languages are ISO 639 codes"),
+            ({"reading": True}, "reading is True"),
+            ({"summary": 0}, "summary is 0"),
             ({"script": "Greek"}, "only Latin conventions can share a reading"),
         ):
             table = copy.deepcopy(CONVENTIONS)
@@ -36,6 +39,10 @@ class Conventions(unittest.TestCase):
             table["conventions"].append(SPANISH | change)
             with self.subTest(change=change), self.assertRaisesRegex(SystemExit, message):
                 foldgen.load_conventions(table)
+
+    def test_retired_ids_are_numbers(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "retired is a list of ids"):
+            foldgen.load_conventions(CONVENTIONS | {"retired": ["77"]})
 
     def test_every_reading_needs_a_name(self) -> None:
         table = copy.deepcopy(CONVENTIONS)
@@ -60,9 +67,12 @@ class Conventions(unittest.TestCase):
         for letters, message in (
             ({"\u00f1": 0}, "is spelled 0, not in a-z"),
             ({"\u00f1": ""}, "is spelled '', not in a-z"),
-            ({"\u00d1": "ny"}, "is not one lower-case letter"),
-            ({"n\u0303": "ny"}, "is not one lower-case letter"),
-            ({"n": "ny"}, "is not one lower-case letter"),
+            ({"\u00d1": "ny"}, "is not one lower-case Latin letter"),
+            ({"n\u0303": "ny"}, "is not one lower-case Latin letter"),
+            ({"n": "ny"}, "is not one lower-case Latin letter"),
+            ({"\u0447": "x"}, "is not one lower-case Latin letter"),
+            ({"\ufb03": "ffi"}, "is not one lower-case Latin letter"),
+            ({"\uff4e": "ny"}, "is not one lower-case Latin letter"),
             ({"\u00fc": "u"}, "a convention with the same reading spells it ue"),
         ):
             with self.subTest(letters=letters), self.assertRaisesRegex(SystemExit, message):
@@ -72,6 +82,8 @@ class Conventions(unittest.TestCase):
         generator = self.generate({"\u0103": "ah", "\u00f1": "ny"})
         self.assertEqual(generator.script_of("\u0103"), foldgen.S["LatinViAlt"])
         self.assertEqual(generator.script_of("\u00f1"), foldgen.S["LatinAlt"])
+        for capital, letter in (("\u0102", "\u0103"), ("\u00d1", "\u00f1")):
+            self.assertEqual(generator.entry_for(ord(capital))[1], letter)
 
 
 if __name__ == "__main__":

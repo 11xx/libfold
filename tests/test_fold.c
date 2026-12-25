@@ -1411,6 +1411,7 @@ static void test_readings_name_their_conventions(void) {
         "Müller Чайковский שלום 行行行",
         "東京と重庆 Müller Γιώργος",
         "행행 行行 สวัสดี राम",
+        "Đăng γι ч 行行行都",
     };
     fold_convention_set seen = {0};
     for (size_t i = 0; i < sizeof texts / sizeof texts[0]; i++) {
@@ -1458,20 +1459,23 @@ static void test_convention_arguments(void) {
     CHECK(fold_segments(NULL, NULL, "a\xC3\xBC", 3, &unknown, &r) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_fts_tokens(NULL, NULL, "a", 1, FOLD_FTS_DEFAULT, &unknown, &r) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_all(NULL, NULL, "a", 1, &unknown, &readings) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_cache_signature(NULL, &unknown) == 0);
 }
 
 /* A text of many runs reads each the same way as the run alone, in every reading that shares it. */
 static void test_shared_runs_match_lone_runs(void) {
     static const char text[] = "Чай 東京 Чай 東京 Чай";
     fold_convention_set set = named("cyrillic-common");
+    fold_convention_set pinyin = named("chinese-pinyin");
+    fold_internal_conventions_join(&set, &pinyin);
     fold_all_result all = {0};
     CHECK(fold_all(NULL, NULL, text, sizeof text - 1, &(fold_options){.conventions = &set}, &all) == FOLD_OK);
-    CHECK(all.count == 2);
-    const fold_result *reading = &all.items[1];
-    CHECK_MSG(strcmp(reading->text, "chay \xE4\xB8\x9C\xE4\xBA\xAC chay \xE4\xB8\x9C\xE4\xBA\xAC chay") == 0,
-              reading->text);
-    static const uint32_t expected[] = {0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 16};
-    check_src_index_eq(reading, expected, sizeof expected / sizeof expected[0], __LINE__);
+    CHECK(all.count == 4);
+    const fold_result *both = all_find(&all, "chay dongjing chay dongjing chay");
+    CHECK(both != NULL && memcmp(&both->conventions, &set, sizeof set) == 0);
+    static const uint32_t expected[] = {0, 0, 1,  2,  3,  4,  4,  4,  4,  5,  5,  5,  5,  6,  7,  7,
+                                        8, 9, 10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 14, 14, 15, 16};
+    check_src_index_eq(both, expected, sizeof expected / sizeof expected[0], __LINE__);
     fold_all_free(NULL, &all);
 }
 

@@ -392,14 +392,19 @@ def without_doc(table: dict) -> dict:
 
 def load_conventions(table: dict) -> list[dict]:
     rows = table["conventions"]
-    fields = {"id", "name", "script", "reading", "kind", "languages", "summary"}
+    fields = {"id": int, "name": str, "script": str, "reading": int, "kind": str, "languages": list, "summary": str}
+    if not isinstance(table["retired"], list) or not all(type(value) is int for value in table["retired"]):
+        sys.exit("conventions.json: retired is a list of ids")
     for row in rows:
         label = f"conventions.json: {row.get('name', row)}"
-        if set(row) != fields:
+        if set(row) != set(fields):
             sys.exit(f"{label}: expected the fields {', '.join(sorted(fields))}")
+        for field, kind in fields.items():
+            if type(row[field]) is not kind or row[field] in ("", []):
+                sys.exit(f"{label}: {field} is {row[field]!r}, not a value of type {kind.__name__}")
         if not re.fullmatch(r"[a-z]{3,}(-[a-z]+)+", row["name"]):
             sys.exit(f"{label}: a name is a script or language, a hyphen and a word")
-        if type(row["id"]) is not int or not 0 <= row["id"] < MAX_CONVENTIONS:
+        if not 0 <= row["id"] < MAX_CONVENTIONS:
             sys.exit(f"{label}: id must be 0 to {MAX_CONVENTIONS - 1}")
         if row["id"] in table["retired"]:
             sys.exit(f"{label}: id {row['id']} belonged to a retired convention")
@@ -410,8 +415,8 @@ def load_conventions(table: dict) -> list[dict]:
                      f"{', '.join(map(str, sorted(SCRIPT_READINGS[row['script']])))}")
         if row["kind"] not in CONVENTION_KINDS:
             sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
-        if not row["languages"] or not all(re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
-            sys.exit(f"{label}: languages are one or more ISO 639 codes")
+        if not all(isinstance(code, str) and re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
+            sys.exit(f"{label}: languages are ISO 639 codes")
         if row["script"] != "LatinAlt" and sum(
                 (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:
             sys.exit(f"{label}: only Latin conventions can share a reading")
@@ -1255,7 +1260,7 @@ class Generator:
             return ucd.normalize("NFD", ucd.lower(ucd.normalize("NFKC", ch)))
         if script in (
             S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
-            S["Armenian"], S["LatinAlt"],
+            S["Armenian"], S["LatinAlt"], S["LatinViAlt"],
         ):
             return ucd.normalize("NFC", ucd.lower(ucd.normalize("NFKC", ch)))
         if script == S["Han"]:
@@ -1295,7 +1300,7 @@ class Generator:
         form = None
         if script in (
             S["Greek"], S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
-            S["LatinAlt"], S["Han"], S["Lao"], S["Arabic"], S["ArabicFa"], S["Hebrew"], S["Tibetan"],
+            S["LatinAlt"], S["LatinViAlt"], S["Han"], S["Lao"], S["Arabic"], S["ArabicFa"], S["Hebrew"], S["Tibetan"],
         ):
             candidate = self.handler_form(ch, script)
             if candidate != ch:
@@ -1403,8 +1408,9 @@ class Generator:
         for convention, letters in table.items():
             row = by_name[convention]
             for letter, spelling in letters.items():
-                if letter.isascii() or len(letter) != 1 or letter != ucd.normalize("NFC", ucd.lower(letter)):
-                    sys.exit(f"latin.json: {convention}: {letter!r} is not one lower-case letter beyond a to z")
+                if (letter.isascii() or len(letter) != 1 or letter != ucd.normalize("NFKC", ucd.lower(letter))
+                        or not name(letter).startswith("LATIN SMALL LETTER ")):
+                    sys.exit(f"latin.json: {convention}: {letter!r} is not one lower-case Latin letter beyond a to z")
                 if not isinstance(spelling, str) or not re.fullmatch(r"[a-z']+", spelling):
                     sys.exit(f"latin.json: {convention}: {letter} is spelled {spelling!r}, not in a-z and apostrophe")
                 shared = {text for (other, _), text in alternates[row["reading"]].items() if other == letter}
