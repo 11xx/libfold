@@ -7,7 +7,10 @@ CXX_GXX ?= g++
 CXX_CLANGXX ?= clang++
 PYTHON ?= python3
 PKG_CONFIG ?= pkg-config
-NODE ?= $(shell if [ -x /home/lobo/.ghc-wasm/nodejs/bin/node ]; then echo /home/lobo/.ghc-wasm/nodejs/bin/node; elif command -v node >/dev/null 2>&1; then command -v node; fi)
+NODE ?= $(firstword $(wildcard $(HOME)/.ghc-wasm/nodejs/bin/node) $(shell command -v node 2>/dev/null))
+WASM_CC ?= $(CC_CLANG) --target=wasm32
+WASM_AR ?= llvm-ar
+FUZZ_SECONDS ?= 60
 
 FOLD_DATA_PROFILE ?= full
 ifneq ($(filter $(FOLD_DATA_PROFILE),full unlicense-core),$(FOLD_DATA_PROFILE))
@@ -16,6 +19,8 @@ endif
 
 BUILD_DIR := build
 VERSION := $(shell cat VERSION)
+SOVERSION := $(firstword $(subst ., ,$(VERSION)))
+SONAME := libfold.so.$(SOVERSION)
 
 PREFIX ?= $(HOME)/.local
 LIBDIR ?= $(PREFIX)/lib
@@ -25,11 +30,12 @@ LICENSEDIR ?= $(PREFIX)/share/licenses/libfold
 
 IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null | head -n 1))
 
-C11_COMMON_FLAGS := -std=c11 \
+# User builds warn; only the check targets treat warnings as errors.
+C11_WARN_FLAGS := -std=c11 \
 	-Wall -Wextra -Wpedantic -Wshadow -Wconversion \
 	-Wstrict-prototypes -Wmissing-prototypes -Wmissing-variable-declarations \
-	-Wvla -Wundef -Wcast-qual -Wwrite-strings -Wformat=2 -Wimplicit-fallthrough \
-	-Werror
+	-Wvla -Wundef -Wcast-qual -Wwrite-strings -Wformat=2 -Wimplicit-fallthrough
+C11_COMMON_FLAGS := $(C11_WARN_FLAGS) -Werror
 
 C11_GCC_FLAGS := $(C11_COMMON_FLAGS)
 C11_CLANG_FLAGS := $(C11_COMMON_FLAGS) -Wcomma
@@ -44,8 +50,8 @@ PROFILE_DEFINE :=
 TABLE_INC := src/fold_tables_full.inc
 endif
 
-LIB_CFLAGS := $(strip $(CFLAGS) $(C11_COMMON_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 $(INC_FLAGS) $(PROFILE_DEFINE))
-CLI_CFLAGS := $(strip $(CFLAGS) $(C11_COMMON_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 -Iinclude)
+LIB_CFLAGS := $(strip $(CFLAGS) $(C11_WARN_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 -fvisibility=hidden $(INC_FLAGS) $(PROFILE_DEFINE))
+CLI_CFLAGS := $(strip $(CFLAGS) $(C11_WARN_FLAGS) $(if $(IS_CLANG),-Wcomma) -O2 -Iinclude)
 
 LIB_SRCS := $(sort $(wildcard src/*.c))
 LIB_HEADERS := include/fold.h $(sort $(wildcard src/*.h))
@@ -53,10 +59,12 @@ LIB_OBJ_DIR := $(BUILD_DIR)/obj/$(FOLD_DATA_PROFILE)
 PIC_OBJ_DIR := $(BUILD_DIR)/pic/$(FOLD_DATA_PROFILE)
 LIB_OBJS := $(patsubst src/%.c,$(LIB_OBJ_DIR)/%.o,$(LIB_SRCS))
 PIC_OBJS := $(patsubst src/%.c,$(PIC_OBJ_DIR)/%.o,$(LIB_SRCS))
+WASM_OBJ_DIR := $(BUILD_DIR)/wasm32/$(FOLD_DATA_PROFILE)
+WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
 
 FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/fold_cli.c tests/*.c tests/*.cpp))
 
-.PHONY: FORCE all lib tables install check check-style check-install clean \
+.PHONY: FORCE all lib wasm tables install check check-style check-tables check-install clean fuzz \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
 	test-asan test-wasm32 test-python
 
@@ -71,17 +79,16 @@ $(BUILD_DIR)/profile.stamp: FORCE | $(BUILD_DIR)
 	@printf '%s\n' '$(FOLD_DATA_PROFILE)' > $@.tmp
 	@if ! cmp -s $@.tmp $@ 2>/dev/null; then mv $@.tmp $@; else rm -f $@.tmp; fi
 
-TABLE_DEPS := tools/foldgen.py $(sort $(wildcard data/tables/*.json data/tables/han/*.tsv data/tables/ja/*.tsv data/unihan/*.tsv))
-
+# The committed arrays are build inputs. Regenerating them is explicit, so building needs only a C compiler.
 tables:
 	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array src/fold_tables_full.inc
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array src/fold_tables_core.inc
 
-src/fold_tables_full.inc: $(TABLE_DEPS)
-	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $@
-
-src/fold_tables_core.inc: $(TABLE_DEPS)
-	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $@
+check-tables: | $(BUILD_DIR)
+	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $(BUILD_DIR)/fresh_full.inc
+	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $(BUILD_DIR)/fresh_core.inc
+	@cmp $(BUILD_DIR)/fresh_full.inc src/fold_tables_full.inc && cmp $(BUILD_DIR)/fresh_core.inc src/fold_tables_core.inc || \
+		{ echo "FAIL: committed tables do not match data/; run 'make tables'" >&2; exit 1; }
 
 $(LIB_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
 	@mkdir -p $(dir $@)
@@ -95,8 +102,21 @@ $(BUILD_DIR)/libfold.a: $(LIB_OBJS) $(BUILD_DIR)/profile.stamp | $(BUILD_DIR)
 	rm -f $@
 	$(AR) rcs $@ $(LIB_OBJS)
 
-$(BUILD_DIR)/libfold.so: $(PIC_OBJS) $(BUILD_DIR)/profile.stamp | $(BUILD_DIR)
-	$(CC) -shared $(PIC_OBJS) -o $@
+$(BUILD_DIR)/$(SONAME): $(PIC_OBJS) $(BUILD_DIR)/profile.stamp | $(BUILD_DIR)
+	$(CC) -shared $(LDFLAGS) -Wl,-soname,$(SONAME) $(PIC_OBJS) -o $@
+
+$(BUILD_DIR)/libfold.so: $(BUILD_DIR)/$(SONAME)
+	ln -sf $(SONAME) $@
+
+$(WASM_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
+	@mkdir -p $(dir $@)
+	$(WASM_CC) $(C11_WARN_FLAGS) -O2 -msimd128 -ffreestanding -DFOLD_FREESTANDING $(INC_FLAGS) $(PROFILE_DEFINE) -c $< -o $@
+
+wasm: $(WASM_OBJ_DIR)/libfold.a
+
+$(WASM_OBJ_DIR)/libfold.a: $(WASM_OBJS)
+	rm -f $@
+	$(WASM_AR) rcs $@ $(WASM_OBJS)
 
 $(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/libfold.a include/fold.h | $(BUILD_DIR)
 	$(CC) $(CLI_CFLAGS) tools/fold_cli.c $(BUILD_DIR)/libfold.a -o $@
@@ -114,7 +134,8 @@ install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc
 	install -d "$(DESTDIR)$(INCLUDEDIR)" "$(DESTDIR)$(LIBDIR)" "$(DESTDIR)$(PKGCONFIGDIR)" "$(DESTDIR)$(LICENSEDIR)"
 	install -m 644 include/fold.h "$(DESTDIR)$(INCLUDEDIR)/fold.h"
 	install -m 644 $(BUILD_DIR)/libfold.a "$(DESTDIR)$(LIBDIR)/libfold.a"
-	install -m 755 $(BUILD_DIR)/libfold.so "$(DESTDIR)$(LIBDIR)/libfold.so"
+	install -m 755 $(BUILD_DIR)/$(SONAME) "$(DESTDIR)$(LIBDIR)/$(SONAME)"
+	ln -sf $(SONAME) "$(DESTDIR)$(LIBDIR)/libfold.so"
 	install -m 644 $(BUILD_DIR)/fold.pc "$(DESTDIR)$(PKGCONFIGDIR)/fold.pc"
 ifeq ($(FOLD_DATA_PROFILE),full)
 	install -d "$(DESTDIR)$(LICENSEDIR)/licenses"
@@ -135,7 +156,7 @@ check-style:
 		echo "NOTE: clang-format not found; skipped formatter dry-run"; \
 	fi
 
-test-c11-gcc: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+test-c11-gcc: | $(BUILD_DIR)
 	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
 		-o $(BUILD_DIR)/test_fold_gcc_full_o0
 	$(BUILD_DIR)/test_fold_gcc_full_o0
@@ -153,7 +174,7 @@ test-c11-gcc: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
 	$(BUILD_DIR)/fold_cli_gcc --profile >/dev/null
 	$(BUILD_DIR)/fold_cli_gcc --signature >/dev/null
 
-test-c11-clang: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+test-c11-clang: | $(BUILD_DIR)
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
 		-o $(BUILD_DIR)/test_fold_clang_full_o0
 	$(BUILD_DIR)/test_fold_clang_full_o0
@@ -179,7 +200,7 @@ test-cpp26-clangxx: $(BUILD_DIR)/libfold.a | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_cpp26_clangxx
 	$(BUILD_DIR)/test_cpp26_clangxx
 
-test-asan: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+test-asan: | $(BUILD_DIR)
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 		$(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c -o $(BUILD_DIR)/test_fold_asan
 	$(BUILD_DIR)/test_fold_asan
@@ -198,7 +219,7 @@ test-asan: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_cpp26_asan
 	$(BUILD_DIR)/test_cpp26_asan
 
-test-wasm32: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
+test-wasm32: | $(BUILD_DIR)
 	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -DFOLD_FREESTANDING -msimd128 -O2 \
 		-nostdlib -Wl,--no-entry -Wl,--export-all \
 		$(C11_CLANG_FLAGS) $(INC_FLAGS) $(LIB_SRCS) tests/test_wasm32.c \
@@ -217,7 +238,7 @@ test-wasm32: src/fold_tables_full.inc src/fold_tables_core.inc | $(BUILD_DIR)
 	fi
 
 check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
-	NM="$(NM)" $(PYTHON) tools/check_symbols.py $(BUILD_DIR)/libfold.a
+	NM="$(NM)" $(PYTHON) tools/check_symbols.py $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so
 	@set -e; \
 	rm -rf "$(BUILD_DIR)/stage-destdir" "$(BUILD_DIR)/stage-install" "$(BUILD_DIR)/stage-core" "$(BUILD_DIR)/stage-check"; \
 	mkdir -p "$(BUILD_DIR)/stage-check"; \
@@ -232,6 +253,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/headers/fold.h"; \
 	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/libfold.a"; \
 	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/libfold.so"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/$(SONAME)"; \
 	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/lib64/pkgconfig/fold.pc"; \
 	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/licenses/libfold/NOTICE"; \
 	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/licenses/libfold/UNICODE-LICENSE.txt"; \
@@ -311,7 +333,17 @@ test-python: $(BUILD_DIR)/fold-cli
 	$(PYTHON) tools/fold-ja-data.py check --offline
 	$(PYTHON) -m unittest discover -s tests -p 'test_fold_*.py'
 
-check: check-style test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
+fuzz: | $(BUILD_DIR)
+	$(CC_CLANG) $(C11_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
+		$(INC_FLAGS) $(LIB_SRCS) tests/fuzz_api.c -o $(BUILD_DIR)/fuzz_api
+	$(CC_CLANG) $(C11_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
+		$(INC_FLAGS) $(LIB_SRCS) tests/fuzz_tables.c -o $(BUILD_DIR)/fuzz_tables
+	$(BUILD_DIR)/fuzz_api -max_total_time=$(FUZZ_SECONDS) -timeout=20 -max_len=400 \
+		-artifact_prefix=$(BUILD_DIR)/fuzz_api_
+	$(BUILD_DIR)/fuzz_tables -max_total_time=$(FUZZ_SECONDS) -timeout=20 -max_len=128 -len_control=0 \
+		-artifact_prefix=$(BUILD_DIR)/fuzz_tables_
+
+check: check-style check-tables test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
 	@echo "ALL CHECKS PASSED"
 
 clean:

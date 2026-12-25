@@ -53,10 +53,12 @@ See [HISTORY.md](HISTORY.md) for the full origin timeline and
 ## Build and Verification
 
 ```sh
-make                                       # build libfold.a, libfold.so, fold.pc, fold-cli
+make                                       # libfold.a, libfold.so, fold.pc, fold-cli (needs only a C compiler)
 make FOLD_DATA_PROFILE=unlicense-core      # build core profile without rare-Han/Unihan tiers
-make tables                                # regenerate MZFT v3 tables from data/
-make check                                 # style, Python, GCC, Clang, C++26, ASan/UBSan, wasm32, install
+make wasm                                  # freestanding wasm32 libfold.a under build/wasm32/
+make tables                                # regenerate the committed MZFT v3 tables after editing data/
+make check                                 # style, table freshness, Python, GCC, Clang, C++26, ASan/UBSan, wasm32, install
+make fuzz FUZZ_SECONDS=60                  # libFuzzer targets for the text API and the table loader
 python3 tools/fold-ja-data.py check        # verify Japanese tables (cached EDRDG in $XDG_CACHE_HOME/fold-tools)
 python3 tools/fold-han-data.py check --blind  # verify Han tables against pinned references
 ```

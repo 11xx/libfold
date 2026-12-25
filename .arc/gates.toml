@@ -1,0 +1,3 @@
+[gates.check]
+command = "make -j4 check"
+timeout = "15m"

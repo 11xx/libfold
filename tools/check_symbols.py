@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Verify exported symbol hygiene and report external imports for libfold.a."""
+"""Verify exported symbol hygiene of libfold.a and libfold.so and report external imports."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,9 +21,24 @@ def run_nm(nm_bin: str, args: list[str], archive: Path) -> str:
     return proc.stdout
 
 
+def check_shared(nm_bin: str, shared: Path) -> int:
+    header = (Path(__file__).resolve().parent.parent / "include" / "fold.h").read_text(encoding="utf-8")
+    declared = set(re.findall(r"FOLD_API [\w\s]+?\*?(fold_\w+)\(", header))
+    exported = {line.split()[-1] for line in run_nm(nm_bin, ["-D", "--defined-only"], shared).splitlines() if line}
+    if exported != declared:
+        print(
+            f"FAIL: {shared} exports differ from fold.h: "
+            f"extra={sorted(exported - declared)} missing={sorted(declared - exported)}",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"OK: {shared} exports exactly the {len(declared)} functions fold.h declares")
+    return 0
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
-        print(f"usage: {sys.argv[0]} <archive.a>", file=sys.stderr)
+    if len(sys.argv) not in (2, 3):
+        print(f"usage: {sys.argv[0]} <archive.a> [library.so]", file=sys.stderr)
         return 2
 
     archive = Path(sys.argv[1])
@@ -95,7 +111,7 @@ def main() -> int:
         f"({public_count} fold_*, {internal_count} fold_internal_*; "
         f"external undefined: {ext_summary})"
     )
-    return 0
+    return check_shared(nm_bin, Path(sys.argv[2])) if len(sys.argv) == 3 else 0
 
 
 if __name__ == "__main__":

@@ -26,6 +26,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifndef FOLD_API
+#if defined(__GNUC__) && !defined(__wasm__)
+#define FOLD_API __attribute__((visibility("default")))
+#else
+#define FOLD_API
+#endif
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -88,52 +96,52 @@ typedef struct fold_census_info {
     size_t alternate_scalars;
 } fold_census_info;
 
-uint32_t fold_version(void);
-uint32_t fold_cache_signature(const fold_tables *tables);
-uint32_t fold_tables_profile_flags(const fold_tables *tables);
+FOLD_API uint32_t fold_version(void);
+FOLD_API uint32_t fold_cache_signature(const fold_tables *tables);
+FOLD_API uint32_t fold_tables_profile_flags(const fold_tables *tables);
 
-const fold_tables *fold_tables_default(void);
-size_t fold_tables_storage_size(void);
-size_t fold_tables_storage_align(void);
+FOLD_API const fold_tables *fold_tables_default(void);
+FOLD_API size_t fold_tables_storage_size(void);
+FOLD_API size_t fold_tables_storage_align(void);
 
 /* Validate an MZFT v3 byte buffer into caller storage; borrows data. */
-fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
-                                    const fold_tables **out);
+FOLD_API fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
+                                             const fold_tables **out);
 
 /* Initialize a freestanding bump allocator over caller-supplied storage. */
-fold_allocator fold_arena_allocator(fold_arena *arena, unsigned char *buffer, size_t capacity);
-void fold_arena_reset(fold_arena *arena);
+FOLD_API fold_allocator fold_arena_allocator(fold_arena *arena, unsigned char *buffer, size_t capacity);
+FOLD_API void fold_arena_reset(fold_arena *arena);
 
 /* Primary fold with Unicode scalar source-index highlight map. */
-fold_status fold_primary(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                         fold_result *out);
+FOLD_API fold_status fold_primary(const fold_tables *tables, const fold_allocator *alloc, const char *src,
+                                  size_t src_len, fold_result *out);
 
 /* Primary fold without source-index map (query-side hot path). */
-fold_status fold_text(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                      fold_result *out);
-
-/* Primary fold followed by distinct alternate readings joined by U+001F. */
-fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                          fold_result *out);
-
-/* Every distinct fold with scalar source-index maps, primary first. */
-fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                     fold_all_result *out);
-
-/* Space-delimited word, syllable, and unspaced-script tokens for FTS5. */
-fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                            uint32_t flags, fold_result *out);
-
-/* Count Han polyphone positions, product, variants, and alternate length. */
-fold_status fold_census(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                        fold_census_info *out);
-
-/* Freestanding UAX #15 NFC normalization using the table Unicode version. */
-fold_status fold_normalize_nfc(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+FOLD_API fold_status fold_text(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                                fold_result *out);
 
-void fold_result_free(const fold_allocator *alloc, fold_result *res);
-void fold_all_free(const fold_allocator *alloc, fold_all_result *res);
+/* Primary fold followed by distinct alternate readings joined by U+001F. */
+FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src,
+                                   size_t src_len, fold_result *out);
+
+/* Every distinct fold with scalar source-index maps, primary first. */
+FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
+                              fold_all_result *out);
+
+/* Space-delimited word, syllable, and unspaced-script tokens for FTS5. */
+FOLD_API fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
+                                     size_t src_len, uint32_t flags, fold_result *out);
+
+/* Count Han polyphone positions, product, variants, and alternate length. */
+FOLD_API fold_status fold_census(const fold_tables *tables, const fold_allocator *alloc, const char *src,
+                                 size_t src_len, fold_census_info *out);
+
+/* Freestanding UAX #15 NFC normalization using the table Unicode version. */
+FOLD_API fold_status fold_normalize_nfc(const fold_tables *tables, const fold_allocator *alloc, const char *src,
+                                        size_t src_len, fold_result *out);
+
+FOLD_API void fold_result_free(const fold_allocator *alloc, fold_result *res);
+FOLD_API void fold_all_free(const fold_allocator *alloc, fold_all_result *res);
 
 #ifdef __cplusplus
 }
