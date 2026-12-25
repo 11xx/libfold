@@ -72,7 +72,9 @@ typedef struct section_spec {
     X(CDCP, "CDCP", 4, 0, 0, cdcp)                                                                                    \
     X(CCMP, "CCMP", 12, 0, 0, ccmp)                                                                                   \
     X(UNSP, "UNSP", 8, 0, 0, unspaced_ranges)                                                                         \
-    X(CEXT, "CEXT", 12, 0, 0, cluster_ext)
+    X(CEXT, "CEXT", 12, 0, 0, cluster_ext)                                                                            \
+    X(RDIR, "RDIR", 8, FOLD_RULE_COUNT, 0, rule_directory)                                                            \
+    X(RULE, "RULE", 8, 0, 0, rules)
 
 /* X(word index in META, fold_tables field). */
 #define META_WORDS(X)                                                                                                 \
@@ -91,7 +93,8 @@ typedef struct section_spec {
     X(12, umlaut_as_i.count)                                                                                          \
     X(13, profile_flags)                                                                                              \
     X(14, japanese_counter_longest)                                                                                   \
-    X(15, abjad_word_longest)
+    X(15, abjad_word_longest)                                                                                         \
+    X(16, rule_names_digest)
 /* clang-format on */
 
 #define SECTION_SPEC(name, tag, rec_size, exact, min, field) {tag, rec_size, exact, min, offsetof(fold_tables, field)},
@@ -111,6 +114,7 @@ enum {
     BIT_POOL = SECTION_SPEC_COUNT,
     BIT_META = SECTION_SPEC_COUNT + 1,
     REQUIRED_SECTION_COUNT = SECTION_SPEC_COUNT + 2,
+    META_SIZE = 17 * 4,
 };
 static_assert(REQUIRED_SECTION_COUNT <= 63, "section bitmask fits in uint64_t");
 
@@ -157,7 +161,7 @@ static bool parse_directory_entry(const unsigned char *data, size_t size, const 
         return true;
     }
     if (tag_eq(dir, "META")) {
-        if (rec_size != 64u || count != 1u || (*seen & (UINT64_C(1) << BIT_META)) != 0u) {
+        if (rec_size != META_SIZE || count != 1u || (*seen & (UINT64_C(1) << BIT_META)) != 0u) {
             return false;
         }
         *seen |= UINT64_C(1) << BIT_META;
@@ -394,6 +398,30 @@ static bool validate_core_and_han(const fold_tables *t) {
            validate_str_section(t, &t->cyrillic_words, 0, 3);
 }
 
+/* The handlers name rule lists by number, so the tables must number them the way this build does. */
+static bool validate_rules(const fold_tables *t) {
+    if (t->rule_names_digest != FOLD_RULE_NAMES_DIGEST) {
+        return false;
+    }
+    for (uint32_t id = 0; id < (uint32_t)FOLD_RULE_COUNT; id++) {
+        const unsigned char *p = t->rule_directory.data + (size_t)id * 8u;
+        fold_alpha_range range = {.begin = fold_read_u32(p, 0), .count = fold_read_u32(p, 4)};
+        if (!valid_range(range, t->rules.count)) {
+            return false;
+        }
+        if (id < (uint32_t)FOLD_RULE_FIRST_SEQUENCE) {
+            continue;
+        }
+        size_t field = id < (uint32_t)FOLD_RULE_FIRST_SPELLING ? 0u : 4u;
+        for (uint32_t i = 0; i < range.count; i++) {
+            if (!valid_str(t->pool_size, fold_read_u32(t->rules.data, (size_t)(range.begin + i) * 8u + field))) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 static bool validate_script_blocks(const fold_tables *t) {
     if (!validate_sorted_ranges(&t->abjad_blocks) || !validate_sorted_ranges(&t->brahmic_blocks)) {
         return false;
@@ -488,7 +516,8 @@ fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void
     if (!parse_tables_directory(data, size, &parsed)) {
         return FOLD_INVALID_TABLES;
     }
-    if (!validate_core_and_han(&parsed) || !validate_script_blocks(&parsed) || !validate_script_strings(&parsed)) {
+    if (!validate_core_and_han(&parsed) || !validate_script_blocks(&parsed) || !validate_script_strings(&parsed) ||
+        !validate_rules(&parsed)) {
         return FOLD_INVALID_TABLES;
     }
     memcpy(storage, &parsed, sizeof parsed);
@@ -1039,4 +1068,48 @@ uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp) {
         return FOLD_CEXT_NONE;
     }
     return fold_read_u32(t->cluster_ext.data, (size_t)idx * 12u + 8u);
+}
+
+static fold_alpha_range rule_range(const fold_tables *t, fold_rule_id id) {
+    const unsigned char *p = t->rule_directory.data + (size_t)id * 8u;
+    return (fold_alpha_range){.begin = fold_read_u32(p, 0), .count = fold_read_u32(p, 4)};
+}
+
+bool fold_internal_rule_pair(const fold_tables *t, fold_rule_id pairs, uint32_t first, uint32_t second) {
+    fold_alpha_range range = rule_range(t, pairs);
+    uint32_t idx = 0;
+    return bsearch_pair_key(&t->rules, range.begin, range.count, first, second, &idx);
+}
+
+bool fold_internal_rule_has(const fold_tables *t, fold_rule_id set, uint32_t cp) {
+    return fold_internal_rule_pair(t, set, cp, 0u);
+}
+
+bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_id spellings, uint32_t cp, fold_str *out) {
+    fold_alpha_range range = rule_range(t, spellings);
+    const unsigned char *rows = t->rules.data + (size_t)range.begin * 8u;
+    uint32_t lo = 0;
+    uint32_t hi = range.count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        if (fold_read_u32(rows, (size_t)mid * 8u) < cp) {
+            lo = mid + 1u;
+        } else {
+            hi = mid;
+        }
+    }
+    if (lo >= range.count || fold_read_u32(rows, (size_t)lo * 8u) != cp) {
+        return false;
+    }
+    *out = fold_read_u32(rows, (size_t)lo * 8u + 4u);
+    return true;
+}
+
+uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_id id) {
+    return rule_range(t, id).count;
+}
+
+fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_id sequences, uint32_t index) {
+    fold_alpha_range range = rule_range(t, sequences);
+    return fold_pool_view(t, fold_read_u32(t->rules.data, (size_t)(range.begin + index) * 8u));
 }

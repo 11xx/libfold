@@ -1,9 +1,9 @@
-# Binary Fold Tables, Format 4 (MZFT v4)
+# Binary Fold Tables, Format 5 (MZFT v5)
 
 `tools/foldgen.py` compiles the script JSON tables, authored Han tables,
 Japanese kanji/okurigana/variant/counter/word/name tables, optional Unihan
 tables, and canonical normalization and cluster data from `data/ucd/`
-into one little-endian binary blob (`MZFT` v4). Both the compiled-in `.rodata`
+into one little-endian binary blob (`MZFT` v5). Both the compiled-in `.rodata`
 tables and runtime `fold_tables_from_memory()` read the exact same binary
 layout with zero parsing and zero OS syscalls.
 
@@ -12,7 +12,7 @@ layout with zero parsing and zero OS syscalls.
 | Offset | Type | Field |
 | --- | --- | --- |
 | 0 | 4 bytes | magic, `MZFT` |
-| 4 | u32 | format version, `4`; other versions are refused |
+| 4 | u32 | format version, `5`; other versions are refused |
 | 8 | u32 | data digest: first 32 bits of SHA-256 over all compiled tables |
 | 12 | u32 | section count `n` |
 | 16 | 16 * `n` bytes | directory entries |
@@ -26,6 +26,7 @@ in 64-bit arithmetic before dereferencing any section.
 bounds and terminates: every offset, count and string reference is in range,
 Hangul and kana entries carry kind `Script` and a payload their handler can
 index, and no `Expand` or `DCMP` string holds a scalar of kind `Expand`.
+Rule lists must carry the numbering this build was compiled with.
 Sort order, enumeration values and spellings are the generator's
 responsibility: wrong ones give wrong readings, never an invalid access.
 
@@ -67,7 +68,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | Tag | Record Size | Fields |
 | --- | --- | --- |
 | `POOL` | 1 | UTF-8 string pool bytes |
-| `META` | 64 (16 x u32) | `chinese_longest`, `ja_word_longest`, `ja_name_longest`, `ja_oku_stem_longest`, `thai_longest`, `armenian_eastern` (2), `armenian_western` (2), `german` (2), `umlaut_as_i` (2), `profile_flags`, `ja_counter_longest`, `abjad_word_longest` |
+| `META` | 68 (17 x u32) | `chinese_longest`, `ja_word_longest`, `ja_name_longest`, `ja_oku_stem_longest`, `thai_longest`, `armenian_eastern` (2), `armenian_western` (2), `german` (2), `umlaut_as_i` (2), `profile_flags`, `ja_counter_longest`, `abjad_word_longest`, `rule_names_digest` |
 | `BMP ` | 4 (u32) | 65,536 entries for U+0000..U+FFFF |
 | `ASTR` | 8 (2 x u32) | `cp`, `entry`, sorted by `cp` |
 | `AHAN` | 8 (2 x u32) | `first`, `last` astral Han ranges |
@@ -114,3 +115,21 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CCMP` | 12 (3 x u32) | `first`, `second`, `composite` canonical composition pairs, sorted |
 | `UNSP` | 8 (2 x u32) | `first`, `last` sorted disjoint unspaced-script ranges for FTS5 |
 | `CEXT` | 12 (3 x u32) | `first`, `last`, `kind` (1 extend, 2 conjunct linker) sorted disjoint cluster-extension ranges for FTS5 |
+| `RDIR` | 8 (2 x u32) | `begin`, `count` of each named rule list in `RULE`, numbered as in `src/fold_rule_names.h` |
+| `RULE` | 8 (2 x u32) | rule records, see below |
+
+## Rule Lists (`RDIR`, `RULE`)
+
+The `rules` of a script file name the letter lists its handler consults. The
+directory holds every set, then every pair list, sequence list and spelling
+list, so the kind of a list follows from its number.
+
+| Kind | Record | Order |
+| --- | --- | --- |
+| set | letter, 0 | by letter |
+| pairs | first letter, letter that may follow | by both |
+| sequences | `fold_str` text, 0 | as written: the first match wins |
+| spellings | letter, `fold_str` text | by letter |
+
+`rule_names_digest` covers the names in directory order. A library refuses
+tables whose names or order differ from the ones it was compiled with.

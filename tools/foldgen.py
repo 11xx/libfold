@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compile libfold tables into MZFT v4 binary format and C array includes.
+"""Compile libfold tables into MZFT v5 binary format and C array includes.
 
 Reads the script JSON tables in data/tables/, authored Han tables in
 data/tables/han/, Japanese tables in data/tables/ja/, optional Unihan tables in
 data/unihan/, and the Unicode Character Database in data/ucd/, and emits one
-little-endian binary blob (MZFT v4) documented in data/FORMAT.md.
+little-endian binary blob (MZFT v5) documented in data/FORMAT.md.
 
 Usage:
   tools/foldgen.py <tables-dir> [--profile full|unlicense-core]
@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import struct
 import sys
 from typing import Optional
@@ -50,7 +51,7 @@ UNIFIED_HAN_RANGES = [
 ]
 
 BINARY_MAGIC = b"MZFT"
-BINARY_VERSION = 4
+BINARY_VERSION = 5
 
 KANA_KINDS = [
     "None", "Syllable", "Moraic", "Small", "Sokuon", "Long", "Iteration",
@@ -379,7 +380,7 @@ def without_doc(table: dict) -> dict:
     return {k: v for k, v in table.items() if k != "_doc"}
 
 
-# UTF-8 string pool and MZFT v4 binary writer.
+# UTF-8 string pool and MZFT v5 binary writer.
 
 
 class Pool:
@@ -415,7 +416,7 @@ class Pool:
 
 
 class Binary:
-    """Little-endian MZFT v4 sections under a directory of 4-byte ASCII tags."""
+    """Little-endian MZFT v5 sections under a directory of 4-byte ASCII tags."""
 
     def __init__(self) -> None:
         self.sections: list[tuple[bytes, int, int, bytes]] = []
@@ -483,6 +484,106 @@ def c_array_body(data: bytes) -> str:
         for i in range(0, len(data), 16)
     ]
     return "\n".join(lines) + "\n"
+
+
+# Script rules: the letter lists and spellings the C handlers consult by name.
+
+
+class Rules:
+    """Named rule lists. Each becomes one (begin, count) range of (a, b) records.
+
+    sets       members in any order                    (letter, 0)
+    pairs      first letter -> letters after it        (first, second)
+    sequences  strings, first match wins               (text, 0)
+    spellings  letter -> text                          (letter, text)
+    """
+
+    KINDS = ("sets", "pairs", "sequences", "spellings")
+
+    def __init__(self) -> None:
+        self.lists: dict[str, list[tuple[str, list[tuple]]]] = {kind: [] for kind in self.KINDS}
+
+    def load(self, script: str, table: dict) -> None:
+        for kind, named in without_doc(table).items():
+            if kind not in self.KINDS:
+                sys.exit(f"{script} rules: unknown kind {kind!r}; expected one of {', '.join(self.KINDS)}")
+            for list_name, value in without_doc(named).items():
+                label = f"{script} rules: {kind}.{list_name}"
+                if not re.fullmatch(r"[a-z][a-z0-9_]*", list_name):
+                    sys.exit(f"{label}: a name is lower-case letters, digits and underscores")
+                records = getattr(self, f"_{kind}")(label, value)
+                if not records:
+                    sys.exit(f"{label}: empty")
+                self.lists[kind].append((f"{script}_{list_name}", records))
+
+    @staticmethod
+    def _letters(label: str, text) -> list[int]:
+        if not isinstance(text, str) or not text:
+            sys.exit(f"{label}: expected a string of letters")
+        repeated = sorted({ch for ch in text if text.count(ch) > 1})
+        if repeated:
+            sys.exit(f"{label}: repeated {' '.join(repeated)}")
+        return sorted(map(ord, text))
+
+    @classmethod
+    def _sets(cls, label: str, value) -> list[tuple]:
+        return [(cp, 0) for cp in cls._letters(label, value)]
+
+    @classmethod
+    def _pairs(cls, label: str, value: dict) -> list[tuple]:
+        return [(cls._letters(label, first)[0], cp) for first in sorted(value) for cp in cls._letters(label, value[first])]
+
+    @staticmethod
+    def _sequences(label: str, value: list) -> list[tuple]:
+        for index, text in enumerate(value):
+            for earlier in value[:index]:
+                if text.startswith(earlier):
+                    sys.exit(f"{label}: {text!r} can never match, because {earlier!r} comes first")
+        return [(text, 0) for text in value]
+
+    @classmethod
+    def _spellings(cls, label: str, value: dict) -> list[tuple]:
+        for letter, text in value.items():
+            if len(letter) != 1 or not re.fullmatch(r"[a-z']*", text):
+                sys.exit(f"{label}: {letter!r} -> {text!r} is not one letter spelled in a-z and apostrophe")
+        return [(ord(letter), value[letter]) for letter in sorted(value)]
+
+    def names(self) -> list[str]:
+        return [list_name for kind in self.KINDS for list_name, _ in self.lists[kind]]
+
+    def digest(self) -> int:
+        """Identifies the numbering the C code was compiled with."""
+        return int(hashlib.sha256("\n".join(self.names()).encode("ascii")).hexdigest()[:8], 16)
+
+    def records(self, pack_str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+        directory: list[tuple[int, int]] = []
+        records: list[tuple[int, int]] = []
+        for kind in self.KINDS:
+            for _, rows in self.lists[kind]:
+                directory.append((len(records), len(rows)))
+                records += [tuple(pack_str(x) if isinstance(x, str) else x for x in row) for row in rows]
+        return directory, records
+
+    def c_names(self) -> str:
+        """The C enumeration of every rule list, in directory order."""
+        names = [f"    FOLD_RULE_{list_name.upper()} = {i}," for i, list_name in enumerate(self.names())]
+        first_sequence = sum(len(self.lists[kind]) for kind in ("sets", "pairs"))
+        first_spelling = first_sequence + len(self.lists["sequences"])
+        return "\n".join([
+            "/* Written by tools/foldgen.py from the rules in data/tables. */",
+            "typedef enum fold_rule_id {",
+            *names,
+            "} fold_rule_id;",
+            "",
+            "enum {",
+            f"    FOLD_RULE_FIRST_SEQUENCE = {first_sequence},",
+            f"    FOLD_RULE_FIRST_SPELLING = {first_spelling},",
+            f"    FOLD_RULE_COUNT = {len(names)},",
+            "};",
+            "",
+            f"#define FOLD_RULE_NAMES_DIGEST UINT32_C(0x{self.digest():08X})",
+            "",
+        ])
 
 
 # Unicode helpers.
@@ -653,6 +754,15 @@ class Generator:
         self.thai = load("thai")
         self.brahmic = load("brahmic")
         self.abjad = load("abjad")
+        self.tibetan = load("tibetan")
+        self.rules = Rules()
+        for script, table in (
+            ("greek", self.greek), ("cyrillic", self.cyrillic), ("thai", self.thai),
+            ("tibetan", self.tibetan), ("hangul", self.hangul),
+        ):
+            self.rules.load(script, table["rules"])
+        self.rules.load("zh", load_json(tables / "han" / "rules.json"))
+        self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
         if unread:
             sys.exit(f"{tables}: no loader reads {', '.join(sorted(unread))}.json")
 
@@ -1202,18 +1312,6 @@ class Generator:
 
     # Tibetan.
 
-    TIBETAN_SOUNDS = {
-        "K": "k", "KH": "kh", "G": "g", "NG": "ng", "C": "c", "CH": "ch", "J": "j", "NY": "ny",
-        "TT": "t", "TTH": "th", "DD": "d", "NN": "n", "T": "t", "TH": "th", "D": "d", "N": "n",
-        "P": "p", "PH": "ph", "B": "b", "M": "m", "TS": "ts", "TSH": "tsh", "DZ": "dz", "W": "w",
-        "ZH": "zh", "Z": "z", "-": "'", "": "", "Y": "y", "R": "r", "L": "l", "SH": "sh",
-        "SS": "sh", "S": "s", "H": "h", "FIXED-FORM R": "r", "KK": "k", "RR": "r",
-    }
-    TIBETAN_VOWELS = {
-        "AA": "", "I": "i", "U": "u", "E": "e", "EE": "ai", "O": "o", "OO": "au",
-        "REVERSED I": "i", "VOCALIC RR": "ri", "VOCALIC LL": "li",
-    }
-
     def tibetan_info(self, cp: int) -> tuple[str, str]:
         """(role, spelling) of a Tibetan code point."""
         n = name(chr(cp))
@@ -1223,10 +1321,10 @@ class Generator:
             if n.startswith(prefix):
                 stem = n[len(prefix):]
                 stem = stem[:-1] if stem.endswith("A") else stem
-                sound = self.TIBETAN_SOUNDS.get(stem.strip())
+                sound = self.tibetan["sounds"].get(stem.strip())
                 return (role, sound) if sound is not None else ("None", "")
         if n.startswith("TIBETAN VOWEL SIGN "):
-            vowel = self.TIBETAN_VOWELS.get(n[len("TIBETAN VOWEL SIGN "):])
+            vowel = self.tibetan["vowels"].get(n[len("TIBETAN VOWEL SIGN "):])
             return ("Vowel", vowel) if vowel is not None else ("None", "")
         if cp in (0x0F7E, 0x0F82, 0x0F83):
             return "Coda", "m"
@@ -1485,7 +1583,7 @@ class Generator:
     # Whole tables.
 
     def build(self) -> bytes:
-        """Build the complete MZFT v4 binary blob."""
+        """Build the complete MZFT v5 binary blob."""
         self.build_kana()
         bmp: list[int] = []
         forms: dict[int, str] = {}
@@ -1896,6 +1994,8 @@ class Generator:
             else:
                 cext_records.append((cp, cp, kind))
 
+        rule_directory, rule_records = self.rules.records(ps)
+
         # Assemble binary sections in data/FORMAT.md order.
         binary = Binary()
         binary.raw("POOL", bytes(pool.data))
@@ -1912,7 +2012,8 @@ class Generator:
             self.profile_flags,
             ja_counter_longest,
             abjad_word_longest,
-        )], 16)
+            self.rules.digest(),
+        )], 17)
         binary.u32("BMP ", bmp, 1)
         binary.u32("ASTR", astral, 2)
         binary.u32("AHAN", han_astral, 2)
@@ -1956,6 +2057,8 @@ class Generator:
         add_normalization(binary)
         binary.u32("UNSP", unspaced_records, 2)
         binary.u32("CEXT", cext_records, 3)
+        binary.u32("RDIR", rule_directory, 2)
+        binary.u32("RULE", rule_records, 2)
         return binary.render()
 
 
@@ -2008,13 +2111,19 @@ def main() -> None:
         default="full",
         help="table profile to compile (default: full)",
     )
-    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v4 binary file")
+    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v5 binary file")
     parser.add_argument("--c-array", type=pathlib.Path, help="output C array initializer body; its section "
                         "positions go to the same name ending in _view.inc")
+    parser.add_argument("--rule-names", type=pathlib.Path, help="output C enumeration of the rule lists")
     args = parser.parse_args()
+    if not (args.binary or args.c_array or args.rule_names):
+        parser.error("name at least one output (--binary, --c-array or --rule-names)")
+    generator = Generator(args.tables, profile=args.profile)
+    if args.rule_names:
+        write_if_changed(args.rule_names, generator.rules.c_names().encode("ascii"))
     if not (args.binary or args.c_array):
-        parser.error("name at least one output (--binary or --c-array)")
-    data = Generator(args.tables, profile=args.profile).build()
+        return
+    data = generator.build()
     if args.binary:
         write_if_changed(args.binary, data)
     if args.c_array:

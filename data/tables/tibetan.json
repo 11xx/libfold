@@ -1,0 +1,77 @@
+{
+  "_doc": "Tibetan. `sounds` and `vowels` are keyed by the end of a letter's Unicode name. `prefix_roots` lists the root letters each silent prefix may stand before.",
+  "sounds": {
+    "K": "k",
+    "KH": "kh",
+    "G": "g",
+    "NG": "ng",
+    "C": "c",
+    "CH": "ch",
+    "J": "j",
+    "NY": "ny",
+    "TT": "t",
+    "TTH": "th",
+    "DD": "d",
+    "NN": "n",
+    "T": "t",
+    "TH": "th",
+    "D": "d",
+    "N": "n",
+    "P": "p",
+    "PH": "ph",
+    "B": "b",
+    "M": "m",
+    "TS": "ts",
+    "TSH": "tsh",
+    "DZ": "dz",
+    "W": "w",
+    "ZH": "zh",
+    "Z": "z",
+    "-": "'",
+    "": "",
+    "Y": "y",
+    "R": "r",
+    "L": "l",
+    "SH": "sh",
+    "SS": "sh",
+    "S": "s",
+    "H": "h",
+    "FIXED-FORM R": "r",
+    "KK": "k",
+    "RR": "r"
+  },
+  "vowels": {
+    "AA": "",
+    "I": "i",
+    "U": "u",
+    "E": "e",
+    "EE": "ai",
+    "O": "o",
+    "OO": "au",
+    "REVERSED I": "i",
+    "VOCALIC RR": "ri",
+    "VOCALIC LL": "li"
+  },
+  "rules": {
+    "sets": {
+      "native_medials": "ྱྲླྭ",
+      "superscripts": "རལས",
+      "suffixes": "གངདནབམའརལས"
+    },
+    "pairs": {
+      "prefix_roots": {
+        "ག": "ཅཉཏདནཙཞཟཡཤས",
+        "ད": "ཀགངཔབམ",
+        "བ": "ཀགཅཏདཙཞཟཤས",
+        "མ": "ཁགངཆཇཉཐདནཚཛ",
+        "འ": "ཁགཆཇཐདཕབཚཛ"
+      }
+    },
+    "sequences": {
+      "root_first": [
+        "མངས",
+        "བགས"
+      ]
+    }
+  }
+}

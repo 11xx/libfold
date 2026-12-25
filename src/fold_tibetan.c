@@ -2,6 +2,9 @@
 
 enum {
     TIBETAN_STACK_CAP = 64,
+    TIBETAN_FIRST = 0x0F00,
+    TIBETAN_LAST = 0x0FFF,
+    TIBETAN_BA = 0x0F56,
 };
 
 typedef struct tibetan_stack {
@@ -27,79 +30,31 @@ typedef struct tibetan_syllable {
     uint32_t coda_src;
 } tibetan_syllable;
 
-static bool is_native_medial(uint32_t cp) {
-    return cp == 0x0FB1u || cp == 0x0FB2u || cp == 0x0FB3u || cp == 0x0FADu;
+static bool prefixes_root(const fold_tables *t, uint32_t prefix, uint32_t root) {
+    return fold_internal_rule_pair(t, FOLD_RULE_TIBETAN_PREFIX_ROOTS, prefix, root);
 }
 
-static bool is_superscript_base(uint32_t cp) {
-    return cp == 0x0F62u || cp == 0x0F63u || cp == 0x0F66u;
+static bool is_suffix_letter(const fold_tables *t, uint32_t cp) {
+    return fold_internal_rule_has(t, FOLD_RULE_TIBETAN_SUFFIXES, cp);
 }
 
-static bool cp_in_list(uint32_t cp, const uint32_t *list, size_t count) {
-    for (size_t i = 0; i < count; ++i) {
-        if (list[i] == cp) {
+static bool reads_root_first(const fold_tables *t, const tibetan_stack stacks[3]) {
+    char text[12];
+    size_t len = 0;
+    for (size_t i = 0; i < 3; ++i) {
+        len += fold_internal_encode_utf8(stacks[i].base, text + len);
+    }
+    uint32_t count = fold_internal_rule_count(t, FOLD_RULE_TIBETAN_ROOT_FIRST);
+    for (uint32_t i = 0; i < count; ++i) {
+        fold_str_view word = fold_internal_rule_sequence(t, FOLD_RULE_TIBETAN_ROOT_FIRST, i);
+        if (word.len == len && memcmp(word.data, text, len) == 0) {
             return true;
         }
     }
     return false;
 }
 
-static bool prefixes_root(uint32_t prefix, uint32_t root) {
-    static const uint32_t GA_ROOTS[] = {
-        0x0F45u, 0x0F49u, 0x0F4Fu, 0x0F51u, 0x0F53u, 0x0F59u, 0x0F5Eu, 0x0F5Fu, 0x0F61u, 0x0F64u, 0x0F66u,
-    };
-    static const uint32_t DA_ROOTS[] = {
-        0x0F40u, 0x0F42u, 0x0F44u, 0x0F54u, 0x0F56u, 0x0F58u,
-    };
-    static const uint32_t BA_ROOTS[] = {
-        0x0F40u, 0x0F42u, 0x0F45u, 0x0F4Fu, 0x0F51u, 0x0F59u, 0x0F5Eu, 0x0F5Fu, 0x0F64u, 0x0F66u,
-    };
-    static const uint32_t MA_ROOTS[] = {
-        0x0F41u, 0x0F42u, 0x0F44u, 0x0F46u, 0x0F47u, 0x0F49u, 0x0F50u, 0x0F51u, 0x0F53u, 0x0F5Au, 0x0F5Bu,
-    };
-    static const uint32_t AA_ROOTS[] = {
-        0x0F41u, 0x0F42u, 0x0F46u, 0x0F47u, 0x0F50u, 0x0F51u, 0x0F55u, 0x0F56u, 0x0F5Au, 0x0F5Bu,
-    };
-
-    switch (prefix) {
-    case 0x0F42u:
-        return cp_in_list(root, GA_ROOTS, sizeof GA_ROOTS / sizeof *GA_ROOTS);
-    case 0x0F51u:
-        return cp_in_list(root, DA_ROOTS, sizeof DA_ROOTS / sizeof *DA_ROOTS);
-    case 0x0F56u:
-        return cp_in_list(root, BA_ROOTS, sizeof BA_ROOTS / sizeof *BA_ROOTS);
-    case 0x0F58u:
-        return cp_in_list(root, MA_ROOTS, sizeof MA_ROOTS / sizeof *MA_ROOTS);
-    case 0x0F60u:
-        return cp_in_list(root, AA_ROOTS, sizeof AA_ROOTS / sizeof *AA_ROOTS);
-    default:
-        return false;
-    }
-}
-
-static bool is_suffix_letter(uint32_t cp) {
-    switch (cp) {
-    case 0x0F42u:
-    case 0x0F44u:
-    case 0x0F51u:
-    case 0x0F53u:
-    case 0x0F56u:
-    case 0x0F58u:
-    case 0x0F60u:
-    case 0x0F62u:
-    case 0x0F63u:
-    case 0x0F66u:
-        return true;
-    default:
-        return false;
-    }
-}
-
-static bool reads_root_first(uint32_t first, uint32_t second, uint32_t third) {
-    return third == 0x0F66u && ((first == 0x0F58u && second == 0x0F44u) || (first == 0x0F56u && second == 0x0F42u));
-}
-
-static size_t root_of(const tibetan_stack *stacks, size_t count) {
+static size_t root_of(const fold_tables *t, const tibetan_stack *stacks, size_t count) {
     for (size_t k = 0; k < count; ++k) {
         if (stacks[k].vowel_len > 0) {
             return k;
@@ -114,24 +69,24 @@ static size_t root_of(const tibetan_stack *stacks, size_t count) {
         return 1;
     }
     if (count == 3) {
-        bool prefixed =
-            !stacks[0].subjoined && prefixes_root(stacks[0].base, stacks[1].base) && is_suffix_letter(stacks[2].base);
-        return prefixed && !reads_root_first(stacks[0].base, stacks[1].base, stacks[2].base) ? 1u : 0u;
+        bool prefixed = !stacks[0].subjoined && prefixes_root(t, stacks[0].base, stacks[1].base) &&
+                        is_suffix_letter(t, stacks[2].base);
+        return prefixed && !reads_root_first(t, stacks) ? 1u : 0u;
     }
-    if (count == 2 && !is_suffix_letter(stacks[1].base) && prefixes_root(stacks[0].base, stacks[1].base)) {
+    if (count == 2 && !is_suffix_letter(t, stacks[1].base) && prefixes_root(t, stacks[0].base, stacks[1].base)) {
         return 1;
     }
     return 0;
 }
 
-static bool is_valid_silent_prefix(const tibetan_stack *s, const tibetan_stack *root_stack) {
+static bool is_valid_silent_prefix(const fold_tables *t, const tibetan_stack *s, const tibetan_stack *root_stack) {
     if (s->subjoined) {
         return false;
     }
     if (root_stack->non_medial_subjoined) {
-        return s->base == 0x0F56u && is_superscript_base(root_stack->base);
+        return s->base == TIBETAN_BA && fold_internal_rule_has(t, FOLD_RULE_TIBETAN_SUPERSCRIPTS, root_stack->base);
     }
-    return prefixes_root(s->base, root_stack->base);
+    return prefixes_root(t, s->base, root_stack->base);
 }
 
 static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style, bool token_spaces, size_t run_start,
@@ -146,7 +101,7 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         added_space = true;
         fold_internal_out_put_cp(out, ' ', syl->stacks[0].src);
     }
-    size_t root = root_of(syl->stacks, syl->stack_len);
+    size_t root = root_of(t, syl->stacks, syl->stack_len);
     for (size_t k = 0; k < syl->stack_len; ++k) {
         const tibetan_stack *s = &syl->stacks[k];
         for (size_t i = 0; i < s->letter_len; ++i) {
@@ -157,7 +112,7 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
             }
             fold_internal_out_put_str(out, t, letter, s->src);
         }
-        if (k < root && (k + 1 < root || !is_valid_silent_prefix(s, &syl->stacks[root]))) {
+        if (k < root && (k + 1 < root || !is_valid_silent_prefix(t, s, &syl->stacks[root]))) {
             fold_internal_out_put_cp(out, 'a', s->src);
         }
         if (k != root) {
@@ -194,8 +149,8 @@ static void tibetan_process(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             .role = FOLD_TIBETAN_NONE,
             .roman = 0,
         };
-        if (u[k].cp >= 0x0F00u && u[k].cp <= 0x0FFFu) {
-            fold_internal_tibetan_char(t, u[k].cp - 0x0F00u, &c);
+        if (u[k].cp >= TIBETAN_FIRST && u[k].cp <= TIBETAN_LAST) {
+            fold_internal_tibetan_char(t, u[k].cp - TIBETAN_FIRST, &c);
         }
         switch ((fold_tibetan_role)c.role) {
         case FOLD_TIBETAN_BASE:
@@ -218,7 +173,7 @@ static void tibetan_process(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             syl->letters[syl->letter_len++] = c.roman;
             syl->stacks[syl->stack_len - 1].letter_len += 1;
             syl->stacks[syl->stack_len - 1].subjoined = true;
-            if (!is_native_medial(u[k].cp)) {
+            if (!fold_internal_rule_has(t, FOLD_RULE_TIBETAN_NATIVE_MEDIALS, u[k].cp)) {
                 syl->stacks[syl->stack_len - 1].non_medial_subjoined = true;
             }
             break;

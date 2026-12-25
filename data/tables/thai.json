@@ -88,5 +88,37 @@
       "ະ": ["post", "ะ"], "າ": ["post", "า"], "ຳ": ["post", "ำ"],
       "່": "tone", "້": "tone", "໊": "tone", "໋": "tone", "໌": "silencer", "ໆ": "repeat", "ຯ": "tone"
     }
+  },
+  "rules": {
+    "_doc": "Consonants written together: `clusters` maps a first letter to the letters that may follow it in one onset, and `native_clusters` is the subset found in inherited words.",
+    "sets": {
+      "low_sonorants": "งญนมยรลว",
+      "nasal_finals": "งนม"
+    },
+    "pairs": {
+      "clusters": {
+        "ก": "รลว",
+        "ข": "รลว",
+        "ค": "รลว",
+        "ต": "ร",
+        "ป": "รล",
+        "พ": "รล",
+        "ท": "ร",
+        "บ": "รล",
+        "ด": "ร",
+        "ฟ": "รล",
+        "ส": "ร",
+        "ศ": "ร",
+        "ซ": "ร"
+      },
+      "native_clusters": {
+        "ก": "รลว",
+        "ข": "รลว",
+        "ค": "รลว",
+        "ต": "ร",
+        "ป": "รล",
+        "พ": "รล"
+      }
+    }
   }
 }

@@ -3,6 +3,15 @@
 enum {
     GREEK_FIRST = 0x03B1,
     GREEK_LAST = 0x03C9,
+    GREEK_GAMMA = 0x03B3,
+    GREEK_IOTA = 0x03B9,
+    CYRILLIC_HARD_SIGN = 0x044A,
+    LATIN_CAPITAL_D_STROKE = 0x0110,
+    LATIN_SMALL_D_STROKE = 0x0111,
+    COMBINING_GRAVE = 0x0300,
+    COMBINING_ACUTE = 0x0301,
+    COMBINING_DIAERESIS = 0x0308,
+    COMBINING_PERISPOMENI = 0x0342,
     GREEK_STACK_CAP = 64,
 };
 
@@ -16,51 +25,17 @@ static bool is_basic_greek(uint32_t cp) {
     return cp >= GREEK_FIRST && cp <= GREEK_LAST;
 }
 
-static bool is_greek_vowel(uint32_t cp) {
-    switch (cp) {
-    case 0x03B1u:
-    case 0x03B5u:
-    case 0x03B7u:
-    case 0x03B9u:
-    case 0x03BFu:
-    case 0x03C5u:
-    case 0x03C9u:
-        return true;
-    default:
-        return false;
-    }
-}
-
-/* Voiceless consonants that make αυ, ευ, ηυ read af, ef, if. */
-static bool is_voiceless_greek(uint32_t cp) {
-    switch (cp) {
-    case 0x03B8u:
-    case 0x03BAu:
-    case 0x03BEu:
-    case 0x03C0u:
-    case 0x03C2u:
-    case 0x03C3u:
-    case 0x03C4u:
-    case 0x03C6u:
-    case 0x03C7u:
-    case 0x03C8u:
-        return true;
-    default:
-        return false;
-    }
-}
-
 static uint32_t greek_cp_at(const greek_letter *letters, size_t count, size_t i) {
     return i < count ? letters[i].unit.cp : 0u;
 }
 
-static bool greek_front_vowel_at(const greek_letter *letters, size_t count, size_t i) {
+static bool greek_front_vowel_at(const fold_tables *t, const greek_letter *letters, size_t count, size_t i) {
     uint32_t c = greek_cp_at(letters, count, i);
-    if (c == 0x03B5u || c == 0x03B7u || c == 0x03B9u || c == 0x03C5u) {
+    if (fold_internal_rule_has(t, FOLD_RULE_GREEK_FRONT_VOWELS, c)) {
         return true;
     }
-    return (c == 0x03B1u || c == 0x03BFu) && i + 1 < count && letters[i + 1].unit.cp == 0x03B9u &&
-           !letters[i + 1].diaeresis;
+    return fold_internal_rule_has(t, FOLD_RULE_GREEK_FRONT_BEFORE_IOTA, c) && i + 1 < count &&
+           letters[i + 1].unit.cp == GREEK_IOTA && !letters[i + 1].diaeresis;
 }
 
 static bool greek_find_pair(const fold_tables *t, const fold_greek_style *st, uint32_t first, uint32_t second,
@@ -88,14 +63,16 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
         if (i + 1 < count && is_basic_greek(letters[i + 1].unit.cp)) {
             const greek_letter *b = &letters[i + 1];
             fold_greek_pair pair;
-            bool vowel_pair = is_greek_vowel(cp) && is_greek_vowel(b->unit.cp);
+            bool vowel_pair = fold_internal_rule_has(t, FOLD_RULE_GREEK_VOWELS, cp) &&
+                              fold_internal_rule_has(t, FOLD_RULE_GREEK_VOWELS, b->unit.cp);
             if (greek_find_pair(t, st, cp, b->unit.cp, &pair) && !(vowel_pair && (b->diaeresis || a->accent))) {
                 fold_str text = pair.a;
                 if (pair.kind == FOLD_GREEK_PAIR_INITIAL && i > 0) {
                     text = pair.b;
                 }
                 if (pair.kind == FOLD_GREEK_PAIR_VOICING &&
-                    (i + 2 >= count || is_voiceless_greek(greek_cp_at(letters, count, i + 2)))) {
+                    (i + 2 >= count ||
+                     fold_internal_rule_has(t, FOLD_RULE_GREEK_VOICELESS, greek_cp_at(letters, count, i + 2)))) {
                     text = pair.b;
                 }
                 fold_internal_out_put_str(out, t, text, a->unit.src);
@@ -103,7 +80,7 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
                 continue;
             }
         }
-        if (cp == 0x03B3u && (st->front_gamma & 0xFFu) != 0u && greek_front_vowel_at(letters, count, i + 1)) {
+        if (cp == GREEK_GAMMA && (st->front_gamma & 0xFFu) != 0u && greek_front_vowel_at(t, letters, count, i + 1)) {
             fold_internal_out_put_str(out, t, st->front_gamma, a->unit.src);
             continue;
         }
@@ -137,9 +114,9 @@ void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
         uint32_t cp = u[k].cp;
         if (fold_script_of(u[k].entry) == FOLD_SCRIPT_INHERITED) {
             if (count > 0) {
-                if (cp == 0x0308u) {
+                if (cp == COMBINING_DIAERESIS) {
                     letters[count - 1].diaeresis = true;
-                } else if (cp == 0x0301u || cp == 0x0300u || cp == 0x0342u) {
+                } else if (cp == COMBINING_ACUTE || cp == COMBINING_GRAVE || cp == COMBINING_PERISPOMENI) {
                     letters[count - 1].accent = true;
                 }
             }
@@ -158,10 +135,6 @@ void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, letters, alloc_bytes, alignof(greek_letter));
     }
-}
-
-static bool is_cyrillic_iotated(uint32_t cp) {
-    return cp == 0x0435u || cp == 0x0451u || cp == 0x044Eu || cp == 0x044Fu;
 }
 
 void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
@@ -184,12 +157,12 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             fold_internal_emit_primary(t, &u[k], out);
             continue;
         }
-        if (style >= 1 && u[k].cp == 0x044Au) {
+        if (style >= 1 && u[k].cp == CYRILLIC_HARD_SIGN) {
             size_t next = k + 1;
             while (next < n && fold_script_of(u[next].entry) == FOLD_SCRIPT_INHERITED) {
                 ++next;
             }
-            if (next < n && !is_cyrillic_iotated(u[next].cp)) {
+            if (next < n && !fold_internal_rule_has(t, FOLD_RULE_CYRILLIC_IOTATED, u[next].cp)) {
                 fold_internal_out_put_cp(out, 'a', u[k].src);
                 at_start = false;
                 continue;
@@ -245,7 +218,7 @@ void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     fold_alpha_range table = style == 1 ? t->german : t->umlaut_as_i;
     bool vietnamese = (ctx->mask & fold_mask_of(FOLD_SCRIPT_LATIN_VI)) != 0u;
     for (size_t k = 0; k < n; ++k) {
-        bool suppress_dj = vietnamese && (u[k].cp == 0x0111u || u[k].cp == 0x0110u);
+        bool suppress_dj = vietnamese && (u[k].cp == LATIN_SMALL_D_STROKE || u[k].cp == LATIN_CAPITAL_D_STROKE);
         fold_alpha_rule rule;
         if (!suppress_dj && fold_internal_find_rule(t, table, u[k].cp, 0, &rule)) {
             fold_internal_out_put_str(out, t, rule.medial, u[k].src);

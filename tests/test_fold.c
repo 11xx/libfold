@@ -815,6 +815,41 @@ static void test_tables_reject_bad_entries(void) {
     free(blob);
 }
 
+static fold_status load_with_u32(unsigned char *blob, size_t blob_size, void *storage, const char *tag, size_t word,
+                                 uint32_t value) {
+    unsigned char *slot = blob_section(blob, tag) + word * 4u;
+    uint32_t saved = get_u32(slot);
+    put_u32(slot, value);
+    const fold_tables *out = NULL;
+    fold_status st = fold_tables_from_memory(blob, blob_size, storage, fold_tables_storage_size(), &out);
+    put_u32(slot, saved);
+    return st;
+}
+
+static void test_tables_reject_bad_rules(void) {
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    void *storage = malloc(fold_tables_storage_size());
+    CHECK(storage != NULL);
+
+    CHECK(load_with_u32(blob, size, storage, "META", 16u, FOLD_RULE_NAMES_DIGEST) == FOLD_OK);
+    CHECK(load_with_u32(blob, size, storage, "META", 16u, FOLD_RULE_NAMES_DIGEST ^ 1u) == FOLD_INVALID_TABLES);
+
+    size_t last_count = (size_t)(FOLD_RULE_COUNT - 1) * 2u + 1u;
+    uint32_t count = get_u32(blob_section(blob, "RDIR") + last_count * 4u);
+    CHECK(load_with_u32(blob, size, storage, "RDIR", last_count, count + 1u) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "RDIR", 0u, UINT32_MAX) == FOLD_INVALID_TABLES);
+
+    /* Sequence text sits in the first field of a record and spelling text in the second. */
+    size_t sequence = get_u32(blob_section(blob, "RDIR") + (size_t)FOLD_RULE_FIRST_SEQUENCE * 8u);
+    size_t spelling = get_u32(blob_section(blob, "RDIR") + (size_t)FOLD_RULE_FIRST_SPELLING * 8u);
+    CHECK(load_with_u32(blob, size, storage, "RULE", sequence * 2u, UINT32_MAX) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "RULE", spelling * 2u + 1u, UINT32_MAX) == FOLD_INVALID_TABLES);
+
+    free(storage);
+    free(blob);
+}
+
 static bool same_range(fold_alpha_range a, fold_alpha_range b) {
     return a.begin == b.begin && a.count == b.count;
 }
@@ -834,6 +869,7 @@ static void test_default_view_matches_loader(void) {
     CHECK(view->japanese_oku_stem_longest == parsed->japanese_oku_stem_longest);
     CHECK(view->japanese_counter_longest == parsed->japanese_counter_longest);
     CHECK(view->abjad_word_longest == parsed->abjad_word_longest);
+    CHECK(view->rule_names_digest == parsed->rule_names_digest);
     CHECK(same_range(view->armenian_eastern, parsed->armenian_eastern));
     CHECK(same_range(view->armenian_western, parsed->armenian_western));
     CHECK(same_range(view->german, parsed->german) && same_range(view->umlaut_as_i, parsed->umlaut_as_i));
@@ -1284,6 +1320,7 @@ int main(void) {
     test_tables_from_memory();
     test_tables_reject_bad_entries();
     test_default_view_matches_loader();
+    test_tables_reject_bad_rules();
     test_marks_are_not_jamo();
     test_long_runs_stay_linear();
     test_long_mark_run_is_canonical();

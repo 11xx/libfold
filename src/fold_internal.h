@@ -2,6 +2,7 @@
 #define FOLD_INTERNAL_H
 
 #include "fold.h"
+#include "fold_rule_names.h"
 
 #include <stdalign.h>
 #ifndef FOLD_FREESTANDING
@@ -22,8 +23,8 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 13,
-    FOLD_MZFT_VERSION = 4,
+    FOLD_PIPELINE_VERSION = 14,
+    FOLD_MZFT_VERSION = 5,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
     FOLD_MAX_JA_VARIANTS = 8,
@@ -370,6 +371,7 @@ struct fold_tables {
     uint32_t thai_longest;
     uint32_t japanese_counter_longest;
     uint32_t abjad_word_longest;
+    uint32_t rule_names_digest;
     fold_alpha_range armenian_eastern;
     fold_alpha_range armenian_western;
     fold_alpha_range german;
@@ -422,6 +424,8 @@ struct fold_tables {
     fold_section ccmp;
     fold_section unspaced_ranges;
     fold_section cluster_ext;
+    fold_section rule_directory;
+    fold_section rules;
 };
 
 static inline fold_kind fold_kind_of(uint32_t entry) {
@@ -597,6 +601,13 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
                                 fold_str *out_roman);
 bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp);
 uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp);
+
+/* Named rule lists from the tables' "rules" (fold_tables.c). */
+bool fold_internal_rule_has(const fold_tables *t, fold_rule_id set, uint32_t cp);
+bool fold_internal_rule_pair(const fold_tables *t, fold_rule_id pairs, uint32_t first, uint32_t second);
+bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_id spellings, uint32_t cp, fold_str *out);
+uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_id id);
+fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_id sequences, uint32_t index);
 
 /* Standalone UAX #15 NFC helpers (fold_nfc.c). */
 uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp);

@@ -28,7 +28,7 @@ generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
    | Thai or Lao | `data/tables/thai.json` |
    | Arabic, Persian, Urdu, Hebrew, Yiddish, Syriac, Thaana | `data/tables/abjad.json` |
    | Indic and Southeast Asian scripts | `data/tables/brahmic.json` |
-   | Tibetan | `TIBETAN_SOUNDS` and `TIBETAN_VOWELS` in `tools/foldgen.py` |
+   | Tibetan | `data/tables/tibetan.json` |
    | Hangul, kana, Greek, Cyrillic, Armenian, Georgian, Latin | the file in `data/tables/` with that name |
    | Ethiopic, Cherokee, Yi, Vai, Canadian syllabics, Bopomofo, Mongolian, NKo, Lisu, Tifinagh | the character's Unicode name, read by `syllable_by_name` in `tools/foldgen.py` |
    | Any other living script | `data/tables/other.json` |
@@ -55,6 +55,23 @@ generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
 
 Changing any table changes `fold_cache_signature()`, so applications that store
 folded text know to rebuild it.
+
+## Change a rule
+
+Some readings follow from a list of letters or endings instead of a word: which
+particles end a Chinese word, which kana may follow a verb stem, which letters
+a silent Tibetan prefix stands before. Those lists are named under `rules` in
+the script's file, in `data/tables/han/rules.json` for Chinese and in
+`data/tables/ja/rules.json` for Japanese. Edit the list and continue with
+step 3 above.
+
+- `sets` and `pairs` have no order. `sequences` are tried as written, and the
+  generator refuses one that an earlier shorter one would always hide.
+- A new list needs a handler that reads it. `make tables` gives it a constant in
+  `src/fold_rule_names.h`, and a test fails while no handler uses that constant.
+
+What stays in C is the order of steps: how syllables are divided, how sounds
+meet at a boundary, how competing words are compared.
 
 ## Adopt a Unicode version
 
