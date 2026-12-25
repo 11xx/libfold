@@ -242,14 +242,31 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
         g->edges[node->last_edge - 1].next = (uint32_t)g->edge_count;
     }
     node->last_edge = (uint32_t)g->edge_count;
+    if (g->nodes[token.to].first_into == 0) {
+        g->nodes[token.to].first_into = (uint32_t)g->edge_count;
+    }
     return token.to;
 }
 
-/* Where a word of the output begins in the source. */
-static uint32_t word_begin(const fold_out *out, size_t index, const fold_text_word *word) {
+/* Where a word of the output begins in the source: at its first letter, or before it at letters that are not heard,
+ * which the space in front of the word knows of. */
+static uint32_t word_begin(const fold_graph *g, const fold_out *out, fold_out_mark mark, const fold_text_word *word) {
+    const uint32_t *source = out->src_index + mark.index;
     uint32_t begin = UINT32_MAX;
     for (size_t i = word->index_begin; i < word->index_end; i++) {
-        begin = out->src_index[index + i] < begin ? out->src_index[index + i] : begin;
+        begin = source[i] < begin ? source[i] : begin;
+    }
+    const char *text = out->text + mark.text + word->begin;
+    size_t before = 1;
+    while (before <= word->index_begin && *(text - before) == '\'') {
+        before++;
+    }
+    if (before <= word->index_begin && *(text - before) == ' ') {
+        uint32_t silent = source[word->index_begin - before];
+        while (silent < begin && fold_internal_is_separator(g->cps[silent])) {
+            silent++;
+        }
+        begin = silent < begin ? silent : begin;
     }
     return begin;
 }
@@ -303,7 +320,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
     if (!more) {
         return false;
     }
-    uint32_t first = word_begin(out, mark.index, &word);
+    uint32_t first = word_begin(g, out, mark, &word);
     while (begin < first && fold_internal_is_separator(g->cps[begin])) {
         begin++;
     }
@@ -314,7 +331,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
     while (more) {
         fold_text_word next;
         more = fold_internal_next_word(g->tables, &scan, &next);
-        uint32_t next_from = more ? word_begin(out, mark.index, &next) : end;
+        uint32_t next_from = more ? word_begin(g, out, mark, &next) : end;
         next_from = next_from > word_from ? next_from : word_from;
         uint32_t word_to = word_end(g, out, mark.index, &word, word_from, next_from);
         size_t text_begin = g->text_len;
@@ -351,7 +368,8 @@ void fold_internal_graph_silence(fold_graph *g, uint32_t from, uint32_t to, uint
 /* Let every edge since first_edge that ends at node go on to the node to, with a suffix that has no break before it. */
 void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, uint32_t to, char suffix, uint32_t end) {
     size_t count = g->edge_count;
-    for (size_t i = first_edge; i < count && g->status == FOLD_OK; i++) {
+    size_t into = g->nodes[node].first_into;
+    for (size_t i = into > first_edge ? into - 1u : first_edge; i < count && g->status == FOLD_OK; i++) {
         fold_token token = g->edges[i].token;
         if (token.to != node || token.kind == 0) {
             continue;

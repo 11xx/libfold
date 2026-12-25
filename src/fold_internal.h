@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 16,
+    FOLD_PIPELINE_VERSION = 17,
     FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
@@ -572,6 +572,7 @@ typedef struct fold_graph_node {
     uint32_t rank;
     uint32_t first_edge; /* Edges count from one here. */
     uint32_t last_edge;
+    uint32_t first_into; /* The first edge that ends here. */
     bool inner; /* Lies inside a spelling, so another that begins alike may use it. */
 } fold_graph_node;
 

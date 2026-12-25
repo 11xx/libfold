@@ -587,7 +587,7 @@ static bool span_add_option(zh_span_state *st, bool use_forward, const uint8_t *
     size_t seg_count = use_forward ? st->fwd_len : st->bwd_len;
     zh_run probe_run = *st->run;
     probe_run.run_start = 0u;
-    probe_run.erhua_mode = false;
+    probe_run.erhua_mode = true; /* Two divisions can differ in the suffix alone. */
     fold_out probe;
     fold_internal_out_init(&probe, st->ctx->alloc, false, seg_count * 8u);
     emit_chinese_span(st->ctx, &probe_run, segs, seg_count, choice, &probe);

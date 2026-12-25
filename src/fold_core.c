@@ -301,7 +301,7 @@ typedef struct pass_spec {
     fold_graph *graph;
 } pass_spec;
 
-static void run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size_t n, int64_t src_override,
+static bool run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size_t n, int64_t src_override,
                      uint32_t *mask, fold_out *out);
 
 void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out) {
@@ -331,7 +331,7 @@ void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fol
         }
         uint32_t dummy_mask = 0;
         pass_spec primary = {.t = t, .alloc = out->alloc, .styles = k_primary_styles};
-        run_pass(&primary, exp_cps, 0, exp_len, (int64_t)unit->src, &dummy_mask, out);
+        (void)run_pass(&primary, exp_cps, 0, exp_len, (int64_t)unit->src, &dummy_mask, out);
         return;
     }
     case FOLD_KIND_DROP:
@@ -449,20 +449,21 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
     }
 }
 
-static void emit_non_script_unit(const pass_spec *p, uint32_t cp, uint32_t e, uint32_t src, uint32_t *mask,
+/* Returns whether the last word written is one of a script written without spaces. */
+static bool emit_non_script_unit(const pass_spec *p, uint32_t cp, uint32_t e, uint32_t src, uint32_t *mask,
                                  fold_out *out) {
     const fold_tables *t = p->t;
     switch (fold_kind_of(e)) {
     case FOLD_KIND_KEEP:
         (void)fold_internal_out_put_cp(out, cp, src);
-        return;
+        return false;
     case FOLD_KIND_CHAR:
         (void)fold_internal_out_put_cp(out, fold_payload_of(e), src);
-        return;
+        return false;
     case FOLD_KIND_POOL: {
         fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
         (void)fold_internal_out_put_bytes(out, v.data, v.len, src);
-        return;
+        return false;
     }
     case FOLD_KIND_EXPAND: {
         fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
@@ -474,13 +475,13 @@ static void emit_non_script_unit(const pass_spec *p, uint32_t cp, uint32_t e, ui
             pos += fold_internal_decode_utf8(v.data, v.len, pos, &ecp);
             exp_cps[exp_len++] = ecp;
         }
-        run_pass(p, exp_cps, 0, exp_len, (int64_t)src, mask, out);
-        return;
+        return run_pass(p, exp_cps, 0, exp_len, (int64_t)src, mask, out);
     }
     case FOLD_KIND_DROP:
     case FOLD_KIND_SCRIPT:
-        return;
+        break;
     }
+    return false;
 }
 
 /* Add what was written since the last run to the graph, so that the next run starts at a node. */
@@ -507,12 +508,13 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     g->run_source_end = src_end;
     fold_out_mark mark = fold_internal_out_mark(out);
     dispatch_run(p->t, family, japanese, units, p->styles, ctx, out);
+    bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
+    bool tibetan = family == FOLD_SCRIPT_TIBETAN; /* Its syllables read the same without a break. */
     if (!japanese && family != FOLD_SCRIPT_HAN &&
-        !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, false)) {
+        !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, joins && tibetan)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
     }
-    if (g->joins && family != FOLD_SCRIPT_HANGUL && (japanese || family != FOLD_SCRIPT_HAN) && units->len >= 2 &&
-        units->len <= FOLD_MAX_JOINED_RUN) {
+    if (joins && !tibetan && family != FOLD_SCRIPT_HANGUL && (japanese || family != FOLD_SCRIPT_HAN)) {
         fold_ctx whole = *ctx;
         whole.token_spaces = false;
         whole.graph = NULL;
@@ -590,14 +592,14 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
     if (to_graph) {
         p->graph->pending = fold_internal_out_mark(out);
     }
-    if (out->len > text) {
-        *prev_spaced = spaced;
+    if (out->len > text || spaced) {
+        *prev_spaced = spaced; /* A character without a sound still divides the words around it. */
     }
     pass_end_space(out, space);
     return end;
 }
 
-static void run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size_t n, int64_t src_override,
+static bool run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size_t n, int64_t src_override,
                      uint32_t *mask, fold_out *out) {
     const fold_tables *t = p->t;
     const uint8_t *styles = p->styles;
@@ -614,9 +616,10 @@ static void run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size
             }
             uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
             pass_space_mark mark = pass_begin_space(out, token_spaces && prev_spaced && cps[i] != ' ', src);
+            size_t before_len = out->len;
             (void)fold_internal_out_put_ascii(out, cps + i, j - i, src, src_override < 0);
+            prev_spaced = prev_spaced && out->len == before_len;
             pass_end_space(out, mark);
-            prev_spaced = false;
             i = j;
             continue;
         }
@@ -629,7 +632,7 @@ static void run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size
         if (fold_kind_of(e) == FOLD_KIND_SCRIPT || styles[family] > 0u || coalesce_ja || (token_spaces && spaced_run)) {
             i = read_run(p, cps, n, i, src_override, mask, &prev_spaced, out);
             if (out->status != FOLD_OK) {
-                return;
+                return prev_spaced;
             }
             continue;
         }
@@ -637,14 +640,15 @@ static void run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size
         uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
         pass_space_mark mark = pass_begin_space(out, token_spaces && (prev_spaced || spaced_run), src);
         size_t before_len = out->len;
-        emit_non_script_unit(p, cp, e, src, mask, out);
+        bool ends_spaced = emit_non_script_unit(p, cp, e, src, mask, out) || spaced_run;
         bool wrote = out->len > before_len;
         pass_end_space(out, mark);
         if (wrote) {
-            prev_spaced = spaced_run;
+            prev_spaced = ends_spaced;
         }
         i++;
     }
+    return prev_spaced;
 }
 
 static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len, const uint32_t *src_map,
@@ -655,7 +659,7 @@ static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len
     if (pinyin != NULL) {
         pinyin->cursor = 0;
     }
-    run_pass(p, cps, 0, len, -1, mask, &buf);
+    (void)run_pass(p, cps, 0, len, -1, mask, &buf);
     if (pinyin != NULL && pinyin->status != FOLD_OK) {
         fold_internal_out_deinit(&buf);
         return pinyin->status;
@@ -1877,7 +1881,7 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
     g->at_source = part->begin;
     g->part_end = part->to;
     g->pending = (fold_out_mark){0};
-    run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
+    (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
     if (g->status != FOLD_OK || out->status != FOLD_OK || g->at == part->to) {
         return;
     }

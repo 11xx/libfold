@@ -221,6 +221,36 @@ static void test_tokens_line_up(void) {
                 "0-1 \u6b65,0-2 aruiteiru,0-1 bu,1-3 iteiruno,2-3 no");
 }
 
+/* A letter that is not heard belongs to the word it is written in, also at its beginning. */
+static void test_silent_letters_have_sources(void) {
+    static const struct {
+        const char *text;
+        const char *letters;
+        uint32_t begin;
+        uint32_t end;
+    } expected[] = {
+        {"\u0e25\u0e39\u0e01\u0e2b\u0e21\u0e32", "ma", 3, 6},
+        {"\u0f51\u0f0b\u0f60\u0f51\u0f74", "du", 2, 5},
+        {"\u0f51\u0f0b\u0f60\u0f51\u0f74", "da", 0, 1},
+    };
+    for (size_t e = 0; e < sizeof expected / sizeof expected[0]; e++) {
+        fold_token_list list = {0};
+        CHECK(fold_tokens(NULL, NULL, expected[e].text, strlen(expected[e].text), FOLD_TOKENS_INDEX, NULL, &list) ==
+              FOLD_OK);
+        size_t found = 0;
+        for (size_t i = 0; i < list.count; i++) {
+            const fold_token *token = &list.items[i];
+            if (token->text_len == strlen(expected[e].letters) &&
+                memcmp(list.text + token->text, expected[e].letters, token->text_len) == 0) {
+                CHECK_MSG(token->begin == expected[e].begin && token->end == expected[e].end, expected[e].letters);
+                found++;
+            }
+        }
+        CHECK_MSG(found > 0, expected[e].letters);
+        fold_tokens_free(NULL, &list);
+    }
+}
+
 static void test_tokens_have_sources(void) {
     /* One scalar that normalizes to two, each a token's end and beginning. */
     fold_token_list split = {0};
@@ -278,7 +308,17 @@ typedef struct ways {
     size_t count;
 } ways;
 
-/* Collect the letters of every coherent way through the graph. */
+/* Add a word and a break after it, so that two ways differ if they divide the same letters differently. */
+static size_t put_word(char *letters, size_t len, const char *word, size_t word_len) {
+    if (word_len > 0) {
+        memcpy(letters + len, word, word_len);
+        letters[len + word_len] = ' ';
+        len += word_len + 1;
+    }
+    return len;
+}
+
+/* Collect the words of every coherent way through the graph. */
 static void follow(ways *w, uint32_t from, size_t len, const uint64_t styles[2]) {
     if (from == w->list->last) {
         CHECK(w->count < MAX_WAYS);
@@ -292,9 +332,8 @@ static void follow(ways *w, uint32_t from, size_t len, const uint64_t styles[2])
         const fold_token *token = &w->list->items[i];
         uint64_t both[2] = {styles[0] & token->styles[0], styles[1] & token->styles[1]};
         if (token->from == from && (token->kind & FOLD_TOKEN_JOINED) == 0u && fold_styles_agree(both)) {
-            CHECK(len + token->text_len < MAX_LETTERS);
-            memcpy(w->letters + len, w->list->text + token->text, token->text_len);
-            follow(w, token->to, len + token->text_len, both);
+            CHECK(len + token->text_len + 1 < MAX_LETTERS);
+            follow(w, token->to, put_word(w->letters, len, w->list->text + token->text, token->text_len), both);
         }
     }
 }
@@ -333,10 +372,10 @@ static void check_ways_are_readings(const char *text) {
         for (size_t i = 0; i < all.count; i++) {
             fold_text_scan scan = {.text = all.items[i].text, .len = all.items[i].text_len};
             fold_text_word word;
-            char *letters = calloc(1, scan.len + 1);
+            char *letters = calloc(2, scan.len + 1); /* Unspaced words need room for their breaks. */
             CHECK(letters != NULL);
-            for (size_t len = 0; fold_internal_next_word(t, &scan, &word); len += word.end - word.begin) {
-                memcpy(letters + len, scan.text + word.begin, word.end - word.begin);
+            for (size_t len = 0; fold_internal_next_word(t, &scan, &word);) {
+                len = put_word(letters, len, scan.text + word.begin, word.end - word.begin);
             }
             CHECK_MSG(has_way(w, letters), text);
             readings->found[readings->count++] = letters;
@@ -373,6 +412,13 @@ static void test_ways_are_readings(void) {
         }
     }
     fclose(cases);
+    /* An unspaced character divides the words around it even if it is not heard or stands for several, and the suffix
+     * r can be all that tells two ways to divide a text apart. */
+    static const char *const divided[] = {"A\u30fcB",         "\u3063b",  "\u3300a",           "\u3314A",
+                                          "\u65e5\177\u00e4", "a\u0ec6b", "\u957f\u5973\u513f"};
+    for (size_t i = 0; i < sizeof divided / sizeof divided[0]; i++) {
+        check_ways_are_readings(divided[i]);
+    }
 }
 
 /* Every alternate of a long text is there, in space that grows with the text alone. */
@@ -417,6 +463,7 @@ void test_tokens(void) {
     test_tokens_queries_find_their_text();
     test_tokens_line_up();
     test_tokens_have_sources();
+    test_silent_letters_have_sources();
     test_ways_are_readings();
     test_tokens_of_long_text();
     test_tokens_arguments();
