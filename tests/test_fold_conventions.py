@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import foldgen  # noqa: E402
 
 CONVENTIONS = foldgen.load_json(ROOT / "data/tables/conventions.json")
-SPANISH = {"id": 200, "name": "latin-spanish", "script": "LatinAlt", "reading": 1, "kind": "transliteration",
+EXAMPLE = {"id": 255, "name": "latin-example", "script": "LatinAlt", "reading": 1, "kind": "transliteration",
            "languages": ["es"], "summary": "n with a tilde as ny"}
 
 
@@ -36,7 +36,7 @@ class Conventions(unittest.TestCase):
         ):
             table = copy.deepcopy(CONVENTIONS)
             table["retired"] = [77]
-            table["conventions"].append(SPANISH | change)
+            table["conventions"].append(EXAMPLE | change)
             with self.subTest(change=change), self.assertRaisesRegex(SystemExit, message):
                 foldgen.load_conventions(table)
 
@@ -57,8 +57,8 @@ class Conventions(unittest.TestCase):
             for name in ("ucd", "unihan"):
                 (data / name).symlink_to(ROOT / "data" / name)
             conventions, latin = copy.deepcopy(CONVENTIONS), foldgen.load_json(data / "tables/latin.json")
-            conventions["conventions"].append(SPANISH)
-            latin["alternates"]["latin-spanish"] = letters
+            conventions["conventions"].append(EXAMPLE)
+            latin["alternates"]["latin-example"] = letters
             (data / "tables/conventions.json").write_text(json.dumps(conventions), encoding="utf-8")
             (data / "tables/latin.json").write_text(json.dumps(latin), encoding="utf-8")
             return foldgen.Generator(data / "tables")
