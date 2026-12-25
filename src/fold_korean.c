@@ -374,9 +374,11 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
     }
 }
 
+/* Runs also hold marks and decomposed scalars of other scripts, whose payloads are not jamo. */
 static int jamo_kind(const fold_unit *u) {
     uint32_t p = fold_payload_of(u->entry);
-    if (p == 0u || p == FOLD_JAMO_ARCHAIC) {
+    bool is_jamo = fold_kind_of(u->entry) == FOLD_KIND_SCRIPT && fold_script_of(u->entry) == FOLD_SCRIPT_HANGUL;
+    if (!is_jamo || p == 0u || p == FOLD_JAMO_ARCHAIC) {
         return -1;
     }
     return (int)((p - 1u) / FOLD_JAMO_KIND_STRIDE);

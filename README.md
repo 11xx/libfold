@@ -13,7 +13,7 @@ with zero OS syscalls and zero external Unicode libraries (no ICU, no Qt, no
 `fold.pc`) and freestanding `wasm32` (`-msimd128`).
 
 See [HISTORY.md](HISTORY.md) for the full origin timeline and
-[data/FORMAT.md](data/FORMAT.md) for the `MZFT` v3 binary table layout. To fix a
+[data/FORMAT.md](data/FORMAT.md) for the `MZFT` v4 binary table layout. To fix a
 reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
 
 ## Public API (`include/fold.h`)
@@ -38,11 +38,12 @@ reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
 - `fold_normalize_nfc()`: freestanding UAX #15 NFC using the exact Unicode
   database compiled into the fold tables.
 - `fold_tables_default()` and `fold_tables_from_memory()`: use compiled
-  `.rodata` tables or validate a borrowed `MZFT` v3 buffer in memory.
+  `.rodata` tables or validate a borrowed `MZFT` v4 buffer in memory.
 - `fold_arena_allocator()`: freestanding bump allocator over caller storage for
   zero-libc targets.
-- `fold_version()` and `fold_cache_signature()`: change whenever any function
-  can return different bytes for the same input, including query tokens.
+- `fold_cache_signature()`: changes whenever any function can return different
+  bytes for the same input, including query tokens. Store it beside saved
+  output. `fold_version()` covers the engine alone, not the tables or profile.
 
 ## License Profiles
 
@@ -64,7 +65,7 @@ reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
 make                                       # libfold.a, libfold.so, fold.pc, fold-cli (needs only a C compiler)
 make FOLD_DATA_PROFILE=unlicense-core      # build core profile without rare-Han/Unihan tiers
 make wasm                                  # freestanding wasm32 libfold.a under build/wasm32/
-make tables                                # regenerate the committed MZFT v3 tables after editing data/
+make tables                                # regenerate the committed MZFT v4 tables after editing data/
 make check                                 # style, table freshness, Python, GCC, Clang, C++26, ASan/UBSan, wasm32, install
 make fuzz FUZZ_SECONDS=60                  # libFuzzer targets for the text API and the table loader
 python3 tools/fold-ja-data.py check        # verify Japanese tables (cached EDRDG in $XDG_CACHE_HOME/fold-tools)

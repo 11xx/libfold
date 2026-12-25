@@ -30,6 +30,7 @@ generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
    | Indic and Southeast Asian scripts | `data/tables/brahmic.json` |
    | Tibetan | `TIBETAN_SOUNDS` and `TIBETAN_VOWELS` in `tools/foldgen.py` |
    | Hangul, kana, Greek, Cyrillic, Armenian, Georgian, Latin | the file in `data/tables/` with that name |
+   | Ethiopic, Cherokee, Yi, Vai, Canadian syllabics, Bopomofo, Mongolian, NKo, Lisu, Tifinagh | the character's Unicode name, read by `syllable_by_name` in `tools/foldgen.py` |
    | Any other living script | `data/tables/other.json` |
    | Ancient and scholarly scripts | `data/tables/classical.json` |
 

@@ -337,6 +337,12 @@ has schema `fold-han-references/1` and keys `unihan`, `cns-properties`,
 `cns-mappings`, `opencc`, each containing `source`, `revision`, `sha256`.
 All four file checksums are verified before parsing their shipped formats.
 
+Reviewed family witnesses also cite CC-CEDICT, by the `archive_sha256` recorded in
+`fold-han-reviewed-families.json`. MDBG serves only its current release, so keep
+the cited archive as `cedict.zip` in the tools cache. If it is lost, download the
+current release, find the cited lines in it, and update the witness hashes and
+line numbers after review.
+
 `fold-han-data.py check` requires provenance for rare tiers and for essential
 tables bearing the provenance schema header. `--provenance DIR` and
 `--predictions DIR` select their artifact directories. The provenance audit

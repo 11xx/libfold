@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compile libfold tables into MZFT v3 binary format and C array includes.
+"""Compile libfold tables into MZFT v4 binary format and C array includes.
 
 Reads the script JSON tables in data/tables/, authored Han tables in
 data/tables/han/, Japanese tables in data/tables/ja/, optional Unihan tables in
 data/unihan/, and the Unicode Character Database in data/ucd/, and emits one
-little-endian binary blob (MZFT v3) documented in data/FORMAT.md.
+little-endian binary blob (MZFT v4) documented in data/FORMAT.md.
 
 Usage:
   tools/foldgen.py <tables-dir> [--profile full|unlicense-core]
@@ -50,7 +50,7 @@ UNIFIED_HAN_RANGES = [
 ]
 
 BINARY_MAGIC = b"MZFT"
-BINARY_VERSION = 3
+BINARY_VERSION = 4
 
 KANA_KINDS = [
     "None", "Syllable", "Moraic", "Small", "Sokuon", "Long", "Iteration",
@@ -379,7 +379,7 @@ def without_doc(table: dict) -> dict:
     return {k: v for k, v in table.items() if k != "_doc"}
 
 
-# UTF-8 string pool and MZFT v3 binary writer.
+# UTF-8 string pool and MZFT v4 binary writer.
 
 
 class Pool:
@@ -415,7 +415,7 @@ class Pool:
 
 
 class Binary:
-    """Little-endian MZFT v3 sections under a directory of 4-byte ASCII tags."""
+    """Little-endian MZFT v4 sections under a directory of 4-byte ASCII tags."""
 
     def __init__(self) -> None:
         self.sections: list[tuple[bytes, int, int, bytes]] = []
@@ -1485,7 +1485,7 @@ class Generator:
     # Whole tables.
 
     def build(self) -> bytes:
-        """Build the complete MZFT v3 binary blob."""
+        """Build the complete MZFT v4 binary blob."""
         self.build_kana()
         bmp: list[int] = []
         forms: dict[int, str] = {}
@@ -2008,7 +2008,7 @@ def main() -> None:
         default="full",
         help="table profile to compile (default: full)",
     )
-    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v3 binary file")
+    parser.add_argument("--binary", type=pathlib.Path, help="output MZFT v4 binary file")
     parser.add_argument("--c-array", type=pathlib.Path, help="output C array initializer body; its section "
                         "positions go to the same name ending in _view.inc")
     args = parser.parse_args()

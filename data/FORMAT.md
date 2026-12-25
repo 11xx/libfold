@@ -1,9 +1,9 @@
-# Binary Fold Tables, Format 3 (MZFT v3)
+# Binary Fold Tables, Format 4 (MZFT v4)
 
 `tools/foldgen.py` compiles the script JSON tables, authored Han tables,
 Japanese kanji/okurigana/variant/counter/word/name tables, optional Unihan
 tables, and canonical normalization and cluster data from `data/ucd/`
-into one little-endian binary blob (`MZFT` v3). Both the compiled-in `.rodata`
+into one little-endian binary blob (`MZFT` v4). Both the compiled-in `.rodata`
 tables and runtime `fold_tables_from_memory()` read the exact same binary
 layout with zero parsing and zero OS syscalls.
 
@@ -12,7 +12,7 @@ layout with zero parsing and zero OS syscalls.
 | Offset | Type | Field |
 | --- | --- | --- |
 | 0 | 4 bytes | magic, `MZFT` |
-| 4 | u32 | format version, `3` |
+| 4 | u32 | format version, `4`; other versions are refused |
 | 8 | u32 | data digest: first 32 bits of SHA-256 over all compiled tables |
 | 12 | u32 | section count `n` |
 | 16 | 16 * `n` bytes | directory entries |

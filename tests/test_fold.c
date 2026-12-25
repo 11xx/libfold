@@ -444,6 +444,22 @@ static void test_nfc_invariants(void) {
     check_src_index_eq(&jr, exp_jamo, 6u, __LINE__);
     fold_result_free(NULL, &jr);
 
+    /* A starter that could compose, but has no partner before it, keeps its own source position. */
+    static const struct {
+        const char *text;
+        const char *primary;
+        uint32_t index[2];
+    } lone[] = {
+        {"x\xE1\x85\xA1\xCD\x80", "xa", {0, 1}},
+        {"x\xE1\x85\xA1\xCC\x80", "xa", {0, 1}},
+    };
+    for (size_t i = 0; i < sizeof lone / sizeof lone[0]; i++) {
+        CHECK(fold_primary(NULL, NULL, lone[i].text, strlen(lone[i].text), &jr) == FOLD_OK);
+        CHECK_MSG(strcmp(jr.text, lone[i].primary) == 0, jr.text);
+        check_src_index_eq(&jr, lone[i].index, 2u, __LINE__);
+        fold_result_free(NULL, &jr);
+    }
+
     /* Out-of-order Tibetan combining marks and Greek excluded U+0344. */
     check_segments_eq("\xE0\xBD\xA6\xE0\xBD\xB2\xE0\xBD\xB1", "\xE0\xBD\xA6\xE0\xBD\xB1\xE0\xBD\xB2", __LINE__);
     check_segments_eq("\xE0\xBD\xB2\xE0\xBD\xB1", "\xE0\xBD\xB1\xE0\xBD\xB2", __LINE__);
@@ -879,6 +895,25 @@ static void test_fts_queries_find_their_text(void) {
     fclose(cases);
 }
 
+/* A mark's payload is unused by its own handler, so inside a Hangul run it must not be read as a jamo. */
+static void test_marks_are_not_jamo(void) {
+    enum { INHERITED_KEEP = 1 << 3, VOWEL_INDEX_30 = 1 + 32 + 30 };
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    put_u32(blob_section(blob, "BMP ") + 0x0301u * 4u, INHERITED_KEEP | (uint32_t)VOWEL_INDEX_30 << 15);
+    fold_tables storage = {0};
+    const fold_tables *tables = NULL;
+    CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
+    static const char *const texts[] = {"\xE1\x84\x80\xCC\x81", "\xE1\x84\x93\xCC\x81", "\xE1\x85\xA1\xCC\x81"};
+    for (size_t i = 0; i < sizeof texts / sizeof texts[0]; i++) {
+        fold_result r = {0};
+        CHECK(fold_segments(tables, NULL, texts[i], strlen(texts[i]), &r) == FOLD_OK);
+        CHECK_MSG(strchr("gkn", r.text[0]) != NULL || r.text[0] == 'a', r.text);
+        fold_result_free(NULL, &r);
+    }
+    free(blob);
+}
+
 /* Each pattern was or could be a run some parser rescans; a quadratic scan takes many seconds at this size. */
 static void test_long_runs_stay_linear(void) {
     enum { PATTERN_REPEATS = 100000, MAX_SECONDS = 3 };
@@ -1249,6 +1284,7 @@ int main(void) {
     test_tables_from_memory();
     test_tables_reject_bad_entries();
     test_default_view_matches_loader();
+    test_marks_are_not_jamo();
     test_long_runs_stay_linear();
     test_long_mark_run_is_canonical();
     test_equal_class_marks_keep_order();

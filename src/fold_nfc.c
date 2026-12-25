@@ -239,7 +239,8 @@ static bool canonical_reorder(const fold_tables *t, u32_vec *v) {
     return true;
 }
 
-static size_t canonical_compose_inplace(const fold_tables *t, uint32_t *buf, size_t n) {
+/* Drops the origins of scalars that compose into a starter, so origins stays parallel to buf. */
+static size_t canonical_compose_inplace(const fold_tables *t, uint32_t *buf, uint32_t *origins, size_t n) {
     if (n == 0) {
         return 0;
     }
@@ -256,26 +257,42 @@ static size_t canonical_compose_inplace(const fold_tables *t, uint32_t *buf, siz
         } else if (cls == 0u) {
             starter_idx = write;
             last_ccc = 0u;
+            origins[write] = origins[i];
             buf[write++] = c;
         } else {
             last_ccc = cls;
+            origins[write] = origins[i];
             buf[write++] = c;
         }
     }
     return write;
 }
 
-static bool nfc_slice(const fold_tables *t, const uint32_t *src, size_t n, u32_vec *scratch) {
+/* origins receives, for each output scalar, the src position of its starter, or 0 before the first one. */
+static bool nfc_slice(const fold_tables *t, const uint32_t *src, size_t n, u32_vec *scratch, u32_vec *origins) {
     scratch->len = 0;
+    origins->len = 0;
     for (size_t i = 0; i < n; i++) {
-        if (!append_canonical_decomp(t, src[i], scratch)) {
+        if (!append_canonical_decomp(t, src[i], scratch) || !u32_vec_reserve(origins, scratch->len - origins->len)) {
             return false;
+        }
+        while (origins->len < scratch->len) {
+            origins->data[origins->len++] = (uint32_t)i;
         }
     }
     if (!canonical_reorder(t, scratch)) {
         return false;
     }
-    scratch->len = canonical_compose_inplace(t, scratch->data, scratch->len);
+    /* Reordering moves only marks, and marks take the origin of their starter below. */
+    scratch->len = canonical_compose_inplace(t, scratch->data, origins->data, scratch->len);
+    origins->len = scratch->len;
+    uint32_t starter = 0;
+    for (size_t k = 0; k < scratch->len; k++) {
+        if (fold_internal_combining_class(t, scratch->data[k]) == 0u) {
+            starter = origins->data[k];
+        }
+        origins->data[k] = starter;
+    }
     return true;
 }
 
@@ -336,21 +353,6 @@ static nfc_span find_nfc_span(const fold_tables *t, const uint32_t *cps, size_t 
     return span;
 }
 
-/* Length of the longest tail that starts at a later starter and that NFC left as it was. */
-static size_t unchanged_tail(const fold_tables *t, const uint32_t *src, size_t n, const u32_vec *composed) {
-    size_t tail = 0;
-    for (size_t k = 1; k < n && k < composed->len; k++) {
-        uint32_t cp = src[n - k];
-        if (cp != composed->data[composed->len - k]) {
-            break;
-        }
-        if (fold_internal_combining_class(t, cp) == 0u) {
-            tail = k;
-        }
-    }
-    return tail;
-}
-
 fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                       size_t len, uint32_t **out_cps, uint32_t **out_map, size_t *out_len) {
     if (len == 0) {
@@ -368,6 +370,7 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
     u32_vec res = {.alloc = alloc};
     u32_vec map = {.alloc = alloc};
     u32_vec scratch = {.alloc = alloc};
+    u32_vec origins = {.alloc = alloc};
     fold_status status = FOLD_NO_MEMORY;
 
     if (!u32_vec_reserve(&res, len) || (out_map != NULL && !u32_vec_reserve(&map, len))) {
@@ -380,7 +383,7 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
         size_t span = j - i;
         bool changed = found.has_change;
         if (changed || found.may_compose) {
-            if (!nfc_slice(t, cps + i, span, &scratch)) {
+            if (!nfc_slice(t, cps + i, span, &scratch, &origins)) {
                 goto cleanup;
             }
             changed = changed || scratch.len != span || memcmp(scratch.data, cps + i, span * sizeof *cps) != 0;
@@ -394,9 +397,8 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
                 res.len += scratch.len;
             }
             if (out_map != NULL) {
-                size_t tail = unchanged_tail(t, cps + i, span, &scratch);
-                for (size_t k = scratch.len; k > 0; k--) {
-                    map.data[map.len++] = (uint32_t)(k > tail ? i : j - k);
+                for (size_t k = 0; k < origins.len; k++) {
+                    map.data[map.len++] = (uint32_t)i + origins.data[k];
                 }
             }
         } else {
@@ -417,6 +419,7 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
         goto cleanup;
     }
     u32_vec_free(&scratch);
+    u32_vec_free(&origins);
     *out_cps = res.data;
     if (out_map != NULL) {
         *out_map = map.data;
@@ -426,6 +429,7 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
 
 cleanup:
     u32_vec_free(&scratch);
+    u32_vec_free(&origins);
     u32_vec_free(&map);
     u32_vec_free(&res);
     return status;

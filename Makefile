@@ -31,17 +31,17 @@ LICENSEDIR ?= $(PREFIX)/share/licenses/libfold
 IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null | head -n 1))
 
 # GCC accepts -Wmissing-variable-declarations for C from version 14 on.
-supported_flag = $(shell $(CC) -Werror $(1) -x c -fsyntax-only /dev/null 2>/dev/null && echo $(1))
+supported_flag = $(shell $(1) -Werror $(2) -x c -fsyntax-only /dev/null 2>/dev/null && echo $(2))
 
 # User builds warn; only the check targets treat warnings as errors.
-C11_WARN_FLAGS := -std=c11 \
+c11_warn_flags = -std=c11 \
 	-Wall -Wextra -Wpedantic -Wshadow -Wconversion \
-	-Wstrict-prototypes -Wmissing-prototypes $(call supported_flag,-Wmissing-variable-declarations) \
+	-Wstrict-prototypes -Wmissing-prototypes $(call supported_flag,$(1),-Wmissing-variable-declarations) \
 	-Wvla -Wundef -Wcast-qual -Wwrite-strings -Wformat=2 -Wimplicit-fallthrough
-C11_COMMON_FLAGS := $(C11_WARN_FLAGS) -Werror
-
-C11_GCC_FLAGS := $(C11_COMMON_FLAGS)
-C11_CLANG_FLAGS := $(C11_COMMON_FLAGS) -Wcomma
+C11_WARN_FLAGS := $(call c11_warn_flags,$(CC))
+C11_CLANG_WARN_FLAGS := $(call c11_warn_flags,$(CC_CLANG))
+C11_GCC_FLAGS := $(call c11_warn_flags,$(CC_GCC)) -Werror
+C11_CLANG_FLAGS := $(C11_CLANG_WARN_FLAGS) -Werror -Wcomma
 CPP26_FLAGS := -std=c++26 -Wall -Wextra -Wpedantic -Werror
 
 INC_FLAGS := -Iinclude -Isrc
@@ -117,7 +117,7 @@ $(BUILD_DIR)/libfold.so: $(BUILD_DIR)/$(SONAME)
 
 $(WASM_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
 	@mkdir -p $(dir $@)
-	$(WASM_CC) $(C11_WARN_FLAGS) -O2 -msimd128 -ffreestanding -DFOLD_FREESTANDING $(INC_FLAGS) $(PROFILE_DEFINE) -c $< -o $@
+	$(WASM_CC) $(C11_CLANG_WARN_FLAGS) -O2 -msimd128 -ffreestanding -DFOLD_FREESTANDING $(INC_FLAGS) $(PROFILE_DEFINE) -c $< -o $@
 
 wasm: $(WASM_OBJ_DIR)/libfold.a
 
@@ -350,9 +350,9 @@ $(PYTHON_TESTS): test_%: $(BUILD_DIR)/fold-cli
 	$(PYTHON) -m unittest discover -s tests -p 'test_$*.py'
 
 fuzz: | $(BUILD_DIR)
-	$(CC_CLANG) $(C11_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
+	$(CC_CLANG) $(C11_CLANG_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
 		$(INC_FLAGS) $(LIB_SRCS) tests/fuzz_api.c -o $(BUILD_DIR)/fuzz_api
-	$(CC_CLANG) $(C11_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
+	$(CC_CLANG) $(C11_CLANG_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
 		$(INC_FLAGS) $(LIB_SRCS) tests/fuzz_tables.c -o $(BUILD_DIR)/fuzz_tables
 	$(BUILD_DIR)/fuzz_api -max_total_time=$(FUZZ_SECONDS) -timeout=20 -max_len=400 \
 		-artifact_prefix=$(BUILD_DIR)/fuzz_api_

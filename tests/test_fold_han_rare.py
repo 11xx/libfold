@@ -1414,10 +1414,13 @@ class FoldHanRareTests(unittest.TestCase):
     def test_cached_smoke_skips_absent_inputs_but_rejects_a_wrong_checksum(self):
         paths = {name: self.root / name for name in ("unihan", "cns-properties", "cns-mappings", "opencc")}
         with (mock.patch.object(data, "reference_cache", return_value=paths),
+              mock.patch.object(data, "TOOLS_CACHE", self.root),
               mock.patch.object(data.urllib.request, "urlretrieve", side_effect=AssertionError("network"))):
             self.assertIsNone(pinned_references())
             for path in paths.values():
                 path.write_bytes(b"invalid cached fixture")
+            self.assertIsNone(pinned_references())
+            (self.root / data.CEDICT_CACHE_FILE).write_bytes(b"dictionary fixture")
             with self.assertRaisesRegex(ValueError, "cached reference sha256 mismatch"):
                 pinned_references()
 
