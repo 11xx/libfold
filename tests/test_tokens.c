@@ -221,6 +221,21 @@ static void test_tokens_line_up(void) {
                 "0-1 \u6b65,0-2 aruiteiru,0-1 bu,1-3 iteiruno,2-3 no");
 }
 
+/* Every token of a script without spaces says so, however it is spelled, and no other does. */
+static void test_unspaced_scripts_are_marked(void) {
+    const char *text = "Tokyo \u6771\u4eac \uc11c\uc6b8 \u0416\u0444";
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    for (size_t i = 0; i < list.count; i++) {
+        const fold_token *token = &list.items[i];
+        bool unspaced = token->begin >= 6 && token->begin < 12;
+        CHECK(((token->kind & FOLD_TOKEN_UNSPACED) != 0u) == unspaced);
+    }
+    fold_tokens_free(NULL, &list);
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX | FOLD_TOKEN_UNSPACED, NULL, &list) ==
+          FOLD_INVALID_ARGUMENT);
+}
+
 /* A letter that is not heard belongs to the word it is written in, also at its beginning. */
 static void test_silent_letters_have_sources(void) {
     static const struct {
@@ -464,6 +479,7 @@ void test_tokens(void) {
     test_tokens_line_up();
     test_tokens_have_sources();
     test_silent_letters_have_sources();
+    test_unspaced_scripts_are_marked();
     test_ways_are_readings();
     test_tokens_of_long_text();
     test_tokens_arguments();

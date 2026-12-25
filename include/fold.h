@@ -48,6 +48,9 @@ extern "C" {
 #define FOLD_TOKEN_READING (UINT32_C(1) << 3) /* In an alternate reading. */
 #define FOLD_TOKEN_JOINED (UINT32_C(1) << 4) /* Several words without the break between them: wangfei. */
 #define FOLD_TOKEN_SILENT (UINT32_C(1) << 5) /* Text that is read as nothing. Has no letters. */
+/* Of a script that leaves out the spaces between words always or at times, so a break found there says little. Marked
+ * wherever it applies, and not a kind to ask for. */
+#define FOLD_TOKEN_UNSPACED (UINT32_C(1) << 6)
 
 /* What an index needs for every way to look for a text. */
 #define FOLD_TOKENS_INDEX (FOLD_TOKEN_CHARACTER | FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED)

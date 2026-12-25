@@ -539,6 +539,7 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
         }
         token.from = s->number[token.from] - 1u;
         token.to = s->number[token.to] - 1u;
+        token.kind |= is_unspaced_script_cp(g->tables, in->cps[token.begin]) ? FOLD_TOKEN_UNSPACED : 0u;
         if (in->map != NULL) {
             place_in_source(in, (uint32_t)s->scalars, &token);
         }
