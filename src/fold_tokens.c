@@ -582,19 +582,26 @@ static fold_status tokens_of(const fold_tables *t, const fold_allocator *alloc, 
     return st;
 }
 
+static size_t ascii_word_end(const char *text, size_t len, size_t begin) {
+    while (begin < len && is_ascii_alnum((unsigned char)text[begin])) {
+        begin++;
+    }
+    return begin;
+}
+
 /* ASCII has one spelling per word, so its words need no graph. Takes over the folded or copied text. */
 static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *alloc, char *text, size_t len,
                                 uint32_t kind, bool joins, fold_token_list *list) {
-    size_t words = 0;
-    size_t joined = 0; /* Or more: not every apostrophe joins. */
-    bool in_word = false;
-    for (size_t i = 0; i < len; i++) {
-        bool letter = is_ascii_alnum((unsigned char)text[i]);
-        words += letter && !in_word ? 1u : 0u;
+    size_t end = ascii_word_end(text, len, 0);
+    size_t words = end > 0 ? 1u : 0u;
+    size_t joined = 0;
+    for (size_t i = end; i < len;) {
         joined += joins && text[i] == '\'' ? 1u : 0u;
-        in_word = letter;
+        i++;
+        size_t after = ascii_word_end(text, len, i);
+        words += after > i ? 1u : 0u;
+        i = after;
     }
-    fold_text_word word;
     size_t capacity = words + joined;
     size_t text_cap = len + 1;
     fold_token *items = NULL;
@@ -623,21 +630,30 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
     size_t text_len = len;
     size_t first = SIZE_MAX; /* The token for several words around apostrophes, once it has begun. */
     uint32_t node = 0;
-    for (fold_text_scan scan = {.text = text, .len = len}; fold_internal_next_word(t, &scan, &word); node++) {
+    for (size_t begin = 0; begin < len;) {
+        if (end == begin) {
+            begin++;
+            end = ascii_word_end(text, len, begin);
+            continue;
+        }
         fold_token token = {
-            .text = (uint32_t)word.begin,
-            .text_len = (uint32_t)(word.end - word.begin),
-            .begin = (uint32_t)word.begin,
-            .end = (uint32_t)word.end,
-            .byte_begin = (uint32_t)word.begin,
-            .byte_end = (uint32_t)word.end,
+            .text = (uint32_t)begin,
+            .text_len = (uint32_t)(end - begin),
+            .begin = (uint32_t)begin,
+            .end = (uint32_t)end,
+            .byte_begin = (uint32_t)begin,
+            .byte_end = (uint32_t)end,
             .from = node,
             .to = node + 1u,
             .kind = kind,
             .styles = {UINT64_MAX, UINT64_MAX},
         };
+        node++;
+        bool elided = joined > 0 && end + 1 < len && text[end] == '\'' &&
+                      is_latin_word_letter(t, (unsigned char)text[end - 1]) &&
+                      is_latin_word_letter(t, (unsigned char)text[end + 1]);
         items[count++] = token;
-        if (joins && word.elided && first == SIZE_MAX) {
+        if (elided && first == SIZE_MAX) {
             first = count++;
             items[first] = token;
             items[first].kind |= FOLD_TOKEN_JOINED;
@@ -645,14 +661,15 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
             items[first].text_len = 0;
         }
         if (first != SIZE_MAX) {
-            memcpy(text + text_len, text + word.begin, token.text_len);
+            memcpy(text + text_len, text + begin, token.text_len);
             text_len += token.text_len;
             items[first].text_len += token.text_len;
             items[first].end = token.end;
             items[first].byte_end = token.end;
             items[first].to = token.to;
-            first = word.elided ? first : SIZE_MAX;
+            first = elided ? first : SIZE_MAX;
         }
+        begin = end;
     }
     *list = (fold_token_list){
         .text = text,
@@ -673,6 +690,43 @@ static bool is_ascii(const char *src, size_t len) {
         i++;
     }
     return i == len;
+}
+
+static fold_status single_ascii_word(const fold_allocator *alloc, const char *src, size_t len, uint32_t kind,
+                                     fold_token_list *list) {
+    char *text = fold_internal_alloc(alloc, len + 1, 1);
+    if (text == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    fold_token *word = fold_internal_alloc(alloc, sizeof *word, alignof(fold_token));
+    if (word == NULL) {
+        fold_internal_free(alloc, text, len + 1, 1);
+        return FOLD_NO_MEMORY;
+    }
+    for (size_t i = 0; i < len; i++) {
+        char c = src[i];
+        text[i] = kind == FOLD_TOKEN_FOLD && c >= 'A' && c <= 'Z' ? (char)(c + 0x20) : c;
+    }
+    text[len] = '\0';
+    *word = (fold_token){
+        .text_len = (uint32_t)len,
+        .end = (uint32_t)len,
+        .byte_end = (uint32_t)len,
+        .to = 1,
+        .kind = kind,
+        .styles = {UINT64_MAX, UINT64_MAX},
+    };
+    *list = (fold_token_list){
+        .text = text,
+        .text_len = len,
+        .text_cap = len + 1,
+        .items = word,
+        .count = 1,
+        .capacity = 1,
+        .last = 1,
+        .complete = true,
+    };
+    return FOLD_OK;
 }
 
 fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
@@ -697,12 +751,16 @@ fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, 
         return FOLD_CAPACITY;
     }
     bool joins = (kinds & FOLD_TOKEN_JOINED) != 0u;
+    bool fold = (kinds & FOLD_TOKEN_FOLD) != 0u && (kinds & FOLD_TOKEN_SURFACE) == 0u;
+    bool surface = (kinds & FOLD_TOKEN_SURFACE) != 0u && (kinds & origins & ~written) == 0u;
+    if ((fold || surface) && src_len > 0 && src_len <= UINT32_MAX / 2u && ascii_word_end(src, src_len, 0) == src_len) {
+        return single_ascii_word(&resolved, src, src_len, fold ? FOLD_TOKEN_FOLD : FOLD_TOKEN_SURFACE, out);
+    }
     fold_result ascii = {0};
-    if ((kinds & FOLD_TOKEN_FOLD) != 0u && (kinds & FOLD_TOKEN_SURFACE) == 0u &&
-        fold_internal_fold_ascii(&resolved, src, src_len, false, &ascii, &st)) {
+    if (fold && fold_internal_fold_ascii(&resolved, src, src_len, false, &ascii, &st)) {
         return st == FOLD_OK ? ascii_tokens(t, &resolved, ascii.text, ascii.text_len, FOLD_TOKEN_FOLD, joins, out) : st;
     }
-    if ((kinds & FOLD_TOKEN_SURFACE) != 0u && (kinds & origins & ~written) == 0u && is_ascii(src, src_len)) {
+    if (surface && is_ascii(src, src_len)) {
         char *copy = fold_internal_alloc(&resolved, src_len + 1, 1);
         if (copy == NULL) {
             return FOLD_NO_MEMORY;
