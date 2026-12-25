@@ -104,7 +104,8 @@ FOLD_API const fold_tables *fold_tables_default(void);
 FOLD_API size_t fold_tables_storage_size(void);
 FOLD_API size_t fold_tables_storage_align(void);
 
-/* Validate an MZFT v3 byte buffer into caller storage; borrows data. */
+/* Validate an MZFT v3 byte buffer into caller storage; borrows data. An accepted buffer is safe to fold with.
+ * Whether its readings make sense is the generator's responsibility. */
 FOLD_API fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                              const fold_tables **out);
 
@@ -129,8 +130,9 @@ FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocat
 FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                               fold_all_result *out);
 
-/* Space-delimited word, syllable, and unspaced-script tokens for FTS5. Each token appears once, so the output
- * answers whether a word occurs, not how often or next to what. */
+/* Space-delimited FTS5 tokens, each once: they show that a word occurs, not how often or next to what.
+ * FOLD_FTS_SURFACE_ONLY keeps every occurrence and needs an index built the same way. A default index also
+ * answers FOLD_FTS_FOLDED_ONLY queries, and either kind of query may add FOLD_FTS_NO_ALTERNATES. */
 FOLD_API fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                      size_t src_len, uint32_t flags, fold_result *out);
 

@@ -4,7 +4,8 @@ The generated tables depend on these files, never on the Unicode version of the
 Python that runs the tools. The one directory in data/ucd/ is named after its
 Unicode version; replacing that directory adopts another version.
 
-Function names and results match the standard `unicodedata` module. `lower` is
+Function names and results match the standard `unicodedata` module, except that
+`name` also covers Tangut ideographs, which that module leaves unnamed. `lower` is
 the full lowercase mapping without context rules, so capital sigma always maps
 to U+03C3.
 """
@@ -95,8 +96,9 @@ def name(ch: str, default: str) -> str:
     label = next((label for first, last, label in _ranges if first <= cp <= last), "")
     if label == "Hangul Syllable":
         return "HANGUL SYLLABLE " + "".join(map(_jamo_short_name, _hangul_parts(cp)))
-    if label.startswith("CJK Ideograph"):
-        return f"CJK UNIFIED IDEOGRAPH-{cp:04X}"
+    for ideographs, prefix in (("CJK Ideograph", "CJK UNIFIED"), ("Tangut Ideograph", "TANGUT")):
+        if label.startswith(ideographs):
+            return f"{prefix} IDEOGRAPH-{cp:04X}"
     return default
 
 
@@ -109,6 +111,14 @@ def decomposition(ch: str) -> str:
     if S_BASE <= cp < S_BASE + S_COUNT:
         return " ".join(f"{part:04X}" for part in _hangul_parts(cp))
     return _decomposition.get(cp, "")
+
+
+def decomposition_pair(ch: str) -> tuple[str, str] | None:
+    """Return the two characters of a two-part canonical decomposition mapping."""
+    parts = decomposition(ch).split()
+    if len(parts) != 2 or parts[0].startswith("<"):
+        return None
+    return chr(int(parts[0], 16)), chr(int(parts[1], 16))
 
 
 def decimal(ch: str, default):

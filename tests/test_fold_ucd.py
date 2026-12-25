@@ -22,6 +22,21 @@ class UcdFixedCases(unittest.TestCase):
         self.assertEqual(ucd.name("\u4e00", ""), "CJK UNIFIED IDEOGRAPH-4E00")
         self.assertEqual(ucd.lower("\u0130\u03a3"), "i\u0307\u03c3")
 
+        self.assertEqual(ucd.name("\U00017000", ""), "TANGUT IDEOGRAPH-17000")
+
+    def test_official_normalization_corpus(self) -> None:
+        checked = 0
+        for row in ucd._rows("NormalizationTest.txt"):
+            if len(row) < 5:
+                continue
+            columns = ["".join(chr(int(cp, 16)) for cp in field.split()) for field in row[:5]]
+            for form, expected in (("NFC", (1, 1, 1, 3, 3)), ("NFD", (2, 2, 2, 4, 4)),
+                                   ("NFKC", (3,) * 5), ("NFKD", (4,) * 5)):
+                for text, want in zip(columns, expected):
+                    self.assertEqual(ucd.normalize(form, text), columns[want], f"{form} {row[:5]}")
+            checked += 1
+        self.assertGreater(checked, 19000)
+
     def test_normalization(self) -> None:
         self.assertEqual(ucd.normalize("NFC", "\u1112\u1161\u11ab"), "\ud55c")
         self.assertEqual(ucd.normalize("NFD", "\u1ea5"), "a\u0302\u0301")
@@ -33,6 +48,8 @@ class UcdFixedCases(unittest.TestCase):
 class UcdMatchesPython(unittest.TestCase):
     def test_every_scalar(self) -> None:
         for ch in map(chr, SCALARS):
+            if ucd.name(ch, "").startswith("TANGUT IDEOGRAPH-"):
+                continue  # unicodedata leaves these unnamed.
             actual = (ucd.category(ch), ucd.name(ch, ""), ucd.combining(ch), ucd.decimal(ch, None), ucd.lower(ch))
             expected = (unicodedata.category(ch), unicodedata.name(ch, ""), unicodedata.combining(ch),
                         unicodedata.decimal(ch, None), ch.lower())

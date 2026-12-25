@@ -1,8 +1,10 @@
-/* Kept in its own object so a linked libc wins over these definitions. */
+/* Weak fallbacks: a program that defines these functions keeps its own definitions. */
 #include "fold_internal.h"
 
 #ifdef FOLD_FREESTANDING
-void *memcpy(void *dst, const void *src, size_t n) {
+#define FALLBACK __attribute__((weak))
+
+FALLBACK void *memcpy(void *dst, const void *src, size_t n) {
     unsigned char *d = dst;
     const unsigned char *s = src;
     for (size_t i = 0; i < n; ++i) {
@@ -11,7 +13,7 @@ void *memcpy(void *dst, const void *src, size_t n) {
     return dst;
 }
 
-void *memmove(void *dst, const void *src, size_t n) {
+FALLBACK void *memmove(void *dst, const void *src, size_t n) {
     unsigned char *d = dst;
     const unsigned char *s = src;
     if (d < s) {
@@ -26,7 +28,7 @@ void *memmove(void *dst, const void *src, size_t n) {
     return dst;
 }
 
-void *memset(void *dst, int c, size_t n) {
+FALLBACK void *memset(void *dst, int c, size_t n) {
     unsigned char *d = dst;
     unsigned char v = (unsigned char)c;
     for (size_t i = 0; i < n; ++i) {
@@ -35,7 +37,7 @@ void *memset(void *dst, int c, size_t n) {
     return dst;
 }
 
-int memcmp(const void *a, const void *b, size_t n) {
+FALLBACK int memcmp(const void *a, const void *b, size_t n) {
     const unsigned char *pa = a;
     const unsigned char *pb = b;
     for (size_t i = 0; i < n; ++i) {
@@ -46,7 +48,7 @@ int memcmp(const void *a, const void *b, size_t n) {
     return 0;
 }
 
-void *memchr(const void *s, int c, size_t n) {
+FALLBACK void *memchr(const void *s, int c, size_t n) {
     const unsigned char *p = s;
     unsigned char v = (unsigned char)c;
     for (size_t i = 0; i < n; ++i) {

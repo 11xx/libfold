@@ -1,5 +1,6 @@
 /* libFuzzer target for the text entry points, with allocation-failure injection and exact free-size checks. */
 #include "fold.h"
+#include "fold_internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,7 +95,17 @@ static size_t decode_input(const unsigned char *data, size_t size, bool raw, cha
     return len;
 }
 
-static void check_result(const fold_result *r, size_t src_len, bool indexed) {
+static size_t scalar_count(const char *src, size_t len) {
+    size_t count = 0;
+    for (size_t pos = 0; pos < len; count++) {
+        uint32_t cp = 0;
+        pos += fold_internal_decode_utf8(src, len, pos, &cp);
+    }
+    return count;
+}
+
+/* src_scalars bounds every source index; it is unused when the result carries no map. */
+static void check_result(const fold_result *r, size_t src_scalars, bool indexed) {
     require(r->text != NULL && r->text_len < r->text_cap && r->text[r->text_len] == '\0', "unterminated result");
     if (!indexed) {
         return;
@@ -105,7 +116,7 @@ static void check_result(const fold_result *r, size_t src_len, bool indexed) {
     }
     require(scalars == r->src_index_len, "source index length differs from the scalar count");
     for (size_t i = 0; i < r->src_index_len; i++) {
-        require(r->src_index[i] < src_len, "source index out of range");
+        require(r->src_index[i] < src_scalars, "source index out of range");
     }
 }
 
@@ -161,10 +172,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         require(track.calls <= track.fail_at, "allocation failure reported as success");
         if ((op & 7u) == 3u) {
             for (size_t i = 0; i < all.count; i++) {
-                check_result(&all.items[i], len, true);
+                check_result(&all.items[i], scalar_count(src, len), true);
             }
         } else if ((op & 7u) != 4u) {
-            check_result(&res, len, (op & 7u) == 0u);
+            check_result(&res, scalar_count(src, len), (op & 7u) == 0u);
         }
     }
     fold_result_free(&alloc, &res);

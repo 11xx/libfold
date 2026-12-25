@@ -127,6 +127,33 @@ static uint32_t compose_pair(const fold_tables *t, uint32_t first, uint32_t seco
     return 0;
 }
 
+typedef struct canonical_decomp {
+    uint32_t first;
+    uint32_t count;
+} canonical_decomp;
+
+/* Slice of t->cdcp holding the full decomposition of cp; count 0 when cp has none in the tables. */
+static canonical_decomp find_canonical_decomp(const fold_tables *t, uint32_t cp) {
+    const fold_section *sec = &t->cdec;
+    uint32_t lo = 0;
+    uint32_t hi = sec->count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        if (fold_read_u32(sec->data, (size_t)mid * 12u) < cp) {
+            lo = mid + 1u;
+        } else {
+            hi = mid;
+        }
+    }
+    if (lo < sec->count) {
+        const unsigned char *p = sec->data + (size_t)lo * 12u;
+        if (fold_read_u32(p, 0) == cp) {
+            return (canonical_decomp){.first = fold_read_u32(p, 4), .count = fold_read_u32(p, 8)};
+        }
+    }
+    return (canonical_decomp){0};
+}
+
 static bool append_canonical_decomp(const fold_tables *t, uint32_t cp, u32_vec *dst) {
     if (cp >= 0xAC00u && cp <= 0xD7A3u) {
         uint32_t idx = cp - 0xAC00u;
@@ -141,33 +168,17 @@ static bool append_canonical_decomp(const fold_tables *t, uint32_t cp, u32_vec *
         }
         return true;
     }
-    const fold_section *sec = &t->cdec;
-    uint32_t lo = 0;
-    uint32_t hi = sec->count;
-    while (lo < hi) {
-        uint32_t mid = lo + (hi - lo) / 2u;
-        uint32_t cur = fold_read_u32(sec->data, (size_t)mid * 12u);
-        if (cur < cp) {
-            lo = mid + 1u;
-        } else {
-            hi = mid;
-        }
+    canonical_decomp d = find_canonical_decomp(t, cp);
+    if (d.count == 0u) {
+        return u32_vec_push(dst, cp);
     }
-    if (lo < sec->count) {
-        const unsigned char *p = sec->data + (size_t)lo * 12u;
-        if (fold_read_u32(p, 0) == cp) {
-            uint32_t first = fold_read_u32(p, 4);
-            uint32_t count = fold_read_u32(p, 8);
-            if (!u32_vec_reserve(dst, count)) {
-                return false;
-            }
-            for (uint32_t k = 0; k < count; k++) {
-                dst->data[dst->len++] = fold_read_u32(t->cdcp.data, (size_t)(first + k) * 4u);
-            }
-            return true;
-        }
+    if (!u32_vec_reserve(dst, d.count)) {
+        return false;
     }
-    return u32_vec_push(dst, cp);
+    for (uint32_t k = 0; k < d.count; k++) {
+        dst->data[dst->len++] = fold_read_u32(t->cdcp.data, (size_t)(d.first + k) * 4u);
+    }
+    return true;
 }
 
 enum {
@@ -288,38 +299,56 @@ bool fold_internal_needs_composition(const fold_tables *t, const uint32_t *cps, 
     return false;
 }
 
-static size_t find_composable_span(const fold_tables *t, const uint32_t *cps, size_t len, size_t i, bool *composable) {
-    uint32_t first = cps[i];
-    size_t j = i + 1;
-    bool changed = fold_internal_normalizes(t, first);
-    uint32_t first_cls = fold_internal_combining_class(t, first);
-    uint32_t prev_cls = first_cls != 0u ? first_cls : fold_internal_mark_led_class(t, first);
-    uint32_t starter = prev_cls == 0u ? first : 0u;
-    while (j < len) {
-        uint32_t next = cps[j];
-        uint32_t cls = fold_internal_combining_class(t, next);
-        if (cls != 0u) {
-            starter = 0u;
-            changed = changed || fold_internal_normalizes(t, next) || prev_cls > cls;
-            prev_cls = cls;
-        } else {
-            uint32_t led = fold_internal_mark_led_class(t, next);
-            if (led != 0u) {
-                starter = 0u;
-                changed = true;
-                prev_cls = led;
-            } else {
-                starter = fold_internal_compose_starters(t, starter, next);
-                if (starter == 0u) {
-                    break;
-                }
-                changed = true;
-            }
-        }
-        j++;
+/* Whether cp, or the first scalar it decomposes to, can reorder around or compose with what precedes it. */
+static bool joins_previous(const fold_tables *t, uint32_t cp) {
+    if (fold_internal_combining_class(t, cp) != 0u) {
+        return true;
     }
-    *composable = changed;
-    return j;
+    if (!fold_internal_normalizes(t, cp)) {
+        return false;
+    }
+    canonical_decomp d = find_canonical_decomp(t, cp);
+    uint32_t lead = d.count > 0u ? fold_read_u32(t->cdcp.data, (size_t)d.first * 4u) : cp;
+    return fold_internal_normalizes(t, lead) || fold_internal_combining_class(t, lead) != 0u;
+}
+
+typedef struct nfc_span {
+    size_t end;
+    bool has_change; /* a scalar normalizes to something else, or marks may move or compose */
+    bool may_compose; /* holds a starter that composes only after the right partner */
+} nfc_span;
+
+static nfc_span find_nfc_span(const fold_tables *t, const uint32_t *cps, size_t len, size_t i) {
+    nfc_span span = {.end = i};
+    uint32_t prev_cls = 0;
+    do {
+        uint32_t cp = cps[span.end];
+        uint32_t cls = fold_internal_combining_class(t, cp);
+        if (fold_internal_normalizes(t, cp)) {
+            bool is_partner = cls == 0u && find_canonical_decomp(t, cp).count == 0u;
+            span.may_compose = span.may_compose || is_partner;
+            span.has_change = span.has_change || !is_partner;
+        }
+        span.has_change = span.has_change || (cls != 0u && prev_cls > cls);
+        prev_cls = cls;
+        span.end++;
+    } while (span.end < len && joins_previous(t, cps[span.end]));
+    return span;
+}
+
+/* Length of the longest tail that starts at a later starter and that NFC left as it was. */
+static size_t unchanged_tail(const fold_tables *t, const uint32_t *src, size_t n, const u32_vec *composed) {
+    size_t tail = 0;
+    for (size_t k = 1; k < n && k < composed->len; k++) {
+        uint32_t cp = src[n - k];
+        if (cp != composed->data[composed->len - k]) {
+            break;
+        }
+        if (fold_internal_combining_class(t, cp) == 0u) {
+            tail = k;
+        }
+    }
+    return tail;
 }
 
 fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
@@ -346,11 +375,18 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
     }
     size_t i = 0;
     while (i < len) {
-        bool composable = false;
-        size_t j = find_composable_span(t, cps, len, i, &composable);
-        if (composable) {
-            if (!nfc_slice(t, cps + i, j - i, &scratch) || !u32_vec_reserve(&res, scratch.len) ||
-                (out_map != NULL && !u32_vec_reserve(&map, scratch.len))) {
+        nfc_span found = find_nfc_span(t, cps, len, i);
+        size_t j = found.end;
+        size_t span = j - i;
+        bool changed = found.has_change;
+        if (changed || found.may_compose) {
+            if (!nfc_slice(t, cps + i, span, &scratch)) {
+                goto cleanup;
+            }
+            changed = changed || scratch.len != span || memcmp(scratch.data, cps + i, span * sizeof *cps) != 0;
+        }
+        if (changed) {
+            if (!u32_vec_reserve(&res, scratch.len) || (out_map != NULL && !u32_vec_reserve(&map, scratch.len))) {
                 goto cleanup;
             }
             if (scratch.len > 0) {
@@ -358,12 +394,12 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
                 res.len += scratch.len;
             }
             if (out_map != NULL) {
-                for (size_t k = 0; k < scratch.len; k++) {
-                    map.data[map.len++] = (uint32_t)i;
+                size_t tail = unchanged_tail(t, cps + i, span, &scratch);
+                for (size_t k = scratch.len; k > 0; k--) {
+                    map.data[map.len++] = (uint32_t)(k > tail ? i : j - k);
                 }
             }
         } else {
-            size_t span = j - i;
             if (!u32_vec_reserve(&res, span) || (out_map != NULL && !u32_vec_reserve(&map, span))) {
                 goto cleanup;
             }

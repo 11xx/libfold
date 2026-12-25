@@ -15,6 +15,10 @@
 #define FOLD_CASES_PATH "tests/fold_cases.tsv"
 #endif
 
+#ifndef NFC_CASES_PATH
+#error "NFC_CASES_PATH must name NormalizationTest.txt of the vendored Unicode version"
+#endif
+
 #ifdef FOLD_USE_CORE_TABLES
 #define FOLD_TABLE_INC_PATH "src/fold_tables_core.inc"
 #else
@@ -776,14 +780,27 @@ static void test_tables_reject_bad_entries(void) {
     }
     CHECK(load_with_entry(blob, size, storage, 0x1100u, 7u) == FOLD_INVALID_TABLES);
 
+    /* Final jamo index 0 stands for "no final", and a Hangul or kana entry must name its handler. */
+    CHECK(load_with_entry(blob, size, storage, 0x11A8u, (uint32_t)SCRIPT_HANGUL_ENTRY | (65u << 15)) ==
+          FOLD_INVALID_TABLES);
+    CHECK(load_with_entry(blob, size, storage, 0x11A8u, (uint32_t)SCRIPT_HANGUL_ENTRY | (66u << 15)) == FOLD_OK);
+    CHECK(load_with_entry(blob, size, storage, 0x1100u, (21u << 3) | (32u << 15)) == FOLD_INVALID_TABLES);
+    CHECK(load_with_entry(blob, size, storage, 0x3042u, 19u << 3) == FOLD_INVALID_TABLES);
+
     /* U+309F expands to U+3088 U+308A, so giving U+3088 the same entry nests the expansion. */
     uint32_t expand = get_u32(blob_section(blob, "BMP ") + 0x309Fu * 4u);
     CHECK((expand & 7u) == (uint32_t)KIND_EXPAND);
     CHECK(load_with_entry(blob, size, storage, 0x3088u, expand) == FOLD_INVALID_TABLES);
     CHECK(load_with_entry(blob, size, storage, 0x309Fu, expand) == FOLD_OK);
+    /* Greek letters with accents decompose to U+03B1, so it may not expand either. */
+    CHECK(load_with_entry(blob, size, storage, 0x03B1u, expand) == FOLD_INVALID_TABLES);
 
     free(storage);
     free(blob);
+}
+
+static bool same_range(fold_alpha_range a, fold_alpha_range b) {
+    return a.begin == b.begin && a.count == b.count;
 }
 
 /* The compiled-in view must equal what the loader reads from the same bytes. */
@@ -794,7 +811,16 @@ static void test_default_view_matches_loader(void) {
     const fold_tables *parsed = NULL;
     CHECK(fold_tables_from_memory(blob, size, &loaded, sizeof loaded, &parsed) == FOLD_OK);
     const fold_tables *view = fold_tables_default();
-    CHECK(memcmp(view, parsed, offsetof(fold_tables, pool)) == 0);
+    CHECK(view->data_digest == parsed->data_digest && view->profile_flags == parsed->profile_flags);
+    CHECK(view->chinese_longest == parsed->chinese_longest && view->thai_longest == parsed->thai_longest);
+    CHECK(view->japanese_word_longest == parsed->japanese_word_longest);
+    CHECK(view->japanese_name_longest == parsed->japanese_name_longest);
+    CHECK(view->japanese_oku_stem_longest == parsed->japanese_oku_stem_longest);
+    CHECK(view->japanese_counter_longest == parsed->japanese_counter_longest);
+    CHECK(view->abjad_word_longest == parsed->abjad_word_longest);
+    CHECK(same_range(view->armenian_eastern, parsed->armenian_eastern));
+    CHECK(same_range(view->armenian_western, parsed->armenian_western));
+    CHECK(same_range(view->german, parsed->german) && same_range(view->umlaut_as_i, parsed->umlaut_as_i));
     CHECK(view->pool_size == parsed->pool_size);
     for (size_t at = offsetof(fold_tables, bmp); at < sizeof loaded; at += sizeof(fold_section)) {
         fold_section a = {0};
@@ -814,6 +840,7 @@ static void check_query_finds_text(const char *text, size_t len) {
     for (size_t form = 0; form < sizeof query_forms / sizeof query_forms[0]; form++) {
         fold_result query = {0};
         CHECK(fold_fts_tokens(NULL, NULL, text, len, query_forms[form], &query) == FOLD_OK);
+        CHECK_MSG(query.text_len > 0 || index.text_len == 0, text);
         for (char *token = strtok(query.text, " "); token != NULL; token = strtok(NULL, " ")) {
             CHECK_MSG(has_token(index.text, index.text_len, token), text);
         }
@@ -822,7 +849,19 @@ static void check_query_finds_text(const char *text, size_t len) {
     fold_result_free(NULL, &index);
 }
 
+static void check_tokens(const char *text, uint32_t flags, const char *expected) {
+    fold_result r = {0};
+    CHECK(fold_fts_tokens(NULL, NULL, text, strlen(text), flags, &r) == FOLD_OK);
+    CHECK_MSG(strcmp(r.text, expected) == 0, r.text);
+    fold_result_free(NULL, &r);
+}
+
 static void test_fts_queries_find_their_text(void) {
+    const uint32_t folded_query = FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES;
+    check_tokens("3\xE3\x83\xB6\xE6\x9C\x88", folded_query, "3 ke \xE6\x9C\x88");
+    check_tokens("Caf\xC3\xA9 Caf\xC3\xA9", folded_query, "cafe");
+    check_tokens("Caf\xC3\xA9 Caf\xC3\xA9", FOLD_FTS_SURFACE_ONLY, "Caf\xC3\xA9 Caf\xC3\xA9");
+
     FILE *cases = fopen(FOLD_CASES_PATH, "rb");
     CHECK(cases != NULL);
     char line[4096];
@@ -863,6 +902,71 @@ static void test_long_runs_stay_linear(void) {
         fold_result_free(NULL, &r);
         free(text);
     }
+}
+
+/* Marks of one combining class keep their order, in short runs and in long ones. */
+static void test_equal_class_marks_keep_order(void) {
+    static const char marks[] = "\xCC\x81\xCC\x80\xCC\x88\xCC\x82";
+    for (size_t repeats = 1; repeats <= 32; repeats *= 2) {
+        char src[1 + 32 * (sizeof marks - 1) + 2];
+        char expected[sizeof src];
+        size_t run = repeats * (sizeof marks - 1);
+        src[0] = expected[0] = 'q';
+        for (size_t i = 0; i < repeats; i++) {
+            memcpy(src + 1 + i * (sizeof marks - 1), marks, sizeof marks - 1);
+        }
+        memcpy(src + 1 + run, "\xCC\x96", 2);
+        memcpy(expected + 1, "\xCC\x96", 2);
+        memcpy(expected + 3, src + 1, run);
+        fold_result r = {0};
+        CHECK(fold_normalize_nfc(NULL, NULL, src, run + 3, &r) == FOLD_OK);
+        CHECK(r.text_len == run + 3 && memcmp(r.text, expected, run + 3) == 0);
+        fold_result_free(NULL, &r);
+    }
+}
+
+static size_t parse_scalars(const char **cursor, char *out) {
+    size_t len = 0;
+    while (**cursor != ';') {
+        char *end = NULL;
+        uint32_t cp = (uint32_t)strtoul(*cursor, &end, 16);
+        CHECK(end != *cursor);
+        len += fold_internal_encode_utf8(cp, out + len);
+        *cursor = *end == ' ' ? end + 1 : end;
+    }
+    (*cursor)++;
+    return len;
+}
+
+/* The official corpus: columns 1 to 3 compose to column 2, columns 4 and 5 to column 4. */
+static void test_nfc_conformance(void) {
+    enum { COLUMNS = 5, COLUMN_CAP = 128 };
+    static const size_t expected_column[COLUMNS] = {1, 1, 1, 3, 3};
+    FILE *cases = fopen(NFC_CASES_PATH, "rb");
+    CHECK(cases != NULL);
+    char line[2048];
+    size_t checked = 0;
+    while (fgets(line, sizeof line, cases) != NULL) {
+        if (line[0] == '#' || line[0] == '@') {
+            continue;
+        }
+        char columns[COLUMNS][COLUMN_CAP];
+        size_t lens[COLUMNS];
+        const char *cursor = line;
+        for (size_t c = 0; c < COLUMNS; c++) {
+            lens[c] = parse_scalars(&cursor, columns[c]);
+        }
+        for (size_t c = 0; c < COLUMNS; c++) {
+            size_t want = expected_column[c];
+            fold_result r = {0};
+            CHECK(fold_normalize_nfc(NULL, NULL, columns[c], lens[c], &r) == FOLD_OK);
+            CHECK_MSG(r.text_len == lens[want] && memcmp(r.text, columns[want], lens[want]) == 0, line);
+            fold_result_free(NULL, &r);
+        }
+        checked++;
+    }
+    CHECK(checked > 19000);
+    fclose(cases);
 }
 
 static void test_long_mark_run_is_canonical(void) {
@@ -1147,6 +1251,8 @@ int main(void) {
     test_default_view_matches_loader();
     test_long_runs_stay_linear();
     test_long_mark_run_is_canonical();
+    test_equal_class_marks_keep_order();
+    test_nfc_conformance();
     test_arena_and_oom();
     test_fts_tokens();
     test_fts_tokens_latin();

@@ -25,7 +25,13 @@ generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
    | Old kanji form to modern form | `data/tables/ja/variants.tsv` |
    | Chinese word | `data/tables/han/words.tsv` |
    | Chinese single character | the file in `data/tables/han/` that already lists it |
-   | Any other script | `data/tables/<script>.json` |
+   | Thai or Lao | `data/tables/thai.json` |
+   | Arabic, Persian, Urdu, Hebrew, Yiddish, Syriac, Thaana | `data/tables/abjad.json` |
+   | Indic and Southeast Asian scripts | `data/tables/brahmic.json` |
+   | Tibetan | `TIBETAN_SOUNDS` and `TIBETAN_VOWELS` in `tools/foldgen.py` |
+   | Hangul, kana, Greek, Cyrillic, Armenian, Georgian, Latin | the file in `data/tables/` with that name |
+   | Any other living script | `data/tables/other.json` |
+   | Ancient and scholarly scripts | `data/tables/classical.json` |
 
    Files in `data/unihan/` are generated from the pinned Unihan archive by
    `tools/fold-han-data.py generate --allow-unassigned`. To override one of
@@ -33,7 +39,9 @@ generated files (`src/fold_tables_*.inc`) are never edited to fix a reading.
    The rare tables (`uro`, `extb`, `extc`, `tgh`, `big5-2`, `core`) carry a
    provenance record for every reading; `tools/fold-han-rare.md` describes it.
 
-3. Add the text and its expected readings to `tests/fold_cases.tsv`.
+3. Add the text and its expected readings to `tests/fold_cases.tsv`. If the
+   text is already used as an example, `grep -rn <text> tests` shows every
+   expectation to update.
 
 4. Rebuild the tables and check everything:
 
@@ -53,8 +61,8 @@ The generator reads Unicode properties from the single directory in
 `data/ucd/`. The Unicode version of the installed Python does not matter.
 
 1. Replace the version directory with one named after the new version, holding
-   `UnicodeData.txt`, `CompositionExclusions.txt`, `SpecialCasing.txt` and
-   `ReadMe.txt` from `https://www.unicode.org/Public/<version>/ucd/`.
+   `UnicodeData.txt`, `CompositionExclusions.txt`, `SpecialCasing.txt`,
+   `NormalizationTest.txt` and `ReadMe.txt` from `https://www.unicode.org/Public/<version>/ucd/`.
 2. If the version adds a CJK extension, add its block to `UNIFIED_HAN_RANGES`
    in `tools/foldgen.py`. If it adds a script written without spaces, add its
    block to `UNSPACED_SCRIPT_RANGES`.

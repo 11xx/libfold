@@ -51,8 +51,6 @@ typedef struct section_spec {
     X(GRKP, "GRKP", 20, 0, 0, greek_pairs)                                                                            \
     X(CMPB, "CMPB", 4, 2048, 0, composable_bmp)                                                                       \
     X(CMPA, "CMPA", 4, 0, 0, composable_astral)                                                                       \
-    X(SCMP, "SCMP", 12, 0, 0, starter_comp)                                                                           \
-    X(MLED, "MLED", 8, 0, 0, mark_led)                                                                                \
     X(TIBT, "TIBT", 8, 256, 0, tibetan)                                                                               \
     X(ABJB, "ABJB", 12, 0, 0, abjad_blocks)                                                                           \
     X(ABJC, "ABJC", 24, 0, 0, abjad_chars)                                                                            \
@@ -235,9 +233,8 @@ static bool validate_str_section(const fold_tables *t, const fold_section *sec, 
     return true;
 }
 
-/* Expansions are one level deep: a nested Expand scalar would let a table recurse without bound. */
-static bool validate_expansion(const fold_tables *t, uint32_t e) {
-    fold_str_view v = fold_pool_slice(t, fold_payload_of(e), fold_length_of(e));
+/* Expansions are one level deep: neither an expansion nor a decomposition may hold an Expand scalar. */
+static bool holds_no_expansion(const fold_tables *t, fold_str_view v) {
     size_t pos = 0;
     while (pos < v.len) {
         uint32_t cp = 0;
@@ -256,7 +253,9 @@ static bool validate_jamo_payload(uint32_t payload) {
     }
     uint32_t kind = (payload - 1u) / FOLD_JAMO_KIND_STRIDE;
     uint32_t index = (payload - 1u) % FOLD_JAMO_KIND_STRIDE;
-    return kind < sizeof kind_counts / sizeof kind_counts[0] && index < kind_counts[kind];
+    /* Final index 0 means "no final consonant", which no letter spells. */
+    bool is_absent_final = kind == FOLD_JAMO_KIND_FINAL && index == 0u;
+    return kind < sizeof kind_counts / sizeof kind_counts[0] && index < kind_counts[kind] && !is_absent_final;
 }
 
 static bool validate_entry(const fold_tables *t, uint32_t e) {
@@ -267,13 +266,33 @@ static bool validate_entry(const fold_tables *t, uint32_t e) {
     if (kind == FOLD_KIND_POOL || kind == FOLD_KIND_EXPAND) {
         uint64_t off = (uint64_t)fold_payload_of(e);
         uint64_t len = (uint64_t)fold_length_of(e);
-        return off + len <= (uint64_t)t->pool_size && (kind == FOLD_KIND_POOL || validate_expansion(t, e));
+        if (off + len > (uint64_t)t->pool_size) {
+            return false;
+        }
+        if (kind == FOLD_KIND_EXPAND &&
+            !holds_no_expansion(t, fold_pool_slice(t, fold_payload_of(e), fold_length_of(e)))) {
+            return false;
+        }
     }
-    if (kind == FOLD_KIND_SCRIPT && fold_script_of(e) == FOLD_SCRIPT_HANGUL) {
-        return validate_jamo_payload(fold_payload_of(e));
+    /* The Hangul and kana handlers read the payload of every entry of their script. */
+    if (fold_script_of(e) == FOLD_SCRIPT_HANGUL) {
+        return kind == FOLD_KIND_SCRIPT && validate_jamo_payload(fold_payload_of(e));
     }
-    if (kind == FOLD_KIND_SCRIPT && fold_script_of(e) == FOLD_SCRIPT_KANA) {
-        return fold_payload_of(e) < t->kana.count;
+    if (fold_script_of(e) == FOLD_SCRIPT_KANA) {
+        return kind == FOLD_KIND_SCRIPT && fold_payload_of(e) < t->kana.count;
+    }
+    return true;
+}
+
+static bool validate_decompositions(const fold_tables *t) {
+    if (!validate_str_section(t, &t->decomp, 1, 1)) {
+        return false;
+    }
+    for (uint32_t i = 0; i < t->decomp.count; i++) {
+        fold_str form = fold_read_u32(t->decomp.data, (size_t)i * 8u + 4u);
+        if (!holds_no_expansion(t, fold_pool_view(t, form))) {
+            return false;
+        }
     }
     return true;
 }
@@ -366,13 +385,13 @@ static bool validate_core_and_han(const fold_tables *t) {
             return false;
         }
     }
-    return validate_japanese_and_fts(t) && validate_str_section(t, &t->decomp, 1, 1) &&
-           validate_str_section(t, &t->pinyin, 0, 1) && validate_str_section(t, &t->hangul_surnames, 0, 3) &&
-           validate_str_section(t, &t->hangul_given, 0, 3) && validate_str_section(t, &t->ja_words, 0, 3) &&
-           validate_str_section(t, &t->ja_names, 0, 3) && validate_str_section(t, &t->ja_okurigana, 0, 4) &&
-           validate_str_section(t, &t->ja_kanji, 1, 3) && validate_str_section(t, &t->ja_counters, 0, 3) &&
-           validate_str_section(t, &t->zh_words, 0, 3) && validate_str_section(t, &t->thai_words, 0, 3) &&
-           validate_str_section(t, &t->abjad_words, 0, 3) && validate_str_section(t, &t->cyrillic_words, 0, 3);
+    return validate_japanese_and_fts(t) && validate_decompositions(t) && validate_str_section(t, &t->pinyin, 0, 1) &&
+           validate_str_section(t, &t->hangul_surnames, 0, 3) && validate_str_section(t, &t->hangul_given, 0, 3) &&
+           validate_str_section(t, &t->ja_words, 0, 3) && validate_str_section(t, &t->ja_names, 0, 3) &&
+           validate_str_section(t, &t->ja_okurigana, 0, 4) && validate_str_section(t, &t->ja_kanji, 1, 3) &&
+           validate_str_section(t, &t->ja_counters, 0, 3) && validate_str_section(t, &t->zh_words, 0, 3) &&
+           validate_str_section(t, &t->thai_words, 0, 3) && validate_str_section(t, &t->abjad_words, 0, 3) &&
+           validate_str_section(t, &t->cyrillic_words, 0, 3);
 }
 
 static bool validate_script_blocks(const fold_tables *t) {
@@ -618,37 +637,6 @@ bool fold_internal_normalizes(const fold_tables *t, uint32_t cp) {
     }
     uint32_t idx = 0;
     return bsearch_u32_key(&t->composable_astral, cp, &idx);
-}
-
-uint32_t fold_internal_compose_starters(const fold_tables *t, uint32_t first, uint32_t second) {
-    if (!fold_internal_normalizes(t, second)) {
-        return 0;
-    }
-    if (second >= 0x1161u && second <= 0x1175u) {
-        if (first >= 0x1100u && first <= 0x1112u) {
-            return 0xAC00u + ((first - 0x1100u) * 21u + (second - 0x1161u)) * 28u;
-        }
-        return 0;
-    }
-    if (second >= 0x11A8u && second <= 0x11C2u) {
-        if (first >= 0xAC00u && first <= 0xD7A3u && (first - 0xAC00u) % 28u == 0u) {
-            return first + (second - 0x11A7u);
-        }
-        return 0;
-    }
-    uint32_t idx = 0;
-    if (bsearch_pair_key(&t->starter_comp, 0, t->starter_comp.count, first, second, &idx)) {
-        return fold_read_u32(t->starter_comp.data, (size_t)idx * 12u + 8u);
-    }
-    return 0;
-}
-
-uint32_t fold_internal_mark_led_class(const fold_tables *t, uint32_t cp) {
-    uint32_t idx = 0;
-    if (!bsearch_u32_key(&t->mark_led, cp, &idx)) {
-        return 0;
-    }
-    return fold_read_u32(t->mark_led.data, (size_t)idx * 8u + 4u);
 }
 
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,

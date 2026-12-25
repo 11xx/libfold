@@ -36,6 +36,17 @@ foldgen = load_tool("foldgen", ROOT / "tools" / "foldgen.py")
 checker = load_tool("fold_han_data", ROOT / "tools" / "fold-han-data.py")
 
 
+WITHHELD = chr(0x2B73E)
+
+
+def withhold_ideograph(case: unittest.TestCase) -> None:
+    """Treat WITHHELD as unassigned whatever the vendored Unicode version says."""
+    category = checker.ucd.category
+    patch = mock.patch.object(checker.ucd, "category", lambda ch: "Cn" if ch == WITHHELD else category(ch))
+    patch.start()
+    case.addCleanup(patch.stop)
+
+
 class FoldHanDataTests(unittest.TestCase):
     def setUp(self):
         self.cns_archive_patch = mock.patch.object(checker, "cns_archives", return_value=(pathlib.Path("properties"), pathlib.Path("mappings")))
@@ -44,6 +55,7 @@ class FoldHanDataTests(unittest.TestCase):
         self.cns_readings_patch.start()
         self.addCleanup(self.cns_archive_patch.stop)
         self.addCleanup(self.cns_readings_patch.stop)
+        withhold_ideograph(self)
 
     def test_unihan_pin_accepts_runtime_mismatch_and_rejects_bad_hash(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -372,7 +384,7 @@ class FoldHanDataTests(unittest.TestCase):
             self.assertNotIn("lii", checker.pinyin_inventory(fields))
 
     def test_supported_tiers_and_foldgen_share_unified_membership(self):
-        unsupported = chr(0x2B73E)
+        unsupported = WITHHELD
         compatible = chr(0xFA0E)
         fields = {"kMandarin": {"㐀": "mù", unsupported: "mù", compatible: "mù"}}
         tiers = checker.tiers(fields, {})
@@ -393,7 +405,7 @@ class FoldHanDataTests(unittest.TestCase):
             table, reviewed = root / "cns.tsv", root / "reviewed.tsv"
             table.write_text("# complete\n㐀\tmù\t\n")
             reviewed.write_text("")
-            cns = {"㐀": ["mù"], chr(0x2B73E): ["mù"]}
+            cns = {"㐀": ["mù"], WITHHELD: ["mù"]}
             fields = {name: {} for name in (*checker.READING_FIELDS, *checker.VARIANT_FIELDS)}
             with mock.patch.object(checker, "unihan_archive", return_value=object()), \
                  mock.patch.object(checker, "unihan_fields", return_value=fields), \

@@ -22,6 +22,13 @@ fields: `offset` from file start, `count` of records, and `rec_size` in bytes.
 All sections start on a 4-byte boundary. Readers validate `offset + count * rec_size`
 in 64-bit arithmetic before dereferencing any section.
 
+`fold_tables_from_memory()` accepts a buffer only if folding with it stays in
+bounds and terminates: every offset, count and string reference is in range,
+Hangul and kana entries carry kind `Script` and a payload their handler can
+index, and no `Expand` or `DCMP` string holds a scalar of kind `Expand`.
+Sort order, enumeration values and spellings are the generator's
+responsibility: wrong ones give wrong readings, never an invalid access.
+
 ## Packed UTF-8 String References (`fold_str`)
 
 The `POOL` section stores deduplicated UTF-8 byte sequences. A `fold_str` is a
@@ -83,10 +90,8 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CWRD` | 12 (3 x u32) | Chinese words under simplified UTF-8 keys (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `GRKS` | 112 (28 x u32) | 25 letter `fold_str`, `pair_first`, `pair_count`, `front_gamma` |
 | `GRKP` | 20 (5 x u32) | `first`, `second`, `a`, `b`, `kind` |
-| `CMPB` | 4 (u32) | 2,048-word bitset over BMP code points affected by NFC |
-| `CMPA` | 4 (u32) | astral code points affected by NFC, sorted |
-| `SCMP` | 12 (3 x u32) | `first`, `second`, `composite` starter pairs, sorted |
-| `MLED` | 8 (2 x u32) | `cp`, `last_class` mark-led starters, sorted |
+| `CMPB` | 4 (u32) | 2,048-word bitset over BMP code points that NFC can change or that can join what precedes them |
+| `CMPA` | 4 (u32) | astral code points of the same kind, sorted |
 | `TIBT` | 8 (2 x u32) | `role`, `roman` for U+0F00..U+0FFF |
 | `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC`, sorted by `first` |
 | `ABJC` | 24 (6 x u32) | `role`, `value[3]`, `soft`, `geresh` |

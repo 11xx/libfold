@@ -30,10 +30,13 @@ LICENSEDIR ?= $(PREFIX)/share/licenses/libfold
 
 IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null | head -n 1))
 
+# GCC accepts -Wmissing-variable-declarations for C from version 14 on.
+supported_flag = $(shell $(CC) -Werror $(1) -x c -fsyntax-only /dev/null 2>/dev/null && echo $(1))
+
 # User builds warn; only the check targets treat warnings as errors.
 C11_WARN_FLAGS := -std=c11 \
 	-Wall -Wextra -Wpedantic -Wshadow -Wconversion \
-	-Wstrict-prototypes -Wmissing-prototypes -Wmissing-variable-declarations \
+	-Wstrict-prototypes -Wmissing-prototypes $(call supported_flag,-Wmissing-variable-declarations) \
 	-Wvla -Wundef -Wcast-qual -Wwrite-strings -Wformat=2 -Wimplicit-fallthrough
 C11_COMMON_FLAGS := $(C11_WARN_FLAGS) -Werror
 
@@ -61,6 +64,8 @@ LIB_OBJS := $(patsubst src/%.c,$(LIB_OBJ_DIR)/%.o,$(LIB_SRCS))
 PIC_OBJS := $(patsubst src/%.c,$(PIC_OBJ_DIR)/%.o,$(LIB_SRCS))
 WASM_OBJ_DIR := $(BUILD_DIR)/wasm32/$(FOLD_DATA_PROFILE)
 WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
+
+TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c
 
 FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/fold_cli.c tests/*.c tests/*.cpp))
 
@@ -159,16 +164,16 @@ check-style:
 	fi
 
 test-c11-gcc: | $(BUILD_DIR)
-	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_gcc_full_o0
 	$(BUILD_DIR)/test_fold_gcc_full_o0
-	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_gcc_full_o2
 	$(BUILD_DIR)/test_fold_gcc_full_o2
-	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_gcc_core_o0
 	$(BUILD_DIR)/test_fold_gcc_core_o0
-	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_gcc_core_o2
 	$(BUILD_DIR)/test_fold_gcc_core_o2
 	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tools/fold_cli.c \
@@ -177,16 +182,16 @@ test-c11-gcc: | $(BUILD_DIR)
 	$(BUILD_DIR)/fold_cli_gcc --signature >/dev/null
 
 test-c11-clang: | $(BUILD_DIR)
-	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_clang_full_o0
 	$(BUILD_DIR)/test_fold_clang_full_o0
-	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c \
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_clang_full_o2
 	$(BUILD_DIR)/test_fold_clang_full_o2
-	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_clang_core_o0
 	$(BUILD_DIR)/test_fold_clang_core_o0
-	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c \
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_clang_core_o2
 	$(BUILD_DIR)/test_fold_clang_core_o2
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tools/fold_cli.c \
@@ -204,10 +209,10 @@ test-cpp26-clangxx: $(BUILD_DIR)/libfold.a | $(BUILD_DIR)
 
 test-asan: | $(BUILD_DIR)
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-		$(INC_FLAGS) $(LIB_SRCS) tests/test_fold.c -o $(BUILD_DIR)/test_fold_asan
+		$(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) -o $(BUILD_DIR)/test_fold_asan
 	$(BUILD_DIR)/test_fold_asan
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-		$(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) tests/test_fold.c -o $(BUILD_DIR)/test_fold_core_asan
+		$(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) $(TEST_FOLD) -o $(BUILD_DIR)/test_fold_core_asan
 	$(BUILD_DIR)/test_fold_core_asan
 	@mkdir -p $(BUILD_DIR)/asan_obj
 	@for f in $(LIB_SRCS); do \
@@ -221,7 +226,7 @@ test-asan: | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_cpp26_asan
 	$(BUILD_DIR)/test_cpp26_asan
 
-test-wasm32: | $(BUILD_DIR)
+test-wasm32: $(WASM_OBJ_DIR)/libfold.a | $(BUILD_DIR)
 	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -DFOLD_FREESTANDING -msimd128 -O2 \
 		-nostdlib -Wl,--no-entry -Wl,--export-all \
 		$(C11_CLANG_FLAGS) $(INC_FLAGS) $(LIB_SRCS) tests/test_wasm32.c \
@@ -232,8 +237,11 @@ test-wasm32: | $(BUILD_DIR)
 		$(C11_CLANG_FLAGS) $(INC_FLAGS) $(LIB_SRCS) tests/test_wasm32.c \
 		-o $(BUILD_DIR)/fold_core_test.wasm
 	$(PYTHON) tools/check_wasm.py $(BUILD_DIR)/fold_core_test.wasm
+	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -O2 -nostdlib -Iinclude -Wl,--no-entry \
+		-Wl,--export=consumer_smoke tests/test_wasm32_runtime.c $(WASM_OBJ_DIR)/libfold.a \
+		-o $(BUILD_DIR)/fold_runtime_test.wasm
 	@if [ -n "$(NODE)" ]; then \
-		"$(NODE)" -e 'const fs=require("fs");for(const p of ["$(BUILD_DIR)/fold_full_test.wasm","$(BUILD_DIR)/fold_core_test.wasm"]){const m=new WebAssembly.Module(fs.readFileSync(p));const i=new WebAssembly.Instance(m,{});const rc=i.exports.wasm_run_smoke();console.log("wasm32 smoke "+p+": rc="+rc);if(rc!==0)process.exit(1);}'; \
+		"$(NODE)" -e 'const fs=require("fs");for(const p of ["$(BUILD_DIR)/fold_full_test.wasm","$(BUILD_DIR)/fold_core_test.wasm"]){const m=new WebAssembly.Module(fs.readFileSync(p));const i=new WebAssembly.Instance(m,{});const rc=i.exports.wasm_run_smoke();console.log("wasm32 smoke "+p+": rc="+rc);if(rc!==0)process.exit(1);}const r=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync("$(BUILD_DIR)/fold_runtime_test.wasm")),{}).exports.consumer_smoke();console.log("wasm32 smoke with the program\x27s own memcpy: rc="+r);if(r!==0)process.exit(1);'; \
 	else \
 		echo "FAIL: node runtime not found for wasm32 smoke test" >&2; \
 		exit 1; \

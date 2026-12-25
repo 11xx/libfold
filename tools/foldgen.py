@@ -1847,50 +1847,24 @@ class Generator:
             role, sound = self.tibetan_info(cp)
             tibetan_records.append((TIBETAN_ROLES.index(role), ps(sound)))
 
-        # NFC quick-check and starter composition tables.
+        # Code points NFC can change, or that can join what precedes them.
+        joining = {chr(cp) for cp in range(0x11A8, 0x11C3)} | {
+            ucd.decomposition_pair(chr(cp))[1]
+            for cp in range(0x110000)
+            if ucd.decomposition_pair(chr(cp)) and ucd.normalize("NFC", chr(cp)) == chr(cp)
+        }
         composable_bmp = [0] * (0x10000 // 32)
         composable_astral: list[int] = []
         for cp in range(0x110000):
             if 0xD800 <= cp <= 0xDFFF:
                 continue
-            if ucd.normalize("NFC", chr(cp)) != chr(cp):
-                if cp < 0x10000:
-                    composable_bmp[cp // 32] |= 1 << (cp % 32)
-                elif cp not in composable_astral:
-                    composable_astral.append(cp)
-            decomposition = ucd.decomposition(chr(cp))
-            if not decomposition or decomposition.startswith("<"):
+            ch = chr(cp)
+            if ucd.normalize("NFC", ch) == ch and ucd.normalize("NFD", ch)[0] not in joining:
                 continue
-            parts = [int(x, 16) for x in decomposition.split()]
-            if len(parts) != 2 or ucd.normalize("NFC", ucd.normalize("NFD", chr(cp))) != chr(cp):
-                continue
-            if parts[1] < 0x10000:
-                composable_bmp[parts[1] // 32] |= 1 << (parts[1] % 32)
-            elif parts[1] not in composable_astral:
-                composable_astral.append(parts[1])
-        composable_astral.sort()
-        for cp in range(0x11A8, 0x11C3):
-            composable_bmp[cp // 32] |= 1 << (cp % 32)
-
-        starter_pairs: list[tuple[int, int, int]] = []
-        mark_led: list[tuple[int, int]] = []
-        for cp in range(0x110000):
-            if 0xD800 <= cp <= 0xDFFF or 0xAC00 <= cp <= 0xD7A3:
-                continue
-            decomposition = ucd.decomposition(chr(cp))
-            if not decomposition or decomposition.startswith("<"):
-                continue
-            parts = [int(x, 16) for x in decomposition.split()]
-            nfd = ucd.normalize("NFD", chr(cp))
-            if ucd.combining(chr(cp)) == 0 and ucd.combining(nfd[0]):
-                mark_led.append((cp, ucd.combining(nfd[-1])))
-            elif (
-                len(parts) == 2
-                and ucd.combining(chr(parts[1])) == 0
-                and ucd.normalize("NFC", ucd.normalize("NFD", chr(cp))) == chr(cp)
-            ):
-                starter_pairs.append((parts[0], parts[1], cp))
-        starter_pairs.sort()
+            if cp < 0x10000:
+                composable_bmp[cp // 32] |= 1 << (cp % 32)
+            else:
+                composable_astral.append(cp)
 
         # FTS5 unspaced script ranges and cluster extension ranges.
         unspaced_records = merge_ranges(UNSPACED_SCRIPT_RANGES)
@@ -1963,8 +1937,6 @@ class Generator:
         binary.u32("GRKP", greek_pair_records, 5)
         binary.u32("CMPB", composable_bmp, 1)
         binary.u32("CMPA", composable_astral, 1)
-        binary.u32("SCMP", starter_pairs, 3)
-        binary.u32("MLED", mark_led, 2)
         binary.u32("TIBT", tibetan_records, 2)
         binary.u32("ABJB", abjad_block_records, 3)
         binary.u32("ABJC", abjad_records, 6)

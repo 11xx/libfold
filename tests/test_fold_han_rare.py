@@ -92,8 +92,25 @@ def corpus(root):
     return refs, rare.read_predictions([predictions]), args, reviewed
 
 
+UNASSIGNED = chr(0x2B73E)
+OUTSIDE_OUTPUT = chr(0x331F0)
+
+
+def fix_ideograph_membership(case: unittest.TestCase) -> None:
+    """Keep both sample ideographs unsupported whatever the vendored Unicode version and output ranges say."""
+    category = data.ucd.category
+    blocks = [block for block in data.IDEOGRAPH_BLOCKS if not block[0] <= ord(OUTSIDE_OUTPUT) <= block[1]]
+    for patch in (
+        mock.patch.object(data.ucd, "category", lambda ch: "Cn" if ch == UNASSIGNED else category(ch)),
+        mock.patch.object(data, "IDEOGRAPH_BLOCKS", blocks),
+    ):
+        patch.start()
+        case.addCleanup(patch.stop)
+
+
 class FoldHanRareTests(unittest.TestCase):
     def setUp(self):
+        fix_ideograph_membership(self)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = pathlib.Path(self.temporary.name)
@@ -1091,7 +1108,7 @@ class FoldHanRareTests(unittest.TestCase):
         self.assertFalse(out.exists())
 
     def test_reference_graph_keeps_unassigned_extension_j_vertices(self):
-        vertex = chr(0x331F0)
+        vertex = OUTSIDE_OUTPUT
         refs = self.refs_for({"kZVariant": {"𠀀": "U+331F0", vertex: "U+6728"}})
         self.assertEqual(rare.endpoint(vertex), vertex)
         self.assertFalse(data.in_ideograph_blocks(vertex))
@@ -1104,7 +1121,7 @@ class FoldHanRareTests(unittest.TestCase):
         self.assertNotIn(vertex, data.tiers(refs.fields, {vertex: {"mù"}})["cns"])
 
     def test_unsupported_targets_are_withheld_without_changing_the_family(self):
-        for target in (chr(0x331F0), chr(0x2B73E)):
+        for target in (OUTSIDE_OUTPUT, UNASSIGNED):
             with self.subTest(target=target):
                 refs = self.refs_for({"kSimplifiedVariant": {"𠀀": f"U+{ord(target):X}"},
                                       "kMandarin": {"𠀀": "mù"}})
@@ -1121,7 +1138,7 @@ class FoldHanRareTests(unittest.TestCase):
                                                        refs, rare.Predictions({}, []), set()))
 
     def test_unassigned_tier_members_are_reported_in_complete_and_partial_output(self):
-        ch = chr(0x2B73E)
+        ch = UNASSIGNED
         refs = self.refs_for({}, {ch: {"mù"}, "𠀀": {"mù"}})
         empty = rare.Predictions({}, [])
         members, withheld = rare.build_tiers(refs)
@@ -1142,13 +1159,13 @@ class FoldHanRareTests(unittest.TestCase):
             rare.ideograph(ch)
 
     def test_full_cli_reports_unassigned_members_without_writing_rows(self):
-        refs = self.refs_for({}, {chr(0x2B73E): {"mù"}, "𠀀": {"mù"}})
+        refs = self.refs_for({}, {UNASSIGNED: {"mù"}, "𠀀": {"mù"}})
         out = self.root / "cli-withheld"
         with mock.patch.object(rare, "read_references", return_value=refs), contextlib.redirect_stderr(io.StringIO()):
             status = rare.main(["assemble", "--tier", "cns", "--authored", str(self.root / "authored"), "--output", str(out)])
         self.assertEqual(status, 0)
         self.assertEqual([r[0] for _, r in rare.document(out / "cns.tsv")[1]], ["𠀀"])
-        self.assertIn(chr(0x2B73E), (out / "cns-gaps.tsv").read_text())
+        self.assertIn(UNASSIGNED, (out / "cns-gaps.tsv").read_text())
 
     def test_xian_policy_excludes_exact_relations_and_retains_evidence(self):
         refs = self.refs_for({"kSimplifiedVariant": {"線": "U+7F10"},
@@ -1502,7 +1519,7 @@ def pinned_references():
     """Return verified cached references without downloading, or None when one is absent."""
     paths = data.reference_cache()
     pins = rare.shipped_pins()
-    if not all(path.is_file() for path in paths.values()):
+    if not all(path.is_file() for path in (*paths.values(), data.TOOLS_CACHE / data.CEDICT_CACHE_FILE)):
         return None
     for name, path in paths.items():
         if rare.digest(path) != pins[name]["sha256"]:

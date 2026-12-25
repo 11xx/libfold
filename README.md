@@ -29,7 +29,10 @@ reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
   (diacritic-preserving), `FOLD_FTS_FOLDED_ONLY`, and `FOLD_FTS_NO_ALTERNATES`.
   Each token appears once: the output answers whether a word occurs, not how
   often or next to what, so quoted phrases and term frequency need the
-  original text.
+  original text. `FOLD_FTS_SURFACE_ONLY` differs: it keeps every occurrence,
+  and its queries need an index built the same way. A default index answers
+  default and `FOLD_FTS_FOLDED_ONLY` queries, with or without
+  `FOLD_FTS_NO_ALTERNATES`.
 - `fold_census()`: Han polyphone position counts, product, variants, and cap
   status.
 - `fold_normalize_nfc()`: freestanding UAX #15 NFC using the exact Unicode
@@ -38,8 +41,8 @@ reading or adopt a Unicode version, see [docs/editing.md](docs/editing.md).
   `.rodata` tables or validate a borrowed `MZFT` v3 buffer in memory.
 - `fold_arena_allocator()`: freestanding bump allocator over caller storage for
   zero-libc targets.
-- `fold_version()` and `fold_cache_signature()`: deterministic cache
-  invalidation signatures.
+- `fold_version()` and `fold_cache_signature()`: change whenever any function
+  can return different bytes for the same input, including query tokens.
 
 ## License Profiles
 

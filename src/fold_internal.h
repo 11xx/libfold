@@ -22,7 +22,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 12,
+    FOLD_PIPELINE_VERSION = 13,
     FOLD_MZFT_VERSION = 3,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
@@ -40,6 +40,7 @@ enum {
     FOLD_JAMO_INITIAL_COUNT = 19,
     FOLD_JAMO_VOWEL_COUNT = 21,
     FOLD_JAMO_FINAL_COUNT = 28,
+    FOLD_JAMO_KIND_FINAL = 2,
     FOLD_JAMO_ARCHAIC = 127,
 };
 
@@ -399,8 +400,6 @@ struct fold_tables {
     fold_section greek_pairs;
     fold_section composable_bmp;
     fold_section composable_astral;
-    fold_section starter_comp;
-    fold_section mark_led;
     fold_section tibetan;
     fold_section abjad_blocks;
     fold_section abjad_chars;
@@ -565,8 +564,6 @@ fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_t
 uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp);
 fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
 bool fold_internal_normalizes(const fold_tables *t, uint32_t cp);
-uint32_t fold_internal_compose_starters(const fold_tables *t, uint32_t first, uint32_t second);
-uint32_t fold_internal_mark_led_class(const fold_tables *t, uint32_t cp);
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,
                              fold_alpha_rule *out);
 bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
