@@ -26,9 +26,13 @@ enum {
     FOLD_MZFT_VERSION = 2,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
+    FOLD_MAX_JA_VARIANTS = 8,
     FOLD_COMBINATION_LIMIT = 16,
     FOLD_STYLE_ARRAY_LEN = 32,
 };
+
+#define FOLD_JA_KANJI_STANDALONE_BIT UINT32_C(0x80000000)
+#define FOLD_JA_KANJI_CP_MASK UINT32_C(0x7FFFFFFF)
 
 typedef enum fold_kind {
     FOLD_KIND_KEEP = 0,
@@ -62,10 +66,11 @@ typedef enum fold_script {
     FOLD_SCRIPT_KANA = 19,
     FOLD_SCRIPT_HAN = 20,
     FOLD_SCRIPT_HANGUL = 21,
+    FOLD_SCRIPT_ARABIC_FA = 22,
 } fold_script;
 
 enum {
-    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_HANGUL + 1,
+    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_ARABIC_FA + 1,
 };
 
 typedef enum fold_kana_kind {
@@ -178,6 +183,8 @@ typedef enum fold_brahmic_role {
     FOLD_BRAHMIC_MEDIAL = 9,
     FOLD_BRAHMIC_FINAL = 10,
     FOLD_BRAHMIC_GEMINATE = 11,
+    FOLD_BRAHMIC_SILENCER = 12,
+    FOLD_BRAHMIC_SHIFTER = 13,
 } fold_brahmic_role;
 
 typedef enum fold_brahmic_reading {
@@ -398,6 +405,9 @@ static inline uint32_t fold_payload_of(uint32_t entry) {
 static inline fold_script fold_family_of(fold_script s) {
     if (s == FOLD_SCRIPT_CYRILLIC_UK || s == FOLD_SCRIPT_CYRILLIC_BE || s == FOLD_SCRIPT_CYRILLIC_SR) {
         return FOLD_SCRIPT_CYRILLIC;
+    }
+    if (s == FOLD_SCRIPT_ARABIC_FA) {
+        return FOLD_SCRIPT_ARABIC;
     }
     return s;
 }

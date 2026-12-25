@@ -541,8 +541,6 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
     if (thai_at(p, onset) == THAI_HO && (role_at(p, i) == FOLD_THAI_CLUSTER ||
                                          (role_at(p, i) == FOLD_THAI_CONSONANT && is_low_sonorant(thai_at(p, i))))) {
         onset = i++;
-    } else if (thai_at(p, onset) == THAI_O && thai_at(p, i) == THAI_YO && role_at(p, i) == FOLD_THAI_CONSONANT) {
-        onset = i++;
     }
     if (p->style == 0u && pre != 0u && role_at(p, i) == FOLD_THAI_CONSONANT &&
         !is_cluster_pair(thai_at(p, onset), thai_at(p, i)) && carries_vowel(p, i, pre)) {

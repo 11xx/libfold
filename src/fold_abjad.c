@@ -147,7 +147,8 @@ static void put_doubled(fold_str_view s, bool doubled, uint32_t src, fold_out *o
     fold_internal_out_put_bytes(out, s.data, s.len, src);
 }
 
-static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, size_t count, int style, fold_out *out) {
+static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, size_t count, int style, bool persian,
+                                fold_out *out) {
     size_t start = out->len;
     uint32_t s = (uint32_t)(style - 1);
     size_t first = 0;
@@ -168,8 +169,16 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
         }
         switch ((fold_abjad_role)l->ch.role) {
         case FOLD_ABJAD_CONSONANT:
-        case FOLD_ABJAD_AIN:
-            put_doubled(fold_pool_view(t, l->ch.value[s]), l->shadda, l->src, out);
+        case FOLD_ABJAD_AIN: {
+            fold_str_view val = fold_pool_view(t, l->ch.value[s]);
+            if (persian && style >= 2) {
+                if (l->cp == 0x0636u || l->cp == 0x0630u) {
+                    val = (fold_str_view){.data = "z", .len = 1};
+                } else if (l->cp == 0x062Bu) {
+                    val = (fold_str_view){.data = "s", .len = 1};
+                }
+            }
+            put_doubled(val, l->shadda, l->src, out);
             if (l->vowel_len > 0) {
                 fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
             } else if (style >= 2 && at_start && !l->sukun && next != NULL &&
@@ -177,6 +186,7 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
                 fold_internal_out_put_cp(out, 'a', l->src);
             }
             break;
+        }
         case FOLD_ABJAD_ALEF:
             if (l->vowel_len > 0) {
                 fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
@@ -187,7 +197,8 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
         case FOLD_ABJAD_WAW:
             if (l->vowel_len > 0 || at_start || ends_with_vowel(out, start) ||
                 (next != NULL && next->ch.role == FOLD_ABJAD_ALEF)) {
-                fold_str_view wv = {.data = "w", .len = 1};
+                bool persian_v = persian && style == 3 && l->cp == 0x0648u;
+                fold_str_view wv = {.data = persian_v ? "v" : "w", .len = 1};
                 put_doubled(wv, l->shadda, l->src, out);
                 fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
             } else {
@@ -247,7 +258,8 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     }
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
-    emit_arabic_letters(ctx->tables, w, count, style, out);
+    bool persian = (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u;
+    emit_arabic_letters(ctx->tables, w, count, style, persian, out);
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, w, alloc_bytes, alignof(abjad_letter));
     }
@@ -278,12 +290,20 @@ static void emit_hebrew_yeh(const abjad_letter *l, const abjad_letter *next, fol
         fold_internal_out_put_cp(out, 'y', l->src);
         fold_internal_out_put_bytes(out, vowel.data, vowel.len, l->src);
     } else if (next != NULL && next->ch.role == FOLD_ABJAD_YEH) {
-        if (at_start || ends_with_vowel(out, start)) {
+        if (next->vowel_len == 0) {
+            if (at_start || ends_with_vowel(out, start)) {
+                fold_internal_out_put_cp(out, 'y', l->src);
+            } else {
+                fold_internal_out_put_bytes(out, style == 1 ? "ay" : "ai", 2, l->src);
+            }
+            ++(*io_k);
+        } else if (at_start || ends_with_vowel(out, start)) {
             fold_internal_out_put_cp(out, 'y', l->src);
+            fold_internal_out_put_bytes(out, next->vowel, next->vowel_len, next->src);
+            ++(*io_k);
         } else {
-            fold_internal_out_put_bytes(out, style == 1 ? "ay" : "ai", 2, l->src);
+            fold_internal_out_put_cp(out, 'i', l->src);
         }
-        ++(*io_k);
     } else if (at_start || ends_with_vowel(out, start)) {
         if (!(ends_with_vowel(out, start) && fold_internal_out_last_ascii(out) == 'i')) {
             fold_internal_out_put_cp(out, 'y', l->src);
@@ -331,7 +351,7 @@ static void emit_hebrew_letters(const fold_tables *t, const abjad_letter *w, siz
         case FOLD_ABJAD_AIN:
             if (vowel.len > 0) {
                 fold_internal_out_put_bytes(out, vowel.data, vowel.len, l->src);
-            } else if (!pointed && (next == NULL || (at_start && style == 2))) {
+            } else if (!pointed && (next == NULL || at_start)) {
                 fold_internal_out_put_cp(out, 'a', l->src);
             }
             break;
@@ -464,6 +484,12 @@ void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
         const abjad_letter *l = &w[k];
         if (l->ch.role == FOLD_ABJAD_CONSONANT) {
             fold_internal_out_put_str(out, ctx->tables, l->ch.value[0], l->src);
+        } else if (l->ch.role == FOLD_ABJAD_ALEF && l->sukun && l->vowel_len == 0 && k + 1 < count &&
+                   w[k + 1].ch.role == FOLD_ABJAD_CONSONANT) {
+            fold_str_view next_val = fold_pool_view(ctx->tables, w[k + 1].ch.value[0]);
+            if (next_val.len > 0) {
+                fold_internal_out_put_bytes(out, next_val.data, 1, l->src);
+            }
         }
         fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
     }

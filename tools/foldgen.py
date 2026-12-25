@@ -27,7 +27,7 @@ KEEP, CHAR, POOL, DROP, SCRIPT, EXPAND = range(6)
 SCRIPTS = [
     "None", "Inherited", "Latin", "LatinAlt", "Greek", "Cyrillic", "CyrillicUk",
     "CyrillicBe", "CyrillicSr", "Armenian", "Georgian", "Hebrew", "Arabic", "Syriac",
-    "Thaana", "Brahmic", "Thai", "Lao", "Tibetan", "Kana", "Han", "Hangul",
+    "Thaana", "Brahmic", "Thai", "Lao", "Tibetan", "Kana", "Han", "Hangul", "ArabicFa",
 ]
 S = {name: i for i, name in enumerate(SCRIPTS)}
 
@@ -65,7 +65,7 @@ ABJAD_ROLE_NAMES = [
 ]
 BRAHMIC_ROLES = [
     "None", "Consonant", "Vowel", "Sign", "Virama", "Anusvara", "Candrabindu",
-    "Visarga", "Nukta", "Medial", "Final", "Geminate",
+    "Visarga", "Nukta", "Medial", "Final", "Geminate", "Silencer", "Shifter",
 ]
 BRAHMIC_READINGS = ["plain", "north", "bengali", "south", "khmer"]
 
@@ -259,23 +259,29 @@ def load_ja_okurigana(path: pathlib.Path) -> dict[tuple[str, str], tuple[str, st
     return entries
 
 
-def load_ja_kanji(path: pathlib.Path) -> dict[int, tuple[str, str]]:
-    """Load Japanese single-kanji readings: kanji<TAB>reading[<TAB>alternate]."""
-    entries: dict[int, tuple[str, str]] = {}
+JA_KANJI_STANDALONE_BIT = 0x80000000
+
+
+def load_ja_kanji(path: pathlib.Path) -> dict[int, tuple[str, str, bool]]:
+    """Load Japanese single-kanji readings: kanji<TAB>reading[<TAB>alternate[<TAB>standalone]]."""
+    entries: dict[int, tuple[str, str, bool]] = {}
     if not path.exists():
         return entries
     seen: dict[int, int] = {}
-    for line_number, fields in tsv_rows(path, (2, 3)):
+    for line_number, fields in tsv_rows(path, (2, 3, 4)):
         kanji = fields[0]
         reading = fields[1]
-        alternate = fields[2] if len(fields) == 3 else ""
+        alternate = fields[2] if len(fields) >= 3 else ""
+        standalone_field = fields[3] if len(fields) == 4 else "0"
         if len(kanji) != 1 or not reading:
             sys.exit(f"{path}:{line_number}: expected one kanji scalar and non-empty reading")
+        if standalone_field not in ("", "0", "1"):
+            sys.exit(f"{path}:{line_number}: standalone flag must be 0 or 1, got {standalone_field!r}")
         cp = ord(kanji)
         if cp in seen:
             sys.exit(f"{path}:{line_number}: duplicate Japanese kanji {kanji!r}; first at line {seen[cp]}")
         seen[cp] = line_number
-        entries[cp] = (reading, alternate)
+        entries[cp] = (reading, alternate, standalone_field == "1")
     return entries
 
 
@@ -571,10 +577,11 @@ class Generator:
         return None
 
     SHAPE_WORDS = {
-        "SMALL", "CAPITAL", "TURNED", "REVERSED", "INVERTED", "SCRIPT", "CLOSED", "OPEN", "BARRED",
-        "DOTLESS", "LONG", "SIDEWAYS", "INSULAR", "MIDDLE-WELSH", "BLACKLETTER", "STRETCHED",
-        "BROKEN", "BOTTOM", "TOP", "HALF", "LEFT", "RIGHT", "ROUND", "VOLAPUK", "OLD", "POLISH",
-        "LIGATURE", "SUBSCRIPT", "RETROFLEX", "MODIFIER", "LETTER", "DIGRAPH", "VISIGOTHIC",
+        "SMALL", "CAPITAL", "TURNED", "REVERSED", "INVERTED", "SCRIPT", "CLOSED", "OPEN", "BAR",
+        "BARRED", "DOTLESS", "LONG", "SIDEWAYS", "INSULAR", "MIDDLE-WELSH", "BLACKLETTER",
+        "STRETCHED", "BROKEN", "BOTTOM", "TOP", "HALF", "LEFT", "RIGHT", "ROUND", "VOLAPUK",
+        "OLD", "POLISH", "LIGATURE", "SUBSCRIPT", "RETROFLEX", "MODIFIER", "LETTER", "DIGRAPH",
+        "VISIGOTHIC",
     }
 
     def latin_by_name(self, ch: str, n: str) -> Optional[str]:
@@ -748,6 +755,11 @@ class Generator:
         parts = list(parts)
         return None if any(p is None for p in parts) else "".join(parts)
 
+    ARABIC_FA_LETTERS = {
+        0x067E, 0x0686, 0x0698, 0x06AF, 0x06A9, 0x06CC, 0x06C1, 0x06BE,
+        0x06C0, 0x06C3, 0x0679, 0x0688, 0x0691, 0x06BA, 0x06D2, 0x06D3,
+    }
+
     def script_of(self, ch: str) -> int:
         """Script id recorded in an entry: which alternate reading applies to it."""
         cp = ord(ch)
@@ -765,6 +777,8 @@ class Generator:
                 return S["Brahmic"]
             abjad = self.abjad_script(ord(first))
             if abjad is not None:
+                if abjad == "Arabic" and ord(first) in self.ARABIC_FA_LETTERS:
+                    return S["ArabicFa"]
                 return S[abjad]
             if 0x0F00 <= ord(first) <= 0x0FFF:
                 return S["Tibetan"]
@@ -799,7 +813,7 @@ class Generator:
             return unicodedata.normalize("NFKC", ch)
         if script == S["Lao"] and ord(ch) in (0x0EDC, 0x0EDD):
             return unicodedata.normalize("NFKC", ch)
-        if script in (S["Arabic"], S["Hebrew"]) and ord(ch) >= 0xFB1D:
+        if script in (S["Arabic"], S["ArabicFa"], S["Hebrew"]) and ord(ch) >= 0xFB1D:
             return unicodedata.normalize("NFKC", ch)
         if script == S["Tibetan"]:
             return unicodedata.normalize("NFD", ch)
@@ -832,7 +846,7 @@ class Generator:
         form = None
         if script in (
             S["Greek"], S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
-            S["LatinAlt"], S["Han"], S["Lao"], S["Arabic"], S["Hebrew"], S["Tibetan"],
+            S["LatinAlt"], S["Han"], S["Lao"], S["Arabic"], S["ArabicFa"], S["Hebrew"], S["Tibetan"],
         ):
             candidate = self.handler_form(ch, script)
             if candidate != ch:
@@ -1034,13 +1048,16 @@ class Generator:
         if rest.startswith("CONSONANT SIGN MEDIAL "):
             spelled = self.brahmic["medials"].get(rest.split()[-1])
             return ("Medial", "", spelled[0], spelled[1]) if spelled else ("None", "", "", "")
+        if rest in ("SIGN YUUKALEAPINTU", "SIGN SAMYOK SANNYA"):
+            return "Sign", "", "a", ""
         roles = {
             "SIGN VIRAMA": "Virama", "SIGN ASAT": "Virama", "SIGN COENG": "Virama",
-            "SIGN AL-LAKUNA": "Virama", "SIGN VIRIAM": "Virama", "SIGN ANUSVARA": "Anusvara",
-            "SIGN NIKAHIT": "Anusvara", "SIGN BINDI": "Anusvara", "TIPPI": "Anusvara",
-            "SIGN ANUSVARAYA": "Anusvara", "SIGN CANDRABINDU": "Candrabindu",
+            "SIGN AL-LAKUNA": "Virama", "SIGN VIRIAM": "Virama", "SIGN BANTOC": "Virama",
+            "SIGN ANUSVARA": "Anusvara", "SIGN NIKAHIT": "Anusvara", "SIGN BINDI": "Anusvara",
+            "TIPPI": "Anusvara", "SIGN ANUSVARAYA": "Anusvara", "SIGN CANDRABINDU": "Candrabindu",
             "SIGN VISARGA": "Visarga", "SIGN REAHMUK": "Visarga",
             "SIGN VISARGAYA": "Visarga", "SIGN NUKTA": "Nukta", "ADDAK": "Geminate",
+            "SIGN TOANDAKHIAT": "Silencer", "SIGN MUUSIKATOAN": "Shifter", "SIGN TRIISAP": "Shifter",
         }
         role = roles.get(rest, "None")
         if script == "MYANMAR" and role == "Visarga":
@@ -1296,8 +1313,10 @@ class Generator:
             ja_oku_stem_longest = max(ja_oku_stem_longest, len(stem))
             ja_oku_records.append((ps(stem), ps(okurigana), ps(reading), ps(alternate)))
         ja_kanji_records = [
-            (cp, ps(reading), ps(alternate))
-            for cp, (reading, alternate) in sorted(self.ja_kanji.items())
+            (cp | (JA_KANJI_STANDALONE_BIT if standalone else 0), ps(reading), ps(alternate))
+            for cp, (reading, alternate, standalone) in sorted(
+                self.ja_kanji.items(), key=lambda item: item[0] & 0x7FFFFFFF
+            )
         ]
         chinese_records, chinese_longest = build_word_records(self.chinese_words, check_chinese=True)
 
@@ -1412,7 +1431,7 @@ class Generator:
         # Brahmic.
         brahmic_records: list[tuple[int, ...]] = []
         brahmic_block_records: list[tuple[int, ...]] = []
-        merges: list[tuple[int, int, str]] = []
+        merges: dict[tuple[int, int], str] = {}
         nukta_of: dict[int, str] = {}
         for _, first, last, _ in self.brahmic_blocks:
             for cp in range(first, last + 1):
@@ -1434,8 +1453,12 @@ class Generator:
                 ))
                 decomposed = unicodedata.normalize("NFD", chr(cp))
                 if role == "Sign" and len(decomposed) == 2:
-                    merges.append((ord(decomposed[0]), ord(decomposed[1]), sound))
-        merge_records = [(a, b, ps(s)) for a, b, s in sorted(merges)]
+                    merges[(ord(decomposed[0]), ord(decomposed[1]))] = sound
+        for pair, sound in self.brahmic.get("merges", {}).items():
+            if len(pair) != 2:
+                sys.exit(f"brahmic.json: merge key {pair!r} must have two characters")
+            merges[(ord(pair[0]), ord(pair[1]))] = sound
+        merge_records = [(a, b, ps(s)) for (a, b), s in sorted(merges.items())]
         cluster_items = [
             (ord(key[0]), ord(key[2]), sound)
             for key, sound in self.brahmic["clusters"].items()

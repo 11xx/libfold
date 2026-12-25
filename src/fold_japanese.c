@@ -1055,35 +1055,424 @@ static bool ja_find_word_or_name_with_raw(const fold_tables *t, const char *raw_
     return true;
 }
 
+typedef struct ja_kana_seq {
+    uint32_t cps[6];
+    uint8_t len;
+} ja_kana_seq;
+
+static const ja_kana_seq JA_ASPECTUALS[] = {
+    {{0x3044u, 0x3063u, 0x305Fu}, 3}, {{0x3044u, 0x308Bu}, 2}, {{0x3044u, 0x305Fu}, 2}, {{0x3044u, 0x304Fu}, 2},
+    {{0x304Fu, 0x308Bu}, 2},          {{0x304Du, 0x305Fu}, 2}, {{0x308Bu}, 1},          {{0x305Fu}, 1},
+};
+
+static const ja_kana_seq JA_TERMINALS[] = {
+    {{0x307Eu, 0x305Bu, 0x3093u, 0x3067u, 0x3057u, 0x305Fu}, 6},
+    {{0x304Fu, 0x306Au, 0x304Bu, 0x3063u, 0x305Fu}, 5},
+    {{0x306Au, 0x304Bu, 0x3063u, 0x305Fu}, 4},
+    {{0x306Au, 0x3051u, 0x308Cu, 0x3070u}, 4},
+    {{0x307Eu, 0x3057u, 0x3087u, 0x3046u}, 4},
+    {{0x304Fu, 0x306Au, 0x3044u}, 3},
+    {{0x304Bu, 0x3063u, 0x305Fu}, 3},
+    {{0x3051u, 0x308Cu, 0x3070u}, 3},
+    {{0x307Eu, 0x305Bu, 0x3093u}, 3},
+    {{0x307Eu, 0x3057u, 0x305Fu}, 3},
+    {{0x307Eu, 0x3057u, 0x3066u}, 3},
+    {{0x305Fu, 0x3089u}, 2},
+    {{0x305Fu, 0x308Au}, 2},
+    {{0x306Au, 0x3044u}, 2},
+    {{0x307Eu, 0x3059u}, 2},
+    {{0x3088u, 0x3046u}, 2},
+    {{0x305Fu, 0x3044u}, 2},
+    {{0x308Bu}, 1},
+    {{0x305Fu}, 1},
+    {{0x3046u}, 1},
+    {{0x3044u}, 1},
+    {{0x304Fu}, 1},
+    {{0x3055u}, 1},
+    {{0x305Au}, 1},
+    {{0x306Cu}, 1},
+    {{0x308Du}, 1},
+};
+
+static uint32_t kana_hira_cp(const fold_tables *t, const fold_unit *u) {
+    fold_kana_info info;
+    fold_internal_kana_info(t, fold_payload_of(u->entry), &info);
+    return info.hira != 0u ? info.hira : u->cp;
+}
+
+static bool is_small_mora_kana(uint32_t hira) {
+    return hira == 0x3041u || hira == 0x3043u || hira == 0x3045u || hira == 0x3047u || hira == 0x3049u ||
+           hira == 0x3083u || hira == 0x3085u || hira == 0x3087u || hira == 0x308Eu;
+}
+
+static bool is_onbin_prev(uint32_t hira) {
+    return hira == 0x3093u || hira == 0x3044u;
+}
+
+static bool ja_match_hira_seq(const fold_tables *t, const fold_unit *u, size_t n, size_t pos, const uint32_t *seq,
+                              size_t seq_len) {
+    if (pos + seq_len > n) {
+        return false;
+    }
+    for (size_t i = 0; i < seq_len; ++i) {
+        if (!is_kana_unit(&u[pos + i]) || kana_hira_cp(t, &u[pos + i]) != seq[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static size_t ja_match_hira_table(const fold_tables *t, const fold_unit *u, size_t n, size_t pos,
+                                  const ja_kana_seq *table, size_t count) {
+    for (size_t i = 0; i < count; ++i) {
+        if (ja_match_hira_seq(t, u, n, pos, table[i].cps, table[i].len)) {
+            return table[i].len;
+        }
+    }
+    return 0;
+}
+
+static size_t ja_absorb_units(const fold_unit *u, size_t *pos, size_t count, fold_unit *kbuf, size_t *kana_len) {
+    size_t absorbed = 0;
+    while (absorbed < count && *kana_len < KANA_READING_CAP) {
+        kbuf[(*kana_len)++] = u[(*pos)++];
+        ++absorbed;
+    }
+    return absorbed;
+}
+
+static size_t ja_absorb_mora(const fold_tables *t, const fold_unit *u, size_t n, size_t *pos, fold_unit *kbuf,
+                             size_t *kana_len) {
+    if (*pos >= n || !is_kana_unit(&u[*pos]) || *kana_len >= KANA_READING_CAP) {
+        return 0;
+    }
+    size_t absorbed = ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+    if (*pos < n && is_kana_unit(&u[*pos])) {
+        fold_kana_info info;
+        fold_internal_kana_info(t, fold_payload_of(u[*pos].entry), &info);
+        if (info.kind == FOLD_KANA_DAKUTEN || info.kind == FOLD_KANA_HANDAKUTEN) {
+            absorbed += ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+        }
+    }
+    if (*pos < n && is_kana_unit(&u[*pos]) && is_small_mora_kana(kana_hira_cp(t, &u[*pos]))) {
+        absorbed += ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+    }
+    return absorbed;
+}
+
+static bool ja_starts_word_or_name(const fold_tables *t, const char *raw_keys, const size_t *raw_off, const char *keys,
+                                   const size_t *offsets, size_t n, size_t pos) {
+    fold_word w;
+    size_t wlen = 0;
+    return ja_find_word_or_name_with_raw(t, raw_keys, raw_off, keys, offsets, n, pos, &w, &wlen);
+}
+
+static void ja_try_aspectual(const fold_tables *t, const fold_unit *u, size_t n, const char *raw_keys,
+                             const size_t *raw_off, const char *keys, const size_t *offsets, size_t *pos,
+                             fold_unit *kbuf, size_t *kana_len) {
+    if (*pos >= n || !is_kana_unit(&u[*pos]) || ja_starts_word_or_name(t, raw_keys, raw_off, keys, offsets, n, *pos)) {
+        return;
+    }
+    size_t alen = ja_match_hira_table(t, u, n, *pos, JA_ASPECTUALS, sizeof JA_ASPECTUALS / sizeof JA_ASPECTUALS[0]);
+    if (alen > 0) {
+        (void)ja_absorb_units(u, pos, alen, kbuf, kana_len);
+    }
+}
+
+static bool ja_coalesce_step0(const fold_tables *t, const fold_unit *u, size_t n, const char *raw_keys,
+                              const size_t *raw_off, const char *keys, const size_t *offsets, size_t *pos,
+                              fold_unit *kbuf, size_t *kana_len) {
+    if (*kana_len == 0 || kana_hira_cp(t, &kbuf[*kana_len - 1]) != 0x3063u) {
+        return false;
+    }
+    size_t mora_start = *kana_len;
+    if (ja_absorb_mora(t, u, n, pos, kbuf, kana_len) == 0) {
+        return true;
+    }
+    size_t mora_len = *kana_len - mora_start;
+    uint32_t first = kana_hira_cp(t, &kbuf[mora_start]);
+    if (mora_len == 1 && first == 0x3066u) {
+        ja_try_aspectual(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len);
+        return true;
+    }
+    if (mora_len == 1 && first == 0x305Fu) {
+        if (*pos < n && is_kana_unit(&u[*pos])) {
+            uint32_t nxt = kana_hira_cp(t, &u[*pos]);
+            if (nxt == 0x3089u || nxt == 0x308Au) {
+                (void)ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+            }
+        }
+        return true;
+    }
+    if (mora_len == 2 && (first == 0x3061u || first == 0x3058u) && kana_hira_cp(t, &kbuf[mora_start + 1]) == 0x3083u) {
+        static const uint32_t TTA[2] = {0x3063u, 0x305Fu};
+        static const uint32_t TTE[2] = {0x3063u, 0x3066u};
+        static const uint32_t U_SEQ[1] = {0x3046u};
+        if (ja_match_hira_seq(t, u, n, *pos, TTA, 2)) {
+            (void)ja_absorb_units(u, pos, 2u, kbuf, kana_len);
+        } else if (ja_match_hira_seq(t, u, n, *pos, TTE, 2)) {
+            (void)ja_absorb_units(u, pos, 2u, kbuf, kana_len);
+            ja_try_aspectual(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len);
+        } else if (ja_match_hira_seq(t, u, n, *pos, U_SEQ, 1)) {
+            (void)ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+        }
+        return true;
+    }
+    return false;
+}
+
+static bool ja_coalesce_step1_one(const fold_tables *t, const fold_unit *u, size_t n, const char *raw_keys,
+                                  const size_t *raw_off, const char *keys, const size_t *offsets, size_t *pos,
+                                  fold_unit *kbuf, size_t *kana_len, bool *out_stop) {
+    static const ja_kana_seq SIMPLE_CONT[] = {
+        {{0x3089u, 0x308Cu}, 2},
+        {{0x3055u, 0x305Bu}, 2},
+        {{0x305Fu, 0x304Fu}, 2},
+        {{0x304Bu, 0x3063u}, 2},
+    };
+    static const uint32_t KEREBA[3] = {0x3051u, 0x308Cu, 0x3070u};
+    static const uint32_t NAKU[2] = {0x306Au, 0x304Fu};
+    static const uint32_t CHA[2] = {0x3061u, 0x3083u};
+    static const uint32_t JA[2] = {0x3058u, 0x3083u};
+    static const uint32_t TTA[2] = {0x3063u, 0x305Fu};
+    static const uint32_t TTE[2] = {0x3063u, 0x3066u};
+    static const uint32_t U_SEQ[1] = {0x3046u};
+
+    size_t clen = ja_match_hira_table(t, u, n, *pos, SIMPLE_CONT, sizeof SIMPLE_CONT / sizeof SIMPLE_CONT[0]);
+    if (clen > 0) {
+        (void)ja_absorb_units(u, pos, clen, kbuf, kana_len);
+        *out_stop = false;
+        return true;
+    }
+    if (ja_match_hira_seq(t, u, n, *pos, KEREBA, 3)) {
+        (void)ja_absorb_units(u, pos, 3u, kbuf, kana_len);
+        *out_stop = true;
+        return true;
+    }
+    if (ja_match_hira_seq(t, u, n, *pos, NAKU, 2)) {
+        (void)ja_absorb_units(u, pos, 2u, kbuf, kana_len);
+        *out_stop = !(*pos < n && is_kana_unit(&u[*pos]) && kana_hira_cp(t, &u[*pos]) == 0x3066u);
+        return true;
+    }
+    if (ja_match_hira_seq(t, u, n, *pos, CHA, 2) || ja_match_hira_seq(t, u, n, *pos, JA, 2)) {
+        if (ja_match_hira_seq(t, u, n, *pos + 2, TTA, 2)) {
+            (void)ja_absorb_units(u, pos, 4u, kbuf, kana_len);
+            *out_stop = true;
+            return true;
+        }
+        if (ja_match_hira_seq(t, u, n, *pos + 2, TTE, 2)) {
+            (void)ja_absorb_units(u, pos, 4u, kbuf, kana_len);
+            ja_try_aspectual(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len);
+            *out_stop = true;
+            return true;
+        }
+        if (ja_match_hira_seq(t, u, n, *pos + 2, U_SEQ, 1)) {
+            (void)ja_absorb_units(u, pos, 3u, kbuf, kana_len);
+            *out_stop = true;
+            return true;
+        }
+    }
+    uint32_t cur = kana_hira_cp(t, &u[*pos]);
+    if (cur == 0x308Cu || cur == 0x305Bu) {
+        (void)ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+        *out_stop = false;
+        return true;
+    }
+    if (cur == 0x3066u || (cur == 0x3067u && *kana_len > 0 && is_onbin_prev(kana_hira_cp(t, &kbuf[*kana_len - 1])))) {
+        (void)ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+        ja_try_aspectual(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len);
+        *out_stop = true;
+        return true;
+    }
+    return false;
+}
+
+static void ja_coalesce_oku_tail(const fold_tables *t, const fold_unit *u, size_t n, const char *raw_keys,
+                                 const size_t *raw_off, const char *keys, const size_t *offsets, size_t *pos,
+                                 fold_unit *kbuf, size_t *kana_len) {
+    if (ja_coalesce_step0(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len)) {
+        return;
+    }
+    for (int step = 0; step < 2; ++step) {
+        if (*pos >= n || !is_kana_unit(&u[*pos]) ||
+            ja_starts_word_or_name(t, raw_keys, raw_off, keys, offsets, n, *pos)) {
+            break;
+        }
+        bool stop = false;
+        if (!ja_coalesce_step1_one(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len, &stop)) {
+            break;
+        }
+        if (stop) {
+            return;
+        }
+    }
+    if (*kana_len >= 2 && kana_hira_cp(t, &kbuf[*kana_len - 2]) == 0x306Au &&
+        kana_hira_cp(t, &kbuf[*kana_len - 1]) == 0x304Fu && *pos < n && is_kana_unit(&u[*pos]) &&
+        kana_hira_cp(t, &u[*pos]) == 0x3066u && !ja_starts_word_or_name(t, raw_keys, raw_off, keys, offsets, n, *pos)) {
+        (void)ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+        ja_try_aspectual(t, u, n, raw_keys, raw_off, keys, offsets, pos, kbuf, kana_len);
+        return;
+    }
+    if (*pos < n && is_kana_unit(&u[*pos]) && !ja_starts_word_or_name(t, raw_keys, raw_off, keys, offsets, n, *pos)) {
+        size_t tlen = ja_match_hira_table(t, u, n, *pos, JA_TERMINALS, sizeof JA_TERMINALS / sizeof JA_TERMINALS[0]);
+        if (tlen > 0) {
+            (void)ja_absorb_units(u, pos, tlen, kbuf, kana_len);
+        } else if (kana_hira_cp(t, &u[*pos]) == 0x3060u && *kana_len > 0 &&
+                   is_onbin_prev(kana_hira_cp(t, &kbuf[*kana_len - 1]))) {
+            (void)ja_absorb_units(u, pos, 1u, kbuf, kana_len);
+        }
+    }
+    if (*kana_len > 0 && kana_hira_cp(t, &kbuf[*kana_len - 1]) == 0x3063u) {
+        (void)ja_absorb_mora(t, u, n, pos, kbuf, kana_len);
+    }
+}
+
+static fold_str ja_pick_reading(const fold_ctx *ctx, fold_str primary, fold_str alternate, uint32_t src) {
+    if ((alternate & 0xFFu) == 0u || ctx->pinyin == NULL) {
+        return primary;
+    }
+    fold_internal_plan_position(ctx->pinyin, 2u, src, 2u);
+    if (ctx->pinyin->counting) {
+        return primary;
+    }
+    uint8_t choice = fold_internal_plan_choice(ctx->pinyin, ctx->variant);
+    return choice == 1u ? alternate : primary;
+}
+
+static size_t ja_emit_okurigana(const fold_ctx *ctx, const fold_ja_okurigana *oku, const fold_unit *u, size_t n,
+                                const char *raw_keys, const size_t *raw_off, const char *keys, const size_t *offsets,
+                                size_t j, size_t olen, int style, size_t run_start, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    fold_str chosen = ja_pick_reading(ctx, oku->reading, oku->alternate, u[j].src);
+    fold_str_view view = fold_pool_view(t, chosen);
+    uint32_t r_cps[KANA_READING_CAP];
+    size_t count = 0;
+    size_t vpos = 0;
+    while (vpos < view.len && count < KANA_READING_CAP) {
+        uint32_t cp = 0;
+        size_t step = fold_internal_decode_utf8(view.data, view.len, vpos, &cp);
+        if (step == 0) {
+            break;
+        }
+        r_cps[count++] = cp;
+        vpos += step;
+    }
+    fold_unit kbuf[KANA_READING_CAP];
+    size_t kana_len = count;
+    for (size_t r = 0; r < count; ++r) {
+        size_t src_idx = j + ((2u * r + 1u) * olen) / (2u * count);
+        kbuf[r] = (fold_unit){
+            .cp = r_cps[r],
+            .entry = fold_internal_entry_for(t, r_cps[r]),
+            .src = u[src_idx].src,
+        };
+    }
+    size_t pos = j + olen;
+    ja_coalesce_oku_tail(t, u, n, raw_keys, raw_off, keys, offsets, &pos, kbuf, &kana_len);
+    if ((ctx->pinyin == NULL || !ctx->pinyin->counting) && kana_len > 0) {
+        space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+        fold_internal_kana(ctx, kbuf, kana_len, style, out);
+        end_token_space(out, mark);
+    }
+    return pos - j;
+}
+
+static bool ja_pure_han_covered(const fold_tables *t, const char *keys, const size_t *offsets, size_t n) {
+    for (size_t j = 0; j < n;) {
+        fold_word w;
+        size_t wlen = 0;
+        if (!ja_find_word_or_name(t, keys, offsets, n, j, &w, &wlen)) {
+            return false;
+        }
+        j += wlen;
+    }
+    return true;
+}
+
+static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, const uint32_t *cps, const char *keys,
+                                   const size_t *offsets, size_t n, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    bool emit = ctx->pinyin == NULL || !ctx->pinyin->counting;
+    size_t run_start = out->len;
+    if (n == 1) {
+        fold_word w;
+        size_t wlen = 0;
+        if (ja_find_word_or_name(t, keys, offsets, n, 0, &w, &wlen)) {
+            fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[0].src);
+            if (emit) {
+                emit_kana_reading(ctx, chosen, u, 0, 1u, style, out);
+            }
+            return;
+        }
+        fold_ja_kanji jkan;
+        if (is_han_entry(fold_internal_entry_for(t, cps[0])) && fold_internal_ja_kanji(t, cps[0], &jkan) &&
+            (jkan.cp & FOLD_JA_KANJI_STANDALONE_BIT) != 0u) {
+            fold_str chosen = ja_pick_reading(ctx, jkan.reading, jkan.alternate, u[0].src);
+            if (emit) {
+                emit_kana_reading(ctx, chosen, u, 0, 1u, style, out);
+            }
+            return;
+        }
+        if (emit) {
+            emit_surface(t, cps[0], u[0].src, out);
+        }
+        return;
+    }
+    if (!ja_pure_han_covered(t, keys, offsets, n)) {
+        if (emit) {
+            for (size_t k = 0; k < n; ++k) {
+                emit_surface(t, cps[k], u[k].src, out);
+            }
+        }
+        return;
+    }
+    for (size_t j = 0; j < n;) {
+        fold_word w;
+        size_t wlen = 0;
+        (void)ja_find_word_or_name(t, keys, offsets, n, j, &w, &wlen);
+        fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[j].src);
+        if (emit) {
+            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+            emit_kana_reading(ctx, chosen, u, j, wlen, style, out);
+            end_token_space(out, mark);
+        }
+        j += wlen;
+    }
+}
+
 static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, const uint32_t *cps, const char *raw_keys,
                                    const size_t *raw_off, const char *keys, const size_t *offsets, size_t n, int style,
                                    fold_out *out) {
     const fold_tables *t = ctx->tables;
+    bool emit = ctx->pinyin == NULL || !ctx->pinyin->counting;
     size_t run_start = out->len;
     for (size_t j = 0; j < n;) {
         fold_word w;
         size_t wlen = 0;
         if (ja_find_word_or_name_with_raw(t, raw_keys, raw_off, keys, offsets, n, j, &w, &wlen)) {
-            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-            emit_kana_reading(ctx, w.value, u, j, wlen, style, out);
-            end_token_space(out, mark);
+            fold_str chosen = ja_pick_reading(ctx, w.value, w.alternate, u[j].src);
+            if (emit) {
+                space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+                emit_kana_reading(ctx, chosen, u, j, wlen, style, out);
+                end_token_space(out, mark);
+            }
             j += wlen;
             continue;
         }
         fold_ja_okurigana oku;
         size_t olen = 0;
         if (ja_find_okurigana(t, u, cps, keys, offsets, n, j, &oku, &olen)) {
-            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-            emit_kana_reading(ctx, oku.reading, u, j, olen, style, out);
-            end_token_space(out, mark);
-            j += olen;
+            j += ja_emit_okurigana(ctx, &oku, u, n, raw_keys, raw_off, keys, offsets, j, olen, style, run_start, out);
             continue;
         }
         fold_ja_kanji jkan;
         if (is_han_entry(fold_internal_entry_for(t, cps[j])) && fold_internal_ja_kanji(t, cps[j], &jkan)) {
-            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-            emit_kana_reading(ctx, jkan.reading, u, j, 1u, style, out);
-            end_token_space(out, mark);
+            fold_str chosen = ja_pick_reading(ctx, jkan.reading, jkan.alternate, u[j].src);
+            if (emit) {
+                space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+                emit_kana_reading(ctx, chosen, u, j, 1u, style, out);
+                end_token_space(out, mark);
+            }
             ++j;
             continue;
         }
@@ -1092,15 +1481,19 @@ static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, cons
             while (j + klen < n && is_kana_unit(&u[j + klen])) {
                 ++klen;
             }
-            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-            fold_internal_kana(ctx, u + j, klen, style, out);
-            end_token_space(out, mark);
+            if (emit) {
+                space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+                fold_internal_kana(ctx, u + j, klen, style, out);
+                end_token_space(out, mark);
+            }
             j += klen;
             continue;
         }
-        space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-        emit_surface(t, cps[j], u[j].src, out);
-        end_token_space(out, mark);
+        if (emit) {
+            space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+            emit_surface(t, cps[j], u[j].src, out);
+            end_token_space(out, mark);
+        }
         ++j;
     }
 }
@@ -1140,9 +1533,13 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
     }
 
     bool has_iter = false;
+    bool has_kana = false;
     size_t key_len = 0;
     size_t raw_len = 0;
     for (size_t k = 0; k < n; ++k) {
+        if (is_kana_unit(&u[k])) {
+            has_kana = true;
+        }
         uint32_t raw_cp = u[k].cp;
         uint32_t cp = raw_cp;
         if (is_iteration_mark(cp)) {
@@ -1163,8 +1560,13 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
     offsets[n] = key_len;
     raw_off[n] = raw_len;
 
-    emit_japanese_run_body(ctx, u, cps, has_iter ? raw_keys : NULL, has_iter ? raw_off : NULL, keys, offsets, n, style,
-                           out);
+    bool has_ja_context = (ctx->mask & fold_mask_of(FOLD_SCRIPT_KANA)) != 0u || has_iter || has_kana;
+    if (has_ja_context) {
+        emit_japanese_run_body(ctx, u, cps, has_iter ? raw_keys : NULL, has_iter ? raw_off : NULL, keys, offsets, n,
+                               style, out);
+    } else {
+        emit_japanese_pure_han(ctx, u, cps, keys, offsets, n, style, out);
+    }
 
 cleanup:
     if (cp_bytes > 0) {

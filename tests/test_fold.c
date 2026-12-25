@@ -780,19 +780,82 @@ static void test_fts_tokens(void) {
     CHECK(has_token(r.text, r.text_len, "\xE4\xB9\x90"));
     fold_result_free(NULL, &r);
 
-    /* Japanese: 東京の夜. */
+    /* Japanese: 東京の夜, 夜に駆ける, 生きる, 美しい, 花々, 東京事変. */
     const char *jp = "\xE6\x9D\xB1\xE4\xBA\xAC\xE3\x81\xAE\xE5\xA4\x9C";
     CHECK(fold_fts_tokens(NULL, NULL, jp, strlen(jp), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
     CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
-    CHECK(has_token(r.text, r.text_len, "tokyonoyoru") || has_token(r.text, r.text_len, "tokyo"));
+    CHECK(has_token(r.text, r.text_len, "tokyonoyoru") && has_token(r.text, r.text_len, "tokyo"));
     fold_result_free(NULL, &r);
 
-    /* Thai: สวัสดี. */
+    const char *yoru_kakeru = "\xE5\xA4\x9C\xE3\x81\xAB\xE9\xA7\x86\xE3\x81\x91\xE3\x82\x8B";
+    CHECK(fold_fts_tokens(NULL, NULL, yoru_kakeru, strlen(yoru_kakeru), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "yoru") && has_token(r.text, r.text_len, "kakeru"));
+    CHECK(has_token(r.text, r.text_len, "yorunikakeru"));
+    fold_result_free(NULL, &r);
+
+    const char *ikiru = "\xE7\x94\x9F\xE3\x81\x8D\xE3\x82\x8B";
+    CHECK(fold_fts_tokens(NULL, NULL, ikiru, strlen(ikiru), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "ikiru"));
+    fold_result_free(NULL, &r);
+
+    const char *utsukushii = "\xE7\xBE\x8E\xE3\x81\x97\xE3\x81\x84";
+    CHECK(fold_fts_tokens(NULL, NULL, utsukushii, strlen(utsukushii), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "utsukushii"));
+    fold_result_free(NULL, &r);
+
+    const char *hanahana = "\xE8\x8A\xB1\xE3\x80\x85";
+    CHECK(fold_fts_tokens(NULL, NULL, hanahana, strlen(hanahana), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "hanahana") && has_token(r.text, r.text_len, "huahua"));
+    fold_result_free(NULL, &r);
+
+    const char *jihen = "\xE6\x9D\xB1\xE4\xBA\xAC\xE4\xBA\x8B\xE5\xA4\x89";
+    CHECK(fold_fts_tokens(NULL, NULL, jihen, strlen(jihen), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "toukyoujihen") && has_token(r.text, r.text_len, "tokyojihen"));
+    fold_result_free(NULL, &r);
+
+    /* Tied Chinese polyphone FTS: 音樂觀 emits both yinleguan and yinyueguan. */
+    const char *yinyueguan = "\xE9\x9F\xB3\xE6\xA8\x82\xE8\xA7\x80";
+    CHECK(fold_fts_tokens(NULL, NULL, yinyueguan, strlen(yinyueguan), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "yinleguan") && has_token(r.text, r.text_len, "yinyueguan"));
+    fold_result_free(NULL, &r);
+
+    /* Thai: สวัสดี emits joined tokens and intact surface clusters. */
     const char *thai = "\xE0\xB8\xAA\xE0\xB8\xA7\xE0\xB8\xB1\xE0\xB8\xAA\xE0\xB8\x94\xE0\xB8\xB5";
     CHECK(fold_fts_tokens(NULL, NULL, thai, strlen(thai), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
     CHECK(memchr(r.text, FOLD_SEGMENT_SEPARATOR, r.text_len) == NULL);
     CHECK(has_token(r.text, r.text_len, "sawatdi"));
     CHECK(has_token(r.text, r.text_len, "sawasdee"));
+    CHECK(!has_token(r.text, r.text_len, "\xE0\xB8\xB1"));
+    fold_result_free(NULL, &r);
+
+    /* Tibetan: བོད་སྐད་ emits tsheg-split syllables and Wylie tokens. */
+    const char *tibetan =
+        "\xE0\xBD\x96\xE0\xBD\xBC\xE0\xBD\x91\xE0\xBC\x8B\xE0\xBD\xA6\xE0\xBE\x90\xE0\xBD\x91\xE0\xBC\x8B";
+    CHECK(fold_fts_tokens(NULL, NULL, tibetan, strlen(tibetan), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "bod") && has_token(r.text, r.text_len, "skad"));
+    CHECK(has_token(r.text, r.text_len, "bodskad"));
+    CHECK(!has_token(r.text, r.text_len, "\xE0\xBC\x8B"));
+    fold_result_free(NULL, &r);
+}
+
+static void test_fts_tokens_latin(void) {
+    fold_result r = {0};
+
+    /* Apostrophe elision: O'Connor, N'Dour, Hawaiʻi. */
+    const char *oconnor = "Sin\xC3\xA9"
+                          "ad O'Connor";
+    CHECK(fold_fts_tokens(NULL, NULL, oconnor, strlen(oconnor), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "sinead") && has_token(r.text, r.text_len, "oconnor"));
+    fold_result_free(NULL, &r);
+
+    const char *ndour = "Youssou N'Dour";
+    CHECK(fold_fts_tokens(NULL, NULL, ndour, strlen(ndour), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "youssou") && has_token(r.text, r.text_len, "ndour"));
+    fold_result_free(NULL, &r);
+
+    const char *hawaii = "Hawai\xCA\xBBi";
+    CHECK(fold_fts_tokens(NULL, NULL, hawaii, strlen(hawaii), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "hawaii"));
     fold_result_free(NULL, &r);
 
     /* Portuguese surface vs folded: país vs pai, recomendação. */
@@ -893,6 +956,7 @@ int main(void) {
     test_tables_from_memory();
     test_arena_and_oom();
     test_fts_tokens();
+    test_fts_tokens_latin();
     test_invalid_utf8();
     printf("test_fold: all checks passed\n");
     return 0;

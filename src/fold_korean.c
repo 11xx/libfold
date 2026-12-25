@@ -35,6 +35,7 @@ typedef enum hangul_coda {
 } hangul_coda;
 
 enum {
+    VOWEL_YEO = 6,
     VOWEL_I = 20,
     FINAL_NH = 6,
     FINAL_LH = 15,
@@ -133,10 +134,11 @@ static hangul_boundary spoken_boundary(int final_jamo, int initial, int vowel) {
         }
         hangul_liaison l = LIAISON[final_jamo];
         int onset = l.carried < 0 ? INIT_NULL : l.carried;
-        if (vowel == VOWEL_I && onset == INIT_D) {
+        bool palatal = vowel == VOWEL_I || vowel == VOWEL_YEO;
+        if (palatal && onset == INIT_D) {
             onset = INIT_J;
         }
-        if (vowel == VOWEL_I && onset == INIT_T) {
+        if (palatal && onset == INIT_T) {
             onset = INIT_CH;
         }
         return (hangul_boundary){.coda = l.kept ? FINAL_CODA[l.kept] : CODA_NONE, .onset = onset};
@@ -159,7 +161,7 @@ static hangul_boundary spoken_boundary(int final_jamo, int initial, int vowel) {
     if (initial == INIT_H && is_obstruent(c)) {
         hangul_liaison l = LIAISON[final_jamo];
         int onset = aspirated(l.carried < 0 ? INIT_H : l.carried);
-        if (vowel == VOWEL_I && onset == INIT_T) {
+        if ((vowel == VOWEL_I || vowel == VOWEL_YEO) && onset == INIT_T) {
             onset = INIT_CH;
         }
         return (hangul_boundary){.coda = l.kept ? FINAL_CODA[l.kept] : CODA_NONE, .onset = onset};

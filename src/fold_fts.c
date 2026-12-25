@@ -5,13 +5,12 @@
 fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
 
 static bool is_unspaced_script_cp(const fold_tables *t, uint32_t cp) {
-    if ((cp >= 0x0E00u && cp <= 0x0EFFu) || (cp >= 0x0F00u && cp <= 0x0FFFu) || (cp >= 0x1000u && cp <= 0x109Fu) ||
-        (cp >= 0x1780u && cp <= 0x17FFu) || (cp >= 0xAC00u && cp <= 0xD7A3u)) {
+    if ((cp >= 0x0E00u && cp <= 0x0EFFu) || (cp >= 0x1000u && cp <= 0x109Fu) || (cp >= 0x1780u && cp <= 0x17FFu) ||
+        (cp >= 0xAC00u && cp <= 0xD7A3u)) {
         return true;
     }
     fold_script s = fold_script_of(fold_internal_entry_for(t, cp));
-    return s == FOLD_SCRIPT_HAN || s == FOLD_SCRIPT_KANA || s == FOLD_SCRIPT_THAI || s == FOLD_SCRIPT_LAO ||
-           s == FOLD_SCRIPT_TIBETAN;
+    return s == FOLD_SCRIPT_HAN || s == FOLD_SCRIPT_KANA || s == FOLD_SCRIPT_THAI || s == FOLD_SCRIPT_LAO;
 }
 
 static bool is_token_separator(uint32_t cp) {
@@ -22,7 +21,8 @@ static bool is_token_separator(uint32_t cp) {
         bool is_alnum = (cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z');
         return !is_alnum;
     }
-    if ((cp >= 0x0080u && cp <= 0x009Fu) || (cp >= 0x00A1u && cp <= 0x00BFu) || (cp >= 0x2010u && cp <= 0x206Fu)) {
+    if ((cp >= 0x0080u && cp <= 0x009Fu) || (cp >= 0x00A1u && cp <= 0x00BFu) || (cp >= 0x0F0Bu && cp <= 0x0F14u) ||
+        (cp >= 0x2010u && cp <= 0x206Fu)) {
         return true;
     }
     if (cp >= 0x3000u && cp <= 0x303Fu && cp != 0x3005u && cp != 0x3006u && cp != 0x303Bu) {
@@ -33,6 +33,41 @@ static bool is_token_separator(uint32_t cp) {
         return true;
     }
     return false;
+}
+
+static bool is_unspaced_cluster_ext(const fold_tables *t, uint32_t prev_cp, uint32_t next_cp) {
+    if (is_token_separator(next_cp)) {
+        return false;
+    }
+    if (prev_cp == 0x17D2u || prev_cp == 0x1039u) {
+        return true;
+    }
+    if (fold_internal_combining_class(t, next_cp) > 0u) {
+        return true;
+    }
+    if (next_cp == 0x0E31u || (next_cp >= 0x0E33u && next_cp <= 0x0E3Au) ||
+        (next_cp >= 0x0E47u && next_cp <= 0x0E4Eu) || next_cp == 0x0EB1u ||
+        (next_cp >= 0x0EB3u && next_cp <= 0x0EBCu) || (next_cp >= 0x0EC8u && next_cp <= 0x0ECDu)) {
+        return true;
+    }
+    if ((next_cp >= 0x0F71u && next_cp <= 0x0F84u) || (next_cp >= 0x0F86u && next_cp <= 0x0FBCu)) {
+        return true;
+    }
+    if ((next_cp >= 0x102Bu && next_cp <= 0x103Eu) || (next_cp >= 0x1056u && next_cp <= 0x1059u)) {
+        return true;
+    }
+    return (next_cp >= 0x17B4u && next_cp <= 0x17D3u) || next_cp == 0x17DDu;
+}
+
+static bool is_latin_word_letter(const fold_tables *t, uint32_t cp) {
+    if ((cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z')) {
+        return true;
+    }
+    if (cp < 0x80u) {
+        return false;
+    }
+    fold_script s = fold_script_of(fold_internal_entry_for(t, cp));
+    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT;
 }
 
 typedef struct token_slot {
@@ -134,42 +169,116 @@ static bool emit_token(fold_out *out, token_set *set, const char *tok, size_t to
     return fold_internal_out_put_bytes(out, tok, tok_len, 0);
 }
 
+typedef struct apos_accum {
+    char buf[128];
+    size_t len;
+    bool active;
+    bool overflow;
+} apos_accum;
+
+static void apos_append(apos_accum *acc, const char *part, size_t part_len) {
+    if (acc->overflow || part_len > sizeof acc->buf - acc->len) {
+        acc->overflow = true;
+        return;
+    }
+    if (part_len > 0) {
+        memcpy(acc->buf + acc->len, part, part_len);
+        acc->len += part_len;
+    }
+}
+
+static bool apos_flush(fold_out *out, token_set *set, apos_accum *acc, const char *part, size_t part_len) {
+    if (!acc->active) {
+        return true;
+    }
+    apos_append(acc, part, part_len);
+    bool ok = true;
+    if (!acc->overflow && acc->len > 0) {
+        ok = emit_token(out, set, acc->buf, acc->len);
+    }
+    acc->len = 0;
+    acc->active = false;
+    acc->overflow = false;
+    return ok;
+}
+
 static bool tokenize_utf8(const fold_tables *t, fold_out *out, token_set *set, const char *text, size_t len) {
     size_t tok_start = 0;
     bool in_tok = false;
+    uint32_t last_cp = 0;
+    apos_accum apos = {0};
     size_t pos = 0;
     while (pos < len && out->status == FOLD_OK) {
         uint32_t cp = 0;
         size_t step = fold_internal_decode_utf8(text, len, pos, &cp);
-        if (is_token_separator(cp)) {
-            if (in_tok) {
-                if (!emit_token(out, set, text + tok_start, pos - tok_start)) {
+        if (cp == '\'' && in_tok && is_latin_word_letter(t, last_cp) && pos + step < len) {
+            uint32_t next_cp = 0;
+            (void)fold_internal_decode_utf8(text, len, pos + step, &next_cp);
+            if (is_latin_word_letter(t, next_cp)) {
+                size_t part_len = pos - tok_start;
+                if (!emit_token(out, set, text + tok_start, part_len)) {
                     return false;
                 }
+                apos.active = true;
+                apos_append(&apos, text + tok_start, part_len);
                 in_tok = false;
-            }
-        } else if (is_unspaced_script_cp(t, cp)) {
-            if (in_tok) {
-                if (!emit_token(out, set, text + tok_start, pos - tok_start)) {
-                    return false;
-                }
-                in_tok = false;
-            }
-            char buf[4];
-            size_t n = fold_internal_encode_utf8(cp, buf);
-            if (!emit_token(out, set, buf, n)) {
-                return false;
-            }
-        } else {
-            if (!in_tok) {
-                tok_start = pos;
-                in_tok = true;
+                pos += step;
+                continue;
             }
         }
+        if (is_token_separator(cp)) {
+            if (in_tok) {
+                size_t part_len = pos - tok_start;
+                if (!emit_token(out, set, text + tok_start, part_len) ||
+                    !apos_flush(out, set, &apos, text + tok_start, part_len)) {
+                    return false;
+                }
+                in_tok = false;
+            } else {
+                apos.active = false;
+                apos.len = 0;
+                apos.overflow = false;
+            }
+            pos += step;
+            continue;
+        }
+        if (is_unspaced_script_cp(t, cp)) {
+            if (in_tok) {
+                size_t part_len = pos - tok_start;
+                if (!emit_token(out, set, text + tok_start, part_len) ||
+                    !apos_flush(out, set, &apos, text + tok_start, part_len)) {
+                    return false;
+                }
+                in_tok = false;
+            }
+            size_t cluster_start = pos;
+            uint32_t prev_cp = cp;
+            pos += step;
+            while (pos < len) {
+                uint32_t next_cp = 0;
+                size_t next_step = fold_internal_decode_utf8(text, len, pos, &next_cp);
+                if (!is_unspaced_cluster_ext(t, prev_cp, next_cp)) {
+                    break;
+                }
+                prev_cp = next_cp;
+                pos += next_step;
+            }
+            if (!emit_token(out, set, text + cluster_start, pos - cluster_start)) {
+                return false;
+            }
+            continue;
+        }
+        if (!in_tok) {
+            tok_start = pos;
+            in_tok = true;
+        }
+        last_cp = cp;
         pos += step;
     }
     if (in_tok && out->status == FOLD_OK) {
-        if (!emit_token(out, set, text + tok_start, len - tok_start)) {
+        size_t part_len = len - tok_start;
+        if (!emit_token(out, set, text + tok_start, part_len) ||
+            !apos_flush(out, set, &apos, text + tok_start, part_len)) {
             return false;
         }
     }
@@ -177,14 +286,25 @@ static bool tokenize_utf8(const fold_tables *t, fold_out *out, token_set *set, c
 }
 
 static bool emit_surface_unspaced(const fold_tables *t, fold_out *out, token_set *set, const uint32_t *cps, size_t n) {
-    for (size_t i = 0; i < n && out->status == FOLD_OK; i++) {
+    for (size_t i = 0; i < n && out->status == FOLD_OK;) {
         uint32_t cp = cps[i];
-        if (!is_token_separator(cp) && is_unspaced_script_cp(t, cp)) {
-            char buf[4];
-            size_t len = fold_internal_encode_utf8(cp, buf);
-            if (!emit_token(out, set, buf, len)) {
-                return false;
+        if (is_token_separator(cp) || !is_unspaced_script_cp(t, cp)) {
+            i++;
+            continue;
+        }
+        char buf[64];
+        size_t len = fold_internal_encode_utf8(cp, buf);
+        uint32_t prev_cp = cp;
+        i++;
+        while (i < n && is_unspaced_cluster_ext(t, prev_cp, cps[i])) {
+            if (len + 4 <= sizeof buf) {
+                len += fold_internal_encode_utf8(cps[i], buf + len);
             }
+            prev_cp = cps[i];
+            i++;
+        }
+        if (!emit_token(out, set, buf, len)) {
+            return false;
         }
     }
     return out->status == FOLD_OK;
@@ -286,28 +406,16 @@ static bool emit_han_run_joined(const fold_tables *t, const fold_allocator *allo
     fold_internal_free(alloc, offs, (n + 1) * sizeof(size_t), alignof(size_t));
     fold_internal_free(alloc, keys, n * 4, 1);
     if (n <= 4 && out->status == FOLD_OK) {
-        fold_unit units[4];
-        for (size_t i = 0; i < n; i++) {
-            units[i] = (fold_unit){
-                .cp = cps[i],
-                .entry = fold_internal_entry_for(t, cps[i]),
-                .src = (uint32_t)i,
-            };
-        }
-        fold_out joined = {0};
-        fold_internal_out_init(&joined, alloc, false, n * 6);
-        fold_ctx ctx = {
-            .tables = t,
-            .alloc = alloc,
-            .token_spaces = false,
-        };
-        fold_internal_han(&ctx, units, n, 3, &joined);
-        if (joined.status == FOLD_OK) {
-            (void)emit_token(out, set, joined.text, joined.len);
+        fold_all_result sub = {0};
+        fold_status st = fold_internal_all_folds_utf32(t, alloc, cps, n, NULL, false, false, &sub, NULL);
+        if (st == FOLD_OK) {
+            for (size_t i = 1; i < sub.count && out->status == FOLD_OK; i++) {
+                (void)tokenize_utf8(t, out, set, sub.items[i].text, sub.items[i].text_len);
+            }
+            fold_all_free(alloc, &sub);
         } else {
-            out->status = joined.status;
+            out->status = st;
         }
-        fold_internal_out_deinit(&joined);
     }
     return out->status == FOLD_OK;
 }
@@ -382,6 +490,130 @@ static bool emit_thai_joined_words(const fold_tables *t, const fold_allocator *a
             j++;
         }
         if (j - i >= 2 && !emit_thai_run_joined(t, alloc, out, set, cps + i, j - i)) {
+            return false;
+        }
+        i = j;
+    }
+    return out->status == FOLD_OK;
+}
+
+static bool emit_tibetan_run_joined(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
+                                    const uint32_t *cps, size_t n) {
+    if (n < 2 || n > 64) {
+        return true;
+    }
+    fold_unit units[64];
+    for (size_t i = 0; i < n; i++) {
+        units[i] = (fold_unit){
+            .cp = cps[i],
+            .entry = fold_internal_entry_for(t, cps[i]),
+            .src = (uint32_t)i,
+        };
+    }
+    for (int style = 1; style <= 2 && out->status == FOLD_OK; style++) {
+        fold_out joined = {0};
+        fold_internal_out_init(&joined, alloc, false, n * 4);
+        fold_ctx ctx = {
+            .tables = t,
+            .alloc = alloc,
+            .token_spaces = false,
+        };
+        fold_internal_tibetan(&ctx, units, n, style, &joined);
+        if (joined.status == FOLD_OK) {
+            (void)tokenize_utf8(t, out, set, joined.text, joined.len);
+        } else {
+            out->status = joined.status;
+        }
+        fold_internal_out_deinit(&joined);
+    }
+    return out->status == FOLD_OK;
+}
+
+static bool emit_tibetan_joined_words(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
+                                      const uint32_t *cps, size_t n) {
+    size_t i = 0;
+    while (i < n && out->status == FOLD_OK) {
+        fold_script s = fold_script_of(fold_internal_entry_for(t, cps[i]));
+        if (s != FOLD_SCRIPT_TIBETAN || (cps[i] >= 0x0F0Du && cps[i] <= 0x0F14u)) {
+            i++;
+            continue;
+        }
+        size_t j = i + 1;
+        while (j < n) {
+            if (cps[j] >= 0x0F0Du && cps[j] <= 0x0F14u) {
+                break;
+            }
+            fold_script sj = fold_script_of(fold_internal_entry_for(t, cps[j]));
+            if (sj != FOLD_SCRIPT_TIBETAN && sj != FOLD_SCRIPT_INHERITED) {
+                break;
+            }
+            j++;
+        }
+        if (j - i >= 2 && !emit_tibetan_run_joined(t, alloc, out, set, cps + i, j - i)) {
+            return false;
+        }
+        i = j;
+    }
+    return out->status == FOLD_OK;
+}
+
+static bool emit_japanese_run_joined(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
+                                     const uint32_t *cps, size_t n, uint32_t mask, uint32_t before) {
+    if (n < 2 || n > 32) {
+        return true;
+    }
+    fold_unit units[32];
+    for (size_t i = 0; i < n; i++) {
+        units[i] = (fold_unit){
+            .cp = cps[i],
+            .entry = fold_internal_entry_for(t, cps[i]),
+            .src = (uint32_t)i,
+        };
+    }
+    for (int style = 1; style <= 2 && out->status == FOLD_OK; style++) {
+        fold_out joined = {0};
+        fold_internal_out_init(&joined, alloc, false, n * 6);
+        fold_ctx ctx = {
+            .tables = t,
+            .alloc = alloc,
+            .mask = mask,
+            .before = before,
+            .token_spaces = false,
+        };
+        fold_internal_japanese_run(&ctx, units, n, style, &joined);
+        if (joined.status == FOLD_OK) {
+            (void)tokenize_utf8(t, out, set, joined.text, joined.len);
+        } else {
+            out->status = joined.status;
+        }
+        fold_internal_out_deinit(&joined);
+    }
+    return out->status == FOLD_OK;
+}
+
+static bool emit_japanese_joined_words(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
+                                       const uint32_t *cps, size_t n) {
+    uint32_t full_mask = 0;
+    for (size_t k = 0; k < n; k++) {
+        full_mask |= fold_mask_of(fold_script_of(fold_internal_entry_for(t, cps[k])));
+    }
+    size_t i = 0;
+    while (i < n && out->status == FOLD_OK) {
+        fold_script s = fold_script_of(fold_internal_entry_for(t, cps[i]));
+        if (s != FOLD_SCRIPT_HAN && s != FOLD_SCRIPT_KANA) {
+            i++;
+            continue;
+        }
+        size_t j = i + 1;
+        while (j < n) {
+            fold_script sj = fold_script_of(fold_internal_entry_for(t, cps[j]));
+            if (sj != FOLD_SCRIPT_HAN && sj != FOLD_SCRIPT_KANA && sj != FOLD_SCRIPT_INHERITED) {
+                break;
+            }
+            j++;
+        }
+        uint32_t before = i > 0 ? cps[i - 1] : 0u;
+        if (j - i >= 2 && !emit_japanese_run_joined(t, alloc, out, set, cps + i, j - i, full_mask, before)) {
             return false;
         }
         i = j;
@@ -520,6 +752,8 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
             if (tok_out.status == FOLD_OK) {
                 (void)emit_chinese_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
                 (void)emit_thai_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
+                (void)emit_tibetan_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
+                (void)emit_japanese_joined_words(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
             }
         } else {
             tok_out.status = st;

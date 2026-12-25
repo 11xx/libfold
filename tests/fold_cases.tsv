@@ -82,7 +82,7 @@ Motörhead	motorhead	motoerhead
 快乐	快乐	kuaile
 乐清地区	乐清地区	leqingdiqu	yueqingdequ	yueqingdiqu	leqingdequ
 著床	著床	zhuchuang	zhechuang	zhuochuang	zhaochuang
-朝阳地区	朝阳地区	asa阳地区	zhaoyangdiqu	chaoyangdequ	chaoyangdiqu	zhaoyangdequ
+朝阳地区	朝阳地区	zhaoyangdiqu	chaoyangdequ	chaoyangdiqu	zhaoyangdequ
 都会传奇	都会传奇	douhuichuanqi	duhuizhuanji	duhuichuanqi	douhuizhuanqi	douhuichuanji	duhuizhuanqi	duhuichuanji	douhuizhuanji
 湮没之音	湮没之音	yanmozhiyin
 音樂	音乐	yinyue
@@ -256,3 +256,78 @@ Motörhead	motorhead	motoerhead
 沉著	沉著
 著實	著实
 提高著	提高著
+# Japanese coalesced (Han | Kana) okurigana, compounds, names, and alternates.
+夜に駆ける	夜ni驱keru	yorunikakeru	yeniqukeru
+美しい	美shii	utsukushii	meishii
+生きる	生kiru	ikiru	shengkiru
+生まれる	生mareru	umareru	shengmareru
+買った	买tta	katta	maitta
+行こう	行kou	ikou	iko	xingkou	hangkou	hengkou
+生きている	生kiteiru	ikiteiru	shengkiteiru
+空から降ってきた少女	空kara降ttekita少女	sorakarafuttekitashoujo	sorakarafuttekitashojo	kongkarajiangttekitashaonu	kongkaraxiangttekitashaonu	kuukarafuttekitashoujo	kukarafuttekitashojo
+愛してる	爱shiteru	aishiteru
+愛しい	爱shii	itoshii	aishii
+読んだ	读nda	yonda	dunda	dounda
+泳いで	泳ide	oyoide	yongide
+駆けても	驱ketemo	kaketemo	quketemo
+東京事変	东京事变	toukyoujihen	tokyojihen	dongjingshibian
+日本	日本	nihon	riben	nippon
+今日	今日	kyou	kyo	jinri	konnichi
+明日	明日	ashita	mingri	asu
+宇多田ヒカル	宇多田hikaru	utadahikaru	yuduotianhikaru
+坂本龍一	坂本龙一	sakamotoryuuichi	sakamotoryuichi	banbenlongyi
+久石譲	久石让	hisaishijou	hisaishijo	jiushirang	jiudanrang
+細野晴臣	细野晴臣	hosonoharuomi	xiyeqingchen
+環境音楽	环境音乐	kankyouongaku	kankyongaku	huanjingyinyue
+交響曲	交响曲	koukyoukyoku	kokyokyoku	jiaoxiangqu
+世界一のネコ姫さま	世界一noneko姬sama	sekaiichinonekohimesama	shijieyinonekojisama
+桜	樱	sakura	ying
+涙	泪	namida	lei
+# Pure-Han Chinese anti-pollution and residual Chinese word coverage.
+我的世界	我的世界	wodeshijie	wodishijie
+剥皮器	剥皮器	bopiqi	baopiqi
+万柏林	万柏林	wanbailin
+浪卡子	浪卡子	langkazi
+乌漆抹黑	乌漆抹黑	wuqimahei	wuqimohei
+绿女红男	绿女红男	lunuhongnan
+粘连	粘连	zhanlian	nianlian
+拚命	拚命	pinming	panming
+行头	行头	xingtou
+# Korean palatalization before yeo.
+붙여	butyeo	buchyeo	puchyo
+굳혀	guthyeo	guchyeo	kuchyo
+닫혀	dathyeo	dachyeo	tachyo
+# Thai o-nam-yo precision and lexical exceptions.
+อยุธยา	อยุธยา	ayutthaya
+อย่า	อย่า	ya
+อยู่	อยู่	yu	yoo
+ศิลปิน	ศิลปิน	sinlapin
+จันทรา	จันทรา	chanthra	janthra
+สุนทราภรณ์	สุนทราภรณ์	suntharaphon
+# Tibetan Sanskrit loanword stacks.
+བཛྲ་གུ་རུ་	བཛྲ་གུ་རུ་	badzraguru
+མནྟྲ་	མནྟྲ་	mantra
+# Khmer signs and Myanmar multi-part vowel merges.
+ស៊ីន ស៊ីសាមុត	ស៊ីន ស៊ីសាមុត	sin sisamut	sino sisamuta	seen seesamut
+ហ៊ុន សែន	ហ៊ុន សែន	hun saen	huno saeno
+ប៉ៃលិន	ប៉ៃលិន	pailin	pailino
+បាត់ដំបង	បាត់ដំបង	batdambang	batdambango
+កំពង់ចាម	កំពង់ចាម	kampongcham	kampongchamo
+ကိုကို	ကိုကို	koko
+မြို့	မြို့	myo	mro
+မောင်	မောင်	maung
+# Thaana sukun gemination, Hebrew/Yiddish, and Persian/Urdu.
+ރާއްޖެ	ރާއްޖެ	raajje
+އައްޑޫ	އައްޑޫ	addoo
+ބައްޕަ	ބައްޕަ	bappa
+תל אביב	תל אביב	tl aviv	tal abib
+ייִדיש	יידיש	yidish
+محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mahmdrza shajryan
+قوالی	قوالي	qwali	qvali
+# Bulgarian hard-sign vowel, Kazakh Cyrillic, and Latin half-rings/U-bar.
+България	blgariya	balgariya	balgarija
+Търново	trnovo	tarnovo
+Подъезд	podezd
+Qurʾān	quran
+ʿAlī Farka Touré	ali farka toure
+Ʉʉ	uu

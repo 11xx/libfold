@@ -15,7 +15,11 @@
     "มหาวิทยาลัย": "mahawitthayalai", "ราชการ": "ratchakan", "จักรยาน": "chakkrayan", "ปรัชญา": "pratchaya",
     "คุณภาพ": "khunnaphap", "ธนาคาร": "thanakhan", "ชาติ": "chat", "ญาติ": "yat", "สมุทร": "samut",
     "พรหม": "phrom", "กษัตริย์": "kasat", "เพชร": "phet", "บัตร": "bat", "อาทิตย์": "athit", "พุทธ": "phut",
-    "ภูมิ": "phum", "ภูมิพล": "phumiphon", "ภูมิภาค": "phumiphak", "ภูมิศาสตร์": "phumisat", "เกียรติ": "kiat"
+    "ภูมิ": "phum", "ภูมิพล": "phumiphon", "ภูมิภาค": "phumiphak", "ภูมิศาสตร์": "phumisat", "เกียรติ": "kiat",
+    "อย่า": "ya", "อยู่": ["yu", "yoo"], "อย่าง": "yang", "อยาก": "yak", "ธรรม": "tham",
+    "อยุธยา": "ayutthaya", "พัทยา": ["phatthaya", "pattaya"], "ศิลปิน": "sinlapin", "ศิลปะ": "sinlapa",
+    "ดนตรี": ["dontri", "dontree"], "จันทรา": ["chanthra", "janthra"], "อินทรา": "inthra",
+    "สุนทรา": "sunthara"
   },
   "thai": {
     "consonants": {

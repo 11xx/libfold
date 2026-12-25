@@ -44,6 +44,7 @@
     "AITON", "KHAMTI", "TAI", "LAING", "MARWARI", "TYPE", "ONE", "TWO"
   ],
   "medials": {"YA": ["y", "y"], "RA": ["y", "r"], "WA": ["w", "w"], "HA": ["h", "h"]},
+  "merges": {"\u102d\u102f": "o", "\u1031\u102c": "au", "\u1031\u102b": "au"},
   "clusters": {"ज्ञ": "gy", "জ্ঞ": "gy"},
   "sinhala": {
     "consonants": {

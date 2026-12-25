@@ -58,7 +58,7 @@ FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/fold_cli.c t
 
 .PHONY: FORCE all lib tables install check check-style check-install clean \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
-	test-asan test-wasm32
+	test-asan test-wasm32 test-python
 
 all: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc $(BUILD_DIR)/fold-cli
 
@@ -301,7 +301,12 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 		$(BUILD_DIR)/fold.pc $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so; \
 	echo "OK: check-install passed ($$pc_flags)"
 
-check: check-style test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
+test-python:
+	$(PYTHON) tools/fold-han-notice.py check
+	$(PYTHON) tools/fold-ja-data.py check --offline
+	$(PYTHON) -m unittest discover -s tests -p 'test_fold_*.py'
+
+check: check-style test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
 	@echo "ALL CHECKS PASSED"
 
 clean:

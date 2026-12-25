@@ -2516,7 +2516,6 @@
 着想	cedict	zhe xiǎng	zhuo xiang	zhe xiǎng is the deliberate particle reading (坐着想你); zháo xiǎng is a variant not needed
 着手	cedict	zhe shǒu	zhuo shou	zhe shǒu is the deliberate particle reading (牵着手)
 着落	cedict	zhe luò	zhuo luo	zhe luò is the deliberate particle reading (望着落日)
-粘连	cedict-extra	zhān lián	nian lian	CC-CEDICT itself marks 粘 nián as variant of 黏; standard 粘连 is zhānlián
 著想	cedict	zhe xiǎng	zhuo xiang	traditional twin of 着想; zhe xiǎng deliberate
 著手	cedict	zhe shǒu	zhuo shou	traditional twin of 着手; zhe shǒu deliberate (牽著手)
 著落	cedict	zhe luò	zhuo luo	traditional twin of 着落; zhe luò deliberate
@@ -2818,3 +2817,6 @@
 耏	provenance	nài ér	kTGHZ2013 does not rank its readings; the tgh default requires a reviewed decision	Retain nài first: pinned zh-Hans kMandarin names nài and kTGHZ2013 admits it; dated MOE explicitly documents the nài punishment use. CNS ér is independently retained. No reading is inferred from a component or from page order. Evidence: Unihan-18.0.0.zip/Unihan_Readings.txt:146426 (archive sha256 4c93ea9c1f63); https://dict.variants.moe.edu.tw/dictView.jsp?ID=67553&q=1 fetched 2026-10-11 (html sha256 dec5d1ecbbcb)
 假若	joined-key	jiǎ ruò	叚=xia	Retain the phrase reading jiǎ ruò, directly attested by pinned CC-CEDICT.zip/cedict_ts.u8:9019. Unihan-18.0.0.zip/Unihan_Readings.txt:44951 attests xiá for 叚 as a character reading; it does not attest xiá ruò for this phrase.
 弄虚作假	joined-key	nòng xū zuò jiǎ	叚=xia	Retain the phrase reading nòng xū zuò jiǎ, directly attested by pinned CC-CEDICT.zip/cedict_ts.u8:38977. Unihan-18.0.0.zip/Unihan_Readings.txt:44951 attests xiá for 叚 as a character reading; it does not attest nòng xū zuò xiá for this phrase.
+剥皮器	cedict	bāo pí qì	bo pi qi	Both standard bō pí qì and colloquial bāo pí qì are retained.
+乌漆抹黑	cedict	wū qī mò hēi	wu qi ma hei	Variant 乌漆墨黑 and colloquial mò reading are retained alongside standard mā.
+拚命	cedict	pīn mìng	pan ming	Both standard pīn mìng (variant of 拼命) and traditional pàn mìng are retained.

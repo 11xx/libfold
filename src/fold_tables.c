@@ -602,17 +602,31 @@ bool fold_internal_han_reading_list(const fold_tables *t, uint32_t cp, fold_han_
 }
 
 bool fold_internal_ja_kanji(const fold_tables *t, uint32_t cp, fold_ja_kanji *out) {
-    uint32_t idx = 0;
-    if (!bsearch_u32_key(&t->ja_kanji, cp, &idx)) {
-        return false;
+    uint32_t key = cp & FOLD_JA_KANJI_CP_MASK;
+    uint32_t lo = 0;
+    uint32_t hi = t->ja_kanji.count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        uint32_t cur = fold_read_u32(t->ja_kanji.data, (size_t)mid * 12u) & FOLD_JA_KANJI_CP_MASK;
+        if (cur < key) {
+            lo = mid + 1u;
+        } else {
+            hi = mid;
+        }
     }
-    const unsigned char *p = t->ja_kanji.data + (size_t)idx * 12u;
-    *out = (fold_ja_kanji){
-        .cp = fold_read_u32(p, 0),
-        .reading = fold_read_u32(p, 4),
-        .alternate = fold_read_u32(p, 8),
-    };
-    return true;
+    if (lo < t->ja_kanji.count) {
+        const unsigned char *p = t->ja_kanji.data + (size_t)lo * 12u;
+        uint32_t raw_cp = fold_read_u32(p, 0);
+        if ((raw_cp & FOLD_JA_KANJI_CP_MASK) == key) {
+            *out = (fold_ja_kanji){
+                .cp = raw_cp,
+                .reading = fold_read_u32(p, 4),
+                .alternate = fold_read_u32(p, 8),
+            };
+            return true;
+        }
+    }
+    return false;
 }
 
 bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, size_t stem_len, const char *oku,

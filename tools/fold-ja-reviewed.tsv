@@ -1,0 +1,88 @@
+# key<TAB>kind<TAB>ours<TAB>reference<TAB>reason
+# Reviewed attestation exceptions for pure-Unlicense/CC0 Japanese tables.
+# Only dictionary-attestation findings (`unattested-*`) may be suppressed here.
+響	unattested-kanji	ひびき	kanjidic2	Nominalized ren'youkei of 響く (ひび.く), standard standalone noun and title reading.
+環境音楽	unattested-word	かんきょうおんがく	jmdict+jmnedict	Standard Japanese musical genre term for ambient music.
+東京事変	unattested-word	とうきょうじへん	jmdict+jmnedict	Japanese rock band name (Tokyo Jihen).
+後奏	unattested-word	こうそう	jmdict+jmnedict	Standard Japanese musical term for postlude or outro.
+沖縄民謡	unattested-word	おきなわみんよう	jmdict+jmnedict	Standard Japanese genre compound for Okinawan folk music.
+琉球音楽	unattested-word	りゅうきゅうおんがく	jmdict+jmnedict	Standard Japanese genre compound for Ryukyuan music.
+物語詩	unattested-word	ものがたりし	jmdict+jmnedict	Standard Japanese literary term for narrative poetry or ballad.
+第一話	unattested-word	だいいちわ	jmdict+jmnedict	Standard Japanese episode numbering phrase (Episode 1).
+特別編	unattested-word	とくべつへん	jmdict+jmnedict	Standard Japanese media title suffix for special edition or episode.
+番外編	unattested-word	ばんがいへん	jmdict+jmnedict	Standard Japanese media title suffix for side story or extra episode.
+風の谷	unattested-word	かぜのたに	jmdict+jmnedict	Iconic Japanese film title phrase (Kaze no Tani).
+天空の城	unattested-word	てんくうのしろ	jmdict+jmnedict	Iconic Japanese film title phrase (Tenkuu no Shiro).
+千と千尋	unattested-word	せんとちひろ	jmdict+jmnedict	Iconic Japanese film title phrase (Sen to Chihiro).
+天気の子	unattested-word	てんきのこ	jmdict+jmnedict	Iconic Japanese film title (Tenki no Ko).
+言の葉の庭	unattested-word	ことのはのにわ	jmdict+jmnedict	Iconic Japanese film title (Kotonoha no Niwa).
+九尾	unattested-word	きゅうび	jmdict+jmnedict	Standard Japanese folklore compound for the nine-tailed fox.
+京都弁	unattested-word	きょうとべん	jmdict+jmnedict	Standard Japanese regional dialect name (Kyoto dialect).
+沖縄弁	unattested-word	おきなわべん	jmdict+jmnedict	Standard Japanese regional dialect name (Okinawan dialect).
+荒井由実	unattested-name	あらいゆみ	jmnedict+jmdict	Factual CC0 artist name: Yumi Arai.
+米津玄師	unattested-name	よねづけんし	jmnedict+jmdict	Factual CC0 artist name: Kenshi Yonezu.
+藤井風	unattested-name	ふじいかぜ	jmnedict+jmdict	Factual CC0 artist name: Fujii Kaze.
+星野源	unattested-name	ほしのげん	jmnedict+jmdict	Factual CC0 artist name: Gen Hoshino.
+斉藤和義	unattested-name	さいとうかずよし	jmnedict+jmdict	Factual CC0 artist name: Kazuyoshi Saito.
+青葉市子	unattested-name	あおばいちこ	jmnedict+jmdict	Factual CC0 artist name: Ichiko Aoba.
+秦基博	unattested-name	はたもとひろ	jmnedict+jmdict	Factual CC0 artist name: Motohiro Hata.
+大橋トリオ	unattested-name	おおはしとりお	jmnedict+jmdict	Factual CC0 artist name: Ohashi Trio.
+清水翔太	unattested-name	しみずしょうた	jmnedict+jmdict	Factual CC0 artist name: Shota Shimizu.
+真島昌利	unattested-name	ましままさとし	jmnedict+jmdict	Factual CC0 artist name: Masatoshi Mashima.
+早見沙織	unattested-name	はやみさおり	jmnedict+jmdict	Factual CC0 artist name: Saori Hayami.
+西野カナ	unattested-name	にしのかな	jmnedict+jmdict	Factual CC0 artist name: Kana Nishino.
+家入レオ	unattested-name	いえいりれお	jmnedict+jmdict	Factual CC0 artist name: Leo Ieiri.
+手嶌葵	unattested-name	てしまあおい	jmnedict+jmdict	Factual CC0 artist name: Aoi Teshima.
+阿部真央	unattested-name	あべまお	jmnedict+jmdict	Factual CC0 artist name: Mao Abe.
+大森靖子	unattested-name	おおもりせいこ	jmnedict+jmdict	Factual CC0 artist name: Seiko Oomori.
+中村中	unattested-name	なかむらあたる	jmnedict+jmdict	Factual CC0 artist name: Ataru Nakamura.
+折坂悠太	unattested-name	おりさかゆうた	jmnedict+jmdict	Factual CC0 artist name: Yuta Orisaka.
+君島大空	unattested-name	きみしまおおぞら	jmnedict+jmdict	Factual CC0 artist name: Ohzora Kimishima.
+長谷川白紙	unattested-name	はせがわはくし	jmnedict+jmdict	Factual CC0 artist name: Hakushi Hasegawa.
+羊文学	unattested-name	ひつじぶんがく	jmnedict+jmdict	Factual CC0 band name: Hitsujibungaku.
+吉村弘	unattested-name	よしむらひろし	jmnedict+jmdict	Factual CC0 composer name: Hiroshi Yoshimura.
+澤野弘之	unattested-name	さわのひろゆき	jmnedict+jmdict	Factual CC0 composer name: Hiroyuki Sawano.
+牛尾憲輔	unattested-name	うしおけんすけ	jmnedict+jmdict	Factual CC0 composer name: Kensuke Ushio.
+福居良	unattested-name	ふくいりょう	jmnedict+jmdict	Factual CC0 pianist name: Ryo Fukui.
+林立夫	unattested-name	はやしたつお	jmnedict+jmdict	Factual CC0 drummer name: Tatsuo Hayashi.
+菅野祐悟	unattested-name	かんのゆうご	jmnedict+jmdict	Factual CC0 composer name: Yugo Kanno.
+林ゆうき	unattested-name	はやしゆうき	jmnedict+jmdict	Factual CC0 composer name: Yuki Hayashi.
+神前暁	unattested-name	こうさきさとる	jmnedict+jmdict	Factual CC0 composer name: Satoru Kosaki.
+浜渦正志	unattested-name	はまうずまさし	jmnedict+jmdict	Factual CC0 composer name: Masashi Hamauzu.
+目黒将司	unattested-name	めぐろしょうじ	jmnedict+jmdict	Factual CC0 composer name: Shoji Meguro.
+岡部啓一	unattested-name	おかべけいいち	jmnedict+jmdict	Factual CC0 composer name: Keiichi Okabe.
+山岡晃	unattested-name	やまおかあきら	jmnedict+jmdict	Factual CC0 composer name: Akira Yamaoka.
+平沢進	unattested-name	ひらさわすすむ	jmnedict+jmdict	Factual CC0 musician name: Susumu Hirasawa.
+灰野敬二	unattested-name	はいのけいじ	jmnedict+jmdict	Factual CC0 musician name: Keiji Haino.
+大友良英	unattested-name	おおともよしひで	jmnedict+jmdict	Factual CC0 composer name: Yoshihide Otomo.
+渋谷慶一郎	unattested-name	しぶやけいいちろう	jmnedict+jmdict	Factual CC0 composer name: Keiichiro Shibuya.
+辻井伸行	unattested-name	つじいのぶゆき	jmnedict+jmdict	Factual CC0 pianist name: Nobuyuki Tsujii.
+反田恭平	unattested-name	そりたきょうへい	jmnedict+jmdict	Factual CC0 pianist name: Kyohei Sorita.
+角野隼斗	unattested-name	すみのはやと	jmnedict+jmdict	Factual CC0 pianist name: Hayato Sumino.
+夜鹿	unattested-name	よるしか	jmnedict+jmdict	Factual CC0 band kanji spelling: Yorushika.
+ゆらゆら帝国	unattested-name	ゆらゆらていこく	jmnedict+jmdict	Factual CC0 band name: Yura Yura Teikoku.
+聖飢魔	unattested-name	せいきま	jmnedict+jmdict	Factual CC0 band stem: Seikima-II.
+人間椅子	unattested-name	にんげんいす	jmnedict+jmdict	Factual CC0 band name: Ningen Isu.
+筋肉少女帯	unattested-name	きんにくしょうじょたい	jmnedict+jmdict	Factual CC0 band name: Kinniku Shoujotai.
+和楽器バンド	unattested-name	わがっきばんど	jmnedict+jmdict	Factual CC0 band name: Wagakki Band.
+神聖かまってちゃん	unattested-name	しんせいかまってちゃん	jmnedict+jmdict	Factual CC0 band name: Shinsei Kamattechan.
+きのこ帝国	unattested-name	きのこていこく	jmnedict+jmdict	Factual CC0 band name: Kinoko Teikoku.
+星屑スキャット	unattested-name	ほしくずすきゃっと	jmnedict+jmdict	Factual CC0 group name: Hoshikuzu Scat.
+水曜日のカンパネラ	unattested-name	すいようびのかんぱねら	jmnedict+jmdict	Factual CC0 group name: Wednesday Campanella.
+緑黄色社会	unattested-name	りょくおうしょくしゃかい	jmnedict+jmdict	Factual CC0 band name: Ryokuoushoku Shakai.
+ずっと真夜中でいいのに	unattested-name	ずっとまよなかでいいのに	jmnedict+jmdict	Factual CC0 band name: Zutomayo.
+赤い公園	unattested-name	あかいこうえん	jmnedict+jmdict	Factual CC0 band name: Akai Koen.
+青い三角定規	unattested-name	あおいさんかくじょうぎ	jmnedict+jmdict	Factual CC0 group name: Aoi Sankaku Jogi.
+櫻坂	unattested-name	さくらざか	jmnedict+jmdict	Factual CC0 group name stem: Sakurazaka46.
+日向坂	unattested-name	ひなたざか	jmnedict+jmdict	Factual CC0 group name stem: Hinatazaka46.
+少年ナイフ	unattested-name	しょうねんないふ	jmnedict+jmdict	Factual CC0 band name: Shonen Knife.
+細田守	unattested-name	ほそだまもる	jmnedict+jmdict	Factual CC0 film director name: Mamoru Hosoda.
+湯浅政明	unattested-name	ゆあさまさあき	jmnedict+jmdict	Factual CC0 film director name: Masaaki Yuasa.
+山田尚子	unattested-name	やまだなおこ	jmnedict+jmdict	Factual CC0 film director name: Naoko Yamada.
+濱口竜介	unattested-name	はまぐちりゅうすけ	jmnedict+jmdict	Factual CC0 film director name: Ryusuke Hamaguchi.
+浅野いにお	unattested-name	あさのいにお	jmnedict+jmdict	Factual CC0 manga author name: Inio Asano.
+吉本ばなな	unattested-name	よしもとばなな	jmnedict+jmdict	Factual CC0 author name: Banana Yoshimoto.
+川上未映子	unattested-name	かわかみみえこ	jmnedict+jmdict	Factual CC0 author name: Mieko Kawakami.
+村田沙耶香	unattested-name	むらたさやか	jmnedict+jmdict	Factual CC0 author name: Sayaka Murata.
+又吉直樹	unattested-name	またよしなおき	jmnedict+jmdict	Factual CC0 author name: Naoki Matayoshi.
+髭男	unattested-name	ひげだん	jmnedict+jmdict	Factual CC0 band name stem: Higedan (Official髭男dism).

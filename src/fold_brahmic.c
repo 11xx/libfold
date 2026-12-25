@@ -156,6 +156,8 @@ static void emit_word(brahmic_syllable *syl, size_t n, int style, fold_brahmic_r
 
 static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
                               int style, bool *geminate_next, brahmic_syllable *word, size_t *word_len) {
+    uint32_t base_cp = u[k].cp;
+    uint32_t inherent = c->inherent;
     brahmic_syllable s = {
         .kind = BRAHMIC_VOWEL_NONE,
         .has_consonant = true,
@@ -203,6 +205,19 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         ++k;
         has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
     }
+    if (has_next && next.role == FOLD_BRAHMIC_SHIFTER) {
+        uint32_t shifter_cp = u[k + 1].cp;
+        ++k;
+        if (shifter_cp == 0x17C9u) {
+            inherent = 'a';
+            if (base_cp == 0x1794u && s.consonant_len == 1 && s.consonant[0] == 'b') {
+                s.consonant[0] = 'p';
+            }
+        } else if (shifter_cp == 0x17CAu) {
+            inherent = 'o';
+        }
+        has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    }
     if (has_next && next.role == FOLD_BRAHMIC_SIGN) {
         ++k;
         fold_str vowel_str = next.roman;
@@ -218,9 +233,9 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         ++k;
         s.kind = BRAHMIC_VOWEL_NONE;
     } else {
-        if (c->inherent != 0u) {
+        if (inherent != 0u) {
             char utf8[4];
-            size_t len = fold_internal_encode_utf8(c->inherent, utf8);
+            size_t len = fold_internal_encode_utf8(inherent, utf8);
             append_chars(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, utf8, len);
         }
         s.kind = BRAHMIC_VOWEL_INHERENT;
@@ -290,10 +305,16 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
         case FOLD_BRAHMIC_GEMINATE:
             geminate_next = true;
             break;
+        case FOLD_BRAHMIC_SILENCER:
+            if (word_len > 0) {
+                --word_len;
+            }
+            break;
         case FOLD_BRAHMIC_NONE:
         case FOLD_BRAHMIC_VIRAMA:
         case FOLD_BRAHMIC_NUKTA:
         case FOLD_BRAHMIC_MEDIAL:
+        case FOLD_BRAHMIC_SHIFTER:
             break;
         }
     }

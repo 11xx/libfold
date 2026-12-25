@@ -14,7 +14,7 @@ static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_ARABIC] = 4,      [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
     [FOLD_SCRIPT_BRAHMIC] = 4,     [FOLD_SCRIPT_THAI] = 3,        [FOLD_SCRIPT_LAO] = 3,
     [FOLD_SCRIPT_TIBETAN] = 3,     [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
-    [FOLD_SCRIPT_HANGUL] = 4,
+    [FOLD_SCRIPT_HANGUL] = 4,      [FOLD_SCRIPT_ARABIC_FA] = 4,
 };
 static_assert(sizeof k_style_counts / sizeof k_style_counts[0] == FOLD_SCRIPT_COUNT, "style count table length");
 
@@ -421,6 +421,7 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
     case FOLD_SCRIPT_CYRILLIC_BE:
     case FOLD_SCRIPT_CYRILLIC_SR:
     case FOLD_SCRIPT_GEORGIAN:
+    case FOLD_SCRIPT_ARABIC_FA:
         break;
     }
     for (size_t k = 0; k < n; k++) {
@@ -489,7 +490,7 @@ static void run_pass(const fold_tables *t, const fold_allocator *alloc, const ui
         fold_script family = fold_family_of(script);
         bool coalesce_ja = ja_pass && (family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA);
         bool spaced_run = coalesce_ja || is_token_spaced_family(family);
-        if (fold_kind_of(e) == FOLD_KIND_SCRIPT || styles[family] > 0u || coalesce_ja) {
+        if (fold_kind_of(e) == FOLD_KIND_SCRIPT || styles[family] > 0u || coalesce_ja || (token_spaces && spaced_run)) {
             unit_vec units;
             unit_vec_init(&units, alloc);
             fold_ctx ctx = {
@@ -1264,8 +1265,9 @@ static void run_solo_readings(all_folds_ctx *ac) {
             assign_style(alone, g->group, k, &variant);
             uint32_t seen = 0;
             fold_result alt = {0};
+            fold_pinyin_plan *pass_plan = is_japanese_pass(alone) ? NULL : &ac->plan;
             fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, alone, ac->with_index,
-                                       ac->token_spaces, &seen, ac->mask, &ac->plan, variant, &alt);
+                                       ac->token_spaces, &seen, ac->mask, pass_plan, variant, &alt);
             if (st != FOLD_OK) {
                 ac->status = st;
                 break;
@@ -1313,9 +1315,10 @@ static void run_combo(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_L
     }
     uint32_t seen = 0;
     fold_result alt = {0};
-    fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, styles, ac->with_index,
-                               ac->token_spaces, &seen, ac->mask, han_plan != NULL ? han_plan : &ac->plan,
-                               han_plan != NULL ? fixed_han_variant : variant, &alt);
+    fold_pinyin_plan *pass_plan = han_plan != NULL ? han_plan : (is_japanese_pass(styles) ? NULL : &ac->plan);
+    fold_status st =
+        fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, styles, ac->with_index, ac->token_spaces, &seen,
+                  ac->mask, pass_plan, han_plan != NULL ? fixed_han_variant : variant, &alt);
     if (st != FOLD_OK) {
         ac->status = st;
         return;
@@ -1534,6 +1537,67 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
     plan_deinit(&alt_plan, false);
 }
 
+static void run_japanese_alternates(all_folds_ctx *ac) {
+    uint32_t ja_mask = fold_mask_of(FOLD_SCRIPT_HAN) | fold_mask_of(FOLD_SCRIPT_KANA);
+    if ((ac->mask & ja_mask) == 0u || ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
+        return;
+    }
+    fold_pinyin_plan ja_plan;
+    plan_init(&ja_plan, ac->alloc);
+    ja_plan.counting = true;
+
+    uint8_t ja_styles[FOLD_STYLE_ARRAY_LEN] = {0};
+    ja_styles[FOLD_SCRIPT_HAN] = 1;
+    ja_styles[FOLD_SCRIPT_KANA] = 1;
+    uint32_t seen = 0;
+    fold_result probe = {0};
+    fold_status st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, NULL, ja_styles, false, ac->token_spaces, &seen,
+                               ac->mask, &ja_plan, 0, &probe);
+    fold_result_free(ac->alloc, &probe);
+    ja_plan.counting = false;
+    if (st != FOLD_OK) {
+        ac->status = st;
+        plan_deinit(&ja_plan, false);
+        return;
+    }
+    if (ja_plan.radices_len == 0) {
+        plan_deinit(&ja_plan, false);
+        return;
+    }
+
+    uint64_t prod = 1;
+    for (size_t i = 0; i < ja_plan.radices_len; i++) {
+        prod = sat_mul_u64_u32(prod, ja_plan.radices[i]);
+    }
+    size_t limit = prod < FOLD_MAX_JA_VARIANTS ? (size_t)prod : (size_t)FOLD_MAX_JA_VARIANTS;
+    ja_plan.choice_stride = ja_plan.radices_len;
+    st = build_ordered_choices(ac->alloc, ja_plan.radices, ja_plan.radices_len, limit, false, &ja_plan.choices,
+                               &ja_plan.choice_count, &ja_plan.choice_cap);
+    if (st != FOLD_OK) {
+        ac->status = st;
+        plan_deinit(&ja_plan, false);
+        return;
+    }
+
+    for (size_t v = 1; v < ja_plan.choice_count && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; v++) {
+        for (uint8_t jst = 1; jst <= 2 && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; jst++) {
+            uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
+            styles[FOLD_SCRIPT_HAN] = jst;
+            styles[FOLD_SCRIPT_KANA] = jst;
+            uint32_t s2 = 0;
+            fold_result alt = {0};
+            st = fold_pass(ac->t, ac->alloc, ac->cps, ac->len, ac->src_map, styles, ac->with_index, ac->token_spaces,
+                           &s2, ac->mask, &ja_plan, v, &alt);
+            if (st != FOLD_OK) {
+                ac->status = st;
+                break;
+            }
+            (void)add_unique_fold(ac, &alt);
+        }
+    }
+    plan_deinit(&ja_plan, false);
+}
+
 static size_t count_utf8_scalars(const char *s, size_t len) {
     size_t count = 0;
     size_t pos = 0;
@@ -1635,6 +1699,9 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     };
     if (ac.status == FOLD_OK) {
         run_tied_span_pass(&ac, base_pinyin, out_census != NULL ? &census : NULL);
+    }
+    if (ac.status == FOLD_OK) {
+        run_japanese_alternates(&ac);
     }
     if (ac.status != FOLD_OK) {
         goto cleanup;

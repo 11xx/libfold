@@ -160,6 +160,10 @@ void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
     }
 }
 
+static bool is_cyrillic_iotated(uint32_t cp) {
+    return cp == 0x0435u || cp == 0x0451u || cp == 0x044Eu || cp == 0x044Fu;
+}
+
 void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     fold_cyrillic_style st;
@@ -179,6 +183,17 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
         if (fold_script_of(u[k].entry) == FOLD_SCRIPT_INHERITED) {
             fold_internal_emit_primary(t, &u[k], out);
             continue;
+        }
+        if (style >= 1 && u[k].cp == 0x044Au) {
+            size_t next = k + 1;
+            while (next < n && fold_script_of(u[next].entry) == FOLD_SCRIPT_INHERITED) {
+                ++next;
+            }
+            if (next < n && !is_cyrillic_iotated(u[next].cp)) {
+                fold_internal_out_put_cp(out, 'a', u[k].src);
+                at_start = false;
+                continue;
+            }
         }
         fold_alpha_rule rule;
         bool found = fold_internal_find_rule(t, language, u[k].cp, 0, &rule);

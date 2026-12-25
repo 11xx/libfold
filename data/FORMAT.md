@@ -45,7 +45,7 @@ Each 32-bit entry packs:
 | Bits | Field |
 | --- | --- |
 | 0..2 | `kind`: 0 Keep, 1 Char, 2 Pool, 3 Drop, 4 Script, 5 Expand |
-| 3..7 | `script`: 0 None .. 21 Hangul |
+| 3..7 | `script`: 0 None .. 21 Hangul, 22 ArabicFa (Persian/Urdu distinguishing letters) |
 | 8 | `decomp`: 1 if script handlers read `DCMP` for this code point |
 | 9..14 | `length`: UTF-8 byte length in `POOL` (Pool, Expand) |
 | 15..31 | `payload`: BMP scalar (Char), pool offset (Pool, Expand), or handler id (Script) |
@@ -75,7 +75,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `JWRD` | 12 (3 x u32) | Japanese words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `JNAM` | 12 (3 x u32) | Japanese names (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `JOKU` | 16 (4 x u32) | Japanese okurigana (`stem`, `okurigana`, `reading`, `alternate`), sorted by `(stem, okurigana)` UTF-8 |
-| `JKAN` | 12 (3 x u32) | Japanese single-kanji readings (`cp`, `reading`, `alternate`), sorted by `cp` |
+| `JKAN` | 12 (3 x u32) | Japanese single-kanji readings (`cp`, `reading`, `alternate`); bit 31 of `cp` (`0x80000000`) marks standalone pure-Han matching, sorted by `cp & 0x7FFFFFFF` |
 | `CWRD` | 12 (3 x u32) | Chinese words under simplified UTF-8 keys (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `GRKS` | 112 (28 x u32) | 25 letter `fold_str`, `pair_first`, `pair_count`, `front_gamma` |
 | `GRKP` | 20 (5 x u32) | `first`, `second`, `a`, `b`, `kind` |
@@ -88,8 +88,8 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `ABJC` | 24 (6 x u32) | `role`, `value[3]`, `soft`, `geresh` |
 | `ABJK` | 56 (14 x u32) | Arabic article/waw/yeh/marbuta (3 each), Hebrew final he (2) |
 | `BRHB` | 16 (4 x u32) | `first`, `last`, `offset`, `reading` |
-| `BRHC` | 20 (5 x u32) | `role`, `inherent`, `roman`, `alt`, `nukta` |
-| `BRHM` | 12 (3 x u32) | `first`, `second`, `roman` two-part vowel merges |
+| `BRHC` | 20 (5 x u32) | `role` (0 None .. 11 Geminate, 12 Silencer, 13 Shifter), `inherent`, `roman`, `alt`, `nukta` |
+| `BRHM` | 12 (3 x u32) | `first`, `second`, `roman` two-part vowel merges (NFD sign pairs and table overrides), sorted by `(first, second)` |
 | `BRHK` | 12 (3 x u32) | `first`, `second`, `roman` conjunct clusters |
 | `THAI` | 28 (7 x u32) | `role`, `vowel`, `thai`, `initial[2]`, `final[2]` for U+0E00..U+0E7F |
 | `LAOC` | 28 (7 x u32) | same for U+0E80..U+0EFF |
