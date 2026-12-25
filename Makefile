@@ -69,9 +69,9 @@ WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
 
 TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c
 
-FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/fold_cli.c tests/*.c tests/*.cpp))
+FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.c tests/*.cpp))
 
-.PHONY: FORCE all lib wasm tables install check check-style check-tables check-install clean fuzz \
+.PHONY: FORCE all lib wasm tables install check check-style check-tables check-install clean fuzz bench \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
 	test-asan test-wasm32 test-python
 
@@ -362,6 +362,10 @@ fuzz: | $(BUILD_DIR)
 		-artifact_prefix=$(BUILD_DIR)/fuzz_api_
 	$(BUILD_DIR)/fuzz_tables -max_total_time=$(FUZZ_SECONDS) -timeout=20 -max_len=128 -len_control=0 \
 		-artifact_prefix=$(BUILD_DIR)/fuzz_tables_
+
+# Time folding. AGAINST=<revision> builds that revision too and fails when this tree is clearly slower.
+bench:
+	$(PYTHON) tools/bench.py $(if $(AGAINST),--against $(AGAINST))
 
 check: check-style check-tables test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
 	@echo "ALL CHECKS PASSED"

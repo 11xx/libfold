@@ -26,8 +26,8 @@ int fold_internal_style_count(fold_script family) {
     return 1;
 }
 
-static bool try_fold_ascii_utf8(const fold_allocator *alloc, const char *src, size_t src_len, bool with_index,
-                                fold_result *out, fold_status *out_status) {
+bool fold_internal_fold_ascii(const fold_allocator *alloc, const char *src, size_t src_len, bool with_index,
+                              fold_result *out, fold_status *out_status) {
     bool upper = false;
     for (size_t i = 0; i < src_len; i++) {
         unsigned char c = (unsigned char)src[i];
@@ -1852,7 +1852,7 @@ static fold_status fold_single(const fold_tables *tables, const fold_allocator *
     if (st != FOLD_OK) {
         return st;
     }
-    if (try_fold_ascii_utf8(&resolved_alloc, src, src_len, with_index, out, &st)) {
+    if (fold_internal_fold_ascii(&resolved_alloc, src, src_len, with_index, out, &st)) {
         return st;
     }
     decoded_input in = {0};
@@ -1892,7 +1892,7 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
     if (st != FOLD_OK) {
         return st;
     }
-    if (try_fold_ascii_utf8(&resolved_alloc, src, src_len, false, out, &st)) {
+    if (fold_internal_fold_ascii(&resolved_alloc, src, src_len, false, out, &st)) {
         return st;
     }
     decoded_input in = {0};
@@ -1963,7 +1963,7 @@ fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, con
         return st;
     }
     fold_result ascii = {0};
-    if (try_fold_ascii_utf8(&resolved_alloc, src, src_len, true, &ascii, &st)) {
+    if (fold_internal_fold_ascii(&resolved_alloc, src, src_len, true, &ascii, &st)) {
         if (st != FOLD_OK) {
             return st;
         }

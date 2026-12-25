@@ -1,7 +1,11 @@
 #include "fold_internal.h"
 
 static bool is_unspaced_script_cp(const fold_tables *t, uint32_t cp) {
-    return fold_internal_is_unspaced(t, cp);
+    return cp >= 0x80u && fold_internal_is_unspaced(t, cp);
+}
+
+static bool is_ascii_alnum(uint32_t cp) {
+    return (cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z');
 }
 
 static bool is_token_separator(uint32_t cp) {
@@ -9,8 +13,7 @@ static bool is_token_separator(uint32_t cp) {
         return true;
     }
     if (cp < 0x80u) {
-        bool is_alnum = (cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z');
-        return !is_alnum;
+        return !is_ascii_alnum(cp);
     }
     if ((cp >= 0x0080u && cp <= 0x009Fu) || (cp >= 0x00A1u && cp <= 0x00BFu) || (cp >= 0x0F0Bu && cp <= 0x0F14u) ||
         (cp >= 0x2010u && cp <= 0x206Fu)) {
@@ -67,8 +70,14 @@ typedef struct token_slot {
     uint64_t hash;
 } token_slot;
 
+enum {
+    TOKEN_SET_INLINE_SLOTS = 32,
+};
+
+/* The tokens written so far. A short text needs no allocation. */
 typedef struct token_set {
     const fold_allocator *alloc;
+    token_slot inline_slots[TOKEN_SET_INLINE_SLOTS];
     token_slot *slots;
     size_t count;
     size_t cap;
@@ -83,18 +92,22 @@ static uint64_t fnv1a_hash(const char *data, size_t len) {
     return h;
 }
 
+static void token_set_init(token_set *set, const fold_allocator *alloc) {
+    *set = (token_set){.alloc = alloc, .cap = TOKEN_SET_INLINE_SLOTS};
+    set->slots = set->inline_slots;
+}
+
 static void token_set_deinit(token_set *set) {
-    if (set->alloc != NULL) {
+    if (set->slots != set->inline_slots) {
         fold_internal_free(set->alloc, set->slots, set->cap * sizeof(token_slot), alignof(token_slot));
     }
-    *set = (token_set){0};
 }
 
 static bool token_set_grow(token_set *set) {
-    size_t next_cap = set->cap > 0 ? set->cap * 2 : 64;
-    if (next_cap > SIZE_MAX / sizeof(token_slot)) {
+    if (set->cap > SIZE_MAX / 2 / sizeof(token_slot)) {
         return false;
     }
+    size_t next_cap = set->cap * 2;
     token_slot *next = fold_internal_alloc(set->alloc, next_cap * sizeof(token_slot), alignof(token_slot));
     if (next == NULL) {
         return false;
@@ -111,7 +124,7 @@ static bool token_set_grow(token_set *set) {
         }
         next[idx] = set->slots[i];
     }
-    fold_internal_free(set->alloc, set->slots, set->cap * sizeof(token_slot), alignof(token_slot));
+    token_set_deinit(set);
     set->slots = next;
     set->cap = next_cap;
     return true;
@@ -123,7 +136,7 @@ static bool emit_token(fold_out *out, token_set *set, const char *tok, size_t to
     }
     uint64_t hash = 0;
     if (set != NULL) {
-        if (set->cap == 0 || (set->count + 1) * 10 >= set->cap * 7) {
+        if ((set->count + 1) * 10 >= set->cap * 7) {
             if (!token_set_grow(set)) {
                 out->status = FOLD_NO_MEMORY;
                 return false;
@@ -200,7 +213,14 @@ static bool tokenize_utf8(const fold_tables *t, fold_out *out, token_set *set, c
     apos_accum apos = {0};
     size_t pos = 0;
     while (pos < len && out->status == FOLD_OK) {
-        uint32_t cp = 0;
+        uint32_t cp = (unsigned char)text[pos];
+        if (is_ascii_alnum(cp)) {
+            tok_start = in_tok ? tok_start : pos;
+            in_tok = true;
+            last_cp = cp;
+            pos++;
+            continue;
+        }
         size_t step = fold_internal_decode_utf8(text, len, pos, &cp);
         if (cp == '\'' && in_tok && is_latin_word_letter(t, last_cp) && pos + step < len) {
             uint32_t next_cp = 0;
@@ -735,6 +755,18 @@ static fold_status fts_surface_only(const fold_tables *t, const fold_allocator *
     return fold_internal_out_take(&tok_out, out);
 }
 
+/* ASCII has one reading, whose tokens are the whole output. Consumes the folded text. */
+static fold_status fts_ascii(const fold_tables *t, const fold_allocator *alloc, fold_result *folded, fold_result *out) {
+    fold_out tokens = {0};
+    token_set set;
+    token_set_init(&set, alloc);
+    fold_internal_out_init(&tokens, alloc, false, folded->text_len + 1);
+    (void)tokenize_utf8(t, &tokens, &set, folded->text, folded->text_len);
+    token_set_deinit(&set);
+    fold_result_free(alloc, folded);
+    return fold_internal_out_take(&tokens, out);
+}
+
 fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                             uint32_t flags, const fold_options *options, fold_result *out) {
     uint32_t valid_flags = FOLD_FTS_SURFACE_ONLY | FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES;
@@ -765,6 +797,11 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
         return fold_internal_out_take(&empty, out);
     }
 
+    fold_result ascii = {0};
+    if (!surface_only && fold_internal_fold_ascii(&resolved_alloc, src, src_len, false, &ascii, &st)) {
+        return st == FOLD_OK ? fts_ascii(t, &resolved_alloc, &ascii, out) : st;
+    }
+
     uint32_t *cps = NULL;
     size_t cp_len = 0;
     size_t cp_cap = 0;
@@ -779,7 +816,8 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
     }
 
     fold_out tok_out = {0};
-    token_set set = {.alloc = &resolved_alloc};
+    token_set set;
+    token_set_init(&set, &resolved_alloc);
     fold_internal_out_init(&tok_out, &resolved_alloc, false, src_len * 2 + 16);
     if (!folded_only) {
         (void)emit_surface_unspaced(t, &resolved_alloc, &tok_out, &set, cps, cp_len);

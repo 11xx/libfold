@@ -1,0 +1,103 @@
+/* Time each public operation on each file. Lines are texts; output is "file operation nanoseconds", per line.
+ * tools/bench.py builds one of these per revision and compares them. */
+#define _POSIX_C_SOURCE 200809L
+
+#include "fold.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+typedef struct line {
+    const char *text;
+    size_t len;
+} line;
+
+typedef fold_status (*operation)(const line *in, fold_result *out);
+
+static fold_status run_text(const line *in, fold_result *out) {
+    return fold_text(NULL, NULL, in->text, in->len, out);
+}
+
+static fold_status run_segments(const line *in, fold_result *out) {
+    return fold_segments(NULL, NULL, in->text, in->len, NULL, out);
+}
+
+static fold_status run_tokens(const line *in, fold_result *out) {
+    return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_DEFAULT, NULL, out);
+}
+
+static fold_status run_query(const line *in, fold_result *out) {
+    return fold_fts_tokens(NULL, NULL, in->text, in->len, FOLD_FTS_FOLDED_ONLY | FOLD_FTS_NO_ALTERNATES, NULL, out);
+}
+
+static const struct {
+    const char *name;
+    operation run;
+} OPERATIONS[] = {{"text", run_text}, {"segments", run_segments}, {"tokens", run_tokens}, {"query", run_query}};
+
+static double now_ns(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (double)t.tv_sec * 1e9 + (double)t.tv_nsec;
+}
+
+/* Repeats short inputs until a round takes long enough to time. */
+static double time_operation(operation run, const line *lines, size_t count) {
+    enum { SHORTEST_ROUND_NS = 4000000 };
+    double begin = now_ns();
+    double elapsed = 0;
+    size_t passes = 0;
+    do {
+        for (size_t i = 0; i < count; i++) {
+            fold_result out = {0};
+            if (run(&lines[i], &out) != FOLD_OK) {
+                fprintf(stderr, "bench: fold failed on: %s\n", lines[i].text);
+                exit(1);
+            }
+            fold_result_free(NULL, &out);
+        }
+        passes++;
+        elapsed = now_ns() - begin;
+    } while (elapsed < SHORTEST_ROUND_NS);
+    return elapsed / (double)(passes * count);
+}
+
+static char *read_file(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (f == NULL || fseek(f, 0, SEEK_END) != 0) {
+        perror(path);
+        exit(1);
+    }
+    long size = ftell(f);
+    char *data = size >= 0 ? malloc((size_t)size + 1) : NULL;
+    if (data == NULL || fseek(f, 0, SEEK_SET) != 0 || fread(data, 1, (size_t)size, f) != (size_t)size) {
+        perror(path);
+        exit(1);
+    }
+    data[size] = '\0';
+    fclose(f);
+    return data;
+}
+
+int main(int argc, char **argv) {
+    enum { MAX_LINES = 4096 };
+    line *lines = malloc(MAX_LINES * sizeof *lines);
+    if (lines == NULL) {
+        return 1;
+    }
+    for (int a = 1; a < argc; a++) {
+        char *data = read_file(argv[a]);
+        size_t count = 0;
+        for (char *p = strtok(data, "\n"); p != NULL && count < MAX_LINES; p = strtok(NULL, "\n")) {
+            lines[count++] = (line){.text = p, .len = strlen(p)};
+        }
+        for (size_t i = 0; count > 0 && i < sizeof OPERATIONS / sizeof OPERATIONS[0]; i++) {
+            printf("%s %s %.1f\n", argv[a], OPERATIONS[i].name, time_operation(OPERATIONS[i].run, lines, count));
+        }
+        free(data);
+    }
+    free(lines);
+    return 0;
+}
