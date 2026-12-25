@@ -31,10 +31,10 @@ static uint32_t greek_cp_at(const greek_letter *letters, size_t count, size_t i)
 
 static bool greek_front_vowel_at(const fold_tables *t, const greek_letter *letters, size_t count, size_t i) {
     uint32_t c = greek_cp_at(letters, count, i);
-    if (fold_internal_rule_has(t, FOLD_RULE_GREEK_FRONT_VOWELS, c)) {
+    if (fold_internal_rule_has(t, FOLD_SET_GREEK_FRONT_VOWELS, c)) {
         return true;
     }
-    return fold_internal_rule_has(t, FOLD_RULE_GREEK_FRONT_BEFORE_IOTA, c) && i + 1 < count &&
+    return fold_internal_rule_has(t, FOLD_SET_GREEK_FRONT_BEFORE_IOTA, c) && i + 1 < count &&
            letters[i + 1].unit.cp == GREEK_IOTA && !letters[i + 1].diaeresis;
 }
 
@@ -63,8 +63,8 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
         if (i + 1 < count && is_basic_greek(letters[i + 1].unit.cp)) {
             const greek_letter *b = &letters[i + 1];
             fold_greek_pair pair;
-            bool vowel_pair = fold_internal_rule_has(t, FOLD_RULE_GREEK_VOWELS, cp) &&
-                              fold_internal_rule_has(t, FOLD_RULE_GREEK_VOWELS, b->unit.cp);
+            bool vowel_pair = fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, cp) &&
+                              fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, b->unit.cp);
             if (greek_find_pair(t, st, cp, b->unit.cp, &pair) && !(vowel_pair && (b->diaeresis || a->accent))) {
                 fold_str text = pair.a;
                 if (pair.kind == FOLD_GREEK_PAIR_INITIAL && i > 0) {
@@ -72,7 +72,7 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
                 }
                 if (pair.kind == FOLD_GREEK_PAIR_VOICING &&
                     (i + 2 >= count ||
-                     fold_internal_rule_has(t, FOLD_RULE_GREEK_VOICELESS, greek_cp_at(letters, count, i + 2)))) {
+                     fold_internal_rule_has(t, FOLD_SET_GREEK_VOICELESS, greek_cp_at(letters, count, i + 2)))) {
                     text = pair.b;
                 }
                 fold_internal_out_put_str(out, t, text, a->unit.src);
@@ -162,7 +162,7 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             while (next < n && fold_script_of(u[next].entry) == FOLD_SCRIPT_INHERITED) {
                 ++next;
             }
-            if (next < n && !fold_internal_rule_has(t, FOLD_RULE_CYRILLIC_IOTATED, u[next].cp)) {
+            if (next < n && !fold_internal_rule_has(t, FOLD_SET_CYRILLIC_IOTATED, u[next].cp)) {
                 fold_internal_out_put_cp(out, 'a', u[k].src);
                 at_start = false;
                 continue;

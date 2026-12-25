@@ -202,5 +202,11 @@
     ["خيام", "khayyam", "khayyam"], ["حكومة", "hukuma", "hokoumat"], ["الحسين", "alhusayn", "alhossein"],
     ["الرحمن", "alrahman", "alrahman"], ["الرحيم", "alrahim", "alrahim"], ["الملك", "almalik", "almalek"],
     ["العزيز", "alaziz", "alaziz"], ["الكريم", "alkarim", "alkarim"]
-  ]
+  ],
+  "rules": {
+    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text.",
+    "spellings": {
+      "persian": {"ث": "s", "ذ": "z", "ض": "z"}
+    }
+  }
 }

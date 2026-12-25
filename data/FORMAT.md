@@ -121,15 +121,17 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 ## Rule Lists (`RDIR`, `RULE`)
 
 The `rules` of a script file name the letter lists its handler consults. The
-directory holds every set, then every pair list, sequence list and spelling
-list, so the kind of a list follows from its number.
+directory holds the sets, then the pairs, letters, sequences and spellings, so
+the kind of a list follows from its number.
 
 | Kind | Record | Order |
 | --- | --- | --- |
 | set | letter, 0 | by letter |
 | pairs | first letter, letter that may follow | by both |
+| letters | letter, the letter read in its place | by letter |
 | sequences | `fold_str` text, 0 | as written: the first match wins |
 | spellings | letter, `fold_str` text | by letter |
 
-`rule_names_digest` covers the names in directory order. A library refuses
-tables whose names or order differ from the ones it was compiled with.
+`rule_names_digest` covers the kind and name of each list in directory order. A
+library refuses tables that differ in any of these from the ones it was
+compiled with.

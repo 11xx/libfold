@@ -1070,23 +1070,27 @@ uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp) {
     return fold_read_u32(t->cluster_ext.data, (size_t)idx * 12u + 8u);
 }
 
-static fold_alpha_range rule_range(const fold_tables *t, fold_rule_id id) {
+static fold_alpha_range rule_range(const fold_tables *t, uint32_t id) {
     const unsigned char *p = t->rule_directory.data + (size_t)id * 8u;
     return (fold_alpha_range){.begin = fold_read_u32(p, 0), .count = fold_read_u32(p, 4)};
 }
 
-bool fold_internal_rule_pair(const fold_tables *t, fold_rule_id pairs, uint32_t first, uint32_t second) {
-    fold_alpha_range range = rule_range(t, pairs);
+static bool rule_record(const fold_tables *t, uint32_t id, uint32_t first, uint32_t second) {
+    fold_alpha_range range = rule_range(t, id);
     uint32_t idx = 0;
     return bsearch_pair_key(&t->rules, range.begin, range.count, first, second, &idx);
 }
 
-bool fold_internal_rule_has(const fold_tables *t, fold_rule_id set, uint32_t cp) {
-    return fold_internal_rule_pair(t, set, cp, 0u);
+bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp) {
+    return rule_record(t, (uint32_t)set, cp, 0u);
 }
 
-bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_id spellings, uint32_t cp, fold_str *out) {
-    fold_alpha_range range = rule_range(t, spellings);
+bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second) {
+    return rule_record(t, (uint32_t)pairs, first, second);
+}
+
+static bool rule_value(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t *out) {
+    fold_alpha_range range = rule_range(t, id);
     const unsigned char *rows = t->rules.data + (size_t)range.begin * 8u;
     uint32_t lo = 0;
     uint32_t hi = range.count;
@@ -1105,11 +1109,21 @@ bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_id spellings, u
     return true;
 }
 
-uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_id id) {
-    return rule_range(t, id).count;
+/* The letter read in place of cp, or 0. */
+uint32_t fold_internal_rule_letter(const fold_tables *t, fold_rule_letters letters, uint32_t cp) {
+    uint32_t letter = 0;
+    return rule_value(t, (uint32_t)letters, cp, &letter) ? letter : 0u;
 }
 
-fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_id sequences, uint32_t index) {
-    fold_alpha_range range = rule_range(t, sequences);
+bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_spelling spellings, uint32_t cp, fold_str *out) {
+    return rule_value(t, (uint32_t)spellings, cp, out);
+}
+
+uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_sequence sequences) {
+    return rule_range(t, (uint32_t)sequences).count;
+}
+
+fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequence sequences, uint32_t index) {
+    fold_alpha_range range = rule_range(t, (uint32_t)sequences);
     return fold_pool_view(t, fold_read_u32(t->rules.data, (size_t)(range.begin + index) * 8u));
 }

@@ -1,5 +1,5 @@
 {
-  "_doc": "Letter lists and inflection endings the Japanese reader consults. `sets` are unordered. `sequences` are tried in the written order and the first match wins, so a longer ending comes before its own prefix.",
+  "_doc": "Letter lists and inflection endings the Japanese reader consults. `sets` are unordered. `sequences` are tried in the written order and the first match wins, so a longer ending comes before its own prefix. `spellings` are in hiragana. A symbol read here is also listed in `evidence_marks`, which tells Japanese text from Chinese.",
   "sets": {
     "numerals": "一二三四五六七八九十百千万萬億兆零〇幾何数",
     "ke_counters": "月年国國所条條村店",
@@ -17,6 +17,8 @@
     "godan_v5m": "むみまめもん",
     "godan_v5r": "るりられろっ",
     "godan_v5u": "ういわえおっ",
+    "after_ta": "らり",
+    "voice_auxiliaries": "れせ",
     "after_i_v5k": "てたち",
     "after_i_v5g": "でだ",
     "voicing_finals": "んい",
@@ -71,5 +73,11 @@
       "たく",
       "かっ"
     ]
+  },
+  "spellings": {
+    "symbols": {
+      "〆": "しめ",
+      "〼": "ます"
+    }
   }
 }

@@ -494,20 +494,22 @@ class Rules:
 
     sets       members in any order                    (letter, 0)
     pairs      first letter -> letters after it        (first, second)
+    letters    letter -> the letter read in its place  (letter, letter)
     sequences  strings, first match wins               (text, 0)
     spellings  letter -> text                          (letter, text)
     """
 
-    KINDS = ("sets", "pairs", "sequences", "spellings")
+    KINDS = ("sets", "pairs", "letters", "sequences", "spellings")
+    C_KINDS = {"sets": "set", "pairs": "pairs", "letters": "letters", "sequences": "sequence", "spellings": "spelling"}
 
     def __init__(self) -> None:
         self.lists: dict[str, list[tuple[str, list[tuple]]]] = {kind: [] for kind in self.KINDS}
 
-    def load(self, script: str, table: dict) -> None:
-        for kind, named in without_doc(table).items():
+    def load(self, script: str, table) -> None:
+        for kind, named in self._object(f"{script} rules", table).items():
             if kind not in self.KINDS:
                 sys.exit(f"{script} rules: unknown kind {kind!r}; expected one of {', '.join(self.KINDS)}")
-            for list_name, value in without_doc(named).items():
+            for list_name, value in self._object(f"{script} rules: {kind}", named).items():
                 label = f"{script} rules: {kind}.{list_name}"
                 if not re.fullmatch(r"[a-z][a-z0-9_]*", list_name):
                     sys.exit(f"{label}: a name is lower-case letters, digits and underscores")
@@ -517,9 +519,21 @@ class Rules:
                 self.lists[kind].append((f"{script}_{list_name}", records))
 
     @staticmethod
-    def _letters(label: str, text) -> list[int]:
+    def _object(label: str, value) -> dict:
+        if not isinstance(value, dict):
+            sys.exit(f"{label}: expected an object, not {value!r}")
+        return without_doc(value)
+
+    @staticmethod
+    def _letter(label: str, value) -> int:
+        if not isinstance(value, str) or len(value) != 1:
+            sys.exit(f"{label}: {value!r} is not one letter")
+        return ord(value)
+
+    @staticmethod
+    def _members(label: str, text) -> list[int]:
         if not isinstance(text, str) or not text:
-            sys.exit(f"{label}: expected a string of letters")
+            sys.exit(f"{label}: expected a string of letters, not {text!r}")
         repeated = sorted({ch for ch in text if text.count(ch) > 1})
         if repeated:
             sys.exit(f"{label}: repeated {' '.join(repeated)}")
@@ -527,33 +541,47 @@ class Rules:
 
     @classmethod
     def _sets(cls, label: str, value) -> list[tuple]:
-        return [(cp, 0) for cp in cls._letters(label, value)]
+        return [(cp, 0) for cp in cls._members(label, value)]
 
     @classmethod
-    def _pairs(cls, label: str, value: dict) -> list[tuple]:
-        return [(cls._letters(label, first)[0], cp) for first in sorted(value) for cp in cls._letters(label, value[first])]
+    def _pairs(cls, label: str, value) -> list[tuple]:
+        return sorted((cls._letter(label, first), second) for first, after in cls._object(label, value).items()
+                      for second in cls._members(label, after))
+
+    @classmethod
+    def _letters(cls, label: str, value) -> list[tuple]:
+        return sorted((cls._letter(label, a), cls._letter(label, b)) for a, b in cls._object(label, value).items())
 
     @staticmethod
-    def _sequences(label: str, value: list) -> list[tuple]:
+    def _sequences(label: str, value) -> list[tuple]:
+        if not isinstance(value, list):
+            sys.exit(f"{label}: expected a list of strings, not {value!r}")
         for index, text in enumerate(value):
+            if not isinstance(text, str) or not text:
+                sys.exit(f"{label}: {text!r} is not a string of letters")
             for earlier in value[:index]:
                 if text.startswith(earlier):
                     sys.exit(f"{label}: {text!r} can never match, because {earlier!r} comes first")
         return [(text, 0) for text in value]
 
     @classmethod
-    def _spellings(cls, label: str, value: dict) -> list[tuple]:
-        for letter, text in value.items():
-            if len(letter) != 1 or not re.fullmatch(r"[a-z']*", text):
-                sys.exit(f"{label}: {letter!r} -> {text!r} is not one letter spelled in a-z and apostrophe")
-        return [(ord(letter), value[letter]) for letter in sorted(value)]
+    def _spellings(cls, label: str, value) -> list[tuple]:
+        # Japanese spells in kana, which its reader then romanizes.
+        alphabet, wanted = (r"[ぁ-ゖー]+", "hiragana") if label.startswith("ja ") else (r"[a-z']*", "a-z and apostrophe")
+        rows = [(cls._letter(label, letter), text) for letter, text in cls._object(label, value).items()]
+        for letter, text in rows:
+            if not isinstance(text, str) or not re.fullmatch(alphabet, text):
+                sys.exit(f"{label}: {chr(letter)!r} -> {text!r} is not spelled in {wanted}")
+        return sorted(rows)
 
-    def names(self) -> list[str]:
-        return [list_name for kind in self.KINDS for list_name, _ in self.lists[kind]]
+    def names(self) -> list[tuple[str, str]]:
+        """(kind, name) of every list, in directory order."""
+        return [(self.C_KINDS[kind], list_name) for kind in self.KINDS for list_name, _ in self.lists[kind]]
 
     def digest(self) -> int:
-        """Identifies the numbering the C code was compiled with."""
-        return int(hashlib.sha256("\n".join(self.names()).encode("ascii")).hexdigest()[:8], 16)
+        """Identifies the kinds, names and numbering the C code was compiled with."""
+        text = "\n".join(f"{kind} {list_name}" for kind, list_name in self.names())
+        return int(hashlib.sha256(text.encode("ascii")).hexdigest()[:8], 16)
 
     def records(self, pack_str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
         directory: list[tuple[int, int]] = []
@@ -565,20 +593,24 @@ class Rules:
         return directory, records
 
     def c_names(self) -> str:
-        """The C enumeration of every rule list, in directory order."""
-        names = [f"    FOLD_RULE_{list_name.upper()} = {i}," for i, list_name in enumerate(self.names())]
-        first_sequence = sum(len(self.lists[kind]) for kind in ("sets", "pairs"))
-        first_spelling = first_sequence + len(self.lists["sequences"])
+        """One C enumeration per kind, so that a list read as another kind does not compile."""
+        lines = ["/* Written by tools/foldgen.py from the rules in data/tables. */"]
+        first = 0
+        starts = {}
+        for kind in self.KINDS:
+            c_kind = self.C_KINDS[kind]
+            starts[kind] = first
+            lines.append(f"typedef enum fold_rule_{c_kind} {{")
+            for list_name, _ in self.lists[kind]:
+                lines.append(f"    FOLD_{c_kind.upper()}_{list_name.upper()} = {first},")
+                first += 1
+            lines += [f"}} fold_rule_{c_kind};", ""]
         return "\n".join([
-            "/* Written by tools/foldgen.py from the rules in data/tables. */",
-            "typedef enum fold_rule_id {",
-            *names,
-            "} fold_rule_id;",
-            "",
+            *lines,
             "enum {",
-            f"    FOLD_RULE_FIRST_SEQUENCE = {first_sequence},",
-            f"    FOLD_RULE_FIRST_SPELLING = {first_spelling},",
-            f"    FOLD_RULE_COUNT = {len(names)},",
+            f"    FOLD_RULE_FIRST_SEQUENCE = {starts['sequences']},",
+            f"    FOLD_RULE_FIRST_SPELLING = {starts['spellings']},",
+            f"    FOLD_RULE_COUNT = {first},",
             "};",
             "",
             f"#define FOLD_RULE_NAMES_DIGEST UINT32_C(0x{self.digest():08X})",
@@ -737,9 +769,14 @@ class Generator:
 
         unread = {path.stem for path in tables.glob("*.json")}
 
+        self.rules = Rules()
+
         def load(stem: str) -> dict:
             unread.discard(stem)
-            return load_json(tables / f"{stem}.json")
+            table = load_json(tables / f"{stem}.json")
+            if "rules" in table:
+                self.rules.load(stem, table["rules"])
+            return table
 
         self.latin = load("latin")
         self.punct = without_doc(load("punctuation")["map"])
@@ -755,14 +792,11 @@ class Generator:
         self.brahmic = load("brahmic")
         self.abjad = load("abjad")
         self.tibetan = load("tibetan")
-        self.rules = Rules()
-        for script, table in (
-            ("greek", self.greek), ("cyrillic", self.cyrillic), ("thai", self.thai),
-            ("tibetan", self.tibetan), ("hangul", self.hangul),
-        ):
-            self.rules.load(script, table["rules"])
         self.rules.load("zh", load_json(tables / "han" / "rules.json"))
         self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
+        for letters, rows in self.rules.lists["letters"]:
+            if letters.startswith("hangul_modern_vowels") and any(not 0x1161 <= vowel <= 0x1175 for _, vowel in rows):
+                sys.exit(f"hangul rules: letters.{letters.removeprefix('hangul_')}: a value is not a modern vowel letter")
         if unread:
             sys.exit(f"{tables}: no loader reads {', '.join(sorted(unread))}.json")
 

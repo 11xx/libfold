@@ -192,7 +192,16 @@
     }
   },
   "rules": {
-    "_doc": "Letters no longer written. `archaic_vowels_spoken` replaces a vowel in the readings by sound, where arae-a is a.",
+    "_doc": "Letters no longer written. `archaic_vowels_spoken` replaces a vowel in the readings by sound, where arae-a is a. A syllable that starts with a modern letter is read with the vowel that `modern_vowels` names, so that it joins its neighbours like any other; `modern_vowels_spoken` takes precedence in the readings by sound. Change a vowel in both places.",
+    "letters": {
+      "modern_vowels": {
+        "ᆞ": "ᅩ",
+        "ᆢ": "ᅭ"
+      },
+      "modern_vowels_spoken": {
+        "ᆞ": "ᅡ"
+      }
+    },
     "spellings": {
       "archaic_initials": {
         "ᄓ": "ng",

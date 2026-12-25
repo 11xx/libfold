@@ -603,11 +603,12 @@ bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp);
 uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp);
 
 /* Named rule lists from the tables' "rules" (fold_tables.c). */
-bool fold_internal_rule_has(const fold_tables *t, fold_rule_id set, uint32_t cp);
-bool fold_internal_rule_pair(const fold_tables *t, fold_rule_id pairs, uint32_t first, uint32_t second);
-bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_id spellings, uint32_t cp, fold_str *out);
-uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_id id);
-fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_id sequences, uint32_t index);
+bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp);
+bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second);
+uint32_t fold_internal_rule_letter(const fold_tables *t, fold_rule_letters letters, uint32_t cp);
+bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_spelling spellings, uint32_t cp, fold_str *out);
+uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_sequence sequences);
+fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequence sequences, uint32_t index);
 
 /* Standalone UAX #15 NFC helpers (fold_nfc.c). */
 uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp);

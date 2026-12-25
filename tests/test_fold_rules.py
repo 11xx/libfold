@@ -19,32 +19,60 @@ def load(kind: str, value) -> foldgen.Rules:
 
 class RuleLists(unittest.TestCase):
     def test_every_list_has_a_reader(self) -> None:
-        names = re.findall(r"^    (FOLD_RULE_\w+) = \d+,$", (ROOT / "src/fold_rule_names.h").read_text(), re.M)
-        names = [name for name in names if name not in
-                 ("FOLD_RULE_FIRST_SEQUENCE", "FOLD_RULE_FIRST_SPELLING", "FOLD_RULE_COUNT")]
+        names = re.findall(r"^    (FOLD_(?:SET|PAIRS|LETTERS|SEQUENCE|SPELLING)_\w+) = \d+,$",
+                           (ROOT / "src/fold_rule_names.h").read_text(), re.M)
         handlers = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "src").glob("*.c"))
         unread = [name for name in names if not re.search(rf"\b{name}\b", handlers)]
         self.assertGreater(len(names), 40)
         self.assertEqual(unread, [])
 
+    def test_rules_of_every_script_file_are_loaded(self) -> None:
+        tables = ROOT / "data/tables"
+        declared = 0
+        for path in [*tables.glob("*.json"), tables / "han/rules.json", tables / "ja/rules.json"]:
+            table = foldgen.load_json(path)
+            rules = table if path.name == "rules.json" else table.get("rules", {})
+            declared += sum(len(foldgen.without_doc(named)) for named in foldgen.without_doc(rules).values())
+        self.assertEqual(len(foldgen.Generator(tables).rules.names()), declared)
+
     def test_records(self) -> None:
         self.assertEqual(load("sets", "ba").records(None)[1], [(97, 0), (98, 0)])
         self.assertEqual(load("pairs", {"b": "dc", "a": "e"}).records(None)[1], [(97, 101), (98, 99), (98, 100)])
+        self.assertEqual(load("letters", {"b": "c", "a": "b"}).records(None)[1], [(97, 98), (98, 99)])
         self.assertEqual(load("sequences", ["ab", "a"]).records(len)[1], [(2, 0), (1, 0)])
         self.assertEqual(load("spellings", {"b": "x", "a": ""}).records(len)[1], [(97, 0), (98, 1)])
+
+    def test_the_kind_is_part_of_the_contract(self) -> None:
+        as_pairs, as_sequences = load("pairs", {"a": "b"}), load("sequences", ["ab"])
+        self.assertNotEqual(as_pairs.digest(), as_sequences.digest())
+        self.assertIn("FOLD_PAIRS_XX_LIST", as_pairs.c_names())
+        self.assertNotIn("FOLD_PAIRS_XX_LIST", as_sequences.c_names())
 
     def test_mistakes_are_refused(self) -> None:
         for kind, value, message in (
             ("sets", "aba", "repeated a"),
             ("sets", "", "expected a string"),
+            ("sets", ["a"], "expected a string"),
+            ("pairs", {"ab": "c"}, "'ab' is not one letter"),
+            ("pairs", {"a": ["c"]}, "expected a string"),
+            ("pairs", ["ab"], "expected an object"),
+            ("letters", {"a": "bc"}, "'bc' is not one letter"),
+            ("sequences", "abc", "expected a list"),
+            ("sequences", [""], "is not a string of letters"),
+            ("sequences", [3], "3 is not a string of letters"),
             ("sequences", ["a", "ab"], "can never match"),
             ("sequences", ["a", "a"], "can never match"),
-            ("spellings", {"ab": "x"}, "is not one letter"),
-            ("spellings", {"a": "X"}, "is not one letter"),
+            ("spellings", {"ab": "x"}, "'ab' is not one letter"),
+            ("spellings", {"a": "X"}, "is not spelled in a-z"),
+            ("spellings", {"a": 3}, "is not spelled in a-z"),
+            ("spellings", {}, "empty"),
             ("lists", "a", "unknown kind"),
         ):
-            with self.subTest(kind=kind, value=value), self.assertRaisesRegex(SystemExit, message):
+            with self.subTest(kind=kind, value=value), self.assertRaisesRegex(SystemExit, f"^xx rules.*{message}"):
                 load(kind, value)
+        for table in (["sets"], {"sets": "abc"}):
+            with self.subTest(table=table), self.assertRaisesRegex(SystemExit, "^xx rules.*expected an object"):
+                foldgen.Rules().load("xx", table)
 
 
 if __name__ == "__main__":

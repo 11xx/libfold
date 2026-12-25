@@ -31,11 +31,11 @@ typedef struct tibetan_syllable {
 } tibetan_syllable;
 
 static bool prefixes_root(const fold_tables *t, uint32_t prefix, uint32_t root) {
-    return fold_internal_rule_pair(t, FOLD_RULE_TIBETAN_PREFIX_ROOTS, prefix, root);
+    return fold_internal_rule_pair(t, FOLD_PAIRS_TIBETAN_PREFIX_ROOTS, prefix, root);
 }
 
 static bool is_suffix_letter(const fold_tables *t, uint32_t cp) {
-    return fold_internal_rule_has(t, FOLD_RULE_TIBETAN_SUFFIXES, cp);
+    return fold_internal_rule_has(t, FOLD_SET_TIBETAN_SUFFIXES, cp);
 }
 
 static bool reads_root_first(const fold_tables *t, const tibetan_stack stacks[3]) {
@@ -44,9 +44,9 @@ static bool reads_root_first(const fold_tables *t, const tibetan_stack stacks[3]
     for (size_t i = 0; i < 3; ++i) {
         len += fold_internal_encode_utf8(stacks[i].base, text + len);
     }
-    uint32_t count = fold_internal_rule_count(t, FOLD_RULE_TIBETAN_ROOT_FIRST);
+    uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_TIBETAN_ROOT_FIRST);
     for (uint32_t i = 0; i < count; ++i) {
-        fold_str_view word = fold_internal_rule_sequence(t, FOLD_RULE_TIBETAN_ROOT_FIRST, i);
+        fold_str_view word = fold_internal_rule_sequence(t, FOLD_SEQUENCE_TIBETAN_ROOT_FIRST, i);
         if (word.len == len && memcmp(word.data, text, len) == 0) {
             return true;
         }
@@ -84,7 +84,7 @@ static bool is_valid_silent_prefix(const fold_tables *t, const tibetan_stack *s,
         return false;
     }
     if (root_stack->non_medial_subjoined) {
-        return s->base == TIBETAN_BA && fold_internal_rule_has(t, FOLD_RULE_TIBETAN_SUPERSCRIPTS, root_stack->base);
+        return s->base == TIBETAN_BA && fold_internal_rule_has(t, FOLD_SET_TIBETAN_SUPERSCRIPTS, root_stack->base);
     }
     return prefixes_root(t, s->base, root_stack->base);
 }
@@ -173,7 +173,7 @@ static void tibetan_process(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             syl->letters[syl->letter_len++] = c.roman;
             syl->stacks[syl->stack_len - 1].letter_len += 1;
             syl->stacks[syl->stack_len - 1].subjoined = true;
-            if (!fold_internal_rule_has(t, FOLD_RULE_TIBETAN_NATIVE_MEDIALS, u[k].cp)) {
+            if (!fold_internal_rule_has(t, FOLD_SET_TIBETAN_NATIVE_MEDIALS, u[k].cp)) {
                 syl->stacks[syl->stack_len - 1].non_medial_subjoined = true;
             }
             break;

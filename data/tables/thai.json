@@ -90,7 +90,7 @@
     }
   },
   "rules": {
-    "_doc": "Consonants written together: `clusters` maps a first letter to the letters that may follow it in one onset, and `native_clusters` is the subset found in inherited words.",
+    "_doc": "Consonants written together: `clusters` maps a first letter to the letters that may follow it in one onset, and `native_clusters` is the subset found in inherited words. In `silent_clusters` the second letter is written and not read.",
     "sets": {
       "low_sonorants": "งญนมยรลว",
       "nasal_finals": "งนม"
@@ -118,6 +118,11 @@
         "ต": "ร",
         "ป": "รล",
         "พ": "รล"
+      },
+      "silent_clusters": {
+        "ส": "ร",
+        "ศ": "ร",
+        "ซ": "ร"
       }
     }
   }

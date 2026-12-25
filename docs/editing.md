@@ -65,10 +65,12 @@ the script's file, in `data/tables/han/rules.json` for Chinese and in
 `data/tables/ja/rules.json` for Japanese. Edit the list and continue with
 step 3 above.
 
-- `sets` and `pairs` have no order. `sequences` are tried as written, and the
+- `sets`, `pairs`, `letters` and `spellings` have no order. `sequences` are tried as written, and the
   generator refuses one that an earlier shorter one would always hide.
 - A new list needs a handler that reads it. `make tables` gives it a constant in
   `src/fold_rule_names.h`, and a test fails while no handler uses that constant.
+- The kind is part of the constant's name and type. A list moved to another kind
+  does not compile until its handler reads it as that kind.
 
 What stays in C is the order of steps: how syllables are divided, how sounds
 meet at a boundary, how competing words are compared.

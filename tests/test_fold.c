@@ -940,12 +940,17 @@ static void test_marks_are_not_jamo(void) {
     fold_tables storage = {0};
     const fold_tables *tables = NULL;
     CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
-    static const char *const texts[] = {"\xE1\x84\x80\xCC\x81", "\xE1\x84\x93\xCC\x81", "\xE1\x85\xA1\xCC\x81"};
-    for (size_t i = 0; i < sizeof texts / sizeof texts[0]; i++) {
-        fold_result r = {0};
-        CHECK(fold_segments(tables, NULL, texts[i], strlen(texts[i]), &r) == FOLD_OK);
-        CHECK_MSG(strchr("gkn", r.text[0]) != NULL || r.text[0] == 'a', r.text);
-        fold_result_free(NULL, &r);
+    static const char *const jamo[] = {"\xE1\x84\x80", "\xE1\x84\x93", "\xE1\x85\xA1"};
+    for (size_t i = 0; i < sizeof jamo / sizeof jamo[0]; i++) {
+        char marked[8];
+        int marked_len = snprintf(marked, sizeof marked, "%s\xCC\x81", jamo[i]);
+        fold_result alone = {0};
+        fold_result with_mark = {0};
+        CHECK(fold_segments(tables, NULL, jamo[i], strlen(jamo[i]), &alone) == FOLD_OK);
+        CHECK(fold_segments(tables, NULL, marked, (size_t)marked_len, &with_mark) == FOLD_OK);
+        CHECK_MSG(alone.text_len > 0 && strncmp(with_mark.text, alone.text, alone.text_len) == 0, with_mark.text);
+        fold_result_free(NULL, &alone);
+        fold_result_free(NULL, &with_mark);
     }
     free(blob);
 }

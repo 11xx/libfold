@@ -8,15 +8,12 @@ enum {
 
 enum {
     THAI_CHO_CHANG = 0x0E0A,
-    THAI_SO_SO = 0x0E0B,
     THAI_TO = 0x0E15,
     THAI_THO = 0x0E17,
     THAI_YO = 0x0E22,
     THAI_RO = 0x0E23,
     THAI_RU = 0x0E24,
     THAI_WO = 0x0E27,
-    THAI_SO_SALA = 0x0E28,
-    THAI_SO_SUA = 0x0E2A,
     THAI_HO = 0x0E2B,
     THAI_O = 0x0E2D,
     THAI_SARA_A = 0x0E30,
@@ -73,7 +70,7 @@ static uint32_t thai_at(const thai_parser *p, size_t j) {
 }
 
 static bool is_cluster_pair(const thai_parser *p, size_t first, size_t second) {
-    return fold_internal_rule_pair(p->ctx->tables, FOLD_RULE_THAI_CLUSTERS, thai_at(p, first), thai_at(p, second));
+    return fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_CLUSTERS, thai_at(p, first), thai_at(p, second));
 }
 
 static fold_str_view vowel_view(const thai_parser *p, uint32_t v) {
@@ -204,7 +201,7 @@ static bool is_final_consonant(thai_parser *p, size_t j) {
         return false;
     }
     if (role_at(p, j + 1) == FOLD_THAI_CONSONANT &&
-        fold_internal_rule_pair(p->ctx->tables, FOLD_RULE_THAI_NATIVE_CLUSTERS, thai_at(p, j), thai_at(p, j + 1)) &&
+        fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_NATIVE_CLUSTERS, thai_at(p, j), thai_at(p, j + 1)) &&
         attaches_to_consonant(p, j + 2)) {
         return false;
     }
@@ -228,7 +225,7 @@ static bool can_take_final(thai_parser *p, size_t j, uint32_t vowel) {
         thai_at(p, j + 1) == THAI_RO) {
         return true;
     }
-    return tail == 3 && is_short_vowel(vowel) && fold_internal_rule_has(p->ctx->tables, FOLD_RULE_THAI_NASAL_FINALS, t);
+    return tail == 3 && is_short_vowel(vowel) && fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_NASAL_FINALS, t);
 }
 
 static bool ensure_keys(thai_parser *p) {
@@ -542,7 +539,7 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
     if (thai_at(p, onset) == THAI_HO &&
         (role_at(p, i) == FOLD_THAI_CLUSTER ||
          (role_at(p, i) == FOLD_THAI_CONSONANT &&
-          fold_internal_rule_has(p->ctx->tables, FOLD_RULE_THAI_LOW_SONORANTS, thai_at(p, i))))) {
+          fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_LOW_SONORANTS, thai_at(p, i))))) {
         onset = i++;
     }
     if (p->style == 0u && pre != 0u && role_at(p, i) == FOLD_THAI_CONSONANT && !is_cluster_pair(p, onset, i) &&
@@ -564,8 +561,8 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
                 is_final_consonant(p, i + 1))) {
         bool ua_vowel = thai_at(p, i) == THAI_WO && pre == 0u && !attaches_to_consonant(p, i + 1);
         if (!ua_vowel) {
-            uint32_t first = thai_at(p, onset);
-            if (!(thai_at(p, i) == THAI_RO && (first == THAI_SO_SUA || first == THAI_SO_SALA || first == THAI_SO_SO))) {
+            if (!fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_SILENT_CLUSTERS, thai_at(p, onset),
+                                         thai_at(p, i))) {
                 cluster_text = initial_view(p, i);
                 cluster_src = p->letters[i].src;
             }

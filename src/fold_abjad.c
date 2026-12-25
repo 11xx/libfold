@@ -173,12 +173,10 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
         case FOLD_ABJAD_CONSONANT:
         case FOLD_ABJAD_AIN: {
             fold_str_view val = fold_pool_view(t, l->ch.value[s]);
-            if (persian && style >= 2) {
-                if (l->cp == 0x0636u || l->cp == 0x0630u) {
-                    val = (fold_str_view){.data = "z", .len = 1};
-                } else if (l->cp == 0x062Bu) {
-                    val = (fold_str_view){.data = "s", .len = 1};
-                }
+            fold_str spelling = 0;
+            if (persian && style >= 2 &&
+                fold_internal_rule_spelling(t, FOLD_SPELLING_ABJAD_PERSIAN, l->cp, &spelling)) {
+                val = fold_pool_view(t, spelling);
             }
             put_doubled(val, l->shadda, l->src, out);
             if (l->vowel_len > 0) {

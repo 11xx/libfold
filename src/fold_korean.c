@@ -35,18 +35,15 @@ typedef enum hangul_coda {
 } hangul_coda;
 
 enum {
-    VOWEL_A = 0,
     VOWEL_YEO = 6,
-    VOWEL_O = 8,
-    VOWEL_YO = 12,
     VOWEL_I = 20,
     FINAL_NH = 6,
     FINAL_LH = 15,
     FINAL_NG = 21,
     FINAL_H = 27,
     HANGUL_STACK_CAP = 64,
-    JAMO_ARAEA = 0x119E,
-    JAMO_SSANGARAEA = 0x11A2,
+    JAMO_VOWEL_FIRST = 0x1161,
+    JAMO_VOWEL_LAST = 0x1175,
 };
 
 typedef struct hangul_liaison {
@@ -79,10 +76,14 @@ static const hangul_liaison LIAISON[28] = {
     {21, -1},    {0, INIT_J}, {0, INIT_CH}, {0, INIT_K}, {0, INIT_T},  {0, INIT_P}, {0, -1},
 };
 
+static bool speaks_archaic_vowels(int style) {
+    return style == 1 || style == 2;
+}
+
 static bool archaic_vowel(const fold_tables *t, uint32_t cp, int style, fold_str *out) {
-    bool spoken = style == 1 || style == 2;
-    return (spoken && fold_internal_rule_spelling(t, FOLD_RULE_HANGUL_ARCHAIC_VOWELS_SPOKEN, cp, out)) ||
-           fold_internal_rule_spelling(t, FOLD_RULE_HANGUL_ARCHAIC_VOWELS, cp, out);
+    return (speaks_archaic_vowels(style) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_VOWELS_SPOKEN, cp, out)) ||
+           fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_VOWELS, cp, out);
 }
 
 static int aspirated(int initial) {
@@ -282,17 +283,19 @@ static int jamo_index(const fold_unit *u) {
     return (int)((fold_payload_of(u->entry) - 1u) % FOLD_JAMO_KIND_STRIDE);
 }
 
-static int modern_vowel_for(const fold_unit *u, int style) {
+/* The vowel of a syllable that changes with its neighbours, or -1 when the syllable is spelled letter by letter. */
+static int modern_vowel_for(const fold_tables *t, const fold_unit *u, int style) {
     if (jamo_kind(u) == 1) {
         return jamo_index(u);
     }
-    if (u->cp == JAMO_ARAEA) {
-        return (style == 0 || style == 3) ? VOWEL_O : VOWEL_A;
+    uint32_t modern = 0;
+    if (speaks_archaic_vowels(style)) {
+        modern = fold_internal_rule_letter(t, FOLD_LETTERS_HANGUL_MODERN_VOWELS_SPOKEN, u->cp);
     }
-    if (u->cp == JAMO_SSANGARAEA) {
-        return VOWEL_YO;
+    if (modern == 0u) {
+        modern = fold_internal_rule_letter(t, FOLD_LETTERS_HANGUL_MODERN_VOWELS, u->cp);
     }
-    return -1;
+    return modern >= JAMO_VOWEL_FIRST && modern <= JAMO_VOWEL_LAST ? (int)(modern - JAMO_VOWEL_FIRST) : -1;
 }
 
 static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, size_t n, size_t k, int style,
@@ -300,7 +303,7 @@ static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, si
     fold_hangul_style st;
     fold_internal_hangul_style(t, style == 2 ? 1u : 0u, &st);
     fold_str archaic = 0;
-    if (fold_internal_rule_spelling(t, FOLD_RULE_HANGUL_ARCHAIC_INITIALS, u[k].cp, &archaic)) {
+    if (fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_INITIALS, u[k].cp, &archaic)) {
         fold_internal_out_put_str(out, t, archaic, u[k].src);
     } else {
         fold_internal_out_put_str(out, t, st.initial[jamo_index(&u[k])], u[k].src);
@@ -313,7 +316,8 @@ static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, si
         } else {
             fold_internal_out_put_str(out, t, st.vowel[jamo_index(&u[k])], u[k].src);
         }
-        spelled = k + 1 < n && fold_internal_rule_spelling(t, FOLD_RULE_HANGUL_ARCHAIC_FINALS, u[k + 1].cp, &archaic);
+        spelled =
+            k + 1 < n && fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_FINALS, u[k + 1].cp, &archaic);
         if (k + 1 < n && (spelled || jamo_kind(&u[k + 1]) == 2)) {
             ++k;
             if (spelled) {
@@ -329,8 +333,8 @@ static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, si
 static void fold_lone_jamo(const fold_tables *t, const fold_unit *u, int style, fold_out *out) {
     fold_str archaic = 0;
     if (archaic_vowel(t, u->cp, style, &archaic) ||
-        fold_internal_rule_spelling(t, FOLD_RULE_HANGUL_ARCHAIC_FINALS, u->cp, &archaic) ||
-        fold_internal_rule_spelling(t, FOLD_RULE_HANGUL_ARCHAIC_INITIALS, u->cp, &archaic)) {
+        fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_FINALS, u->cp, &archaic) ||
+        fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_INITIALS, u->cp, &archaic)) {
         fold_internal_out_put_str(out, t, archaic, u->src);
         return;
     }
@@ -390,7 +394,7 @@ void fold_internal_hangul(const fold_ctx *ctx, const fold_unit *u, size_t n, int
             continue;
         }
         if (jamo_kind(&u[k]) == 0 && k + 1 < n) {
-            int mv = modern_vowel_for(&u[k + 1], style);
+            int mv = modern_vowel_for(ctx->tables, &u[k + 1], style);
             if (mv >= 0) {
                 int final_jamo = 0;
                 if (k + 2 < n && jamo_kind(&u[k + 2]) == 2) {
@@ -419,7 +423,7 @@ void fold_internal_hangul(const fold_ctx *ctx, const fold_unit *u, size_t n, int
             fold_hangul_word(ctx, word, word_len, style, out);
             word_len = 0;
         }
-        if (fold_internal_rule_spelling(ctx->tables, FOLD_RULE_HANGUL_ARCHAIC_INITIALS, cp, &spelling)) {
+        if (fold_internal_rule_spelling(ctx->tables, FOLD_SPELLING_HANGUL_ARCHAIC_INITIALS, cp, &spelling)) {
             k = emit_archaic_syllable(ctx->tables, u, n, k, style, out);
             continue;
         }
