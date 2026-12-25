@@ -1288,6 +1288,7 @@ typedef struct all_folds_ctx {
     const fold_selection *selection;
     uint32_t mask;
     fold_pinyin_plan plan;
+    size_t japanese_positions;
     script_group groups[FOLD_STYLE_ARRAY_LEN];
     size_t group_count;
     size_t additional_groups[FOLD_STYLE_ARRAY_LEN];
@@ -1425,6 +1426,9 @@ static void share_runs(all_folds_ctx *ac) {
 }
 
 static void run_solo_readings(all_folds_ctx *ac) {
+    /* Both Japanese styles divide the text alike. An empty plan picks the first reading of each word and
+     * counts binary choices as it goes, even when the resulting reading is a duplicate. */
+    fold_pinyin_plan japanese = {.kind = FOLD_PLAN_JAPANESE};
     for (size_t gi = 0; gi < ac->group_count && ac->status == FOLD_OK; gi++) {
         script_group *g = &ac->groups[gi];
         text_list readings = {.alloc = ac->alloc};
@@ -1442,11 +1446,14 @@ static void run_solo_readings(all_folds_ctx *ac) {
             size_t variant = 0;
             fold_internal_assign_style(alone, g->group, k, &variant);
             fold_result alt = {0};
-            fold_pinyin_plan *pass_plan = is_japanese_pass(alone) ? NULL : &ac->plan;
+            fold_pinyin_plan *pass_plan = is_japanese_pass(alone) ? &japanese : &ac->plan;
             fold_status st = fold_reading(ac, alone, pass_plan, variant, &alt);
             if (st != FOLD_OK) {
                 ac->status = st;
                 break;
+            }
+            if (pass_plan == &japanese) {
+                ac->japanese_positions = japanese.cursor;
             }
             if (text_list_contains(&readings, alt.text, alt.text_len)) {
                 fold_result_free(ac->alloc, &alt);
@@ -1679,35 +1686,25 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
 }
 
 static void run_japanese_alternates(all_folds_ctx *ac) {
-    uint32_t ja_mask = fold_mask_of(FOLD_SCRIPT_HAN) | fold_mask_of(FOLD_SCRIPT_KANA);
-    if ((ac->mask & ja_mask) == 0u || ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
+    size_t positions = ac->japanese_positions;
+    if (positions == 0 || ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
         return;
     }
     fold_pinyin_plan ja_plan;
     plan_init(&ja_plan, FOLD_PLAN_JAPANESE, ac->alloc);
-
-    uint8_t ja_styles[FOLD_STYLE_ARRAY_LEN] = {0};
-    ja_styles[FOLD_SCRIPT_HAN] = 1;
-    ja_styles[FOLD_SCRIPT_KANA] = 1;
-    fold_status st = count_choices(ac, ja_styles, &ja_plan);
-    if (st != FOLD_OK) {
-        ac->status = st;
-        plan_deinit(&ja_plan, false);
+    if (!grow_u32_array(ac->alloc, &ja_plan.radices, &ja_plan.radices_cap, positions)) {
+        ac->status = FOLD_NO_MEMORY;
         return;
     }
-    if (ja_plan.radices_len == 0) {
-        plan_deinit(&ja_plan, false);
-        return;
-    }
-
     uint64_t prod = 1;
-    for (size_t i = 0; i < ja_plan.radices_len; i++) {
+    for (size_t i = 0; i < positions; i++) {
+        ja_plan.radices[i] = 2u;
         prod = sat_mul_u64_u32(prod, ja_plan.radices[i]);
     }
     size_t limit = prod < FOLD_MAX_JA_VARIANTS ? (size_t)prod : (size_t)FOLD_MAX_JA_VARIANTS;
-    ja_plan.choice_stride = ja_plan.radices_len;
-    st = build_ordered_choices(ac->alloc, ja_plan.radices, ja_plan.radices_len, limit, false, &ja_plan.choices,
-                               &ja_plan.choice_count, &ja_plan.choice_cap);
+    ja_plan.choice_stride = positions;
+    fold_status st = build_ordered_choices(ac->alloc, ja_plan.radices, positions, limit, false, &ja_plan.choices,
+                                           &ja_plan.choice_count, &ja_plan.choice_cap);
     if (st != FOLD_OK) {
         ac->status = st;
         plan_deinit(&ja_plan, false);
