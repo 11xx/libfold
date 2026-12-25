@@ -1,0 +1,10 @@
+/build/
+/*.o
+/*.a
+/*.so
+/*.so.*
+/*.wasm
+/fold.pc
+__pycache__/
+*.pyc
+.DS_Store
