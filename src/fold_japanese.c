@@ -395,62 +395,40 @@ static bool zh_find_erhua(const fold_tables *t, const zh_segment *segs, size_t c
     return false;
 }
 
-static bool longest_chinese_word(const fold_tables *t, const char *keys, const size_t *offsets, size_t n, size_t first,
-                                 fold_word *out_word, size_t *out_len) {
-    size_t avail = n - first;
-    size_t max_chars = t->chinese_longest < avail ? (size_t)t->chinese_longest : avail;
-    for (size_t chars = max_chars; chars >= 1u; --chars) {
-        size_t start = offsets[first];
-        size_t end = offsets[first + chars];
-        if (fold_internal_find_word(t, &t->zh_words, keys + start, end - start, out_word)) {
-            *out_len = chars;
-            return true;
-        }
+static zh_segment chinese_segment(const fold_tables *t, const char *keys, const size_t *offsets, size_t first,
+                                  size_t length) {
+    zh_segment seg = {.first = first, .length = length > 0 ? length : 1u, .has_word = length > 0};
+    if (length > 0) {
+        (void)fold_internal_find_word(t, &t->zh_words, keys + offsets[first], offsets[first + length] - offsets[first],
+                                      &seg.word);
     }
-    return false;
+    return seg;
 }
 
+/* Take the longest word at each position from the start. lengths holds the word lengths found at each letter. */
 static size_t segment_chinese_forward(const fold_tables *t, const char *keys, const size_t *offsets, size_t n,
-                                      zh_segment *segs) {
+                                      const uint64_t *lengths, zh_segment *segs) {
     size_t count = 0;
-    for (size_t first = 0; first < n;) {
-        fold_word w;
-        size_t len = 0;
-        if (longest_chinese_word(t, keys, offsets, n, first, &w, &len)) {
-            segs[count++] = (zh_segment){.word = w, .has_word = true, .first = first, .length = len};
-            first += len;
-        } else {
-            segs[count++] = (zh_segment){.has_word = false, .first = first, .length = 1};
-            ++first;
+    for (size_t first = 0; first < n; first += segs[count++].length) {
+        size_t length = t->chinese_longest;
+        while (length > 0 && ((lengths[first] >> length) & 1u) == 0u) {
+            --length;
         }
+        segs[count] = chinese_segment(t, keys, offsets, first, length);
     }
     return count;
 }
 
+/* Take the longest word that ends at each position, from the end. */
 static size_t segment_chinese_backward(const fold_tables *t, const char *keys, const size_t *offsets, size_t n,
-                                       zh_segment *segs) {
+                                       const uint64_t *lengths, zh_segment *segs) {
     size_t count = 0;
-    for (size_t end = n; end > 0;) {
-        size_t max_chars = t->chinese_longest < end ? (size_t)t->chinese_longest : end;
-        fold_word match = {0};
-        bool found = false;
-        size_t len = 0;
-        for (size_t chars = max_chars; chars >= 1u; --chars) {
-            size_t start = offsets[end - chars];
-            size_t finish = offsets[end];
-            if (fold_internal_find_word(t, &t->zh_words, keys + start, finish - start, &match)) {
-                found = true;
-                len = chars;
-                break;
-            }
+    for (size_t end = n; end > 0; end -= segs[count++].length) {
+        size_t length = t->chinese_longest < end ? (size_t)t->chinese_longest : end;
+        while (length > 0 && ((lengths[end - length] >> length) & 1u) == 0u) {
+            --length;
         }
-        if (found) {
-            segs[count++] = (zh_segment){.word = match, .has_word = true, .first = end - len, .length = len};
-            end -= len;
-        } else {
-            segs[count++] = (zh_segment){.has_word = false, .first = end - 1, .length = 1};
-            --end;
-        }
+        segs[count] = chinese_segment(t, keys, offsets, length > 0 ? end - length : end - 1u, length);
     }
     for (size_t i = 0; i < count / 2u; ++i) {
         zh_segment tmp = segs[i];
@@ -924,17 +902,20 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     char key_stack[HAN_STACK_CAP * 4];
     size_t off_stack[HAN_STACK_CAP + 1];
     zh_segment seg_stack[HAN_STACK_CAP * 2];
+    uint64_t length_stack[HAN_STACK_CAP];
 
     uint32_t *simp_cps = simp_stack;
     char *keys = key_stack;
     size_t *offsets = off_stack;
     zh_segment *fwd = seg_stack;
     zh_segment *bwd = seg_stack + HAN_STACK_CAP;
+    uint64_t *lengths = length_stack;
 
     size_t simp_bytes = 0;
     size_t key_bytes = 0;
     size_t off_bytes = 0;
     size_t seg_bytes = 0;
+    size_t length_bytes = 0;
     if (n > HAN_STACK_CAP) {
         if (n > SIZE_MAX / (2u * sizeof(zh_segment)) || n + 1u > SIZE_MAX / sizeof(size_t) || n > SIZE_MAX / 4u) {
             out->status = FOLD_OVERFLOW;
@@ -944,11 +925,13 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
         key_bytes = n * 4u;
         off_bytes = (n + 1u) * sizeof(size_t);
         seg_bytes = n * 2u * sizeof(zh_segment);
+        length_bytes = n * sizeof(uint64_t);
         simp_cps = fold_internal_alloc(ctx->alloc, simp_bytes, alignof(uint32_t));
         keys = fold_internal_alloc(ctx->alloc, key_bytes, 1);
         offsets = fold_internal_alloc(ctx->alloc, off_bytes, alignof(size_t));
         fwd = fold_internal_alloc(ctx->alloc, seg_bytes, alignof(zh_segment));
-        if (simp_cps == NULL || keys == NULL || offsets == NULL || fwd == NULL) {
+        lengths = fold_internal_alloc(ctx->alloc, length_bytes, alignof(uint64_t));
+        if (simp_cps == NULL || keys == NULL || offsets == NULL || fwd == NULL || lengths == NULL) {
             out->status = FOLD_NO_MEMORY;
             goto cleanup;
         }
@@ -963,8 +946,19 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     }
     offsets[n] = key_len;
 
-    size_t fwd_len = segment_chinese_forward(t, keys, offsets, n, fwd);
-    size_t bwd_len = segment_chinese_backward(t, keys, offsets, n, bwd);
+    size_t fwd_len = 1;
+    size_t bwd_len = 1;
+    fwd[0] = (zh_segment){.first = 0, .length = n, .has_word = true};
+    bwd[0] = fwd[0];
+    if (n > t->chinese_longest || !fold_internal_find_word(t, &t->zh_words, keys, key_len, &fwd[0].word)) {
+        for (size_t k = 0; k < n; ++k) {
+            lengths[k] = fold_internal_word_lengths(t, &t->zh_words, t->chinese_longest, keys, offsets, n, k);
+        }
+        fwd_len = segment_chinese_forward(t, keys, offsets, n, lengths, fwd);
+        bwd_len = segment_chinese_backward(t, keys, offsets, n, lengths, bwd);
+    } else {
+        bwd[0].word = fwd[0].word;
+    }
     zh_run run = {
         .u = u,
         .cps = cps,
@@ -988,6 +982,9 @@ cleanup:
         }
         if (fwd != NULL) {
             fold_internal_free(ctx->alloc, fwd, seg_bytes, alignof(zh_segment));
+        }
+        if (lengths != NULL) {
+            fold_internal_free(ctx->alloc, lengths, length_bytes, alignof(uint64_t));
         }
     }
 }
@@ -1052,6 +1049,7 @@ typedef struct ja_keys {
     const size_t *var_off;
     const char *raw_var_keys;
     const size_t *raw_var_off;
+    uint64_t *lengths; /* For each letter, the lengths of the words any dictionary has there; bit 0 when looked up. */
     size_t n;
 } ja_keys;
 
@@ -1165,8 +1163,35 @@ static bool ja_find_word_at_len(const fold_tables *t, const fold_section *sec, c
     return false;
 }
 
+static uint64_t ja_word_lengths_in(const fold_tables *t, const ja_keys *jk, const char *keys, const size_t *offsets,
+                                   size_t j) {
+    if (keys == NULL) {
+        return 0;
+    }
+    return fold_internal_word_lengths(t, &t->ja_words, t->japanese_word_longest, keys, offsets, jk->n, j) |
+           fold_internal_word_lengths(t, &t->ja_names, t->japanese_name_longest, keys, offsets, jk->n, j) |
+           fold_internal_word_lengths(t, &t->ja_counters, t->japanese_counter_longest, keys, offsets, jk->n, j);
+}
+
+/* Whether some dictionary has a word of this length here, under some spelling of it. */
+static bool ja_may_match(const fold_tables *t, const ja_keys *jk, size_t j, size_t len) {
+    if (jk->lengths[j] == 0u) {
+        if (len == jk->n - j) {
+            return true; /* Often a whole name or title, which one search settles. */
+        }
+        jk->lengths[j] = 1u | ja_word_lengths_in(t, jk, jk->keys, jk->offsets, j) |
+                         ja_word_lengths_in(t, jk, jk->raw_keys, jk->raw_off, j) |
+                         ja_word_lengths_in(t, jk, jk->var_keys, jk->var_off, j) |
+                         ja_word_lengths_in(t, jk, jk->raw_var_keys, jk->raw_var_off, j);
+    }
+    return len <= FOLD_MAX_WORD_LENGTH && ((jk->lengths[j] >> len) & 1u) != 0u;
+}
+
 static bool ja_match_piece_exact(const fold_tables *t, const ja_keys *jk, size_t j, size_t len, bool allow_cnt1,
                                  bool prefer_cnt, bool use_raw, fold_word *out_word) {
+    if (!ja_may_match(t, jk, j, len)) {
+        return false;
+    }
     bool try_cnt = t->ja_counters.count > 0u && len <= (size_t)t->japanese_counter_longest && (len >= 2u || allow_cnt1);
     if (prefer_cnt && try_cnt && ja_find_word_at_len(t, &t->ja_counters, jk, j, len, use_raw, out_word)) {
         return true;
@@ -2079,7 +2104,7 @@ static void ja_encode_keys(const uint32_t *cps, size_t n, char *buf, size_t *off
 
 static bool ja_build_keys(const fold_ctx *ctx, const fold_unit *u, size_t n, uint32_t *cps, uint32_t *raw_cps,
                           uint32_t *var_cps, char *keys, size_t *offsets, size_t stride_k, size_t stride_o,
-                          ja_keys *out_jk) {
+                          uint64_t *lengths, ja_keys *out_jk) {
     const fold_tables *t = ctx->tables;
     char *raw_keys = keys + stride_k;
     char *var_keys = keys + stride_k * 2u;
@@ -2138,6 +2163,7 @@ static bool ja_build_keys(const fold_ctx *ctx, const fold_unit *u, size_t n, uin
         .var_off = has_var ? var_off : NULL,
         .raw_var_keys = has_raw_var ? raw_var_keys : NULL,
         .raw_var_off = has_raw_var ? raw_var_off : NULL,
+        .lengths = lengths,
         .n = n,
     };
     return has_ja_evidence;
@@ -2147,12 +2173,15 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
     uint32_t cp_stack[HAN_STACK_CAP * 3] = {0};
     char key_stack[HAN_STACK_CAP * 16];
     size_t off_stack[(HAN_STACK_CAP + 1) * 4];
+    uint64_t length_stack[HAN_STACK_CAP];
 
     uint32_t *cps = cp_stack;
     uint32_t *raw_cps = cp_stack + HAN_STACK_CAP;
     uint32_t *var_cps = cp_stack + HAN_STACK_CAP * 2;
     char *keys = key_stack;
     size_t *offsets = off_stack;
+    uint64_t *lengths = length_stack;
+    size_t length_bytes = n * sizeof *lengths;
     size_t cp_bytes = 0;
     size_t key_bytes = 0;
     size_t off_bytes = 0;
@@ -2168,7 +2197,8 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
         cps = fold_internal_alloc(ctx->alloc, cp_bytes, alignof(uint32_t));
         keys = fold_internal_alloc(ctx->alloc, key_bytes, 1);
         offsets = fold_internal_alloc(ctx->alloc, off_bytes, alignof(size_t));
-        if (cps == NULL || keys == NULL || offsets == NULL) {
+        lengths = fold_internal_alloc(ctx->alloc, length_bytes, alignof(uint64_t));
+        if (cps == NULL || keys == NULL || offsets == NULL || lengths == NULL) {
             out->status = FOLD_NO_MEMORY;
             goto cleanup;
         }
@@ -2178,8 +2208,10 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
 
     size_t stride_k = n > HAN_STACK_CAP ? n * 4u : (size_t)(HAN_STACK_CAP * 4);
     size_t stride_o = n > HAN_STACK_CAP ? n + 1u : (size_t)(HAN_STACK_CAP + 1);
+    memset(lengths, 0, length_bytes);
     ja_keys jk;
-    bool has_ja_evidence = ja_build_keys(ctx, u, n, cps, raw_cps, var_cps, keys, offsets, stride_k, stride_o, &jk);
+    bool has_ja_evidence =
+        ja_build_keys(ctx, u, n, cps, raw_cps, var_cps, keys, offsets, stride_k, stride_o, lengths, &jk);
     if (has_ja_evidence) {
         emit_japanese_run_body(ctx, u, &jk, style, out);
     } else {
@@ -2196,6 +2228,9 @@ cleanup:
         }
         if (offsets != NULL) {
             fold_internal_free(ctx->alloc, offsets, off_bytes, alignof(size_t));
+        }
+        if (lengths != NULL) {
+            fold_internal_free(ctx->alloc, lengths, length_bytes, alignof(uint64_t));
         }
     }
 }

@@ -75,6 +75,7 @@ BRAHMIC_ROLES = [
 ]
 CONVENTION_KINDS = ["transliteration", "expansion"]
 MAX_CONVENTIONS = 256
+MAX_WORD_LENGTH = 63
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2}, "Greek": {1, 2}, "Cyrillic": {1, 2}, "Armenian": {1, 2}, "Hebrew": {1, 2},
@@ -1806,6 +1807,8 @@ class Generator:
             for key in sorted(table, key=lambda k: k.encode("utf-8")):
                 value, alternate = table[key]
                 longest = max(longest, len(key))
+                if len(key) > MAX_WORD_LENGTH:
+                    sys.exit(f"{key}: a dictionary word has at most {MAX_WORD_LENGTH} letters")
                 if check_chinese:
                     syllables = value.split()
                     if len(syllables) != len(key):

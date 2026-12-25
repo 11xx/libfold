@@ -277,16 +277,17 @@ static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_l
     if (!ensure_keys(p)) {
         return false;
     }
-    size_t max_len = t->thai_longest < p->count - i ? (size_t)t->thai_longest : p->count - i;
-    for (size_t len = max_len; len >= 2u; --len) {
-        size_t start = p->offsets[i];
-        size_t end = p->offsets[i + len];
-        if (fold_internal_find_word(t, &t->thai_words, p->keys + start, end - start, out_word)) {
-            *out_len = len;
-            return true;
-        }
+    uint64_t lengths = fold_internal_word_lengths(t, &t->thai_words, t->thai_longest, p->keys, p->offsets, p->count, i);
+    size_t len = t->thai_longest;
+    while (len >= 2u && ((lengths >> len) & 1u) == 0u) {
+        --len;
     }
-    return false;
+    if (len < 2u) {
+        return false;
+    }
+    *out_len = len;
+    size_t start = p->offsets[i];
+    return fold_internal_find_word(t, &t->thai_words, p->keys + start, p->offsets[i + len] - start, out_word);
 }
 
 static bool starts_word(thai_parser *p, size_t i) {

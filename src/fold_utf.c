@@ -396,6 +396,22 @@ bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, ui
     return true;
 }
 
+/* Append text together with the source index of each of its scalars. */
+bool fold_internal_out_copy(fold_out *out, const char *text, size_t len, const uint32_t *index, size_t index_len) {
+    if (out->status != FOLD_OK || !out_grow_text(out, len) || !out_grow_idx(out, index_len)) {
+        return false;
+    }
+    if (len > 0) {
+        memcpy(out->text + out->len, text, len);
+        out->len += len;
+    }
+    if (index_len > 0) {
+        memcpy(out->src_index + out->idx_len, index, index_len * sizeof(uint32_t));
+        out->idx_len += index_len;
+    }
+    return true;
+}
+
 bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src) {
     fold_str_view v = fold_pool_view(t, s);
     return fold_internal_out_put_bytes(out, v.data, v.len, src);

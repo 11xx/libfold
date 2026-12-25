@@ -841,6 +841,8 @@ static void test_tables_reject_bad_rules(void) {
     CHECK(load_with_u32(blob, size, storage, "RDIR", 0u, UINT32_MAX) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "UNSP", 0u, 0x80u) == FOLD_OK);
     CHECK(load_with_u32(blob, size, storage, "UNSP", 0u, '0') == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "META", 0u, FOLD_MAX_WORD_LENGTH) == FOLD_OK);
+    CHECK(load_with_u32(blob, size, storage, "META", 0u, FOLD_MAX_WORD_LENGTH + 1) == FOLD_INVALID_TABLES);
 
     /* Sequence text sits in the first field of a record and spelling text in the second. */
     size_t sequence = get_u32(blob_section(blob, "RDIR") + (size_t)FOLD_RULE_FIRST_SEQUENCE * 8u);
@@ -1406,6 +1408,9 @@ static void test_readings_name_their_conventions(void) {
         "독립",
         "坂本龍一",
         "Müller 東京",
+        "Müller Чайковский שלום 行行行",
+        "東京と重庆 Müller Γιώργος",
+        "행행 行行 สวัสดี राम",
     };
     fold_convention_set seen = {0};
     for (size_t i = 0; i < sizeof texts / sizeof texts[0]; i++) {
@@ -1453,6 +1458,21 @@ static void test_convention_arguments(void) {
     CHECK(fold_segments(NULL, NULL, "a\xC3\xBC", 3, &unknown, &r) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_fts_tokens(NULL, NULL, "a", 1, FOLD_FTS_DEFAULT, &unknown, &r) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_all(NULL, NULL, "a", 1, &unknown, &readings) == FOLD_INVALID_ARGUMENT);
+}
+
+/* A text of many runs reads each the same way as the run alone, in every reading that shares it. */
+static void test_shared_runs_match_lone_runs(void) {
+    static const char text[] = "Чай 東京 Чай 東京 Чай";
+    fold_convention_set set = named("cyrillic-common");
+    fold_all_result all = {0};
+    CHECK(fold_all(NULL, NULL, text, sizeof text - 1, &(fold_options){.conventions = &set}, &all) == FOLD_OK);
+    CHECK(all.count == 2);
+    const fold_result *reading = &all.items[1];
+    CHECK_MSG(strcmp(reading->text, "chay \xE4\xB8\x9C\xE4\xBA\xAC chay \xE4\xB8\x9C\xE4\xBA\xAC chay") == 0,
+              reading->text);
+    static const uint32_t expected[] = {0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 16};
+    check_src_index_eq(reading, expected, sizeof expected / sizeof expected[0], __LINE__);
+    fold_all_free(NULL, &all);
 }
 
 static int compare_u64(const void *a, const void *b) {
@@ -1534,6 +1554,7 @@ int main(void) {
     test_choosing_conventions();
     test_readings_name_their_conventions();
     test_convention_arguments();
+    test_shared_runs_match_lone_runs();
     test_choices_have_distinct_signatures();
     test_vietnamese_letter_with_an_alternate();
     test_marks_are_not_jamo();

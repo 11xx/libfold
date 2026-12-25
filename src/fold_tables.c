@@ -321,6 +321,11 @@ static bool validate_sorted_ranges(const fold_section *sec) {
 }
 
 static bool validate_japanese_and_fts(const fold_tables *t) {
+    if (t->chinese_longest > FOLD_MAX_WORD_LENGTH || t->japanese_word_longest > FOLD_MAX_WORD_LENGTH ||
+        t->japanese_name_longest > FOLD_MAX_WORD_LENGTH || t->japanese_counter_longest > FOLD_MAX_WORD_LENGTH ||
+        t->thai_longest > FOLD_MAX_WORD_LENGTH) {
+        return false;
+    }
     for (uint32_t i = 0; i < t->ja_okurigana.count; i++) {
         const unsigned char *p = t->ja_okurigana.data + (size_t)i * 20u;
         if (fold_read_u32(p, 16) > (uint32_t)FOLD_JA_VERB_V5K_S) {
@@ -691,6 +696,49 @@ bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint3
         .medial = fold_read_u32(p, 12),
     };
     return true;
+}
+
+/* Compare the word at index, cut to the length of the prefix, with the prefix. */
+static int compare_word_prefix(const fold_tables *t, const fold_section *sec, uint32_t index, const char *prefix,
+                               size_t len) {
+    fold_str_view word = fold_pool_view(t, fold_read_u32(sec->data, (size_t)index * 12u));
+    int order = memcmp(word.data, prefix, word.len < len ? word.len : len);
+    return order == 0 && word.len < len ? -1 : order;
+}
+
+/* The first index from lo to hi whose word is past the prefix, or for after = false not before it. */
+static uint32_t search_word_prefix(const fold_tables *t, const fold_section *sec, uint32_t lo, uint32_t hi,
+                                   const char *prefix, size_t len, bool after) {
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        int order = compare_word_prefix(t, sec, mid, prefix, len);
+        if (order < 0 || (after && order == 0)) {
+            lo = mid + 1u;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *sec, uint32_t longest, const char *keys,
+                                    const size_t *offsets, size_t n, size_t first) {
+    uint64_t lengths = 0;
+    uint32_t lo = 0;
+    uint32_t hi = sec->count;
+    for (size_t length = 1; length <= longest && length <= n - first; length++) {
+        const char *prefix = keys + offsets[first];
+        size_t len = offsets[first + length] - offsets[first];
+        lo = search_word_prefix(t, sec, lo, hi, prefix, len, false);
+        if (lo == hi || compare_word_prefix(t, sec, lo, prefix, len) != 0) {
+            break;
+        }
+        if ((fold_read_u32(sec->data, (size_t)lo * 12u) & 0xFFu) == len) {
+            lengths |= UINT64_C(1) << length;
+        }
+        hi = search_word_prefix(t, sec, lo, hi, prefix, len, true);
+    }
+    return lengths;
 }
 
 bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,

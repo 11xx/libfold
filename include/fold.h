@@ -188,7 +188,7 @@ FOLD_API fold_status fold_text(const fold_tables *tables, const fold_allocator *
                                fold_result *out);
 
 /* Primary fold followed by distinct alternate readings joined by U+001F. At most 128 readings are returned, so
- * long ambiguous text gets a selection of its combinations. Fewer conventions can then select other ones. */
+ * long ambiguous text gets a selection of its combinations. */
 FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                    size_t src_len, const fold_options *options, fold_result *out);
 

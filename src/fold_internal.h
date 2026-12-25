@@ -23,18 +23,18 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 14,
+    FOLD_PIPELINE_VERSION = 15,
     FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
     FOLD_MAX_JA_VARIANTS = 8,
-    FOLD_COMBINATION_LIMIT = 16,
     FOLD_STYLE_ARRAY_LEN = 32,
 };
 
 /* Readings per script handler, and the one that spells Han by pinyin. */
 enum {
     FOLD_MAX_STYLES = 4,
+    FOLD_MAX_WORD_LENGTH = 63, /* Letters in a dictionary word, so that a set of lengths fits 64 bits. */
     FOLD_HAN_PINYIN_STYLE = 3,
     FOLD_CONVENTION_EXPANSION = 2,
 };
@@ -528,8 +528,17 @@ typedef struct fold_selection {
     fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_MAX_STYLES];
 } fold_selection;
 
+/* Which choices a plan offers. Runs read under one kind are not shared with another. */
+typedef enum fold_plan_kind {
+    FOLD_PLAN_NONE = 0,
+    FOLD_PLAN_CHINESE = 1,
+    FOLD_PLAN_CHINESE_TIED = 2,
+    FOLD_PLAN_JAPANESE = 3,
+} fold_plan_kind;
+
 typedef struct fold_pinyin_plan {
     const fold_allocator *alloc;
+    fold_plan_kind kind;
     uint32_t *radices;
     size_t radices_len;
     size_t radices_cap;
@@ -563,6 +572,46 @@ typedef struct fold_ctx {
     const fold_selection *selection;
 } fold_ctx;
 
+/* Runs of one text that were already read, for the readings that share them (fold_runs.c). */
+typedef struct fold_run fold_run;
+
+typedef struct fold_runs {
+    const fold_allocator *alloc;
+    size_t text_len;
+    uint32_t *first; /* For each source position, the newest run that starts there, plus one. */
+    fold_run *items;
+    size_t count;
+    size_t capacity;
+    char *bytes;
+    size_t bytes_len;
+    size_t bytes_capacity;
+    uint32_t *index;
+    size_t index_len;
+    size_t index_capacity;
+} fold_runs;
+
+/* Everything a run's output depends on besides the text itself. */
+typedef struct fold_run_key {
+    size_t begin;
+    int style;
+    bool japanese;
+    char preceding; /* The last byte written before the run, or 0. */
+    fold_pinyin_plan *plan;
+    size_t variant;
+} fold_run_key;
+
+void fold_internal_runs_init(fold_runs *runs, const fold_allocator *alloc, size_t text_len);
+void fold_internal_runs_deinit(fold_runs *runs);
+bool fold_internal_runs_copy(const fold_runs *runs, const fold_run_key *key, fold_out *out, size_t *end);
+bool fold_internal_runs_add(fold_runs *runs, const fold_run_key *key, size_t choices_len, const fold_out *out,
+                            size_t text, size_t index, size_t end);
+
+static inline void fold_internal_conventions_join(fold_convention_set *set, const fold_convention_set *more) {
+    for (size_t w = 0; w < sizeof set->bits / sizeof set->bits[0]; w++) {
+        set->bits[w] |= more->bits[w];
+    }
+}
+
 /* Allocator and UTF-8 / UTF-32 helpers (fold_utf.c). */
 fold_status fold_internal_resolve_alloc(const fold_allocator *alloc, fold_allocator *out);
 void *fold_internal_alloc(const fold_allocator *alloc, size_t size, size_t align);
@@ -577,6 +626,7 @@ void fold_internal_out_init(fold_out *out, const fold_allocator *alloc, bool wit
 void fold_internal_out_deinit(fold_out *out);
 bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src);
 bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, uint32_t src);
+bool fold_internal_out_copy(fold_out *out, const char *text, size_t len, const uint32_t *index, size_t index_len);
 bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src);
 bool fold_internal_out_put_ascii(fold_out *out, const uint32_t *cps, size_t n, uint32_t src, bool sequential);
 uint32_t fold_internal_out_last_ascii(const fold_out *out);
@@ -589,6 +639,10 @@ fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
 bool fold_internal_normalizes(const fold_tables *t, uint32_t cp);
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,
                              fold_alpha_rule *out);
+/* The lengths, in letters, of the words in sec that start at letter first of a text, as bits: bit 2 for a word of two.
+ * The text's letter i is keys[offsets[i]] up to keys[offsets[i + 1]]. */
+uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *sec, uint32_t longest, const char *keys,
+                                    const size_t *offsets, size_t n, size_t first);
 bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
                              fold_word *out);
 uint16_t fold_internal_han_pinyin_id(const fold_tables *t, uint32_t cp);
@@ -648,6 +702,7 @@ fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator
 void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out);
 int fold_internal_style_count(fold_script family);
 void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_t src, uint32_t primary_radix);
+uint8_t fold_internal_plan_choice_at(const fold_pinyin_plan *plan, size_t variant, size_t column);
 uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant);
 /* Folds text that holds only printable ASCII and white space. Returns false, with nothing written, for any other. */
 bool fold_internal_fold_ascii(const fold_allocator *alloc, const char *src, size_t src_len, bool with_index,

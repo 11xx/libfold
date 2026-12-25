@@ -304,6 +304,7 @@ typedef struct pass_spec {
     fold_pinyin_plan *pinyin;
     size_t variant;
     bool token_spaces;
+    fold_runs *runs; /* NULL when no other reading will share this one's runs. */
 } pass_spec;
 
 static void run_pass(const pass_spec *p, const uint32_t *cps, size_t n, int64_t src_override, uint32_t *mask,
@@ -344,19 +345,21 @@ void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fol
     }
 }
 
+static int japanese_style(const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
+    return styles[FOLD_SCRIPT_HAN] > 0u ? (int)styles[FOLD_SCRIPT_HAN] : (int)styles[FOLD_SCRIPT_KANA];
+}
+
 static void credit_style(const fold_ctx *ctx, fold_script script, int style, fold_out *out) {
     if (style > 0 && ctx->selection != NULL) {
         const fold_convention_set *used = &ctx->selection->styles[script][style];
-        for (size_t w = 0; w < sizeof used->bits / sizeof used->bits[0]; w++) {
-            out->conventions.bits[w] |= used->bits[w];
-        }
+        fold_internal_conventions_join(&out->conventions, used);
     }
 }
 
 static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce_ja, const unit_vec *units,
                          const uint8_t styles[FOLD_STYLE_ARRAY_LEN], const fold_ctx *ctx, fold_out *out) {
     if (coalesce_ja) {
-        int ja_style = styles[FOLD_SCRIPT_HAN] > 0u ? (int)styles[FOLD_SCRIPT_HAN] : (int)styles[FOLD_SCRIPT_KANA];
+        int ja_style = japanese_style(styles);
         credit_style(ctx, FOLD_SCRIPT_KANA, ja_style, out);
         fold_internal_japanese_run(ctx, units->data, units->len, ja_style, out);
         return;
@@ -486,6 +489,66 @@ static void emit_non_script_unit(const pass_spec *p, uint32_t cp, uint32_t e, ui
     }
 }
 
+/* Read the run of one script that starts at i, or copy it from an earlier reading. Returns the position after it. */
+static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t i, int64_t src_override,
+                       uint32_t *mask, bool *prev_spaced, fold_out *out) {
+    fold_script family = fold_family_of(fold_script_of(fold_internal_entry_for(p->t, cps[i])));
+    bool japanese = is_japanese_pass(p->styles) && (family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA);
+    bool spaced = japanese || is_token_spaced_family(family);
+    uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
+    pass_space_mark space = pass_begin_space(out, p->token_spaces && (*prev_spaced || spaced), src);
+    size_t text = out->len;
+    size_t index = out->idx_len;
+    size_t end = i;
+
+    fold_run_key key = {
+        .begin = i,
+        .style = japanese ? japanese_style(p->styles) : (int)p->styles[family],
+        .japanese = japanese,
+        .preceding = out->len > 0 ? out->text[out->len - 1] : '\0',
+        .plan = p->pinyin,
+        .variant = p->variant,
+    };
+    bool shares = p->runs != NULL && src_override < 0 && (p->pinyin == NULL || !p->pinyin->counting);
+    if (!shares || !fold_internal_runs_copy(p->runs, &key, out, &end)) {
+        size_t cursor = p->pinyin != NULL ? p->pinyin->cursor : 0;
+        fold_convention_set earlier = out->conventions;
+        out->conventions = (fold_convention_set){0};
+        unit_vec units;
+        unit_vec_init(&units, p->alloc);
+        fold_ctx ctx = {
+            .tables = p->t,
+            .alloc = p->alloc,
+            .mask = p->full_mask | *mask,
+            .before = (src_override < 0 && i > 0) ? cps[i - 1] : 0u,
+            .pinyin = p->pinyin,
+            .variant = p->variant,
+            .token_spaces = p->token_spaces,
+            .selection = p->selection,
+        };
+        end = collect_run(p->t, cps, n, i, family, japanese, src_override, mask, &units);
+        end = end > i ? end : i + 1;
+        if (units.status != FOLD_OK) {
+            out->status = units.status;
+        } else if (units.len > 0) {
+            dispatch_run(p->t, family, japanese, &units, p->styles, &ctx, out);
+        }
+        unit_vec_deinit(&units);
+        if (shares && out->status == FOLD_OK) {
+            size_t taken = p->pinyin != NULL ? p->pinyin->cursor - cursor : 0;
+            if (!fold_internal_runs_add(p->runs, &key, taken, out, text, index, end)) {
+                out->status = FOLD_NO_MEMORY;
+            }
+        }
+        fold_internal_conventions_join(&out->conventions, &earlier);
+    }
+    if (out->len > text) {
+        *prev_spaced = spaced;
+    }
+    pass_end_space(out, space);
+    return end;
+}
+
 static void run_pass(const pass_spec *p, const uint32_t *cps, size_t n, int64_t src_override, uint32_t *mask,
                      fold_out *out) {
     const fold_tables *t = p->t;
@@ -516,35 +579,10 @@ static void run_pass(const pass_spec *p, const uint32_t *cps, size_t n, int64_t 
         bool coalesce_ja = ja_pass && (family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA);
         bool spaced_run = coalesce_ja || is_token_spaced_family(family);
         if (fold_kind_of(e) == FOLD_KIND_SCRIPT || styles[family] > 0u || coalesce_ja || (token_spaces && spaced_run)) {
-            unit_vec units;
-            unit_vec_init(&units, p->alloc);
-            fold_ctx ctx = {
-                .tables = t,
-                .alloc = p->alloc,
-                .mask = p->full_mask | *mask,
-                .before = (src_override < 0 && i > 0) ? cps[i - 1] : 0u,
-                .pinyin = pinyin,
-                .variant = p->variant,
-                .token_spaces = token_spaces,
-                .selection = p->selection,
-            };
-            size_t end = collect_run(t, cps, n, i, family, coalesce_ja, src_override, mask, &units);
-            if (units.status != FOLD_OK) {
-                out->status = units.status;
-                unit_vec_deinit(&units);
+            i = read_run(p, cps, n, i, src_override, mask, &prev_spaced, out);
+            if (out->status != FOLD_OK) {
                 return;
             }
-            if (units.len > 0) {
-                pass_space_mark mark =
-                    pass_begin_space(out, token_spaces && (prev_spaced || spaced_run), units.data[0].src);
-                size_t before_len = out->len;
-                dispatch_run(t, family, coalesce_ja, &units, styles, &ctx, out);
-                bool wrote = out->len > before_len;
-                pass_end_space(out, mark);
-                prev_spaced = wrote ? spaced_run : prev_spaced;
-            }
-            unit_vec_deinit(&units);
-            i = end > i ? end : i + 1;
             continue;
         }
         *mask |= fold_mask_of(script);
@@ -629,20 +667,20 @@ void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_
     plan->radices_len++;
 }
 
-uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant) {
-    if (plan == NULL || plan->cursor == 0 || plan->choice_stride == 0 || variant >= plan->choice_count) {
-        return 0;
-    }
-    size_t col = plan->cursor - 1;
-    if (col >= plan->choice_stride) {
-        return 0;
-    }
-    return plan->choices[variant * plan->choice_stride + col];
+uint8_t fold_internal_plan_choice_at(const fold_pinyin_plan *plan, size_t variant, size_t column) {
+    return column < plan->choice_stride && variant < plan->choice_count
+               ? plan->choices[variant * plan->choice_stride + column]
+               : 0u;
 }
 
-static void plan_init(fold_pinyin_plan *plan, const fold_allocator *alloc) {
+uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant) {
+    return plan != NULL && plan->cursor > 0 ? fold_internal_plan_choice_at(plan, variant, plan->cursor - 1) : 0u;
+}
+
+static void plan_init(fold_pinyin_plan *plan, fold_plan_kind kind, const fold_allocator *alloc) {
     *plan = (fold_pinyin_plan){
         .alloc = alloc,
+        .kind = kind,
         .product = 1,
         .status = FOLD_OK,
     };
@@ -1207,6 +1245,8 @@ typedef struct all_folds_ctx {
     size_t additional_groups[FOLD_STYLE_ARRAY_LEN];
     size_t additional_count;
     text_list han_solo;
+    fold_runs *runs; /* Points at shared_runs once several readings will share runs. */
+    fold_runs shared_runs;
     fold_all_result folds;
     fold_status status;
 } all_folds_ctx;
@@ -1222,6 +1262,7 @@ static fold_status fold_reading(const all_folds_ctx *ac, const uint8_t styles[FO
         .pinyin = plan,
         .variant = variant,
         .token_spaces = ac->token_spaces,
+        .runs = ac->runs,
     };
     uint32_t seen = 0;
     return fold_pass(&spec, ac->cps, ac->len, ac->src_map, ac->with_index, &seen, out);
@@ -1311,6 +1352,30 @@ static void collect_reading_groups(all_folds_ctx *ac, int han_count) {
     }
 }
 
+static bool has_several_runs(const all_folds_ctx *ac) {
+    fold_script first = FOLD_SCRIPT_NONE;
+    bool between = false;
+    for (size_t i = 0; i < ac->len; i++) {
+        fold_script script = fold_family_of(fold_script_of(fold_internal_entry_for(ac->t, ac->cps[i])));
+        if (ac->cps[i] < 0x80u || script == FOLD_SCRIPT_NONE) {
+            between = first != FOLD_SCRIPT_NONE;
+        } else if (script != FOLD_SCRIPT_INHERITED) {
+            if (between || (first != FOLD_SCRIPT_NONE && script != first)) {
+                return true;
+            }
+            first = script;
+        }
+    }
+    return false;
+}
+
+/* Let the coming readings share runs. Worth its bookkeeping only when one run can change while another stays. */
+static void share_runs(all_folds_ctx *ac) {
+    if (ac->runs == NULL && has_several_runs(ac)) {
+        ac->runs = &ac->shared_runs;
+    }
+}
+
 static void run_solo_readings(all_folds_ctx *ac) {
     for (size_t gi = 0; gi < ac->group_count && ac->status == FOLD_OK; gi++) {
         script_group *g = &ac->groups[gi];
@@ -1386,60 +1451,32 @@ static void run_combo(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_L
     (void)add_unique_fold(ac, &alt);
 }
 
+/* Every combination of the readings of two or more scripts, counting up with the first script fastest. The order does
+ * not depend on the chosen conventions, so a narrower choice never pushes out a reading that it includes. */
 static void enumerate_combos(all_folds_ctx *ac, const int fixed_styles[FOLD_STYLE_ARRAY_LEN],
                              fold_pinyin_plan *han_plan, size_t fixed_han_variant) {
-    int combinations = 1;
-    for (size_t g = 0; g < ac->group_count; g++) {
-        int fixed = fixed_styles[ac->groups[g].group];
-        int count = fixed >= 0 ? 1 : (int)ac->groups[g].established_size;
-        if (count <= 0) {
-            count = 1;
-        }
-        if (combinations > FOLD_COMBINATION_LIMIT / count) {
-            combinations = FOLD_COMBINATION_LIMIT + 1;
-        } else if (combinations <= FOLD_COMBINATION_LIMIT) {
-            combinations *= count;
-        }
-    }
-    if (combinations <= FOLD_COMBINATION_LIMIT) {
-        for (int idx = 0; idx < combinations && ac->status == FOLD_OK; idx++) {
-            uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
-            size_t variant = 0;
-            int rest = idx;
-            int varied = 0;
-            for (size_t g = 0; g < ac->group_count; g++) {
-                int fixed = fixed_styles[ac->groups[g].group];
-                int count = fixed >= 0 ? 1 : (int)ac->groups[g].established_size;
-                int style = fixed >= 0 ? fixed : ac->groups[g].distinct[(size_t)(rest % count)];
-                rest /= count;
-                assign_style(styles, ac->groups[g].group, style, &variant);
-                varied += style != 0 ? 1 : 0;
-            }
-            if (varied >= 2) {
-                run_combo(ac, styles, variant, han_plan, fixed_han_variant);
-            }
-        }
-        return;
-    }
-    int widest = 1;
-    for (size_t g = 0; g < ac->group_count; g++) {
-        if (fixed_styles[ac->groups[g].group] < 0 && ac->groups[g].established_count > widest) {
-            widest = ac->groups[g].established_count;
-        }
-    }
-    for (int k = 1; k < widest && ac->status == FOLD_OK; k++) {
+    size_t at[FOLD_STYLE_ARRAY_LEN] = {0};
+    while (ac->status == FOLD_OK && ac->folds.count < FOLD_MAX_SEGMENTS) {
         uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
         size_t variant = 0;
         int varied = 0;
         for (size_t g = 0; g < ac->group_count; g++) {
-            int fixed = fixed_styles[ac->groups[g].group];
-            bool offered = k < ac->groups[g].established_count && style_selected(ac, ac->groups[g].group, k);
-            int style = fixed >= 0 ? fixed : (offered ? k : 0);
-            assign_style(styles, ac->groups[g].group, style, &variant);
+            const script_group *group = &ac->groups[g];
+            int fixed = fixed_styles[group->group];
+            int style = fixed >= 0 ? fixed : group->distinct[at[g]];
+            assign_style(styles, group->group, style, &variant);
             varied += style != 0 ? 1 : 0;
         }
         if (varied >= 2) {
             run_combo(ac, styles, variant, han_plan, fixed_han_variant);
+        }
+        size_t g = 0;
+        while (g < ac->group_count &&
+               (fixed_styles[ac->groups[g].group] >= 0 || ++at[g] >= ac->groups[g].established_size)) {
+            at[g++] = 0;
+        }
+        if (g == ac->group_count) {
+            return;
         }
     }
 }
@@ -1535,7 +1572,7 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
         return;
     }
     fold_pinyin_plan alt_plan;
-    plan_init(&alt_plan, ac->alloc);
+    plan_init(&alt_plan, FOLD_PLAN_CHINESE_TIED, ac->alloc);
     alt_plan.source_runs = ac->plan.source_runs;
     alt_plan.source_runs_len = ac->plan.source_runs_len;
     alt_plan.expand_tied = true;
@@ -1557,6 +1594,9 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
         return;
     }
 
+    if (alt_plan.choice_count > 1) {
+        share_runs(ac);
+    }
     bool output_capped = radices_differ(&alt_plan) && emit_budget == 0;
     size_t added_variants[FOLD_MAX_PINYIN_VARIANTS];
     size_t added_count =
@@ -1596,7 +1636,7 @@ static void run_japanese_alternates(all_folds_ctx *ac) {
         return;
     }
     fold_pinyin_plan ja_plan;
-    plan_init(&ja_plan, ac->alloc);
+    plan_init(&ja_plan, FOLD_PLAN_JAPANESE, ac->alloc);
 
     uint8_t ja_styles[FOLD_STYLE_ARRAY_LEN] = {0};
     ja_styles[FOLD_SCRIPT_HAN] = 1;
@@ -1626,6 +1666,9 @@ static void run_japanese_alternates(all_folds_ctx *ac) {
         return;
     }
 
+    if (ja_plan.choice_count > 2) {
+        share_runs(ac);
+    }
     for (size_t v = 1; v < ja_plan.choice_count && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; v++) {
         for (uint8_t jst = 1; jst <= 2 && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; jst++) {
             if (!style_selected(ac, FOLD_SCRIPT_HAN, jst)) {
@@ -1772,7 +1815,8 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         .han_solo = {.alloc = alloc},
         .status = FOLD_OK,
     };
-    plan_init(&ac.plan, alloc);
+    plan_init(&ac.plan, FOLD_PLAN_CHINESE, alloc);
+    fold_internal_runs_init(&ac.shared_runs, alloc, len);
 
     fold_result primary = {0};
     pass_spec spec = {.t = t, .alloc = alloc, .styles = k_primary_styles, .token_spaces = token_spaces};
@@ -1791,6 +1835,9 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     }
     size_t base_pinyin = ac.plan.choice_count > 0 ? ac.plan.choice_count : 1;
     collect_reading_groups(&ac, (int)(3 + base_pinyin));
+    if (ac.group_count >= 2 || base_pinyin > 1) {
+        share_runs(&ac);
+    }
     run_solo_readings(&ac);
     if (ac.status == FOLD_OK && ac.group_count >= 2) {
         int fixed[FOLD_STYLE_ARRAY_LEN];
@@ -1832,6 +1879,7 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
 
 cleanup:
     text_list_deinit(&ac.han_solo);
+    fold_internal_runs_deinit(&ac.shared_runs);
     plan_deinit(&ac.plan, true);
     fold_all_free(alloc, &ac.folds);
     return ac.status;
