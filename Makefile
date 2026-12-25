@@ -71,14 +71,16 @@ $(BUILD_DIR)/profile.stamp: FORCE | $(BUILD_DIR)
 	@printf '%s\n' '$(FOLD_DATA_PROFILE)' > $@.tmp
 	@if ! cmp -s $@.tmp $@ 2>/dev/null; then mv $@.tmp $@; else rm -f $@.tmp; fi
 
+TABLE_DEPS := tools/foldgen.py $(sort $(wildcard data/tables/*.json data/tables/han/*.tsv data/tables/ja/*.tsv data/unihan/*.tsv))
+
 tables:
 	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array src/fold_tables_full.inc
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array src/fold_tables_core.inc
 
-src/fold_tables_full.inc: tools/foldgen.py
+src/fold_tables_full.inc: $(TABLE_DEPS)
 	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $@
 
-src/fold_tables_core.inc: tools/foldgen.py
+src/fold_tables_core.inc: $(TABLE_DEPS)
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $@
 
 $(LIB_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
@@ -122,6 +124,7 @@ ifeq ($(FOLD_DATA_PROFILE),full)
 	install -m 644 data/unihan/UNICODE-LICENSE.txt "$(DESTDIR)$(LICENSEDIR)/UNICODE-LICENSE.txt"
 else
 	install -m 644 UNLICENSE "$(DESTDIR)$(LICENSEDIR)/UNLICENSE"
+	install -m 644 data/unihan/UNICODE-LICENSE.txt "$(DESTDIR)$(LICENSEDIR)/UNICODE-LICENSE.txt"
 endif
 
 check-style:
@@ -247,7 +250,9 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 		INCLUDEDIR="$$core_prefix/include" \
 		PKGCONFIGDIR="$$core_prefix/lib/pkgconfig" \
 		install; \
-	test "$$(find "$$core_prefix/share/licenses/libfold" -type f | sort)" = "$$core_prefix/share/licenses/libfold/UNLICENSE"; \
+	core_licenses="$$(find "$$core_prefix/share/licenses/libfold" -type f | sort)"; \
+	expected_core_licenses="$$(printf '%s\n%s\n' "$$core_prefix/share/licenses/libfold/UNICODE-LICENSE.txt" "$$core_prefix/share/licenses/libfold/UNLICENSE")"; \
+	test "$$core_licenses" = "$$expected_core_licenses"; \
 	rm -rf "$(BUILD_DIR)/stage-core"; \
 	stage_prefix="$(CURDIR)/$(BUILD_DIR)/stage-install"; \
 	stage_pcdir="$$stage_prefix/lib/pkgconfig"; \
@@ -301,7 +306,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 		$(BUILD_DIR)/fold.pc $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so; \
 	echo "OK: check-install passed ($$pc_flags)"
 
-test-python:
+test-python: $(BUILD_DIR)/fold-cli
 	$(PYTHON) tools/fold-han-notice.py check
 	$(PYTHON) tools/fold-ja-data.py check --offline
 	$(PYTHON) -m unittest discover -s tests -p 'test_fold_*.py'

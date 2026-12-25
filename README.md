@@ -13,7 +13,7 @@ with zero OS syscalls and zero external Unicode libraries (no ICU, no Qt, no
 `fold.pc`) and freestanding `wasm32` (`-msimd128`).
 
 See [HISTORY.md](HISTORY.md) for the full origin timeline and
-[data/FORMAT.md](data/FORMAT.md) for the `MZFT` v2 binary table layout.
+[data/FORMAT.md](data/FORMAT.md) for the `MZFT` v3 binary table layout.
 
 ## Public API (`include/fold.h`)
 
@@ -30,7 +30,7 @@ See [HISTORY.md](HISTORY.md) for the full origin timeline and
 - `fold_normalize_nfc()`: freestanding UAX #15 NFC using the exact Unicode
   database compiled into the fold tables.
 - `fold_tables_default()` and `fold_tables_from_memory()`: use compiled
-  `.rodata` tables or validate a borrowed `MZFT` v2 buffer in memory.
+  `.rodata` tables or validate a borrowed `MZFT` v3 buffer in memory.
 - `fold_arena_allocator()`: freestanding bump allocator over caller storage for
   zero-libc targets.
 - `fold_version()` and `fold_cache_signature()`: deterministic cache
@@ -39,19 +39,24 @@ See [HISTORY.md](HISTORY.md) for the full origin timeline and
 ## License Profiles
 
 - `FOLD_DATA_PROFILE=full` (default): includes the Unlicense core engine,
-  essential Han tables, pure-Unlicense/CC0 3-layer Japanese tables
-  (`kanji.tsv`, `okurigana.tsv`, `words.tsv`, `names.tsv`), and the attributed
-  rare-Han and Unihan tiers (installed with `NOTICE` and `licenses/`).
-- `FOLD_DATA_PROFILE=unlicense-core`: 100% public-domain Unlicense build with
-  zero third-party-licensed data tiers (installs only `UNLICENSE`).
+  essential Han tables, pure-Unlicense/CC0 Japanese tables (`kanji.tsv`,
+  `okurigana.tsv`, `variants.tsv`, `counters.tsv`, `words.tsv`, `names.tsv`),
+  all Unicode 16.0.0 phonetic script tables, and the attributed rare-Han and
+  Unihan tiers (installed with `UNLICENSE`, `NOTICE`, `UNICODE-LICENSE.txt`,
+  and `licenses/`).
+- `FOLD_DATA_PROFILE=unlicense-core`: excludes the attributed Unihan, CNS
+  11643, OpenCC, and rare-Han tiers (including the 1,236-character `tgh.tsv`
+  tier). Because built-in UAX #15 normalization and character-class tables
+  derive from Unicode 16.0.0 UCD data, this profile installs `UNLICENSE` and
+  `UNICODE-LICENSE.txt`.
 
 ## Build and Verification
 
 ```sh
 make                                       # build libfold.a, libfold.so, fold.pc, fold-cli
-make FOLD_DATA_PROFILE=unlicense-core      # build 100% Unlicense profile
-make tables                                # regenerate MZFT v2 tables from data/
+make FOLD_DATA_PROFILE=unlicense-core      # build core profile without rare-Han/Unihan tiers
+make tables                                # regenerate MZFT v3 tables from data/
 make check                                 # style, Python, GCC, Clang, C++26, ASan/UBSan, wasm32, install
 python3 tools/fold-ja-data.py check        # verify Japanese tables (cached EDRDG in $XDG_CACHE_HOME/fold-tools)
-python3 tools/fold-han-data.py check       # verify Han tables against pinned references
+python3 tools/fold-han-data.py check --blind  # verify Han tables against pinned references
 ```

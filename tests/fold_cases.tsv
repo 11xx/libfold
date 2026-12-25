@@ -49,8 +49,8 @@ Motörhead	motorhead	motoerhead
 # Kana: each kana on its own (iteration marks as written), then wapuro,
 # then Hepburn with long vowels collapsed.
 ティ	tei	ti
-ティーンエイジャー	teineijiya	tineija
-ファンタジー	fuantaji	fantaji
+ティーンエイジャー	teineijiya	tiineijaa	tineija
+ファンタジー	fuantaji	fantajii	fantaji
 ディスコ	deisuko	disuko
 シェフ	shiefu	shefu
 ヴァイオリン	vuaiorin	vaiorin
@@ -67,7 +67,7 @@ Motörhead	motorhead	motoerhead
 # Ideographs keep their (simplified) surface; readings are alternates:
 # Japanese seed readings use wapuro and Hepburn, followed by Chinese pinyin.
 # Authored ideographs can also have a second pinyin reading.
-花々	花々	hanahana	huahua
+花々	花々	hanabana	huahua
 三線	三线	sanshin	sanxian
 東京の夜	东京no夜	toukyounoyoru	tokyonoyoru	dongjingnoye
 傳達給你	传达给你	chuandageini	zhuandajini	zhuandageini	chuandajini
@@ -85,7 +85,7 @@ Motörhead	motorhead	motoerhead
 朝阳地区	朝阳地区	zhaoyangdiqu	chaoyangdequ	chaoyangdiqu	zhaoyangdequ
 都会传奇	都会传奇	douhuichuanqi	duhuizhuanji	duhuichuanqi	douhuizhuanqi	douhuichuanji	duhuizhuanqi	duhuichuanji	douhuizhuanji
 湮没之音	湮没之音	yanmozhiyin
-音樂	音乐	yinyue
+音樂	音乐	ongaku	yinyue
 宿舍	宿舍	sushe
 女宿舍	女宿舍	nusushe	nuxiushe
 没入选	没入选	meiruxuan	moruxuan
@@ -214,8 +214,9 @@ Motörhead	motorhead	motoerhead
 חיים	חיימ	chaym	haim
 ג׳ורג׳	ג'ורג'	jorj
 ދިވެހި	ދިވެހި	dhivehi
-# foldgen.py leaves Mro letters in their native surface when no rule applies.
-𖩀𖩁𖩂	𖩀𖩁𖩂
+# Mro is phonetically mapped in other.json; Linear A remains native surface (Tier E).
+𖩀𖩁𖩂	tngy
+𐘀𐘁𐘂	𐘀𐘁𐘂
 # Tibetan keeps its surface; readings are Wylie with syllables joined.
 སྨོན་ལམ་	སྨོན་ལམ་	smonlam
 བོད་སྐད་	བོད་སྐད་	bodskad
@@ -262,7 +263,7 @@ Motörhead	motorhead	motoerhead
 生きる	生kiru	ikiru	shengkiru
 生まれる	生mareru	umareru	shengmareru
 買った	买tta	katta	maitta
-行こう	行kou	ikou	iko	xingkou	hangkou	hengkou
+行こう	行kou	ikou	iko	xingkou	hangkou	hengkou	yukou	yuko
 生きている	生kiteiru	ikiteiru	shengkiteiru
 空から降ってきた少女	空kara降ttekita少女	sorakarafuttekitashoujo	sorakarafuttekitashojo	kongkarajiangttekitashaonu	kongkaraxiangttekitashaonu	kuukarafuttekitashoujo	kukarafuttekitashojo
 愛してる	爱shiteru	aishiteru
@@ -292,7 +293,7 @@ Motörhead	motorhead	motoerhead
 绿女红男	绿女红男	lunuhongnan
 粘连	粘连	zhanlian	nianlian
 拚命	拚命	pinming	panming
-行头	行头	xingtou
+行头	行头	xingtou	hangtou
 # Korean palatalization before yeo.
 붙여	butyeo	buchyeo	puchyo
 굳혀	guthyeo	guchyeo	kuchyo
@@ -331,3 +332,97 @@ Motörhead	motorhead	motoerhead
 Qurʾān	quran
 ʿAlī Farka Touré	ali farka toure
 Ʉʉ	uu
+# OU-1 Ukrainian marker words and Russian non-pollution.
+Океан Ельзи	okean elzi	okean elzy
+Його серце	iogo sertse	yoho sertse	jogo serce
+Володимир	volodimir	volodymyr
+Сергей и Москва	sergei i moskva	sergey i moskva	sergej i moskva
+# OU-2 Arabic, Persian, and Urdu lockstep name table.
+محمد رضا	محمد رضا	mhmd rda	muhammad rida	mohammad reza
+رضا	رضا	rda	rida	reza
+أحمد	احمد	ahmd	ahmad
+حسين	حسين	hsin	husayn	hossein
+# OU-3 Thai thr inversion, closed s words, thora words, and silent/final r.
+โทรศัพท์	โทรศัพท์	thorasap
+ทรัมป์	ทรัมป์	thram	tram
+ทรู	ทรู	thru	troo
+เมโทร	เมโทร	methro	metro
+ทริป	ทริป	thrip	trip
+ทะเลทราย	ทะเลทราย	thalesai
+พุทรา	พุทรา	phutsa
+ทรัพย์	ทรัพย์	sap
+โทรมา	โทรมา	thoma
+ทรหด	ทรหด	thorahot	thorahod
+ทรยศ	ทรยศ	thorayot	thorayos
+มิตร	มิตร	mit
+สุนทร	สุนทร	sunthon
+พรทิพย์	พรทิพย์	phonthip
+นคร	นคร	nakhon
+ละคร	ละคร	lakhon
+พร	พร	phon
+# OU-4 Serbo-Croatian dj alternate with Vietnamese marker suppression.
+Novak Đoković	novak dokovic	novak djokovic
+Đorđe	dorde	djordje
+Đà Nẵng	da nang
+Đà Lạt	da lat
+Cœur de Pirate	coeur de pirate
+# OU-6, Han completeness, Traditional->Simplified inheritance, and erhua.
+行商	行商	xingshang	hangshang
+吱吱嘎嘎	吱吱嘎嘎	zhizhigaga	zizigaga
+一下儿	一下儿	yixiaer	yixiar
+女儿	女儿	nuer
+婴儿	婴儿	yinger
+孤儿	孤儿	guer
+女兒	女儿	nuer
+执行长	执行长	zhixingzhang
+宏碁	宏棋	hongqi	hongji
+伯颜	伯颜	bayan
+# Japanese on-reading synthesis, class-coded okurigana, JVAR, JCNT, J1/J2/J4.
+人口の	人口no	jinkouno	jinkono	renkouno
+今回の	今回no	konkaino	jinhuino
+少し	少shi	sukoshi	shaoshi
+明らか	明raka	akiraka	mingraka
+渡邊	渡边	watanabe	dubian
+齋藤	斋藤	saitou	saito	zhaiteng
+櫻井翔	樱井翔	sakuraishou	sakuraisho	yingjingxiang
+廣瀬	广濑	hirose	guanglai
+山﨑	山﨑	yamazaki	shan﨑
+3月	3月	3gatsu	3yue
+百年の	百年no	hyakunenno	bainianno
+一ヶ月	一ke月	ikkagetsu	yikeyue
+3ヶ月	3ke月	3kagetsu	3keyue
+茅ヶ崎	茅ke崎	chigasaki	maokeqi
+霞ヶ関	霞ke关	kasumigaseki	xiakeguan
+関ヶ原	关ke原	sekigahara	guankeyuan
+東京駅前	东京驿前	toukyouekimae	tokyoekimae	dongjingyiqian
+日々	日々	hibi	riri
+時々	时々	tokidoki	shishi
+〆切	〆切	shimekiri	〆qie
+コーヒー	kohi	koohii
+ビール	biru	biiru
+朝阳地区/カナ	朝阳地区/kana	zhaoyangdiqu/kana	chaoyangdequ/kana	chaoyangdiqu/kana	zhaoyangdequ/kana
+我的世界/カナ	我的世界/kana	wodeshijie/kana	wodishijie/kana
+美しかった	美shikatta	utsukushikatta	meishikatta
+食べていた	食beteita	tabeteita	shibeteita	sibeteita	yibeteita
+泳いでいる	泳ideiru	oyoideiru	yongideiru
+書いた	书ita	kaita	shuita
+# Cree finals and Jeju archaic Hangul jamo.
+ᓀᐦᐃᔭᐍᐏᐣ	nehiyawewin
+ᄒᆞᆫ	hon	han
+# Universal Unicode 16.0 Brahmic, visual-order, living, classical, and Tier E.
+ꦗꦮ	ꦗꦮ	jawa
+ᬩᬮᬶ	ᬩᬮᬶ	bali
+ᮞᮥᮔ᮪ᮓ	ᮞᮥᮔ᮪ᮓ	sunda
+ᦵᦜ	ᦵᦜ	le
+ꪹꪫꪸꪒ	ꪹꪫꪸꪒ	viad
+𞤀𞤣𞤤𞤢𞤥	adlam
+Ⲁⲗⲫⲁ	alpha
+Ⰳⰾⰰⰳⰾ	glagl
+𐌲𐌿𐍄𐌰	guta
+𐑖𐑱𐑝𐑾𐑯	sheivian
+𐐔𐐯𐑅𐐨𐑉𐐯𐐻	desiret
+𐀀𐀜𐀢	anopu
+𐦠𐦡𐦢	aei
+𗀀𗀁	𗀀𗀁
+# Variation selector dropped during folding.
+漢󠄀字	汉字	hanzi

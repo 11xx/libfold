@@ -14,7 +14,7 @@ static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_ARABIC] = 4,      [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
     [FOLD_SCRIPT_BRAHMIC] = 4,     [FOLD_SCRIPT_THAI] = 3,        [FOLD_SCRIPT_LAO] = 3,
     [FOLD_SCRIPT_TIBETAN] = 3,     [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
-    [FOLD_SCRIPT_HANGUL] = 4,      [FOLD_SCRIPT_ARABIC_FA] = 4,
+    [FOLD_SCRIPT_HANGUL] = 4,      [FOLD_SCRIPT_ARABIC_FA] = 4,   [FOLD_SCRIPT_LATIN_VI] = 1,
 };
 static_assert(sizeof k_style_counts / sizeof k_style_counts[0] == FOLD_SCRIPT_COUNT, "style count table length");
 
@@ -417,6 +417,7 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
     case FOLD_SCRIPT_NONE:
     case FOLD_SCRIPT_INHERITED:
     case FOLD_SCRIPT_LATIN:
+    case FOLD_SCRIPT_LATIN_VI:
     case FOLD_SCRIPT_CYRILLIC_UK:
     case FOLD_SCRIPT_CYRILLIC_BE:
     case FOLD_SCRIPT_CYRILLIC_SR:
@@ -1646,6 +1647,66 @@ static fold_status build_han_plan(all_folds_ctx *ac) {
     return prepare_choices(&ac->plan);
 }
 
+static void detect_cyrillic_uk_words(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t *mask) {
+    uint32_t lang_bits = fold_mask_of(FOLD_SCRIPT_CYRILLIC_UK) | fold_mask_of(FOLD_SCRIPT_CYRILLIC_BE) |
+                         fold_mask_of(FOLD_SCRIPT_CYRILLIC_SR);
+    if (t->cyrillic_words.count == 0u || (*mask & fold_mask_of(FOLD_SCRIPT_CYRILLIC)) == 0u ||
+        (*mask & lang_bits) != 0u) {
+        return;
+    }
+    size_t i = 0;
+    while (i < len) {
+        uint32_t e = fold_internal_entry_for(t, cps[i]);
+        if (fold_family_of(fold_script_of(e)) != FOLD_SCRIPT_CYRILLIC) {
+            i++;
+            continue;
+        }
+        char buf[128];
+        size_t wlen = 0;
+        bool overflow = false;
+        while (i < len) {
+            uint32_t cur = cps[i];
+            uint32_t ce = fold_internal_entry_for(t, cur);
+            fold_script s = fold_script_of(ce);
+            if (s == FOLD_SCRIPT_INHERITED) {
+                i++;
+                continue;
+            }
+            if (fold_family_of(s) != FOLD_SCRIPT_CYRILLIC) {
+                break;
+            }
+            if (!overflow) {
+                if (fold_has_decomp(ce)) {
+                    fold_str_view v = fold_internal_decomp_of(t, cur);
+                    if (v.len <= sizeof buf - wlen) {
+                        if (v.len > 0) {
+                            memcpy(buf + wlen, v.data, v.len);
+                            wlen += v.len;
+                        }
+                    } else {
+                        overflow = true;
+                    }
+                } else {
+                    char enc[4];
+                    size_t enc_len = fold_internal_encode_utf8(cur, enc);
+                    if (enc_len <= sizeof buf - wlen) {
+                        memcpy(buf + wlen, enc, enc_len);
+                        wlen += enc_len;
+                    } else {
+                        overflow = true;
+                    }
+                }
+            }
+            i++;
+        }
+        fold_word match = {0};
+        if (!overflow && wlen > 0 && fold_internal_find_word(t, &t->cyrillic_words, buf, wlen, &match)) {
+            *mask |= fold_mask_of(FOLD_SCRIPT_CYRILLIC_UK);
+            return;
+        }
+    }
+}
+
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_all_result *out, fold_census_info *out_census) {
@@ -1668,6 +1729,7 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     if (ac.status != FOLD_OK) {
         goto cleanup;
     }
+    detect_cyrillic_uk_words(t, cps, len, &ac.mask);
     (void)add_unique_fold(&ac, &primary);
     if (ac.status != FOLD_OK) {
         goto cleanup;

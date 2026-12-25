@@ -1,50 +1,130 @@
 {
-  "_doc": "Brahmic scripts: consonants carry an inherent vowel that a vowel sign replaces and a virama cancels. The text keeps its surface in the primary fold; readings are alternates. Letters are read from their Unicode names: `consonants` spells a consonant name without its inherent vowel (KHA reads kh), `vowels` spells vowel letters and signs, and `qualifiers` are words to drop from a name. `blocks` lists the scripts read and how each reads: `north` drops the inherent vowel where Hindi does (kamla, not kamala), `bengali` also reads the anusvara ng (bangla), `south` reads a word-final anusvara m (malayalam), `khmer` drops the inherent vowel of a word's last consonant (khmer), `plain` keeps every inherent vowel. `vowel_letters` are the letter names that name a vowel. Sinhala names do not spell sounds, so `sinhala` lists its letters. `clusters` respells a consonant pair joined by a virama.",
+  "_doc": "Brahmic and Southeast Asian abugida scripts: consonants carry an inherent vowel that a vowel sign replaces and a virama cancels. The text keeps its surface in the primary fold; readings are alternates. Letters are read from their Unicode names unless overridden in a per-block subtable: `consonants` spells a consonant stem without its inherent vowel (KHA reads kh), `vowels` spells vowel letters and signs, `vowel_letters` lists independent vowel letter stems, `qualifiers` lists words dropped from a name, `medials` spells medial consonant signs, and `pre_signs` spells visual-order pre-consonant vowel signs. `blocks` lists each Unicode block in code-point order with its reading rule (`north`, `bengali`, `south`, `khmer`, `plain`), shared `script_id` across extension blocks, and optional name `prefix`. `merges` combines two-part vowel signs, `clusters` respells virama-joined consonant pairs, and per-block subtables (`sinhala`, `javanese`, `balinese`, `sundanese`, `batak`, `lepcha`, `limbu`, `meetei_mayek`, `chakma`, `tai_tham`, `new_tai_lue`, `tai_viet`, and targeted overrides) map explicit `consonants`, `vowels`, `pre_signs`, `signs`, `finals`, `medials`, and `roles`.",
   "blocks": {
-    "DEVANAGARI": {"first": "0900", "last": "097F", "reading": "north"},
-    "BENGALI": {"first": "0980", "last": "09FF", "reading": "bengali"},
-    "GURMUKHI": {"first": "0A00", "last": "0A7F", "reading": "north"},
-    "GUJARATI": {"first": "0A80", "last": "0AFF", "reading": "north"},
-    "ORIYA": {"first": "0B00", "last": "0B7F", "reading": "north"},
-    "TAMIL": {"first": "0B80", "last": "0BFF", "reading": "south"},
-    "TELUGU": {"first": "0C00", "last": "0C7F", "reading": "south"},
-    "KANNADA": {"first": "0C80", "last": "0CFF", "reading": "south"},
-    "MALAYALAM": {"first": "0D00", "last": "0D7F", "reading": "south"},
-    "SINHALA": {"first": "0D80", "last": "0DFF", "reading": "south"},
-    "MYANMAR": {"first": "1000", "last": "109F", "reading": "plain"},
-    "KHMER": {"first": "1780", "last": "17FF", "reading": "khmer"}
+    "DEVANAGARI": {"first": "0900", "last": "097F", "reading": "north", "script_id": 1},
+    "BENGALI": {"first": "0980", "last": "09FF", "reading": "bengali", "script_id": 2},
+    "GURMUKHI": {"first": "0A00", "last": "0A7F", "reading": "north", "script_id": 3},
+    "GUJARATI": {"first": "0A80", "last": "0AFF", "reading": "north", "script_id": 4},
+    "ORIYA": {"first": "0B00", "last": "0B7F", "reading": "north", "script_id": 5},
+    "TAMIL": {"first": "0B80", "last": "0BFF", "reading": "south", "script_id": 6},
+    "TELUGU": {"first": "0C00", "last": "0C7F", "reading": "south", "script_id": 7},
+    "KANNADA": {"first": "0C80", "last": "0CFF", "reading": "south", "script_id": 8},
+    "MALAYALAM": {"first": "0D00", "last": "0D7F", "reading": "south", "script_id": 9},
+    "SINHALA": {"first": "0D80", "last": "0DFF", "reading": "south", "script_id": 10},
+    "MYANMAR": {"first": "1000", "last": "109F", "reading": "plain", "script_id": 11},
+    "TAGALOG": {"first": "1700", "last": "171F", "reading": "plain", "script_id": 13},
+    "HANUNOO": {"first": "1720", "last": "173F", "reading": "plain", "script_id": 14},
+    "BUHID": {"first": "1740", "last": "175F", "reading": "plain", "script_id": 15},
+    "TAGBANWA": {"first": "1760", "last": "177F", "reading": "plain", "script_id": 16},
+    "KHMER": {"first": "1780", "last": "17FF", "reading": "khmer", "script_id": 12},
+    "LIMBU": {"first": "1900", "last": "194F", "reading": "plain", "script_id": 17},
+    "TAI LE": {"first": "1950", "last": "197F", "reading": "khmer", "script_id": 18},
+    "NEW TAI LUE": {"first": "1980", "last": "19DF", "reading": "plain", "script_id": 19},
+    "BUGINESE": {"first": "1A00", "last": "1A1F", "reading": "plain", "script_id": 20},
+    "TAI THAM": {"first": "1A20", "last": "1AAF", "reading": "plain", "script_id": 21},
+    "BALINESE": {"first": "1B00", "last": "1B7F", "reading": "plain", "script_id": 22},
+    "SUNDANESE": {"first": "1B80", "last": "1BBF", "reading": "plain", "script_id": 23},
+    "BATAK": {"first": "1BC0", "last": "1BFF", "reading": "plain", "script_id": 24},
+    "LEPCHA": {"first": "1C00", "last": "1C4F", "reading": "plain", "script_id": 25},
+    "SUNDANESE SUPPLEMENT": {"first": "1CC0", "last": "1CCF", "reading": "plain", "script_id": 23, "prefix": "SUNDANESE"},
+    "VEDIC EXTENSIONS": {"first": "1CD0", "last": "1CFF", "reading": "north", "script_id": 1, "prefix": "VEDIC"},
+    "SYLOTI NAGRI": {"first": "A800", "last": "A82F", "reading": "bengali", "script_id": 26},
+    "PHAGS-PA": {"first": "A840", "last": "A87F", "reading": "khmer", "script_id": 27},
+    "SAURASHTRA": {"first": "A880", "last": "A8DF", "reading": "south", "script_id": 28},
+    "DEVANAGARI EXTENDED": {"first": "A8E0", "last": "A8FF", "reading": "north", "script_id": 1, "prefix": "DEVANAGARI"},
+    "REJANG": {"first": "A930", "last": "A95F", "reading": "plain", "script_id": 29},
+    "JAVANESE": {"first": "A980", "last": "A9DF", "reading": "plain", "script_id": 30},
+    "MYANMAR EXTENDED-B": {"first": "A9E0", "last": "A9FF", "reading": "plain", "script_id": 11, "prefix": "MYANMAR"},
+    "CHAM": {"first": "AA00", "last": "AA5F", "reading": "plain", "script_id": 31},
+    "MYANMAR EXTENDED-A": {"first": "AA60", "last": "AA7F", "reading": "plain", "script_id": 11, "prefix": "MYANMAR"},
+    "TAI VIET": {"first": "AA80", "last": "AADF", "reading": "plain", "script_id": 32},
+    "MEETEI MAYEK EXTENSIONS": {"first": "AAE0", "last": "AAFF", "reading": "plain", "script_id": 33, "prefix": "MEETEI MAYEK"},
+    "MEETEI MAYEK": {"first": "ABC0", "last": "ABFF", "reading": "plain", "script_id": 33},
+    "KHAROSHTHI": {"first": "10A00", "last": "10A5F", "reading": "plain", "script_id": 34},
+    "BRAHMI": {"first": "11000", "last": "1107F", "reading": "plain", "script_id": 35},
+    "KAITHI": {"first": "11080", "last": "110CF", "reading": "north", "script_id": 36},
+    "CHAKMA": {"first": "11100", "last": "1114F", "reading": "plain", "script_id": 37},
+    "MAHAJANI": {"first": "11150", "last": "1117F", "reading": "north", "script_id": 38},
+    "SHARADA": {"first": "11180", "last": "111DF", "reading": "plain", "script_id": 39},
+    "KHOJKI": {"first": "11200", "last": "1124F", "reading": "north", "script_id": 40},
+    "MULTANI": {"first": "11280", "last": "112AF", "reading": "north", "script_id": 41},
+    "KHUDAWADI": {"first": "112B0", "last": "112FF", "reading": "north", "script_id": 42},
+    "GRANTHA": {"first": "11300", "last": "1137F", "reading": "south", "script_id": 43},
+    "TULU-TIGALARI": {"first": "11380", "last": "113FF", "reading": "south", "script_id": 44},
+    "NEWA": {"first": "11400", "last": "1147F", "reading": "north", "script_id": 45},
+    "TIRHUTA": {"first": "11480", "last": "114DF", "reading": "north", "script_id": 46},
+    "SIDDHAM": {"first": "11580", "last": "115FF", "reading": "plain", "script_id": 47},
+    "MODI": {"first": "11600", "last": "1165F", "reading": "north", "script_id": 48},
+    "TAKRI": {"first": "11680", "last": "116CF", "reading": "north", "script_id": 49},
+    "MYANMAR EXTENDED-C": {"first": "116D0", "last": "116FF", "reading": "plain", "script_id": 11, "prefix": "MYANMAR"},
+    "AHOM": {"first": "11700", "last": "1174F", "reading": "plain", "script_id": 50},
+    "DOGRA": {"first": "11800", "last": "1184F", "reading": "north", "script_id": 51},
+    "DIVES AKURU": {"first": "11900", "last": "1195F", "reading": "south", "script_id": 52},
+    "NANDINAGARI": {"first": "119A0", "last": "119FF", "reading": "south", "script_id": 53},
+    "ZANABAZAR SQUARE": {"first": "11A00", "last": "11A4F", "reading": "plain", "script_id": 54},
+    "SOYOMBO": {"first": "11A50", "last": "11AAF", "reading": "plain", "script_id": 55},
+    "DEVANAGARI EXTENDED-A": {"first": "11B00", "last": "11B5F", "reading": "north", "script_id": 1, "prefix": "DEVANAGARI"},
+    "BHAIKSUKI": {"first": "11C00", "last": "11C6F", "reading": "plain", "script_id": 56},
+    "MARCHEN": {"first": "11C70", "last": "11CBF", "reading": "plain", "script_id": 57},
+    "MASARAM GONDI": {"first": "11D00", "last": "11D5F", "reading": "north", "script_id": 58},
+    "GUNJALA GONDI": {"first": "11D60", "last": "11DAF", "reading": "north", "script_id": 59},
+    "MAKASAR": {"first": "11EE0", "last": "11EFF", "reading": "plain", "script_id": 60},
+    "KAWI": {"first": "11F00", "last": "11F5F", "reading": "plain", "script_id": 61},
+    "GURUNG KHEMA": {"first": "16100", "last": "1613F", "reading": "plain", "script_id": 62},
+    "KIRAT RAI": {"first": "16D40", "last": "16D7F", "reading": "plain", "script_id": 63}
   },
   "consonants": {
-    "K": "k", "KH": "kh", "G": "g", "GH": "gh", "NG": "ng", "C": "ch", "CH": "chh", "J": "j", "JH": "jh",
-    "NY": "ny", "NNY": "ny", "TT": "t", "TTH": "th", "DD": "d", "DDH": "dh", "NN": "n", "T": "t", "TH": "th",
-    "D": "d", "DH": "dh", "N": "n", "NNN": "n", "P": "p", "PH": "ph", "B": "b", "BH": "bh", "M": "m",
-    "Y": "y", "YY": "y", "R": "r", "RR": "r", "RRR": "r", "L": "l", "LL": "l", "LLL": "zh", "V": "v",
-    "W": "w", "SH": "sh", "SS": "sh", "S": "s", "H": "h", "Q": "q", "KHH": "kh", "GHH": "gh", "Z": "z",
-    "ZH": "zh", "DDD": "d", "DDDH": "r", "RH": "rh", "F": "f", "JJ": "j", "GG": "g", "BB": "b",
-    "TTT": "t", "TS": "ts", "DZ": "dz", "GHW": "ghw", "YW": "yw", "PW": "pw", "GREAT S": "ss",
-    "HEAVY Y": "y", "GLOTTAL STOP": "", "NY_KHMER": "nh", "Q_KHMER": ""
+    "K": "k", "KH": "kh", "G": "g", "GH": "gh", "NG": "ng", "C": "ch", "CH": "chh", "J": "j",
+    "JH": "jh", "NY": "ny", "NNY": "ny", "TT": "t", "TTH": "th", "DD": "d", "DDH": "dh", "NN": "n",
+    "T": "t", "TH": "th", "D": "d", "DH": "dh", "N": "n", "NNN": "n", "P": "p", "PH": "ph", "B": "b",
+    "BH": "bh", "M": "m", "Y": "y", "YY": "y", "R": "r", "RR": "r", "RRR": "r", "L": "l", "LL": "l",
+    "LLL": "zh", "V": "v", "W": "w", "SH": "sh", "SS": "sh", "S": "s", "H": "h", "Q": "q",
+    "KHH": "kh", "GHH": "gh", "Z": "z", "ZH": "zh", "DDD": "d", "DDDH": "r", "RH": "rh", "F": "f",
+    "JJ": "j", "GG": "g", "BB": "b", "TTT": "t", "TS": "ts", "DZ": "dz", "GHW": "ghw", "YW": "yw",
+    "PW": "pw", "GREAT S": "ss", "HEAVY Y": "y", "GLOTTAL STOP": "", "NY_KHMER": "nh", "Q_KHMER": "",
+    "RA WITH MIDDLE DIAGONAL": "r", "RA WITH LOWER DIAGONAL": "v", "BBE": "b", "X": "kh", "HH": "h",
+    "TSH": "tsh", "DZH": "dzh", "CHH": "chh", "KK": "k", "PP": "p", "TTTH": "th", "VH": "vh",
+    "NGH": "ngh", "NYH": "nyh", "NH": "nh", "MH": "mh", "LH": "lh", "NGK": "ngk", "MP": "mp",
+    "NR": "nr", "NYC": "nyc", "MB": "mb", "NGG": "ngg", "ND": "nd", "NYJ": "nyj", "NGUE": "ng",
+    "NHUE": "ny", "NHJ": "nj", "NUE": "n", "MUE": "m", "KSS": "ksh", "JNY": "jny", "TR": "tr", "-": ""
   },
   "vowels": {
-    "A": "a", "AA": "aa", "I": "i", "II": "ii", "U": "u", "UU": "uu", "VOCALIC R": "ri", "VOCALIC RR": "ri",
-    "VOCALIC L": "li", "VOCALIC LL": "li", "E": "e", "EE": "ee", "AI": "ai", "O": "o", "OO": "oo", "AU": "au",
-    "CANDRA A": "a", "CANDRA E": "e", "CANDRA O": "o", "CANDRA LONG E": "e", "SHORT A": "a", "SHORT E": "e",
-    "SHORT O": "o", "OE": "oe", "OOE": "oe", "UE": "ue", "UUE": "ue", "AW": "aw", "ARCHAIC II": "ii",
-    "PRISHTHAMATRA E": "e", "TALL AA": "aa", "E ABOVE": "e", "AE": "ae", "IE": "ie", "UA": "ua",
-    "YA": "ya", "Y": "eu", "YY": "eu", "EU": "eu", "FINAL Y": "y", "QI": "i", "QII": "ii", "QU": "u",
-    "QUK": "uk", "QUU": "uu", "QUUV": "uv", "RY": "ri", "RYY": "rii", "LY": "li", "LYY": "lii", "QE": "e",
-    "QAI": "ai", "QOO": "o", "QAU": "au", "QAQ": "a", "QAA": "aa", "OM": "om"
+    "A": "a", "AA": "aa", "I": "i", "II": "ii", "U": "u", "UU": "uu", "VOCALIC R": "ri",
+    "VOCALIC RR": "ri", "VOCALIC L": "li", "VOCALIC LL": "li", "E": "e", "EE": "ee", "AI": "ai",
+    "O": "o", "OO": "oo", "AU": "au", "CANDRA A": "a", "CANDRA E": "e", "CANDRA O": "o",
+    "CANDRA LONG E": "e", "SHORT A": "a", "SHORT E": "e", "SHORT O": "o", "OE": "oe", "OOE": "oe",
+    "UE": "ue", "UUE": "ue", "AW": "aw", "ARCHAIC II": "ii", "PRISHTHAMATRA E": "e", "TALL AA": "aa",
+    "E ABOVE": "e", "AE": "ae", "IE": "ie", "UA": "ua", "YA": "ya", "Y": "eu", "YY": "eu", "EU": "eu",
+    "FINAL Y": "y", "QI": "i", "QII": "ii", "QU": "u", "QUK": "uk", "QUU": "uu", "QUUV": "uv",
+    "RY": "ri", "RYY": "rii", "LY": "li", "LYY": "lii", "QE": "e", "QAI": "ai", "QOO": "o",
+    "QAU": "au", "QAQ": "a", "QAA": "aa", "OM": "om", "AY": "ay", "EA": "ea", "EI": "ei", "AM": "am",
+    "REVERSED I": "i", "SHORT I": "i", "EH": "eh", "AUE": "aue", "OA": "oa", "OY": "oi", "UY": "ui",
+    "AAY": "aai", "OAY": "oai", "UEY": "uei", "IY": "ii", "AN": "an", "OI": "oi", "AAI": "aai",
+    "AAU": "aau"
   },
   "vowel_letters": [
-    "A", "AA", "I", "II", "U", "UU", "VOCALIC R", "VOCALIC RR", "VOCALIC L", "VOCALIC LL", "E", "EE", "AI",
-    "O", "OO", "AU", "CANDRA A", "CANDRA E", "CANDRA O", "SHORT A", "SHORT E", "SHORT O", "OE", "OOE", "UE",
-    "UUE", "AW", "ARCHAIC II", "AE"
+    "A", "AA", "I", "II", "U", "UU", "VOCALIC R", "VOCALIC RR", "VOCALIC L", "VOCALIC LL", "E", "EE",
+    "AI", "O", "OO", "AU", "CANDRA A", "CANDRA E", "CANDRA O", "SHORT A", "SHORT E", "SHORT O", "OE",
+    "OOE", "UE", "UUE", "AW", "ARCHAIC II", "AE", "AY", "SHORT I"
   ],
   "qualifiers": [
     "MON", "SHAN", "SGAW", "KAREN", "WESTERN", "EASTERN", "PWO", "GEBA", "KAYAH", "RUMAI", "PALAUNG",
-    "AITON", "KHAMTI", "TAI", "LAING", "MARWARI", "TYPE", "ONE", "TWO"
+    "AITON", "KHAMTI", "TAI", "LAING", "MARWARI", "TYPE", "ONE", "TWO", "ARCHAIC", "ALTERNATE", "OLD",
+    "TAMIL", "BHATTIPROLU", "SHWE", "VOICELESS", "VOICED", "ASPIRATED", "TWO-CIRCLE", "THREE-CIRCLE"
   ],
-  "medials": {"YA": ["y", "y"], "RA": ["y", "r"], "WA": ["w", "w"], "HA": ["h", "h"]},
-  "merges": {"\u102d\u102f": "o", "\u1031\u102c": "au", "\u1031\u102b": "au"},
+  "medials": {
+    "YA": ["y", "y"], "RA": ["y", "r"], "WA": ["w", "w"], "HA": ["h", "h"], "LA": ["l", "l"],
+    "VA": ["v", "v"], "NA": ["n", "n"], "MA": ["m", "m"]
+  },
+  "pre_signs": {
+    "ᦵ": "e", "ᦶ": "ae", "ᦷ": "o", "ᦺ": "ai", "ꪵ": "ae", "ꪶ": "o", "ꪹ": "uea", "ꪻ": "aue", "ꪼ": "ai"
+  },
+  "merges": {
+    "\u102d\u102f": "o", "\u1031\u102c": "au", "\u1031\u102b": "au", "\u19b5\u19b0": "e",
+    "\u19b6\u19b0": "ae", "\u19b7\u19b0": "o", "\u19b5\u19b2": "oe", "\ua9ba\ua9b4": "o",
+    "\ua9bb\ua9b4": "au", "\uaab9\uaab1": "au", "\uaab9\uaab7": "oe", "\uaab9\uaab8": "ia",
+    "\ud807\udf3e\ud807\udf34": "o", "\ud807\udf3f\ud807\udf34": "au"
+  },
   "clusters": {"ज्ञ": "gy", "জ্ঞ": "gy"},
   "sinhala": {
     "consonants": {
@@ -62,5 +142,387 @@
       "ා": "aa", "ැ": "ae", "ෑ": "ae", "ි": "i", "ී": "ii", "ු": "u", "ූ": "uu", "ෘ": "ru", "ෲ": "ru",
       "ෟ": "lu", "ෳ": "lu", "ෙ": "e", "ේ": "ee", "ෛ": "ai", "ො": "o", "ෝ": "oo", "ෞ": "au"
     }
+  },
+  "bengali": {
+    "roles": {"ৼ": "Anusvara"}
+  },
+  "gujarati": {
+    "vowels": {"ઍ": "e", "ઑ": "o"}
+  },
+  "telugu": {
+    "finals": {"ౝ": "n"}
+  },
+  "kannada": {
+    "finals": {"ೝ": "n"}
+  },
+  "malayalam": {
+    "roles": {"ഄ": "Anusvara"}
+  },
+  "limbu": {
+    "consonants": {
+      "ᤀ": "", "ᤁ": "k", "ᤂ": "kh", "ᤃ": "g", "ᤄ": "gh", "ᤅ": "ng", "ᤆ": "ch", "ᤇ": "chh", "ᤈ": "j",
+      "ᤉ": "jh", "ᤊ": "ny", "ᤋ": "t", "ᤌ": "th", "ᤍ": "d", "ᤎ": "dh", "ᤏ": "n", "ᤐ": "p", "ᤑ": "ph",
+      "ᤒ": "b", "ᤓ": "bh", "ᤔ": "m", "ᤕ": "y", "ᤖ": "r", "ᤗ": "l", "ᤘ": "w", "ᤙ": "sh", "ᤚ": "sh",
+      "ᤛ": "s", "ᤜ": "h", "ᤝ": "gy", "ᤞ": "tr"
+    },
+    "signs": {
+      "ᤠ": "a", "ᤡ": "i", "ᤢ": "u", "ᤣ": "ee", "ᤤ": "ai", "ᤥ": "oo", "ᤦ": "au", "ᤧ": "e", "ᤨ": "o"
+    },
+    "medials": {"ᤩ": "y", "ᤪ": "r", "ᤫ": "w"},
+    "finals": {
+      "ᤰ": "k", "ᤱ": "ng", "ᤳ": "t", "ᤴ": "n", "ᤵ": "p", "ᤶ": "m", "ᤷ": "r", "ᤸ": "l"
+    },
+    "roles": {"ᤲ": "Anusvara", "᤹": "None", "᤺": "None", "᤻": "Virama"}
+  },
+  "tai_le": {
+    "consonants": {
+      "ᥐ": "k", "ᥑ": "kh", "ᥒ": "ng", "ᥓ": "ts", "ᥔ": "s", "ᥕ": "y", "ᥖ": "t", "ᥗ": "th", "ᥘ": "l",
+      "ᥙ": "p", "ᥚ": "ph", "ᥛ": "m", "ᥜ": "f", "ᥝ": "w", "ᥞ": "h", "ᥟ": "", "ᥠ": "kh", "ᥡ": "tsh",
+      "ᥢ": "n"
+    },
+    "signs": {
+      "ᥣ": "aa", "ᥤ": "i", "ᥥ": "ee", "ᥦ": "eh", "ᥧ": "u", "ᥨ": "oo", "ᥩ": "o", "ᥪ": "ue", "ᥫ": "oe",
+      "ᥬ": "aue", "ᥭ": "ai"
+    },
+    "roles": {"ᥰ": "None", "ᥱ": "None", "ᥲ": "None", "ᥳ": "None", "ᥴ": "None"}
+  },
+  "new_tai_lue": {
+    "consonants": {
+      "ᦀ": "", "ᦁ": "", "ᦂ": "k", "ᦃ": "kh", "ᦄ": "ng", "ᦅ": "k", "ᦆ": "kh", "ᦇ": "ng", "ᦈ": "ts",
+      "ᦉ": "s", "ᦊ": "y", "ᦋ": "ts", "ᦌ": "s", "ᦍ": "y", "ᦎ": "t", "ᦏ": "th", "ᦐ": "n", "ᦑ": "t",
+      "ᦒ": "th", "ᦓ": "n", "ᦔ": "p", "ᦕ": "ph", "ᦖ": "m", "ᦗ": "p", "ᦘ": "ph", "ᦙ": "m", "ᦚ": "f",
+      "ᦛ": "w", "ᦜ": "l", "ᦝ": "f", "ᦞ": "w", "ᦟ": "l", "ᦠ": "h", "ᦡ": "d", "ᦢ": "b", "ᦣ": "h",
+      "ᦤ": "d", "ᦥ": "b", "ᦦ": "kw", "ᦧ": "khw", "ᦨ": "kw", "ᦩ": "khw", "ᦪ": "sw", "ᦫ": "sw"
+    },
+    "pre_signs": {"ᦵ": "e", "ᦶ": "ae", "ᦷ": "o", "ᦺ": "ai"},
+    "signs": {
+      "ᦰ": "a", "ᦱ": "aa", "ᦲ": "ii", "ᦳ": "u", "ᦴ": "uu", "ᦸ": "oa", "ᦹ": "ue", "ᦻ": "aai",
+      "ᦼ": "ui", "ᦽ": "oi", "ᦾ": "oai", "ᦿ": "uei", "ᧀ": "ii"
+    },
+    "finals": {"ᧁ": "w", "ᧂ": "ng", "ᧃ": "n", "ᧄ": "m", "ᧅ": "k", "ᧆ": "t", "ᧇ": "p"},
+    "roles": {"ᧈ": "None", "ᧉ": "None"}
+  },
+  "buginese": {
+    "consonants": {
+      "ᨀ": "k", "ᨁ": "g", "ᨂ": "ng", "ᨃ": "ngk", "ᨄ": "p", "ᨅ": "b", "ᨆ": "m", "ᨇ": "mp", "ᨈ": "t",
+      "ᨉ": "d", "ᨊ": "n", "ᨋ": "nr", "ᨌ": "c", "ᨍ": "j", "ᨎ": "ny", "ᨏ": "nyc", "ᨐ": "y", "ᨑ": "r",
+      "ᨒ": "l", "ᨓ": "w", "ᨔ": "s", "ᨕ": "", "ᨖ": "h"
+    },
+    "signs": {"ᨗ": "i", "ᨘ": "u", "ᨙ": "e", "ᨚ": "o", "ᨛ": "e"}
+  },
+  "tai_tham": {
+    "consonants": {
+      "ᨠ": "k", "ᨡ": "kh", "ᨢ": "kh", "ᨣ": "k", "ᨤ": "kh", "ᨥ": "kh", "ᨦ": "ng", "ᨧ": "ch",
+      "ᨨ": "chh", "ᨩ": "ch", "ᨪ": "s", "ᨫ": "chh", "ᨬ": "ny", "ᨭ": "t", "ᨮ": "th", "ᨯ": "d",
+      "ᨰ": "th", "ᨱ": "n", "ᨲ": "t", "ᨳ": "th", "ᨴ": "t", "ᨵ": "th", "ᨶ": "n", "ᨷ": "b", "ᨸ": "p",
+      "ᨹ": "ph", "ᨺ": "f", "ᨻ": "p", "ᨼ": "f", "ᨽ": "ph", "ᨾ": "m", "ᨿ": "y", "ᩀ": "y", "ᩁ": "r",
+      "ᩃ": "l", "ᩅ": "w", "ᩆ": "s", "ᩇ": "s", "ᩈ": "s", "ᩉ": "h", "ᩊ": "l", "ᩋ": "", "ᩌ": "h",
+      "ᩓ": "lae", "ᩔ": "ss"
+    },
+    "vowels": {
+      "ᩂ": "rue", "ᩄ": "lue", "ᩍ": "i", "ᩎ": "ii", "ᩏ": "u", "ᩐ": "uu", "ᩑ": "ee", "ᩒ": "oo"
+    },
+    "medials": {
+      "ᩕ": "r", "ᩖ": "l", "ᩗ": "l", "ᩚ": "p", "ᩛ": "p", "ᩜ": "m", "ᩝ": "b", "ᩞ": "s"
+    },
+    "finals": {"ᩘ": "ng", "ᩙ": "ng", "ᩴ": "ng"},
+    "signs": {
+      "ᩡ": "a", "ᩢ": "a", "ᩣ": "aa", "ᩤ": "aa", "ᩥ": "i", "ᩦ": "ii", "ᩧ": "ue", "ᩨ": "uue", "ᩩ": "u",
+      "ᩪ": "uu", "ᩫ": "o", "ᩬ": "oa", "ᩭ": "oi", "ᩮ": "e", "ᩯ": "ae", "ᩰ": "oo", "ᩱ": "ai", "ᩲ": "ai",
+      "ᩳ": "oa"
+    },
+    "roles": {
+      "᩠": "Virama", "᩵": "None", "᩶": "None", "᩷": "None", "᩸": "None", "᩹": "None", "᩺": "Silencer",
+      "᩻": "None", "᩼": "Silencer", "᩿": "None", "ᪧ": "None"
+    }
+  },
+  "balinese": {
+    "consonants": {
+      "ᬓ": "k", "ᬔ": "kh", "ᬕ": "g", "ᬖ": "gh", "ᬗ": "ng", "ᬘ": "c", "ᬙ": "ch", "ᬚ": "j", "ᬛ": "jh",
+      "ᬜ": "ny", "ᬝ": "t", "ᬞ": "th", "ᬟ": "d", "ᬠ": "dh", "ᬡ": "n", "ᬢ": "t", "ᬣ": "th", "ᬤ": "d",
+      "ᬥ": "dh", "ᬦ": "n", "ᬧ": "p", "ᬨ": "ph", "ᬩ": "b", "ᬪ": "bh", "ᬫ": "m", "ᬬ": "y", "ᬭ": "r",
+      "ᬮ": "l", "ᬯ": "w", "ᬰ": "sh", "ᬱ": "sh", "ᬲ": "s", "ᬳ": "h", "ᭅ": "k", "ᭆ": "kh", "ᭇ": "ts",
+      "ᭈ": "f", "ᭉ": "v", "ᭊ": "z", "ᭋ": "sy", "ᭌ": "jny"
+    },
+    "vowels": {
+      "ᬅ": "a", "ᬆ": "aa", "ᬇ": "i", "ᬈ": "ii", "ᬉ": "u", "ᬊ": "uu", "ᬋ": "re", "ᬌ": "ree", "ᬍ": "le",
+      "ᬎ": "lee", "ᬏ": "e", "ᬐ": "ai", "ᬑ": "o", "ᬒ": "oo"
+    },
+    "signs": {
+      "ᬵ": "aa", "ᬶ": "i", "ᬷ": "ii", "ᬸ": "u", "ᬹ": "uu", "ᬺ": "re", "ᬻ": "ree", "ᬼ": "le",
+      "ᬽ": "lee", "ᬾ": "e", "ᬿ": "ai", "ᭀ": "o", "ᭁ": "au", "ᭂ": "e", "ᭃ": "oe"
+    },
+    "finals": {"ᬂ": "ng", "ᬃ": "r"},
+    "roles": {
+      "ᬀ": "Candrabindu", "ᬁ": "Candrabindu", "ᬄ": "Visarga", "᬴": "Nukta", "᭄": "Virama"
+    }
+  },
+  "sundanese": {
+    "consonants": {
+      "ᮊ": "k", "ᮋ": "q", "ᮌ": "g", "ᮍ": "ng", "ᮎ": "c", "ᮏ": "j", "ᮐ": "z", "ᮑ": "ny", "ᮒ": "t",
+      "ᮓ": "d", "ᮔ": "n", "ᮕ": "p", "ᮖ": "f", "ᮗ": "v", "ᮘ": "b", "ᮙ": "m", "ᮚ": "y", "ᮛ": "r",
+      "ᮜ": "l", "ᮝ": "w", "ᮞ": "s", "ᮟ": "kh", "ᮠ": "h", "ᮮ": "kh", "ᮯ": "sy", "ᮽ": "bh"
+    },
+    "vowels": {
+      "ᮃ": "a", "ᮄ": "i", "ᮅ": "u", "ᮆ": "e", "ᮇ": "o", "ᮈ": "e", "ᮉ": "eu", "ᮻ": "reu", "ᮼ": "leu"
+    },
+    "signs": {"ᮤ": "i", "ᮥ": "u", "ᮦ": "e", "ᮧ": "o", "ᮨ": "e", "ᮩ": "eu"},
+    "medials": {"ᮡ": "y", "ᮢ": "r", "ᮣ": "l", "ᮬ": "m", "ᮭ": "w"},
+    "finals": {"ᮀ": "ng", "ᮁ": "r", "ᮾ": "k", "ᮿ": "m"},
+    "roles": {"ᮂ": "Visarga", "᮪": "Virama", "᮫": "Virama", "ᮺ": "None"}
+  },
+  "batak": {
+    "consonants": {
+      "ᯀ": "", "ᯁ": "", "ᯂ": "h", "ᯃ": "h", "ᯄ": "h", "ᯅ": "b", "ᯆ": "b", "ᯇ": "p", "ᯈ": "p",
+      "ᯉ": "n", "ᯊ": "n", "ᯋ": "w", "ᯌ": "w", "ᯍ": "w", "ᯎ": "g", "ᯏ": "g", "ᯐ": "j", "ᯑ": "d",
+      "ᯒ": "r", "ᯓ": "r", "ᯔ": "m", "ᯕ": "m", "ᯖ": "t", "ᯗ": "t", "ᯘ": "s", "ᯙ": "s", "ᯚ": "s",
+      "ᯛ": "y", "ᯜ": "y", "ᯝ": "ng", "ᯞ": "l", "ᯟ": "l", "ᯠ": "ny", "ᯡ": "c", "ᯢ": "nd", "ᯣ": "mb"
+    },
+    "vowels": {"ᯤ": "i", "ᯥ": "u"},
+    "signs": {
+      "ᯧ": "e", "ᯨ": "e", "ᯩ": "ee", "ᯪ": "i", "ᯫ": "i", "ᯬ": "o", "ᯭ": "o", "ᯮ": "u", "ᯯ": "u"
+    },
+    "finals": {"ᯰ": "ng"},
+    "roles": {"᯦": "Nukta", "ᯱ": "Visarga", "᯲": "Virama", "᯳": "Virama"}
+  },
+  "lepcha": {
+    "consonants": {
+      "ᰀ": "k", "ᰁ": "kl", "ᰂ": "kh", "ᰃ": "g", "ᰄ": "gl", "ᰅ": "ng", "ᰆ": "c", "ᰇ": "ch", "ᰈ": "j",
+      "ᰉ": "ny", "ᰊ": "t", "ᰋ": "th", "ᰌ": "d", "ᰍ": "n", "ᰎ": "p", "ᰏ": "pl", "ᰐ": "ph", "ᰑ": "f",
+      "ᰒ": "fl", "ᰓ": "b", "ᰔ": "bl", "ᰕ": "m", "ᰖ": "ml", "ᰗ": "ts", "ᰘ": "tsh", "ᰙ": "dz", "ᰚ": "y",
+      "ᰛ": "r", "ᰜ": "l", "ᰝ": "h", "ᰞ": "hl", "ᰟ": "v", "ᰠ": "s", "ᰡ": "sh", "ᰢ": "w", "ᰣ": "",
+      "ᱍ": "t", "ᱎ": "th", "ᱏ": "d"
+    },
+    "medials": {"ᰤ": "y", "ᰥ": "r"},
+    "signs": {"ᰦ": "aa", "ᰧ": "i", "ᰨ": "o", "ᰩ": "oo", "ᰪ": "u", "ᰫ": "uu", "ᰬ": "e"},
+    "finals": {
+      "ᰭ": "k", "ᰮ": "m", "ᰯ": "l", "ᰰ": "n", "ᰱ": "p", "ᰲ": "r", "ᰳ": "t", "ᰴ": "ny", "ᰵ": "ng"
+    },
+    "roles": {"ᰶ": "None", "᰷": "Nukta"}
+  },
+  "vedic_extensions": {
+    "roles": {
+      "᳢": "Visarga", "᳣": "Visarga", "᳤": "Visarga", "᳥": "Visarga", "᳦": "Visarga", "᳧": "Visarga",
+      "᳨": "Visarga", "ᳩ": "Anusvara", "ᳪ": "Anusvara", "ᳫ": "Anusvara", "ᳬ": "Anusvara",
+      "ᳮ": "Anusvara", "ᳯ": "Anusvara", "ᳰ": "Anusvara", "ᳱ": "Anusvara", "ᳲ": "Visarga",
+      "ᳳ": "Visarga", "ᳵ": "Visarga", "ᳶ": "Visarga", "ᳺ": "Anusvara"
+    }
+  },
+  "syloti_nagri": {
+    "consonants": {
+      "ꠇ": "k", "ꠈ": "kh", "ꠉ": "g", "ꠊ": "gh", "ꠌ": "ch", "ꠍ": "chh", "ꠎ": "j", "ꠏ": "jh", "ꠐ": "t",
+      "ꠑ": "th", "ꠒ": "d", "ꠓ": "dh", "ꠔ": "t", "ꠕ": "th", "ꠖ": "d", "ꠗ": "dh", "ꠘ": "n", "ꠙ": "p",
+      "ꠚ": "ph", "ꠛ": "b", "ꠜ": "bh", "ꠝ": "m", "ꠞ": "r", "ꠟ": "l", "ꠠ": "r", "ꠡ": "s", "ꠢ": "h"
+    },
+    "vowels": {"ꠀ": "a", "ꠁ": "i", "ꠃ": "u", "ꠄ": "e", "ꠅ": "o"},
+    "signs": {"ꠂ": "oi", "ꠣ": "aa", "ꠤ": "i", "ꠥ": "u", "ꠦ": "e", "ꠧ": "o"},
+    "roles": {"꠆": "Virama", "ꠋ": "Anusvara", "꠬": "Virama"}
+  },
+  "phags-pa": {
+    "consonants": {"ꡖ": "", "ꡝ": ""},
+    "signs": {"ꡞ": "i", "ꡟ": "u", "ꡠ": "e", "ꡡ": "o", "ꡦ": "ee"},
+    "medials": {"ꡧ": "w", "ꡨ": "y", "ꡱ": "r"},
+    "finals": {"ꡲ": "r"},
+    "roles": {"ꡳ": "Candrabindu"}
+  },
+  "saurashtra": {
+    "medials": {"ꢴ": "h"}
+  },
+  "devanagari_extended": {
+    "vowels": {"ꣽ": "om", "ꣾ": "ay"},
+    "signs": {"ꣿ": "ay"},
+    "roles": {
+      "ꣲ": "Candrabindu", "ꣳ": "Candrabindu", "ꣴ": "Candrabindu", "ꣵ": "Candrabindu",
+      "ꣶ": "Candrabindu", "ꣷ": "Candrabindu"
+    }
+  },
+  "rejang": {
+    "consonants": {
+      "ꤰ": "k", "ꤱ": "g", "ꤲ": "ng", "ꤳ": "t", "ꤴ": "d", "ꤵ": "n", "ꤶ": "p", "ꤷ": "b", "ꤸ": "m",
+      "ꤹ": "c", "ꤺ": "j", "ꤻ": "ny", "ꤼ": "s", "ꤽ": "r", "ꤾ": "l", "ꤿ": "y", "ꥀ": "w", "ꥁ": "h",
+      "ꥂ": "mb", "ꥃ": "ngg", "ꥄ": "nd", "ꥅ": "nyj", "ꥆ": ""
+    },
+    "signs": {
+      "ꥇ": "i", "ꥈ": "u", "ꥉ": "e", "ꥊ": "ai", "ꥋ": "o", "ꥌ": "au", "ꥍ": "eu", "ꥎ": "ea"
+    },
+    "finals": {"ꥏ": "ng", "ꥐ": "n", "ꥑ": "r"},
+    "roles": {"ꥒ": "Visarga", "꥓": "Virama"}
+  },
+  "javanese": {
+    "consonants": {
+      "ꦏ": "k", "ꦐ": "q", "ꦑ": "kh", "ꦒ": "g", "ꦓ": "gh", "ꦔ": "ng", "ꦕ": "c", "ꦖ": "ch", "ꦗ": "j",
+      "ꦘ": "ny", "ꦙ": "jh", "ꦚ": "ny", "ꦛ": "th", "ꦜ": "th", "ꦝ": "dh", "ꦞ": "dh", "ꦟ": "n", "ꦠ": "t",
+      "ꦡ": "th", "ꦢ": "d", "ꦣ": "dh", "ꦤ": "n", "ꦥ": "p", "ꦦ": "ph", "ꦧ": "b", "ꦨ": "bh", "ꦩ": "m",
+      "ꦪ": "y", "ꦫ": "r", "ꦬ": "r", "ꦭ": "l", "ꦮ": "w", "ꦯ": "sh", "ꦰ": "sh", "ꦱ": "s", "ꦲ": "h"
+    },
+    "vowels": {
+      "ꦄ": "a", "ꦅ": "i", "ꦆ": "i", "ꦇ": "ii", "ꦈ": "u", "ꦉ": "re", "ꦊ": "le", "ꦋ": "leu", "ꦌ": "e",
+      "ꦍ": "ai", "ꦎ": "o"
+    },
+    "signs": {
+      "ꦴ": "aa", "ꦵ": "o", "ꦶ": "i", "ꦷ": "ii", "ꦸ": "u", "ꦹ": "uu", "ꦺ": "e", "ꦻ": "ai", "ꦼ": "e",
+      "ꦽ": "re"
+    },
+    "medials": {"ꦾ": "y", "ꦿ": "r"},
+    "finals": {"ꦁ": "ng", "ꦂ": "r"},
+    "roles": {
+      "ꦀ": "Candrabindu", "ꦃ": "Visarga", "꦳": "Nukta", "꧀": "Virama", "ꧏ": "None"
+    }
+  },
+  "myanmar_extended-b": {
+    "signs": {"ꧥ": "o"}
+  },
+  "cham": {
+    "medials": {"ꨳ": "y", "ꨴ": "r", "ꨵ": "l", "ꨶ": "w"},
+    "finals": {"ꩃ": "ng", "ꩌ": "m"},
+    "roles": {"ꩍ": "Visarga"}
+  },
+  "myanmar_extended-a": {
+    "vowels": {"ꩴ": "oai", "ꩵ": "an", "ꩶ": "hm"}
+  },
+  "tai_viet": {
+    "consonants": {
+      "ꪀ": ["k", ""], "ꪁ": ["k", ""], "ꪂ": ["kh", ""], "ꪃ": ["kh", ""], "ꪄ": ["kh", ""],
+      "ꪅ": ["kh", ""], "ꪆ": ["g", ""], "ꪇ": ["g", ""], "ꪈ": ["ng", ""], "ꪉ": ["ng", ""],
+      "ꪊ": ["ch", ""], "ꪋ": ["ch", ""], "ꪌ": ["chh", ""], "ꪍ": ["chh", ""], "ꪎ": ["s", ""],
+      "ꪏ": ["s", ""], "ꪐ": ["ny", ""], "ꪑ": ["ny", ""], "ꪒ": ["d", ""], "ꪓ": ["d", ""],
+      "ꪔ": ["t", ""], "ꪕ": ["t", ""], "ꪖ": ["th", ""], "ꪗ": ["th", ""], "ꪘ": ["n", ""],
+      "ꪙ": ["n", ""], "ꪚ": ["b", ""], "ꪛ": ["b", ""], "ꪜ": ["p", ""], "ꪝ": ["p", ""], "ꪞ": ["ph", ""],
+      "ꪟ": ["ph", ""], "ꪠ": ["f", ""], "ꪡ": ["f", ""], "ꪢ": ["m", ""], "ꪣ": ["m", ""], "ꪤ": ["y", ""],
+      "ꪥ": ["y", ""], "ꪦ": ["r", ""], "ꪧ": ["r", ""], "ꪨ": ["l", ""], "ꪩ": ["l", ""], "ꪪ": ["v", ""],
+      "ꪫ": ["v", ""], "ꪬ": ["h", ""], "ꪭ": ["h", ""], "ꪮ": ["", ""], "ꪯ": ["", ""]
+    },
+    "pre_signs": {"ꪵ": "ae", "ꪶ": "o", "ꪹ": "uea", "ꪻ": "aue", "ꪼ": "ai"},
+    "signs": {
+      "ꪰ": "a", "ꪱ": "aa", "ꪲ": "i", "ꪳ": "ue", "ꪴ": "u", "ꪷ": "o", "ꪸ": "ia", "ꪺ": "ua", "ꪽ": "an",
+      "ꪾ": "am"
+    },
+    "vowels": {"ꫛ": "kon", "ꫜ": "nueng"},
+    "roles": {"꪿": "None", "ꫀ": "None", "꫁": "None", "ꫂ": "None", "ꫝ": "None"}
+  },
+  "meetei_mayek_extensions": {
+    "consonants": {
+      "ꫢ": "chh", "ꫣ": "ny", "ꫤ": "t", "ꫥ": "th", "ꫦ": "d", "ꫧ": "dh", "ꫨ": "n", "ꫩ": "sh", "ꫪ": "sh"
+    },
+    "vowels": {"ꫠ": "e", "ꫡ": "o"},
+    "signs": {"ꫫ": "ii", "ꫬ": "uu", "ꫭ": "aai", "ꫮ": "au", "ꫯ": "aau"},
+    "roles": {"ꫲ": "None", "ꫳ": "None", "ꫴ": "None", "ꫵ": "Visarga", "꫶": "Virama"}
+  },
+  "meetei_mayek": {
+    "consonants": {
+      "ꯀ": "k", "ꯁ": "s", "ꯂ": "l", "ꯃ": "m", "ꯄ": "p", "ꯅ": "n", "ꯆ": "ch", "ꯇ": "t", "ꯈ": "kh",
+      "ꯉ": "ng", "ꯊ": "th", "ꯋ": "w", "ꯌ": "y", "ꯍ": "h", "ꯐ": "ph", "ꯑ": "", "ꯒ": "g", "ꯓ": "jh",
+      "ꯔ": "r", "ꯕ": "b", "ꯖ": "j", "ꯗ": "d", "ꯘ": "gh", "ꯙ": "dh", "ꯚ": "bh"
+    },
+    "vowels": {"ꯎ": "u", "ꯏ": "i"},
+    "signs": {"ꯣ": "o", "ꯤ": "i", "ꯥ": "aa", "ꯦ": "e", "ꯧ": "ou", "ꯨ": "u", "ꯩ": "ei"},
+    "finals": {
+      "ꯛ": "k", "ꯜ": "l", "ꯝ": "m", "ꯞ": "p", "ꯟ": "n", "ꯠ": "t", "ꯡ": "ng", "ꯢ": "i", "ꯪ": "ng"
+    },
+    "roles": {"꯬": "None", "꯭": "Virama"}
+  },
+  "brahmi": {
+    "roles": {"𑀃": "Visarga", "𑀄": "Visarga"}
+  },
+  "chakma": {
+    "consonants": {
+      "𑄇": "k", "𑄈": "kh", "𑄉": "g", "𑄊": "gh", "𑄋": "ng", "𑄌": "ch", "𑄍": "chh", "𑄎": "j", "𑄏": "jh",
+      "𑄐": "ny", "𑄑": "t", "𑄒": "th", "𑄓": "d", "𑄔": "dh", "𑄕": "n", "𑄖": "t", "𑄗": "th", "𑄘": "d",
+      "𑄙": "dh", "𑄚": "n", "𑄛": "p", "𑄜": "ph", "𑄝": "b", "𑄞": "bh", "𑄟": "m", "𑄠": "y", "𑄡": "y",
+      "𑄢": "r", "𑄣": "l", "𑄤": "w", "𑄥": "s", "𑄦": "h", "𑅄": "lh", "𑅇": "v"
+    },
+    "vowels": {"𑄃": "aa", "𑄄": "i", "𑄅": "u", "𑄆": "e"},
+    "signs": {
+      "𑄧": "a", "𑄨": "i", "𑄩": "ii", "𑄪": "u", "𑄫": "uu", "𑄬": "e", "𑄭": "ai", "𑄮": "o", "𑄯": "au",
+      "𑄰": "oi", "𑄱": "o", "𑄲": "au", "𑅅": "aa", "𑅆": "ei"
+    },
+    "roles": {
+      "𑄀": "Candrabindu", "𑄁": "Anusvara", "𑄂": "Visarga", "𑄳": "Virama", "𑄴": "Virama"
+    }
+  },
+  "mahajani": {
+    "vowels": {"𑅶": "shri"}
+  },
+  "sharada": {
+    "roles": {"𑇂": "Visarga", "𑇃": "Visarga", "𑇏": "Candrabindu"}
+  },
+  "khojki": {
+    "roles": {"𑈾": "Virama"}
+  },
+  "grantha": {
+    "roles": {"𑌀": "Anusvara", "𑌻": "Nukta", "𑍞": "Anusvara", "𑍟": "Anusvara"},
+    "signs": {"𑍗": "au"}
+  },
+  "tulu-tigalari": {
+    "finals": {"𑏑": "r"},
+    "roles": {"𑏊": "Candrabindu", "𑏎": "Virama", "𑏏": "Virama", "𑏐": "Virama"},
+    "signs": {"𑏉": "au"}
+  },
+  "newa": {
+    "roles": {"𑑈": "Anusvara", "𑑟": "Anusvara", "𑑠": "Visarga", "𑑡": "Visarga"}
+  },
+  "ahom": {
+    "consonants": {"𑜒": ""}
+  },
+  "dives_akuru": {
+    "medials": {"𑥀": "y", "𑥂": "r"},
+    "finals": {"𑤿": "n", "𑥁": "r"},
+    "roles": {"𑤽": "Virama", "𑤾": "Virama"}
+  },
+  "zanabazar_square": {
+    "consonants": {"𑨀": "", "𑨩": ""},
+    "medials": {"𑨻": "y", "𑨼": "r", "𑨽": "l", "𑨾": "v"},
+    "finals": {"𑨺": "r"},
+    "roles": {
+      "𑨳": "Virama", "𑨴": "Virama", "𑨵": "Candrabindu", "𑨶": "Candrabindu", "𑨷": "Candrabindu",
+      "𑨸": "Anusvara", "𑨹": "Visarga", "𑩇": "Virama"
+    }
+  },
+  "soyombo": {
+    "consonants": {"𑩐": "", "𑩺": ""},
+    "finals": {
+      "𑪆": "r", "𑪇": "l", "𑪈": "sh", "𑪉": "s", "𑪊": "g", "𑪋": "k", "𑪌": "ng", "𑪍": "d", "𑪎": "n",
+      "𑪏": "b", "𑪐": "m", "𑪑": "r", "𑪒": "l", "𑪓": "sh", "𑪔": "s"
+    },
+    "roles": {
+      "𑪄": "Visarga", "𑪅": "Visarga", "𑪕": "None", "𑪖": "Anusvara", "𑪗": "Visarga", "𑪙": "Virama"
+    }
+  },
+  "marchen": {
+    "consonants": {"𑲈": "", "𑲏": ""},
+    "medials": {
+      "𑲒": "k", "𑲓": "kh", "𑲔": "g", "𑲕": "ng", "𑲖": "ch", "𑲗": "chh", "𑲘": "j", "𑲙": "ny", "𑲚": "t",
+      "𑲛": "th", "𑲜": "d", "𑲝": "n", "𑲞": "p", "𑲟": "ph", "𑲠": "b", "𑲡": "m", "𑲢": "ts", "𑲣": "tsh",
+      "𑲤": "dz", "𑲥": "w", "𑲦": "zh", "𑲧": "z", "𑲩": "y", "𑲪": "r", "𑲫": "l", "𑲬": "sh", "𑲭": "s",
+      "𑲮": "h", "𑲯": ""
+    }
+  },
+  "masaram_gondi": {
+    "medials": {"𑵇": "r"},
+    "finals": {"𑵆": "r"},
+    "roles": {"𑵄": "Virama", "𑵅": "Virama"}
+  },
+  "makasar": {
+    "consonants": {
+      "𑻠": "k", "𑻡": "g", "𑻢": "ng", "𑻣": "p", "𑻤": "b", "𑻥": "m", "𑻦": "t", "𑻧": "d", "𑻨": "n",
+      "𑻩": "c", "𑻪": "j", "𑻫": "ny", "𑻬": "y", "𑻭": "r", "𑻮": "l", "𑻯": "w", "𑻰": "s", "𑻱": ""
+    },
+    "signs": {"𑻳": "i", "𑻴": "u", "𑻵": "e", "𑻶": "o"},
+    "roles": {"𑻲": "None"}
+  },
+  "kawi": {
+    "finals": {"𑼂": "r"},
+    "roles": {"𑽁": "Virama", "𑽂": "Virama"}
+  },
+  "gurung_khema": {
+    "consonants": {"𖄀": ""},
+    "roles": {"𖄯": "Virama"}
+  },
+  "kirat_rai": {
+    "consonants": {"𖵃": ""},
+    "roles": {"𖵁": "Candrabindu", "𖵫": "Virama", "𖵬": "Virama"}
+  },
+  "tirhuta": {
+    "roles": {"𑓅": "Anusvara"}
   }
 }

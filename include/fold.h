@@ -96,7 +96,7 @@ const fold_tables *fold_tables_default(void);
 size_t fold_tables_storage_size(void);
 size_t fold_tables_storage_align(void);
 
-/* Validate an MZFT v2 byte buffer into caller storage; borrows data. */
+/* Validate an MZFT v3 byte buffer into caller storage; borrows data. */
 fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                     const fold_tables **out);
 

@@ -5,12 +5,7 @@
 fold_status fold_internal_resolve_tables(const fold_tables *tables, fold_tables *storage, const fold_tables **out);
 
 static bool is_unspaced_script_cp(const fold_tables *t, uint32_t cp) {
-    if ((cp >= 0x0E00u && cp <= 0x0EFFu) || (cp >= 0x1000u && cp <= 0x109Fu) || (cp >= 0x1780u && cp <= 0x17FFu) ||
-        (cp >= 0xAC00u && cp <= 0xD7A3u)) {
-        return true;
-    }
-    fold_script s = fold_script_of(fold_internal_entry_for(t, cp));
-    return s == FOLD_SCRIPT_HAN || s == FOLD_SCRIPT_KANA || s == FOLD_SCRIPT_THAI || s == FOLD_SCRIPT_LAO;
+    return fold_internal_is_unspaced(t, cp);
 }
 
 static bool is_token_separator(uint32_t cp) {
@@ -25,7 +20,8 @@ static bool is_token_separator(uint32_t cp) {
         (cp >= 0x2010u && cp <= 0x206Fu)) {
         return true;
     }
-    if (cp >= 0x3000u && cp <= 0x303Fu && cp != 0x3005u && cp != 0x3006u && cp != 0x303Bu) {
+    if (cp >= 0x3000u && cp <= 0x303Fu && cp != 0x3005u && cp != 0x3006u && cp != 0x3007u &&
+        !(cp >= 0x3031u && cp <= 0x3035u) && cp != 0x303Bu && cp != 0x303Cu) {
         return true;
     }
     if ((cp >= 0xFF01u && cp <= 0xFF0Fu) || (cp >= 0xFF1Au && cp <= 0xFF20u) || (cp >= 0xFF3Bu && cp <= 0xFF40u) ||
@@ -39,24 +35,22 @@ static bool is_unspaced_cluster_ext(const fold_tables *t, uint32_t prev_cp, uint
     if (is_token_separator(next_cp)) {
         return false;
     }
-    if (prev_cp == 0x17D2u || prev_cp == 0x1039u) {
+    if (fold_internal_cluster_ext(t, next_cp) != FOLD_CEXT_NONE) {
         return true;
     }
-    if (fold_internal_combining_class(t, next_cp) > 0u) {
-        return true;
+    if (fold_internal_cluster_ext(t, prev_cp) == FOLD_CEXT_LINKER) {
+        uint32_t prev_sid = fold_internal_brahmic_script_id(t, prev_cp);
+        fold_brahmic_char next_ch;
+        uint32_t next_sid = 0;
+        if (prev_sid != 0u && fold_internal_brahmic_char_ex(t, next_cp, &next_ch, NULL, &next_sid) &&
+            next_sid == prev_sid) {
+            fold_brahmic_role r = (fold_brahmic_role)next_ch.role;
+            if (r == FOLD_BRAHMIC_CONSONANT || r == FOLD_BRAHMIC_VOWEL || r == FOLD_BRAHMIC_MEDIAL) {
+                return true;
+            }
+        }
     }
-    if (next_cp == 0x0E31u || (next_cp >= 0x0E33u && next_cp <= 0x0E3Au) ||
-        (next_cp >= 0x0E47u && next_cp <= 0x0E4Eu) || next_cp == 0x0EB1u ||
-        (next_cp >= 0x0EB3u && next_cp <= 0x0EBCu) || (next_cp >= 0x0EC8u && next_cp <= 0x0ECDu)) {
-        return true;
-    }
-    if ((next_cp >= 0x0F71u && next_cp <= 0x0F84u) || (next_cp >= 0x0F86u && next_cp <= 0x0FBCu)) {
-        return true;
-    }
-    if ((next_cp >= 0x102Bu && next_cp <= 0x103Eu) || (next_cp >= 0x1056u && next_cp <= 0x1059u)) {
-        return true;
-    }
-    return (next_cp >= 0x17B4u && next_cp <= 0x17D3u) || next_cp == 0x17DDu;
+    return false;
 }
 
 static bool is_latin_word_letter(const fold_tables *t, uint32_t cp) {
@@ -67,7 +61,7 @@ static bool is_latin_word_letter(const fold_tables *t, uint32_t cp) {
         return false;
     }
     fold_script s = fold_script_of(fold_internal_entry_for(t, cp));
-    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT;
+    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT || s == FOLD_SCRIPT_LATIN_VI;
 }
 
 typedef struct token_slot {
@@ -285,27 +279,75 @@ static bool tokenize_utf8(const fold_tables *t, fold_out *out, token_set *set, c
     return out->status == FOLD_OK;
 }
 
-static bool emit_surface_unspaced(const fold_tables *t, fold_out *out, token_set *set, const uint32_t *cps, size_t n) {
+static bool cluster_push_cp(const fold_allocator *alloc, char **buf, size_t *len, size_t *cap, char *stack_buf,
+                            uint32_t cp, fold_status *status) {
+    char encoded[4];
+    size_t enc_len = fold_internal_encode_utf8(cp, encoded);
+    if (*len > SIZE_MAX - enc_len) {
+        *status = FOLD_OVERFLOW;
+        return false;
+    }
+    size_t needed = *len + enc_len;
+    if (needed > *cap) {
+        size_t next_cap = *cap;
+        while (next_cap < needed) {
+            if (next_cap > SIZE_MAX / 2) {
+                next_cap = needed;
+                break;
+            }
+            next_cap *= 2;
+        }
+        char *next = NULL;
+        if (*buf == stack_buf) {
+            next = fold_internal_alloc(alloc, next_cap, 1);
+            if (next != NULL && *len > 0) {
+                memcpy(next, stack_buf, *len);
+            }
+        } else {
+            next = fold_internal_realloc(alloc, *buf, *cap, next_cap, 1);
+        }
+        if (next == NULL) {
+            *status = FOLD_NO_MEMORY;
+            return false;
+        }
+        *buf = next;
+        *cap = next_cap;
+    }
+    memcpy(*buf + *len, encoded, enc_len);
+    *len += enc_len;
+    return true;
+}
+
+static bool emit_surface_unspaced(const fold_tables *t, const fold_allocator *alloc, fold_out *out, token_set *set,
+                                  const uint32_t *cps, size_t n) {
+    char stack_buf[64];
+    char *buf = stack_buf;
+    size_t cap = sizeof stack_buf;
     for (size_t i = 0; i < n && out->status == FOLD_OK;) {
         uint32_t cp = cps[i];
         if (is_token_separator(cp) || !is_unspaced_script_cp(t, cp)) {
             i++;
             continue;
         }
-        char buf[64];
-        size_t len = fold_internal_encode_utf8(cp, buf);
+        size_t len = 0;
+        if (!cluster_push_cp(alloc, &buf, &len, &cap, stack_buf, cp, &out->status)) {
+            break;
+        }
         uint32_t prev_cp = cp;
         i++;
         while (i < n && is_unspaced_cluster_ext(t, prev_cp, cps[i])) {
-            if (len + 4 <= sizeof buf) {
-                len += fold_internal_encode_utf8(cps[i], buf + len);
+            if (!cluster_push_cp(alloc, &buf, &len, &cap, stack_buf, cps[i], &out->status)) {
+                break;
             }
             prev_cp = cps[i];
             i++;
         }
-        if (!emit_token(out, set, buf, len)) {
-            return false;
+        if (out->status != FOLD_OK || !emit_token(out, set, buf, len)) {
+            break;
         }
+    }
+    if (buf != stack_buf) {
+        fold_internal_free(alloc, buf, cap, 1);
     }
     return out->status == FOLD_OK;
 }
@@ -729,7 +771,7 @@ fold_status fold_fts_tokens(const fold_tables *tables, const fold_allocator *all
     token_set set = {.alloc = &resolved_alloc};
     fold_internal_out_init(&tok_out, &resolved_alloc, false, src_len * 2 + 16);
     if (!folded_only) {
-        (void)emit_surface_unspaced(t, &tok_out, &set, cps, cp_len);
+        (void)emit_surface_unspaced(t, &resolved_alloc, &tok_out, &set, cps, cp_len);
     }
 
     if (tok_out.status == FOLD_OK && no_alternates) {

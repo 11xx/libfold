@@ -803,9 +803,9 @@ static void test_fts_tokens(void) {
     CHECK(has_token(r.text, r.text_len, "utsukushii"));
     fold_result_free(NULL, &r);
 
-    const char *hanahana = "\xE8\x8A\xB1\xE3\x80\x85";
-    CHECK(fold_fts_tokens(NULL, NULL, hanahana, strlen(hanahana), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
-    CHECK(has_token(r.text, r.text_len, "hanahana") && has_token(r.text, r.text_len, "huahua"));
+    const char *hanabana = "\xE8\x8A\xB1\xE3\x80\x85";
+    CHECK(fold_fts_tokens(NULL, NULL, hanabana, strlen(hanabana), FOLD_FTS_DEFAULT, &r) == FOLD_OK);
+    CHECK(has_token(r.text, r.text_len, "hanabana") && has_token(r.text, r.text_len, "huahua"));
     fold_result_free(NULL, &r);
 
     const char *jihen = "\xE6\x9D\xB1\xE4\xBA\xAC\xE4\xBA\x8B\xE5\xA4\x89";
@@ -938,7 +938,41 @@ static void test_profile_flags(void) {
 #else
     CHECK((flags & FOLD_PROFILE_FULL) != 0u);
     CHECK((flags & FOLD_PROFILE_UNLICENSE_CORE) == 0u);
+    /* Rare-tier and Unihan coverage in full profile: 滙豐, 靚, 頦, 髙橋. */
+    {
+        static const struct {
+            const char *in;
+            const char *exp;
+        } full_cases[] = {
+            {"\xE6\xBB\x99\xE8\xB1\x90", "\xE6\xB1\x87\xE4\xB8\xB0\x1F"
+                                         "huifeng"},
+            {"\xE9\x9D\x9A", "\xE9\x9D\x93\x1F"
+                             "jing\x1F"
+                             "liang"},
+            {"\xE9\xA0\xA6", "\xE9\xA2\x8F\x1F"
+                             "hai\x1F"
+                             "ke"},
+            {"\xE9\xAB\x99\xE6\xA9\x8B", "\xE9\xAB\x99\xE6\xA1\xA5\x1F"
+                                         "takahashi\x1F"
+                                         "gaoqiao"},
+        };
+        for (size_t i = 0; i < sizeof full_cases / sizeof full_cases[0]; i++) {
+            fold_result r = {0};
+            CHECK(fold_segments(NULL, NULL, full_cases[i].in, strlen(full_cases[i].in), &r) == FOLD_OK);
+            CHECK(strcmp(r.text, full_cases[i].exp) == 0);
+            fold_result_free(NULL, &r);
+        }
+    }
 #endif
+    /* JVAR works in both profiles: 髙橋 always emits takahashi. */
+    {
+        const char *takahashi = "\xE9\xAB\x99\xE6\xA9\x8B";
+        fold_result r = {0};
+        CHECK(fold_segments(NULL, NULL, takahashi, strlen(takahashi), &r) == FOLD_OK);
+        CHECK(strstr(r.text, "\x1F"
+                             "takahashi") != NULL);
+        fold_result_free(NULL, &r);
+    }
     CHECK(fold_version() > 0u);
     uint32_t sig = fold_cache_signature(NULL);
     CHECK(sig != 0u && sig == fold_cache_signature(NULL));

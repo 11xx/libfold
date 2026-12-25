@@ -7,11 +7,11 @@
 # source-evidence: {"file":"tgh-source-evidence.json","sha256":"71bccde02165253b6d30516bef45c2d38353326f0937baf1ec972387eacc1c23"}
 # Source attributions and license texts: NOTICE.
 # Simplified mappings attested by OpenCC are selected and transformed from OpenCC TSCharacters.txt.
-# partial
+# complete
 # Mainland readings precede Taiwan-only readings; unresolved order choices require reviewed rows.
 # reviewed CNS-only class default: CNS listing order
 # Readings marked single are transcribed from the named source; see NOTICE.
-# counts: {"agreed":1174,"single":745}
+# counts: {"agreed":1177,"single":747}
 # columns: ideograph	readings	simplified
 㑇	zhòu zhū	
 㑊	yì	
@@ -65,6 +65,7 @@
 䐃	jùn zhūn jǔn	
 䓖	qióng	
 䓛	qū gū gǔ	
+䓨	yīng	
 䓫	qí	
 䓬	zhuó	
 䗖	dì	
@@ -724,6 +725,7 @@
 绖	dié	
 绤	xì	
 绹	táo	
+缊	yùn yūn wēn	
 缐	xiàn	
 缞	cuī suī	
 罶	liǔ	
@@ -951,6 +953,7 @@
 颋	tǐng	
 颎	jiǒng	
 颙	yóng yú	
+飏	yáng	
 飐	zhǎn	
 飔	sī	
 飗	liú	

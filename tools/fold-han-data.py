@@ -811,6 +811,15 @@ def word_character_data(authored_dir: pathlib.Path) -> tuple[dict[str, list[str]
         for ch in characters:
             readings.setdefault(ch, [toneless(pinyin)])
 
+    multi_path = DEFAULT_UNIHAN_DIR / "han_multi.tsv"
+    if multi_path.is_file():
+        for line in multi_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            ch, reading_text = line.split("\t", 1)
+            if len(ch) == 1:
+                readings[ch] = [toneless(reading) for reading in reading_text.split()]
+
     simple_path = DEFAULT_UNIHAN_DIR / "han_simplified.tsv"
     for line in simple_path.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
@@ -832,6 +841,8 @@ def word_character_data(authored_dir: pathlib.Path) -> tuple[dict[str, list[str]
             readings[ch] = [] if reading_text == "-" else [toneless(reading) for reading in reading_text.split()]
             if simple:
                 simplified[ch] = simple
+            else:
+                simplified.pop(ch, None)
     return readings, simplified
 
 
@@ -979,7 +990,8 @@ def check(files: list[pathlib.Path], reviewed_file: pathlib.Path, words_file: pa
           authored_dir: pathlib.Path = DEFAULT_AUTHORED_DIR,
           opencc_path: pathlib.Path | None = None,
           provenance_dir: pathlib.Path | None = None,
-          predictions_dir: pathlib.Path | None = None) -> int:
+          predictions_dir: pathlib.Path | None = None,
+          blind: bool = False) -> int:
     opencc = (opencc_characters(opencc_archive(opencc_path))
               if any(path.name in TIER_FILES for path in files) else {})
     archive = unihan_archive(None)
@@ -1241,10 +1253,15 @@ def check(files: list[pathlib.Path], reviewed_file: pathlib.Path, words_file: pa
             + f"; CC-CEDICT {date_line}",
             file=sys.stderr,
         )
+    def format_finding(finding: tuple[str, str, str, str, str, str]) -> str:
+        if blind and finding[3] in {"cedict", "cedict-extra", "default", "tone", "missing", "simplified", "opencc", "reading"}:
+            return "\t".join(clean_tsv(value) for value in (*finding[:5], "<redacted>"))
+        return "\t".join(clean_tsv(value) for value in finding)
+
     for finding in information:
-        print("# informational: " + "\t".join(clean_tsv(value) for value in finding))
+        print("# informational: " + format_finding(finding))
     for finding in unsuppressed:
-        print("\t".join(clean_tsv(value) for value in finding))
+        print(format_finding(finding))
     return 1 if unsuppressed else 0
 
 
@@ -1280,6 +1297,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                               help="directory of per-tier provenance TSVs; required for marked tables")
     check_parser.add_argument("--predictions", type=pathlib.Path,
                               help="directory of prediction logs (default: tools/fold-han-predictions)")
+    check_parser.add_argument("--blind", action="store_true",
+                              help="redact external reference readings from printed findings")
     check_parser.add_argument("files", nargs="*", type=pathlib.Path,
                               help="specific files to check; these replace the directory scan")
     return parser.parse_args(argv)
@@ -1305,7 +1324,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.provenance is not None or args.predictions is not None:
             options = {"provenance_dir": args.provenance, "predictions_dir": args.predictions}
         return check(files, args.reviewed, args.words or args.authored / "words.tsv", args.authored,
-                     args.opencc, **options)
+                     args.opencc, blind=args.blind, **options)
     except (OSError, ValueError) as exc:
         print(exc, file=sys.stderr)
         return 2

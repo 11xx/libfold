@@ -19,7 +19,24 @@
     "อย่า": "ya", "อยู่": ["yu", "yoo"], "อย่าง": "yang", "อยาก": "yak", "ธรรม": "tham",
     "อยุธยา": "ayutthaya", "พัทยา": ["phatthaya", "pattaya"], "ศิลปิน": "sinlapin", "ศิลปะ": "sinlapa",
     "ดนตรี": ["dontri", "dontree"], "จันทรา": ["chanthra", "janthra"], "อินทรา": "inthra",
-    "สุนทรา": "sunthara"
+    "สุนทรา": "sunthara",
+    "ทรง": "song", "ทรวง": "suang", "ทรวด": ["suat", "suad"], "ทราบ": ["sap", "sab"], "ทราย": "sai",
+    "ทราม": "sam", "ทราง": "sang", "ทรุด": ["sut", "sud"], "โทรม": "som", "ไทร": "sai", "ไทร์": "thai",
+    "แทรก": "saek", "แทรกแซง": "saeksaeng", "ทรัพย์": "sap", "ทรัพย": "sapphaya", "ทรัพยากร": "sapphayakon",
+    "ทรัพยากรณ์": "sapphayakon", "อินทรี": ["insi", "insee"], "อินทรีย์": ["insi", "insee"],
+    "จุลินทรีย์": ["chulinsi", "julinsee"], "อนินทรีย์": ["aninsi", "aninsee"],
+    "นนทรี": ["nonsi", "nonsee"], "พุทรา": "phutsa", "ฉะเชิงเทรา": "chachoengsao",
+    "มัทรี": ["matsi", "matsee"], "เทริด": ["soet", "soed"], "ทะเลทราย": "thalesai", "โทรมา": "thoma",
+    "สร้าง": "sang", "ก่อสร้าง": "kosang", "แทรกเตอร์": ["thraektoe", "traktoe"],
+    "ไทรอยด์": ["thairoi", "thairoid"], "ไทรแอสซิก": "thraiaetsik", "รีไทร์": ["rithai", "retire"],
+    "ไทรอัมพ์": ["thraiam", "triumph"], "ไทรทัน": ["thraithan", "triton"], "ทรมาน": "thoraman",
+    "ทรยศ": ["thorayot", "thorayos"], "ทรราช": "thorarat", "ทรชน": "thorachon",
+    "ทรพี": ["thoraphi", "thoraphee"], "ทรหด": ["thorahot", "thorahod"], "ทรลักษณ์": "thoralak",
+    "ทรพิษ": ["thoraphit", "thoraphis"], "ทรกรรม": "thorakam", "ทรพา": "thorapha",
+    "ทรปฎ": ["thorapot", "thorapod"], "ทรทิศ": ["thorathit", "thorathis"], "ทรพล": "thoraphon",
+    "โทรศัพท์": "thorasap", "โทรทัศน์": ["thorathat", "thorathas"], "โทรทรรศน์": ["thorathat", "thorathas"],
+    "โทรเลข": "thoralek", "โทรสาร": "thorasan", "โทรคมนาคม": "thorakhamanakhom", "โทรพิมพ์": "thoraphim",
+    "มิตร": "mit", "มิตรภาพ": "mittraphap", "สุนทร": "sunthon", "พรทิพย์": "phonthip"
   },
   "thai": {
     "consonants": {

@@ -1539,6 +1539,7 @@
 那	missing	nà nèi nā	kXHC1983=nǎi	nǎi is the older spelling of the 那一 contraction, which the row gives as nèi
 摻	missing	chān	kXHC1983=càn	Settled when the row was corrected: Remove shǎn and càn, the obsolete grasping and drumming senses.
 摻	missing	chān	kXHC1983=shǎn	Settled when the row was corrected: Remove shǎn and càn, the obsolete grasping and drumming senses.
+兒	missing	ér	kXHC1983=ní	ní is the archaic surname variant corresponding to 倪; modern usage writes 倪.
 绰	tone	chuo	chuò	Lexical neutral chuo in 宽绰, matching 綽.
 掇	tone	duo	duó duō	Lexical neutral duo in 拾掇 and 撺掇.
 房	archaic	páng	kHanyuPinyin only	páng remains in current use in 阿房宫 (ē páng gōng).
@@ -2509,7 +2510,6 @@
 著数	uncommon	zhāo shù	-	Traditional spelling with a character that does not fold to its simplified counterpart (著, 乾); authored and checked against CC-CEDICT traditional forms.
 著装	uncommon	zhuó zhuāng	-	Traditional spelling with a character that does not fold to its simplified counterpart (著, 乾); authored and checked against CC-CEDICT traditional forms.
 高著	uncommon	gāo zhāo	-	Traditional spelling with a character that does not fold to its simplified counterpart (著, 乾); authored and checked against CC-CEDICT traditional forms.
-吱吱嘎嘎	cedict-extra	zhī zhī gā gā	zi zi ga ga	creak reading of 吱 is zhī, as in CC-CEDICT's own 吱嘎/嘎吱/咯吱; zī is the chirp reading, CC-CEDICT's zī here is inconsistent
 喳喳	cedict	zhā zhā	cha cha	chā chā matches CC-CEDICT; zhā zhā is the deliberate 叽叽喳喳 reading
 恁般	cedict-extra	nèn bān	ren ban	rèn is the Taiwan pronunciation (CC-CEDICT: 恁 nèn, Taiwan pr. rèn); mainland 恁般/恁地 is nèn
 甲壳虫	cedict	jiǎ ké chóng	jia qiao chong	ké is the colloquial and Taiwan reading of 壳; jiǎkéchóng is what many say for the band and the car, useful second
@@ -2519,8 +2519,6 @@
 著想	cedict	zhe xiǎng	zhuo xiang	traditional twin of 着想; zhe xiǎng deliberate
 著手	cedict	zhe shǒu	zhuo shou	traditional twin of 着手; zhe shǒu deliberate (牽著手)
 著落	cedict	zhe luò	zhuo luo	traditional twin of 着落; zhe luò deliberate
-行商	cedict-extra	xíng shāng	hang shang	itinerant trader (vs 坐商) is xíngshāng; háng belongs only to the Qing Canton Hong merchants and CC-CEDICT misapplies it; xíng also fits 进行商谈 splits
-行头	cedict-extra	xíng tou	hang tou	hángtóu is archaic (CC-CEDICT marks it so); current 行头 is xíngtou
 都会	cedict	dōu huì	du hui	dōu huì first is deliberate (我们都会好的); dū huì second present
 长相守	uncommon	cháng xiāng shǒu	-	correct cháng xiāng shǒu; the row is needed to beat 长相 zhǎngxiàng
 不著痕迹	uncommon	bù zhuó hén jì	-	Traditional spelling with 著, which does not fold to 着; CC-CEDICT lists 不着痕迹.
@@ -2820,3 +2818,17 @@
 剥皮器	cedict	bāo pí qì	bo pi qi	Both standard bō pí qì and colloquial bāo pí qì are retained.
 乌漆抹黑	cedict	wū qī mò hēi	wu qi ma hei	Variant 乌漆墨黑 and colloquial mò reading are retained alongside standard mā.
 拚命	cedict	pīn mìng	pan ming	Both standard pīn mìng (variant of 拼命) and traditional pàn mìng are retained.
+乐亭	reading	lào	le yue	Standard toponym reading for Laoting County (乐亭县); kept off single-character 乐 to avoid global polyphone expansion.
+乐陵	reading	lào	le yue	Standard toponym reading for Laoling City (乐陵市); kept off single-character 乐 to avoid global polyphone expansion.
+割包	reading	guà	ge	Taiwan Mandarin reads the dish guà bāo after Hokkien koah-pau; kept off single-character 割.
+宏碁	cedict	hóng qí	hong ji	Dual-list literal character reading hóngqí alongside corporate reading hóngjī.
+宏碁	reading	jī	qi	Established corporate pronunciation hóngjī for Acer (宏碁); kept off single-character 碁.
+宕昌	reading	tàn	dang	Standard toponym reading for Tanchang County (宕昌县); kept off single-character 宕.
+小儿	cedict-extra	xiǎo ér	xiao r	Retain lexical non-erhua reading xiǎoér; erhua variant is handled outside lexical er protection.
+弄潮儿	uncommon	nòng cháo ér	-	Established non-erhua lexical compound.
+托儿	cedict-extra	tuō ér	tuo r	Retain childcare stem reading tuōér for lexical er protection.
+沈溺	reading	chén	shen	Traditional variant of 沉溺 read chénnì; kept off single-character 沈 so surname 沈 does not emit chen.
+沈澱	reading	chén	shen	Traditional variant of 沉淀 read chéndiàn; kept off single-character 沈 so surname 沈 does not emit chen.
+沈魚落雁	reading	chén	shen	Traditional variant of 沉鱼落雁 read chényúluòyàn; kept off single-character 沈 so surname 沈 does not emit chen.
+瑷珲条约	cedict	ài huī tiáo yuē	ai hun tiao yue	Dual-list standard àihuī reading alongside older dictionary reading àihún.
+伯颜	reading	bā	bo bai	Standard Mandarin transcription reading bāyán for Bayan (伯颜); kept off single-character 伯.

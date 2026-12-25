@@ -22,8 +22,8 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 11,
-    FOLD_MZFT_VERSION = 2,
+    FOLD_PIPELINE_VERSION = 12,
+    FOLD_MZFT_VERSION = 3,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
     FOLD_MAX_JA_VARIANTS = 8,
@@ -67,10 +67,11 @@ typedef enum fold_script {
     FOLD_SCRIPT_HAN = 20,
     FOLD_SCRIPT_HANGUL = 21,
     FOLD_SCRIPT_ARABIC_FA = 22,
+    FOLD_SCRIPT_LATIN_VI = 23,
 } fold_script;
 
 enum {
-    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_ARABIC_FA + 1,
+    FOLD_SCRIPT_COUNT = FOLD_SCRIPT_LATIN_VI + 1,
 };
 
 typedef enum fold_kana_kind {
@@ -185,7 +186,30 @@ typedef enum fold_brahmic_role {
     FOLD_BRAHMIC_GEMINATE = 11,
     FOLD_BRAHMIC_SILENCER = 12,
     FOLD_BRAHMIC_SHIFTER = 13,
+    FOLD_BRAHMIC_PRE_SIGN = 14,
 } fold_brahmic_role;
+
+typedef enum fold_ja_verb_class {
+    FOLD_JA_VERB_RAW = 0,
+    FOLD_JA_VERB_V5K = 1,
+    FOLD_JA_VERB_V5G = 2,
+    FOLD_JA_VERB_V5S = 3,
+    FOLD_JA_VERB_V5T = 4,
+    FOLD_JA_VERB_V5N = 5,
+    FOLD_JA_VERB_V5B = 6,
+    FOLD_JA_VERB_V5M = 7,
+    FOLD_JA_VERB_V5R = 8,
+    FOLD_JA_VERB_V5U = 9,
+    FOLD_JA_VERB_V1 = 10,
+    FOLD_JA_VERB_ADJI = 11,
+    FOLD_JA_VERB_V5K_S = 12,
+} fold_ja_verb_class;
+
+typedef enum fold_cext_kind {
+    FOLD_CEXT_NONE = 0,
+    FOLD_CEXT_EXTEND = 1,
+    FOLD_CEXT_LINKER = 2,
+} fold_cext_kind;
 
 typedef enum fold_brahmic_reading {
     FOLD_BRAHMIC_PLAIN = 0,
@@ -215,15 +239,17 @@ typedef struct fold_ja_okurigana {
     fold_str okurigana;
     fold_str reading;
     fold_str alternate;
+    uint32_t verb_class;
 } fold_ja_okurigana;
-_Static_assert(sizeof(fold_ja_okurigana) == 16, "fold_ja_okurigana must be 16 bytes");
+_Static_assert(sizeof(fold_ja_okurigana) == 20, "fold_ja_okurigana must be 20 bytes");
 
 typedef struct fold_ja_kanji {
     uint32_t cp;
     fold_str reading;
     fold_str alternate;
+    fold_str on_reading;
 } fold_ja_kanji;
-_Static_assert(sizeof(fold_ja_kanji) == 12, "fold_ja_kanji must be 12 bytes");
+_Static_assert(sizeof(fold_ja_kanji) == 16, "fold_ja_kanji must be 16 bytes");
 
 typedef struct fold_alpha_range {
     uint32_t begin;
@@ -332,6 +358,8 @@ struct fold_tables {
     uint32_t japanese_name_longest;
     uint32_t japanese_oku_stem_longest;
     uint32_t thai_longest;
+    uint32_t japanese_counter_longest;
+    uint32_t abjad_word_longest;
     fold_alpha_range armenian_eastern;
     fold_alpha_range armenian_western;
     fold_alpha_range german;
@@ -355,6 +383,8 @@ struct fold_tables {
     fold_section ja_names;
     fold_section ja_okurigana;
     fold_section ja_kanji;
+    fold_section ja_variants;
+    fold_section ja_counters;
     fold_section zh_words;
     fold_section greek_styles;
     fold_section greek_pairs;
@@ -366,6 +396,7 @@ struct fold_tables {
     fold_section abjad_blocks;
     fold_section abjad_chars;
     fold_section abjad_consts;
+    fold_section abjad_words;
     fold_section brahmic_blocks;
     fold_section brahmic_chars;
     fold_section brahmic_merges;
@@ -376,10 +407,13 @@ struct fold_tables {
     fold_section thai_vowels;
     fold_section alpha_rules;
     fold_section cyrillic_styles;
+    fold_section cyrillic_words;
     fold_section ccc_runs;
     fold_section cdec;
     fold_section cdcp;
     fold_section ccmp;
+    fold_section unspaced_ranges;
+    fold_section cluster_ext;
 };
 
 static inline fold_kind fold_kind_of(uint32_t entry) {
@@ -408,6 +442,9 @@ static inline fold_script fold_family_of(fold_script s) {
     }
     if (s == FOLD_SCRIPT_ARABIC_FA) {
         return FOLD_SCRIPT_ARABIC;
+    }
+    if (s == FOLD_SCRIPT_LATIN_VI) {
+        return FOLD_SCRIPT_LATIN;
     }
     return s;
 }
@@ -528,8 +565,12 @@ bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, cons
 uint16_t fold_internal_han_pinyin_id(const fold_tables *t, uint32_t cp);
 bool fold_internal_han_reading_list(const fold_tables *t, uint32_t cp, fold_han_reading_list *out);
 bool fold_internal_ja_kanji(const fold_tables *t, uint32_t cp, fold_ja_kanji *out);
+uint32_t fold_internal_ja_variant(const fold_tables *t, uint32_t cp);
 bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, size_t stem_len, const char *oku,
                                      size_t oku_len, fold_ja_okurigana *out);
+bool fold_internal_ja_okurigana_range(const fold_tables *t, const char *stem, size_t stem_len, uint32_t *out_begin,
+                                      uint32_t *out_end);
+void fold_internal_ja_okurigana_at(const fold_tables *t, uint32_t idx, fold_ja_okurigana *out);
 void fold_internal_kana_info(const fold_tables *t, uint32_t id, fold_kana_info *out);
 void fold_internal_hangul_style(const fold_tables *t, uint32_t idx, fold_hangul_style *out);
 bool fold_internal_hangul_surname(const fold_tables *t, const char *key, size_t key_len, fold_hangul_surname *out);
@@ -543,8 +584,13 @@ bool fold_internal_abjad_char(const fold_tables *t, uint32_t cp, fold_abjad_char
 fold_str fold_internal_abjad_const(const fold_tables *t, uint32_t idx);
 bool fold_internal_brahmic_char(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
                                 fold_brahmic_reading *out_reading);
+bool fold_internal_brahmic_char_ex(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
+                                   fold_brahmic_reading *out_reading, uint32_t *out_script_id);
+uint32_t fold_internal_brahmic_script_id(const fold_tables *t, uint32_t cp);
 bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, uint32_t first, uint32_t second,
                                 fold_str *out_roman);
+bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp);
+uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp);
 
 /* Standalone UAX #15 NFC helpers (fold_nfc.c). */
 uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp);

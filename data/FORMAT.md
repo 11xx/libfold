@@ -1,17 +1,18 @@
-# Binary Fold Tables, Format 2 (MZFT v2)
+# Binary Fold Tables, Format 3 (MZFT v3)
 
 `tools/foldgen.py` compiles the script JSON tables, authored Han tables,
-Japanese kanji/okurigana/word/name tables, optional Unihan tables, and Unicode
-canonical normalization data into one little-endian binary blob (`MZFT` v2).
-Both the compiled-in `.rodata` tables and runtime `fold_tables_from_memory()`
-read the exact same binary layout with zero parsing and zero OS syscalls.
+Japanese kanji/okurigana/variant/counter/word/name tables, optional Unihan
+tables, and Unicode 16.0.0 canonical normalization and grapheme-cluster data
+into one little-endian binary blob (`MZFT` v3). Both the compiled-in `.rodata`
+tables and runtime `fold_tables_from_memory()` read the exact same binary
+layout with zero parsing and zero OS syscalls.
 
 ## Header and Directory
 
 | Offset | Type | Field |
 | --- | --- | --- |
 | 0 | 4 bytes | magic, `MZFT` |
-| 4 | u32 | format version, `2` |
+| 4 | u32 | format version, `3` |
 | 8 | u32 | data digest: first 32 bits of SHA-256 over all compiled tables |
 | 12 | u32 | section count `n` |
 | 16 | 16 * `n` bytes | directory entries |
@@ -34,9 +35,10 @@ Strings referenced directly by 32-bit `BMP ` / `ASTR` entry payloads (17-bit
 offset, 6-bit length) are emitted first in `POOL`, guaranteeing their offsets
 stay below `131072` regardless of total dictionary size.
 
-Word records (`CWRD`, `JWRD`, `JNAM`, `THWD`, `HGIV`) hold three `fold_str`
-fields (`key`, `value`, `alternate`), occupying exactly 12 bytes per record,
-sorted in lexicographical UTF-8 byte order (identical to Unicode scalar order).
+Word records (`CWRD`, `JWRD`, `JNAM`, `JCNT`, `THWD`, `HGIV`, `ABJW`, `CYRW`)
+hold three `fold_str` fields (`key`, `value`, `alternate`), occupying exactly
+12 bytes per record, sorted in lexicographical UTF-8 byte order (identical to
+Unicode scalar order).
 
 ## Code Point Entries (`BMP `, `ASTR`)
 
@@ -45,7 +47,7 @@ Each 32-bit entry packs:
 | Bits | Field |
 | --- | --- |
 | 0..2 | `kind`: 0 Keep, 1 Char, 2 Pool, 3 Drop, 4 Script, 5 Expand |
-| 3..7 | `script`: 0 None .. 21 Hangul, 22 ArabicFa (Persian/Urdu distinguishing letters) |
+| 3..7 | `script`: 0 None .. 21 Hangul, 22 ArabicFa (Persian/Urdu letters), 23 LatinVi (Vietnamese letters) |
 | 8 | `decomp`: 1 if script handlers read `DCMP` for this code point |
 | 9..14 | `length`: UTF-8 byte length in `POOL` (Pool, Expand) |
 | 15..31 | `payload`: BMP scalar (Char), pool offset (Pool, Expand), or handler id (Script) |
@@ -58,7 +60,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | Tag | Record Size | Fields |
 | --- | --- | --- |
 | `POOL` | 1 | UTF-8 string pool bytes |
-| `META` | 56 (14 x u32) | `chinese_longest`, `ja_word_longest`, `ja_name_longest`, `ja_oku_stem_longest`, `thai_longest`, `armenian_eastern` (2), `armenian_western` (2), `german` (2), `umlaut_as_i` (2), `profile_flags` |
+| `META` | 64 (16 x u32) | `chinese_longest`, `ja_word_longest`, `ja_name_longest`, `ja_oku_stem_longest`, `thai_longest`, `armenian_eastern` (2), `armenian_western` (2), `german` (2), `umlaut_as_i` (2), `profile_flags`, `ja_counter_longest`, `abjad_word_longest` |
 | `BMP ` | 4 (u32) | 65,536 entries for U+0000..U+FFFF |
 | `ASTR` | 8 (2 x u32) | `cp`, `entry`, sorted by `cp` |
 | `AHAN` | 8 (2 x u32) | `first`, `last` astral Han ranges |
@@ -74,8 +76,10 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `PINY` | 4 (fold_str) | pinyin syllable strings by id (id 0 is empty) |
 | `JWRD` | 12 (3 x u32) | Japanese words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `JNAM` | 12 (3 x u32) | Japanese names (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
-| `JOKU` | 16 (4 x u32) | Japanese okurigana (`stem`, `okurigana`, `reading`, `alternate`), sorted by `(stem, okurigana)` UTF-8 |
-| `JKAN` | 12 (3 x u32) | Japanese single-kanji readings (`cp`, `reading`, `alternate`); bit 31 of `cp` (`0x80000000`) marks standalone pure-Han matching, sorted by `cp & 0x7FFFFFFF` |
+| `JOKU` | 20 (5 x u32) | Japanese okurigana (`stem`, `okurigana`, `reading`, `alternate`, `verb_class`: 0 raw .. 12 v5k-s), sorted by `(stem, okurigana)` UTF-8 |
+| `JKAN` | 16 (4 x u32) | Japanese single-kanji readings (`cp`, `reading`, `alternate`, `on_reading`); bit 31 of `cp` (`0x80000000`) marks standalone pure-Han matching, sorted by `cp & 0x7FFFFFFF` |
+| `JVAR` | 8 (2 x u32) | Japanese Kyujitai/variant to modern lookup map (`variant_cp`, `modern_cp`), sorted by `variant_cp` |
+| `JCNT` | 12 (3 x u32) | Japanese numeral and counter readings (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `CWRD` | 12 (3 x u32) | Chinese words under simplified UTF-8 keys (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `GRKS` | 112 (28 x u32) | 25 letter `fold_str`, `pair_first`, `pair_count`, `front_gamma` |
 | `GRKP` | 20 (5 x u32) | `first`, `second`, `a`, `b`, `kind` |
@@ -84,11 +88,12 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `SCMP` | 12 (3 x u32) | `first`, `second`, `composite` starter pairs, sorted |
 | `MLED` | 8 (2 x u32) | `cp`, `last_class` mark-led starters, sorted |
 | `TIBT` | 8 (2 x u32) | `role`, `roman` for U+0F00..U+0FFF |
-| `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC` |
+| `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC`, sorted by `first` |
 | `ABJC` | 24 (6 x u32) | `role`, `value[3]`, `soft`, `geresh` |
 | `ABJK` | 56 (14 x u32) | Arabic article/waw/yeh/marbuta (3 each), Hebrew final he (2) |
-| `BRHB` | 16 (4 x u32) | `first`, `last`, `offset`, `reading` |
-| `BRHC` | 20 (5 x u32) | `role` (0 None .. 11 Geminate, 12 Silencer, 13 Shifter), `inherent`, `roman`, `alt`, `nukta` |
+| `ABJW` | 12 (3 x u32) | Unpointed Arabic/Persian/Urdu name words (`key` primary-fold, `value` Arabic style 2, `alternate` Persian/Urdu style 3), sorted by UTF-8 `key` |
+| `BRHB` | 16 (4 x u32) | `first`, `last`, `offset`, `reading | (script_id << 8)`, sorted by `first` |
+| `BRHC` | 20 (5 x u32) | `role` (0 None .. 11 Geminate, 12 Silencer, 13 Shifter, 14 PreSign), `inherent`, `roman`, `alt`, `nukta` |
 | `BRHM` | 12 (3 x u32) | `first`, `second`, `roman` two-part vowel merges (NFD sign pairs and table overrides), sorted by `(first, second)` |
 | `BRHK` | 12 (3 x u32) | `first`, `second`, `roman` conjunct clusters |
 | `THAI` | 28 (7 x u32) | `role`, `vowel`, `thai`, `initial[2]`, `final[2]` for U+0E00..U+0E7F |
@@ -97,7 +102,10 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `THVW` | 8 (2 x u32) | Thai vowel pairs (`style0`, `style1`) |
 | `ALPH` | 16 (4 x u32) | `first`, `second`, `initial`, `medial`, sorted per range |
 | `CYRS` | 32 (8 x u32) | `map`, `uk`, `be`, `sr` alpha ranges (2 x u32 each) |
+| `CYRW` | 12 (3 x u32) | Ukrainian marker words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `CCCR` | 12 (3 x u32) | `first`, `last`, `cls` nonzero canonical combining class runs |
 | `CDEC` | 12 (3 x u32) | `cp`, `first`, `count` canonical decomposition slices into `CDCP` |
 | `CDCP` | 4 (u32) | decomposed Unicode scalars |
 | `CCMP` | 12 (3 x u32) | `first`, `second`, `composite` canonical composition pairs, sorted |
+| `UNSP` | 8 (2 x u32) | `first`, `last` sorted disjoint unspaced-script ranges for FTS5 |
+| `CEXT` | 12 (3 x u32) | `first`, `last`, `kind` (1 extend, 2 conjunct linker) sorted disjoint cluster-extension ranges for FTS5 |

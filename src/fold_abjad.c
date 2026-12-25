@@ -8,6 +8,8 @@ enum {
     ABJAD_CONST_HEBREW_FINAL_HE = 12,
     ABJAD_STACK_CAP = 64,
     ABJAD_VOWEL_CAP = 16,
+    ABJAD_KEY_CAP = 127,
+    ABJAD_KEY_ARENA_CAP = 256,
 };
 
 typedef struct abjad_letter {
@@ -249,7 +251,55 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
     }
 }
 
+static bool has_arabic_marks(const fold_tables *t, const fold_unit *u, size_t n) {
+    for (size_t k = 0; k < n; ++k) {
+        fold_abjad_char c;
+        if (!fold_internal_abjad_char(t, u[k].cp, &c)) {
+            continue;
+        }
+        fold_abjad_role r = (fold_abjad_role)c.role;
+        if (r == FOLD_ABJAD_VOWEL || r == FOLD_ABJAD_SHADDA || r == FOLD_ABJAD_SUKUN) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool try_arabic_word(const fold_tables *t, const fold_unit *u, size_t n, int style, fold_out *out) {
+    if (style < 2 || t->abjad_words.count == 0u || n == 0u || has_arabic_marks(t, u, n)) {
+        return false;
+    }
+    unsigned char arena_buf[ABJAD_KEY_ARENA_CAP];
+    fold_arena arena;
+    fold_allocator key_alloc = fold_arena_allocator(&arena, arena_buf, sizeof arena_buf);
+    fold_out key_out = {0};
+    fold_internal_out_init(&key_out, &key_alloc, false, ABJAD_KEY_CAP);
+    for (size_t k = 0; k < n && key_out.status == FOLD_OK; ++k) {
+        fold_internal_emit_primary(t, &u[k], &key_out);
+    }
+    if (key_out.status != FOLD_OK || key_out.len == 0u) {
+        return false;
+    }
+    fold_word word;
+    if (!fold_internal_find_word(t, &t->abjad_words, key_out.text, key_out.len, &word)) {
+        return false;
+    }
+    fold_str chosen = style == 2 ? word.value : ((word.alternate & 0xFFu) != 0u ? word.alternate : word.value);
+    fold_str_view reading = fold_pool_view(t, chosen);
+    if (reading.len == 0u) {
+        return false;
+    }
+    for (size_t r = 0; r < reading.len; ++r) {
+        size_t idx = (size_t)(((uint64_t)(2u * r + 1u) * (uint64_t)n) / (uint64_t)(2u * reading.len));
+        fold_internal_out_put_bytes(out, reading.data + r, 1, u[idx].src);
+    }
+    return true;
+}
+
 void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    if (try_arabic_word(ctx->tables, u, n, style, out)) {
+        return;
+    }
     abjad_letter stack_buf[ABJAD_STACK_CAP];
     size_t alloc_bytes = 0;
     abjad_letter *w = alloc_letters(ctx, n, stack_buf, &alloc_bytes, out);

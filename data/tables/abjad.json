@@ -3,10 +3,13 @@
   "arabic": {
     "surface": {
       "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ٲ": "ا", "ٳ": "ا", "ى": "ي", "ی": "ي", "ې": "ي", "ۍ": "ي",
-      "ک": "ك", "ڪ": "ك", "ة": "ه", "ۀ": "ه", "ہ": "ه", "ھ": "ه", "ۃ": "ه", "ؤ": "و", "ئ": "ي",
-      "٪": "%", "،": ",", "؛": ";", "؟": "?", "۔": ".", "٭": "*"
+      "ک": "ك", "ڪ": "ك", "ة": "ه", "ۀ": "ه", "ہ": "ه", "ھ": "ه", "ۃ": "ه", "ؤ": "و", "ئ": "ي", "٪": "%",
+      "،": ",", "؛": ";", "؟": "?", "۔": ".", "٭": "*", "ࡰ": "ا", "ࡱ": "ا", "ࡲ": "ا", "ࡳ": "ا", "ࡴ": "ا",
+      "ࡵ": "ا", "ࡶ": "ا", "ࡷ": "ا", "ࡸ": "ا", "ࡹ": "ا", "ࡺ": "ا", "ࡻ": "ا", "ࡼ": "ا", "ࡽ": "ا", "ࡾ": "ا",
+      "ࡿ": "ا", "ࢀ": "ا", "ࢁ": "ا", "ࢂ": "ا", "ࢃ": "ء", "ࢄ": "و", "ࢅ": "ي", "ࢆ": "ي", "ࢉ": "ن", "ࢊ": "ح",
+      "ࢋ": "ط", "ࢌ": "ط", "ࢍ": "ك", "𐻂": "د", "𐻃": "ط", "𐻄": "ك"
     },
-    "drop": "ًٌٍَُِّْٰٕٓٔٗ٘ٙٚٛٝٞٓـؘؙؚۣ۪ۭۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬ؐؑؒؓؔؕؖؗ",
+    "drop": "ًٌٍَُِّْٰٕٓٔٗ٘ٙٚٛٝٞٓـؘؙؚۣ۪ۭۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬ؐؑؒؓؔؕؖؗࢇࢎ࢙࢚࢛ࢗ࢘࢜࢝࢞࢟𐻼𐻽𐻾𐻿",
     "letters": {
       "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "dh", "ر": "r", "ز": "z",
       "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "غ": "gh", "ف": "f", "ق": "q", "ك": "k",
@@ -14,43 +17,56 @@
       "ڈ": "d", "ڑ": "r", "ں": "n", "ھ": "h", "ہ": "h", "ڤ": "v", "ڭ": "ng", "ۋ": "v", "ڕ": "r", "ڵ": "l",
       "ځ": "dz", "څ": "ts", "ډ": "d", "ړ": "r", "ږ": "zh", "ښ": "sh", "ګ": "g", "ڼ": "n", "ۀ": "h",
       "ڃ": "ny", "ڄ": "dy", "ڇ": "chh", "ڍ": "d", "ڊ": "d", "ڏ": "d", "ڙ": "zh", "ڳ": "g", "ڱ": "ng",
-      "ڻ": "n", "ڦ": "ph", "ۃ": "h", "ڪ": "k"
+      "ڻ": "n", "ڦ": "ph", "ۃ": "h", "ڪ": "k", "ࢉ": "n", "ࢊ": "h", "ࢋ": "t", "ࢌ": "t", "ࢍ": "k", "𐻂": "d",
+      "𐻃": "t", "𐻄": "k"
     },
     "roles": {
       "ا": "alef", "أ": ["alef", "a"], "إ": ["alef", "i"], "آ": ["alef", "a"], "ٱ": ["alef", ""],
       "و": "waw", "ۆ": ["vowel", "o"], "ۇ": ["vowel", "u"], "ۈ": ["vowel", "u"], "ۉ": ["vowel", "u"],
       "ي": "yeh", "ی": "yeh", "ې": ["vowel", "e"], "ێ": ["vowel", "e"], "ى": "maksura", "ے": ["vowel", "e"],
-      "ۓ": ["vowel", "e"], "ە": ["vowel", "e"], "ۍ": ["vowel", "ai"],
-      "ة": "marbuta", "ۃ": "marbuta", "ء": "hamza", "ؤ": "hamza", "ئ": "hamza", "ع": "ain"
+      "ۓ": ["vowel", "e"], "ە": ["vowel", "e"], "ۍ": ["vowel", "ai"], "ة": "marbuta", "ۃ": "marbuta",
+      "ء": "hamza", "ؤ": "hamza", "ئ": "hamza", "ع": "ain", "ࡰ": ["alef", "a"], "ࡱ": ["alef", "a"],
+      "ࡲ": "alef", "ࡳ": "alef", "ࡴ": ["alef", "i"], "ࡵ": ["alef", "i"], "ࡶ": "alef", "ࡷ": "alef",
+      "ࡸ": "alef", "ࡹ": "alef", "ࡺ": "alef", "ࡻ": ["alef", "a"], "ࡼ": "alef", "ࡽ": ["alef", "i"],
+      "ࡾ": ["alef", "a"], "ࡿ": "alef", "ࢀ": ["alef", "i"], "ࢁ": "alef", "ࢂ": "alef", "ࢃ": "hamza",
+      "ࢄ": "waw", "ࢅ": "yeh", "ࢆ": "yeh"
     },
     "marks": {
       "َ": "a", "ِ": "i", "ُ": "u", "ً": "an", "ٍ": "in", "ٌ": "un", "ٰ": "a", "ٖ": "i", "ٗ": "u",
-      "ّ": "shadda", "ْ": "sukun", "ۡ": "sukun"
+      "ّ": "shadda", "ْ": "sukun", "ۡ": "sukun", "ࢗ": "e"
     },
     "names": {
       "ALEF": "a", "BEH": "b", "TEH": "t", "THEH": "th", "JEEM": "j", "HAH": "h", "KHAH": "kh", "DAL": "d",
       "THAL": "dh", "REH": "r", "ZAIN": "z", "SEEN": "s", "SHEEN": "sh", "SAD": "s", "DAD": "d", "TAH": "t",
       "ZAH": "z", "AIN": "", "GHAIN": "gh", "FEH": "f", "QAF": "q", "KAF": "k", "LAM": "l", "MEEM": "m",
       "NOON": "n", "HEH": "h", "WAW": "w", "YEH": "y", "PEH": "p", "TCHEH": "ch", "JEH": "zh", "GAF": "g",
-      "KEHEH": "k", "VEH": "v", "TTEH": "t", "DDAL": "d", "RREH": "r", "NG": "ng", "GUEH": "g", "DYEH": "dy",
-      "NYEH": "ny", "TEHEH": "th", "DAHAL": "d", "DUL": "d", "DDAHAL": "d", "TCHEHEH": "chh", "BEEH": "b",
-      "PEHEH": "ph", "NOON GHUNNA": "n", "HEH DOACHASHMEE": "h", "HEH GOAL": "h",
+      "KEHEH": "k", "VEH": "v", "TTEH": "t", "DDAL": "d", "RREH": "r", "NG": "ng", "GUEH": "g",
+      "DYEH": "dy", "NYEH": "ny", "TEHEH": "th", "DAHAL": "d", "DUL": "d", "DDAHAL": "d", "TCHEHEH": "chh",
+      "BEEH": "b", "PEHEH": "ph", "NOON GHUNNA": "n", "HEH DOACHASHMEE": "h", "HEH GOAL": "h",
       "SWASH KAF": "k", "LETTER": ""
     },
     "article": ["al", "al", "el"],
     "long": {"waw": ["u", "u", "ou"], "yeh": ["i", "i", "ee"], "marbuta": ["a", "a", "ah"]}
   },
   "hebrew": {
-    "surface": {"ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ", "־": "-", "׳": "'", "״": "\"", "׀": "|", "׃": ":"},
+    "surface": {
+      "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ", "־": "-", "׳": "'", "״": "\"", "׀": "|", "׃": ":"
+    },
     "drop": "ְֱֲֳִֵֶַָׇֹֺֻּֽֿׁׂׅ֑֖֛֢֣֤֥֦֧֪֚֭֮ׄ֒֓֔֕֗֘֙֜֝֞֟֠֡֨֩֫֬֯",
     "letters": {
       "ב": "b", "ג": "g", "ד": "d", "ז": "z", "ח": ["ch", "h"], "ט": "t", "כ": "k", "ך": "kh", "ל": "l",
       "מ": "m", "ם": "m", "נ": "n", "ן": "n", "ס": "s", "פ": "p", "ף": "f", "צ": ["ts", "tz"],
       "ץ": ["ts", "tz"], "ק": "k", "ר": "r", "ש": "sh", "ת": "t", "װ": "v", "ױ": "oy", "ײ": "ey"
     },
-    "soft": {"ב": "v", "כ": "kh", "פ": "f"},
-    "geresh": {"ג": "j", "ז": "zh", "צ": "ch", "ץ": "ch", "ת": "th"},
-    "roles": {"א": "alef", "ע": "ain", "ו": "vav", "י": "yod", "ה": "he", "ש": "shin"},
+    "soft": {
+      "ב": "v", "כ": "kh", "פ": "f"
+    },
+    "geresh": {
+      "ג": "j", "ז": "zh", "צ": "ch", "ץ": "ch", "ת": "th"
+    },
+    "roles": {
+      "א": "alef", "ע": "ain", "ו": "vav", "י": "yod", "ה": "he", "ש": "shin"
+    },
     "marks": {
       "ְ": "sheva", "ֱ": "e", "ֲ": "a", "ֳ": "o", "ִ": "i", "ֵ": "e", "ֶ": "e", "ַ": "a", "ָ": "a",
       "ֹ": "o", "ֺ": "o", "ֻ": "u", "ׇ": "o", "ּ": "dagesh", "ׁ": "shin", "ׂ": "sin", "ֿ": "rafe",
@@ -66,7 +82,9 @@
       "ܞ": "yh", "ܟ": "k", "ܠ": "l", "ܡ": "m", "ܢ": "n", "ܣ": "s", "ܤ": "s", "ܦ": "p", "ܧ": "p", "ܨ": "s",
       "ܩ": "q", "ܪ": "r", "ܫ": "sh", "ܬ": "t", "ݍ": "zh", "ݎ": "k", "ݏ": "f"
     },
-    "roles": {"ܐ": "alef", "ܥ": "ain", "ܘ": "waw", "ܝ": "yeh"},
+    "roles": {
+      "ܐ": "alef", "ܥ": "ain", "ܘ": "waw", "ܝ": "yeh"
+    },
     "marks": {
       "ܰ": "a", "ܱ": "a", "ܲ": "a", "ܳ": "o", "ܴ": "o", "ܵ": "o", "ܶ": "e", "ܷ": "e", "ܸ": "e", "ܹ": "e",
       "ܺ": "i", "ܻ": "i", "ܼ": "i", "ܽ": "u", "ܾ": "u", "ܿ": "u", "݀": "a", "݁": "o", "݂": "e", "݃": "o",
@@ -80,10 +98,109 @@
       "ޕ": "p", "ޖ": "j", "ޗ": "ch", "ޘ": "th", "ޙ": "h", "ޚ": "kh", "ޛ": "dh", "ޜ": "z", "ޝ": "sh",
       "ޞ": "s", "ޟ": "d", "ޠ": "t", "ޡ": "z", "ޢ": "", "ޣ": "gh", "ޤ": "q", "ޥ": "w", "ޱ": "n"
     },
-    "roles": {"އ": "alef"},
+    "roles": {
+      "އ": "alef"
+    },
     "marks": {
       "ަ": "a", "ާ": "aa", "ި": "i", "ީ": "ee", "ު": "u", "ޫ": "oo", "ެ": "e", "ޭ": "ey", "ޮ": "o",
       "ޯ": "oa", "ް": "sukun"
     }
-  }
+  },
+  "words": [
+    ["محمد", "muhammad", "mohammad"], ["رضا", "rida", "reza"], ["احمد", "ahmad", "ahmad"],
+    ["علي", "ali", "ali"], ["حسن", "hasan", "hasan"], ["حسين", "husayn", "hossein"],
+    ["عمر", "umar", "omar"], ["عثمان", "uthman", "osman"], ["خالد", "khalid", "khaled"],
+    ["طارق", "tariq", "tareq"], ["يوسف", "yusuf", "yousef"], ["ابراهيم", "ibrahim", "ebrahim"],
+    ["اسماعيل", "ismail", "esmail"], ["اسحاق", "ishaq", "eshagh"], ["يعقوب", "yaqub", "yaghoub"],
+    ["سليمان", "sulayman", "soleyman"], ["داود", "dawud", "davood"], ["موسى", "musa", "mousa"],
+    ["عيسى", "isa", "isa"], ["يحيى", "yahya", "yahya"], ["زكريا", "zakariya", "zakaria"],
+    ["هارون", "harun", "haroun"], ["ايوب", "ayyub", "ayyoub"], ["يونس", "yunus", "younes"],
+    ["الياس", "ilyas", "elyas"], ["ادريس", "idris", "edris"], ["نوح", "nuh", "nouh"],
+    ["مصطفى", "mustafa", "mostafa"], ["مرتضى", "murtada", "morteza"], ["مجتبى", "mujtaba", "mojtaba"],
+    ["كريم", "karim", "karim"], ["رحيم", "rahim", "rahim"], ["رحمن", "rahman", "rahman"],
+    ["سعيد", "said", "saeed"], ["فريد", "farid", "farid"], ["رشيد", "rashid", "rashid"],
+    ["وليد", "walid", "valid"], ["حميد", "hamid", "hamid"], ["مجيد", "majid", "majid"],
+    ["وحيد", "wahid", "vahid"], ["شهيد", "shahid", "shahid"], ["جمال", "jamal", "jamal"],
+    ["كمال", "kamal", "kamal"], ["جلال", "jalal", "jalal"], ["طلال", "talal", "talal"],
+    ["بلال", "bilal", "belal"], ["عادل", "adil", "adel"], ["فاضل", "fadil", "fazel"],
+    ["كامل", "kamil", "kamel"], ["شامل", "shamil", "shamel"], ["ناصر", "nasir", "nasser"],
+    ["ياسر", "yasir", "yasser"], ["عامر", "amir", "amer"], ["سامر", "samir", "samer"],
+    ["تامر", "tamir", "tamer"], ["ماهر", "mahir", "maher"], ["طاهر", "tahir", "taher"],
+    ["ظاهر", "zahir", "zaher"], ["قادر", "qadir", "ghader"], ["نادر", "nadir", "nader"],
+    ["باقر", "baqir", "bagher"], ["جعفر", "jafar", "jafar"], ["صادق", "sadiq", "sadegh"],
+    ["كاظم", "kazim", "kazem"], ["هادي", "hadi", "hadi"], ["مهدي", "mahdi", "mehdi"],
+    ["عباس", "abbas", "abbas"], ["حمزة", "hamza", "hamzeh"], ["طلحة", "talha", "talheh"],
+    ["اسامة", "usama", "osameh"], ["قتيبة", "qutayba", "ghotaybeh"], ["منصور", "mansur", "mansour"],
+    ["محمود", "mahmud", "mahmoud"], ["مسعود", "masud", "masoud"], ["محفوظ", "mahfuz", "mahfouz"],
+    ["صفوان", "safwan", "safvan"], ["رضوان", "ridwan", "rezvan"], ["سلطان", "sultan", "soltan"],
+    ["برهان", "burhan", "borhan"], ["عرفان", "irfan", "erfan"], ["عمران", "imran", "emran"],
+    ["لقمان", "luqman", "loghman"], ["نعمان", "numan", "noman"], ["سلمان", "salman", "salman"],
+    ["رمضان", "ramadan", "ramazan"], ["شعبان", "shaban", "shaban"], ["احسان", "ihsan", "ehsan"],
+    ["بهرام", "bahram", "bahram"], ["فرهاد", "farhad", "farhad"], ["خسرو", "khusraw", "khosrow"],
+    ["پرويز", "parwiz", "parviz"], ["داريوش", "dariyush", "dariush"], ["كوروش", "kurush", "kourosh"],
+    ["سيروس", "sirus", "sirous"], ["همايون", "humayun", "homayoun"], ["جمشيد", "jamshid", "jamshid"],
+    ["فرشيد", "farshid", "farshid"], ["اميد", "umid", "omid"], ["نويد", "nawid", "navid"],
+    ["جاويد", "jawid", "javid"], ["كامران", "kamran", "kamran"], ["مهران", "mihran", "mehran"],
+    ["كيوان", "kaywan", "keyvan"], ["كيهان", "kayhan", "keyhan"], ["شهرام", "shahram", "shahram"],
+    ["شهريار", "shahriyar", "shahriar"], ["بهمن", "bahman", "bahman"], ["بيژن", "bizhan", "bijan"],
+    ["سروش", "surush", "soroush"], ["آرش", "arash", "arash"], ["بابك", "babak", "babak"],
+    ["سيامك", "siyamak", "siamak"], ["شهاب", "shihab", "shahab"], ["سهراب", "suhrab", "sohrab"],
+    ["رستم", "rustam", "rostam"], ["فرزاد", "farzad", "farzad"], ["بهزاد", "bihzad", "behzad"],
+    ["بهروز", "bihruz", "behrouz"], ["فيروز", "fayruz", "firooz"], ["نوروز", "nawruz", "nowruz"],
+    ["عاطف", "atif", "atef"], ["راحت", "rahat", "rahat"], ["نصرت", "nusrat", "nosrat"],
+    ["شوكت", "shawkat", "shaukat"], ["رفعت", "rifat", "refat"], ["مدحت", "midhat", "medhat"],
+    ["طلعت", "talat", "talat"], ["ثروت", "tharwat", "sarvat"], ["حكمت", "hikmat", "hekmat"],
+    ["فاطمة", "fatima", "fatemeh"], ["خديجة", "khadija", "khadijeh"], ["عائشة", "aisha", "ayesheh"],
+    ["مريم", "maryam", "maryam"], ["زينب", "zaynab", "zeynab"], ["ليلى", "layla", "leyla"],
+    ["سلمى", "salma", "salma"], ["لبنى", "lubna", "lobna"], ["نجوى", "najwa", "najva"],
+    ["سلوى", "salwa", "salva"], ["ندى", "nada", "nada"], ["سمية", "sumayya", "somayyeh"],
+    ["رقية", "ruqayya", "roghayyeh"], ["صفية", "safiyya", "safiyeh"], ["زكية", "zakiyya", "zakiyeh"],
+    ["ماجدة", "majida", "majedeh"], ["خالدة", "khalida", "khaledeh"], ["عابدة", "abida", "abedeh"],
+    ["ساجدة", "sajida", "sajedeh"], ["ناهد", "nahid", "nahid"], ["مهستي", "mahasti", "mahasti"],
+    ["هايده", "hayida", "hayedeh"], ["گوگوش", "gugush", "googoosh"], ["فرشته", "firishta", "fereshteh"],
+    ["ستاره", "sitara", "setareh"], ["بهاره", "bahara", "bahareh"], ["مرجان", "marjan", "marjan"],
+    ["روشنك", "rawshanak", "roshanak"], ["آزاده", "azada", "azadeh"], ["افسانه", "afsana", "afsaneh"],
+    ["ترانه", "tarana", "taraneh"], ["القاهرة", "alqahira", "alqahereh"],
+    ["الاسكندرية", "aliskandariyya", "aleskandariyeh"], ["بغداد", "baghdad", "baghdad"],
+    ["البصرة", "albasra", "albasreh"], ["الموصل", "almawsil", "almosel"], ["دمشق", "dimashq", "dameshgh"],
+    ["حلب", "halab", "halab"], ["بيروت", "bayrut", "beirut"], ["طرابلس", "tarabulus", "tarablos"],
+    ["عمان", "amman", "amman"], ["القدس", "alquds", "alghods"], ["تونس", "tunis", "tunes"],
+    ["الرباط", "alribat", "alrobat"], ["فاس", "fas", "fas"], ["مراكش", "marrakush", "marrakesh"],
+    ["الجزائر", "aljazair", "aljazayer"], ["وهران", "wahran", "vahran"],
+    ["الخرطوم", "alkhartum", "alkhartoum"], ["صنعاء", "sana", "sana"], ["عدن", "adan", "adan"],
+    ["مسقط", "masqat", "masghat"], ["الكويت", "alkuwayt", "alkuweit"], ["الدوحة", "aldawha", "aldoheh"],
+    ["المنامة", "almanama", "almanameh"], ["الرياض", "alriyad", "alriyaz"], ["جدة", "jidda", "jeddah"],
+    ["مكة", "makka", "makkeh"], ["المدينة", "almadina", "almadineh"], ["طهران", "tihran", "tehran"],
+    ["اصفهان", "isfahan", "esfahan"], ["شيراز", "shiraz", "shiraz"], ["مشهد", "mashhad", "mashhad"],
+    ["تبريز", "tabriz", "tabriz"], ["اهواز", "ahwaz", "ahvaz"], ["كرمان", "kirman", "kerman"],
+    ["همدان", "hamadan", "hamedan"], ["يزد", "yazd", "yazd"], ["قزوين", "qazwin", "ghazvin"],
+    ["كاشان", "kashan", "kashan"], ["نيشابور", "nayshabur", "neyshabour"],
+    ["خراسان", "khurasan", "khorasan"], ["كابل", "kabul", "kabul"], ["قندهار", "qandahar", "ghandahar"],
+    ["هرات", "hirat", "herat"], ["بلخ", "balkh", "balkh"], ["لاهور", "lahur", "lahore"],
+    ["كراتشي", "karachi", "karachi"], ["پيشاور", "pishawar", "peshawar"], ["ملتان", "multan", "multan"],
+    ["كشمير", "kashmir", "kashmir"], ["پنجاب", "panjab", "punjab"], ["سمرقند", "samarqand", "samarghand"],
+    ["بخارى", "bukhara", "bokhara"], ["مصر", "misr", "mesr"], ["لبنان", "lubnan", "lobnan"],
+    ["سوريا", "suriya", "souriya"], ["العراق", "aliraq", "aleragh"], ["الاردن", "alurdunn", "alordon"],
+    ["فلسطين", "filastin", "felestin"], ["المغرب", "almaghrib", "almaghreb"],
+    ["اليمن", "alyaman", "alyaman"], ["ايران", "iran", "iran"], ["اسلام", "islam", "eslam"],
+    ["قرآن", "quran", "qoran"], ["شمس", "shams", "shams"], ["قمر", "qamar", "ghamar"],
+    ["نجم", "najm", "najm"], ["بحر", "bahr", "bahr"], ["نهر", "nahr", "nahr"], ["جبل", "jabal", "jabal"],
+    ["ورد", "ward", "vard"], ["حب", "hubb", "hobb"], ["عشق", "ishq", "eshgh"], ["روح", "ruh", "rooh"],
+    ["حياة", "hayat", "hayat"], ["دنيا", "dunya", "donya"], ["سماء", "sama", "sama"], ["ارض", "ard", "arz"],
+    ["ليل", "layl", "leyl"], ["نهار", "nahar", "nahar"], ["صباح", "sabah", "sabah"],
+    ["مساء", "masa", "masa"], ["ربيع", "rabi", "rabi"], ["خريف", "kharif", "kharif"],
+    ["شتاء", "shita", "sheta"], ["صيف", "sayf", "seyf"], ["موسيقى", "musiqa", "musighi"],
+    ["اغنية", "ughniya", "oghniyeh"], ["غناء", "ghina", "ghena"], ["عود", "ud", "oud"],
+    ["قانون", "qanun", "ghanun"], ["ناي", "nay", "ney"], ["دف", "daff", "daf"], ["رباب", "rabab", "robab"],
+    ["طنبور", "tanbur", "tanbour"], ["سنتور", "santur", "santour"], ["كمان", "kaman", "kaman"],
+    ["مقام", "maqam", "magham"], ["حجاز", "hijaz", "hejaz"], ["بياتي", "bayati", "bayati"],
+    ["راست", "rast", "rast"], ["نهاوند", "nahawand", "nahavand"], ["صبا", "saba", "saba"],
+    ["كرد", "kurd", "kord"], ["عجم", "ajam", "ajam"], ["طرب", "tarab", "tarab"],
+    ["موال", "mawwal", "mavval"], ["تقاسيم", "taqasim", "taghasim"], ["قصيدة", "qasida", "ghasideh"],
+    ["غزل", "ghazal", "ghazal"], ["ديوان", "diwan", "divan"], ["حافظ", "hafiz", "hafez"],
+    ["سعدي", "sadi", "saadi"], ["مولانا", "mawlana", "molana"], ["فردوسي", "firdawsi", "ferdowsi"],
+    ["خيام", "khayyam", "khayyam"], ["حكومة", "hukuma", "hokoumat"], ["الحسين", "alhusayn", "alhossein"],
+    ["الرحمن", "alrahman", "alrahman"], ["الرحيم", "alrahim", "alrahim"], ["الملك", "almalik", "almalek"],
+    ["العزيز", "alaziz", "alaziz"], ["الكريم", "alkarim", "alkarim"]
+  ]
 }

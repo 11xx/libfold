@@ -243,9 +243,11 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     fold_alpha_range table = style == 1 ? t->german : t->umlaut_as_i;
+    bool vietnamese = (ctx->mask & fold_mask_of(FOLD_SCRIPT_LATIN_VI)) != 0u;
     for (size_t k = 0; k < n; ++k) {
+        bool suppress_dj = vietnamese && (u[k].cp == 0x0111u || u[k].cp == 0x0110u);
         fold_alpha_rule rule;
-        if (fold_internal_find_rule(t, table, u[k].cp, 0, &rule)) {
+        if (!suppress_dj && fold_internal_find_rule(t, table, u[k].cp, 0, &rule)) {
             fold_internal_out_put_str(out, t, rule.medial, u[k].src);
         } else {
             fold_internal_emit_primary(t, &u[k], out);

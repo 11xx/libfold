@@ -38,8 +38,10 @@ static const section_spec section_specs[] = {
     {"PINY", 4, 0, 1, offsetof(fold_tables, pinyin)},
     {"JWRD", 12, 0, 0, offsetof(fold_tables, ja_words)},
     {"JNAM", 12, 0, 0, offsetof(fold_tables, ja_names)},
-    {"JOKU", 16, 0, 0, offsetof(fold_tables, ja_okurigana)},
-    {"JKAN", 12, 0, 0, offsetof(fold_tables, ja_kanji)},
+    {"JOKU", 20, 0, 0, offsetof(fold_tables, ja_okurigana)},
+    {"JKAN", 16, 0, 0, offsetof(fold_tables, ja_kanji)},
+    {"JVAR", 8, 0, 0, offsetof(fold_tables, ja_variants)},
+    {"JCNT", 12, 0, 0, offsetof(fold_tables, ja_counters)},
     {"CWRD", 12, 0, 0, offsetof(fold_tables, zh_words)},
     {"GRKS", 112, 0, 2, offsetof(fold_tables, greek_styles)},
     {"GRKP", 20, 0, 0, offsetof(fold_tables, greek_pairs)},
@@ -51,6 +53,7 @@ static const section_spec section_specs[] = {
     {"ABJB", 12, 0, 0, offsetof(fold_tables, abjad_blocks)},
     {"ABJC", 24, 0, 0, offsetof(fold_tables, abjad_chars)},
     {"ABJK", 56, 1, 0, offsetof(fold_tables, abjad_consts)},
+    {"ABJW", 12, 0, 0, offsetof(fold_tables, abjad_words)},
     {"BRHB", 16, 0, 0, offsetof(fold_tables, brahmic_blocks)},
     {"BRHC", 20, 0, 0, offsetof(fold_tables, brahmic_chars)},
     {"BRHM", 12, 0, 0, offsetof(fold_tables, brahmic_merges)},
@@ -61,10 +64,13 @@ static const section_spec section_specs[] = {
     {"THVW", 8, 0, FOLD_THAI_VOWEL_COUNT, offsetof(fold_tables, thai_vowels)},
     {"ALPH", 16, 0, 0, offsetof(fold_tables, alpha_rules)},
     {"CYRS", 32, 0, 2, offsetof(fold_tables, cyrillic_styles)},
+    {"CYRW", 12, 0, 0, offsetof(fold_tables, cyrillic_words)},
     {"CCCR", 12, 0, 0, offsetof(fold_tables, ccc_runs)},
     {"CDEC", 12, 0, 0, offsetof(fold_tables, cdec)},
     {"CDCP", 4, 0, 0, offsetof(fold_tables, cdcp)},
     {"CCMP", 12, 0, 0, offsetof(fold_tables, ccmp)},
+    {"UNSP", 8, 0, 0, offsetof(fold_tables, unspaced_ranges)},
+    {"CEXT", 12, 0, 0, offsetof(fold_tables, cluster_ext)},
 };
 
 enum {
@@ -73,6 +79,7 @@ enum {
     BIT_META = SECTION_SPEC_COUNT + 1,
     REQUIRED_SECTION_COUNT = SECTION_SPEC_COUNT + 2,
 };
+static_assert(REQUIRED_SECTION_COUNT <= 63, "section bitmask fits in uint64_t");
 
 static bool tag_eq(const unsigned char *p, const char *tag) {
     return p[0] == (unsigned char)tag[0] && p[1] == (unsigned char)tag[1] && p[2] == (unsigned char)tag[2] &&
@@ -104,6 +111,8 @@ static bool parse_meta(const unsigned char *p, fold_tables *t) {
     t->umlaut_as_i.begin = fold_read_u32(p, 44);
     t->umlaut_as_i.count = fold_read_u32(p, 48);
     t->profile_flags = fold_read_u32(p, 52);
+    t->japanese_counter_longest = fold_read_u32(p, 56);
+    t->abjad_word_longest = fold_read_u32(p, 60);
     return true;
 }
 
@@ -129,7 +138,7 @@ static bool parse_directory_entry(const unsigned char *data, size_t size, const 
         return true;
     }
     if (tag_eq(dir, "META")) {
-        if (rec_size != 56u || count != 1u || (*seen & (UINT64_C(1) << BIT_META)) != 0u) {
+        if (rec_size != 64u || count != 1u || (*seen & (UINT64_C(1) << BIT_META)) != 0u) {
             return false;
         }
         *seen |= UINT64_C(1) << BIT_META;
@@ -213,6 +222,47 @@ static bool validate_entry(const fold_tables *t, uint32_t e) {
     return true;
 }
 
+static bool validate_sorted_ranges(const fold_section *sec) {
+    uint32_t prev_last = 0;
+    for (uint32_t i = 0; i < sec->count; i++) {
+        const unsigned char *p = sec->data + (size_t)i * sec->rec_size;
+        uint32_t first = fold_read_u32(p, 0);
+        uint32_t last = fold_read_u32(p, 4);
+        if (first > last || (i > 0u && first <= prev_last)) {
+            return false;
+        }
+        prev_last = last;
+    }
+    return true;
+}
+
+static bool validate_japanese_and_fts(const fold_tables *t) {
+    for (uint32_t i = 0; i < t->ja_okurigana.count; i++) {
+        const unsigned char *p = t->ja_okurigana.data + (size_t)i * 20u;
+        if (fold_read_u32(p, 16) > (uint32_t)FOLD_JA_VERB_V5K_S) {
+            return false;
+        }
+    }
+    uint32_t prev_var = 0;
+    for (uint32_t i = 0; i < t->ja_variants.count; i++) {
+        uint32_t cur = fold_read_u32(t->ja_variants.data, (size_t)i * 8u);
+        if (i > 0u && cur <= prev_var) {
+            return false;
+        }
+        prev_var = cur;
+    }
+    if (!validate_sorted_ranges(&t->unspaced_ranges) || !validate_sorted_ranges(&t->cluster_ext)) {
+        return false;
+    }
+    for (uint32_t i = 0; i < t->cluster_ext.count; i++) {
+        uint32_t kind = fold_read_u32(t->cluster_ext.data, (size_t)i * 12u + 8u);
+        if (kind != FOLD_CEXT_EXTEND && kind != FOLD_CEXT_LINKER) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool validate_core_and_han(const fold_tables *t) {
     if (!valid_range(t->armenian_eastern, t->alpha_rules.count) ||
         !valid_range(t->armenian_western, t->alpha_rules.count) || !valid_range(t->german, t->alpha_rules.count) ||
@@ -260,20 +310,25 @@ static bool validate_core_and_han(const fold_tables *t) {
             return false;
         }
     }
-    return validate_str_section(t, &t->decomp, 1, 1) && validate_str_section(t, &t->pinyin, 0, 1) &&
-           validate_str_section(t, &t->hangul_surnames, 0, 3) && validate_str_section(t, &t->hangul_given, 0, 3) &&
-           validate_str_section(t, &t->ja_words, 0, 3) && validate_str_section(t, &t->ja_names, 0, 3) &&
-           validate_str_section(t, &t->ja_okurigana, 0, 4) && validate_str_section(t, &t->ja_kanji, 1, 2) &&
-           validate_str_section(t, &t->zh_words, 0, 3) && validate_str_section(t, &t->thai_words, 0, 3);
+    return validate_japanese_and_fts(t) && validate_str_section(t, &t->decomp, 1, 1) &&
+           validate_str_section(t, &t->pinyin, 0, 1) && validate_str_section(t, &t->hangul_surnames, 0, 3) &&
+           validate_str_section(t, &t->hangul_given, 0, 3) && validate_str_section(t, &t->ja_words, 0, 3) &&
+           validate_str_section(t, &t->ja_names, 0, 3) && validate_str_section(t, &t->ja_okurigana, 0, 4) &&
+           validate_str_section(t, &t->ja_kanji, 1, 3) && validate_str_section(t, &t->ja_counters, 0, 3) &&
+           validate_str_section(t, &t->zh_words, 0, 3) && validate_str_section(t, &t->thai_words, 0, 3) &&
+           validate_str_section(t, &t->abjad_words, 0, 3) && validate_str_section(t, &t->cyrillic_words, 0, 3);
 }
 
 static bool validate_script_blocks(const fold_tables *t) {
+    if (!validate_sorted_ranges(&t->abjad_blocks) || !validate_sorted_ranges(&t->brahmic_blocks)) {
+        return false;
+    }
     for (uint32_t i = 0; i < t->abjad_blocks.count; i++) {
         const unsigned char *p = t->abjad_blocks.data + (size_t)i * 12u;
         uint32_t first = fold_read_u32(p, 0);
         uint32_t last = fold_read_u32(p, 4);
         uint64_t off = (uint64_t)fold_read_u32(p, 8);
-        if (first > last || off + (uint64_t)(last - first) + 1u > (uint64_t)t->abjad_chars.count) {
+        if (off + (uint64_t)(last - first) + 1u > (uint64_t)t->abjad_chars.count) {
             return false;
         }
     }
@@ -282,7 +337,9 @@ static bool validate_script_blocks(const fold_tables *t) {
         uint32_t first = fold_read_u32(p, 0);
         uint32_t last = fold_read_u32(p, 4);
         uint64_t off = (uint64_t)fold_read_u32(p, 8);
-        if (first > last || off + (uint64_t)(last - first) + 1u > (uint64_t)t->brahmic_chars.count) {
+        uint32_t reading = fold_read_u32(p, 12) & 0xFFu;
+        if (reading > (uint32_t)FOLD_BRAHMIC_KHMER ||
+            off + (uint64_t)(last - first) + 1u > (uint64_t)t->brahmic_chars.count) {
             return false;
         }
     }
@@ -438,6 +495,26 @@ static bool bsearch_pair_key(const fold_section *sec, uint32_t begin, uint32_t c
         size_t off = (size_t)(begin + lo) * sec->rec_size;
         if (fold_read_u32(sec->data, off) == first && fold_read_u32(sec->data, off + 4u) == second) {
             *out_idx = begin + lo;
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool bsearch_range(const fold_section *sec, uint32_t cp, uint32_t *out_idx) {
+    uint32_t lo = 0;
+    uint32_t hi = sec->count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        const unsigned char *p = sec->data + (size_t)mid * sec->rec_size;
+        uint32_t first = fold_read_u32(p, 0);
+        uint32_t last = fold_read_u32(p, 4);
+        if (cp < first) {
+            hi = mid;
+        } else if (cp > last) {
+            lo = mid + 1u;
+        } else {
+            *out_idx = mid;
             return true;
         }
     }
@@ -607,7 +684,7 @@ bool fold_internal_ja_kanji(const fold_tables *t, uint32_t cp, fold_ja_kanji *ou
     uint32_t hi = t->ja_kanji.count;
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2u;
-        uint32_t cur = fold_read_u32(t->ja_kanji.data, (size_t)mid * 12u) & FOLD_JA_KANJI_CP_MASK;
+        uint32_t cur = fold_read_u32(t->ja_kanji.data, (size_t)mid * 16u) & FOLD_JA_KANJI_CP_MASK;
         if (cur < key) {
             lo = mid + 1u;
         } else {
@@ -615,18 +692,27 @@ bool fold_internal_ja_kanji(const fold_tables *t, uint32_t cp, fold_ja_kanji *ou
         }
     }
     if (lo < t->ja_kanji.count) {
-        const unsigned char *p = t->ja_kanji.data + (size_t)lo * 12u;
+        const unsigned char *p = t->ja_kanji.data + (size_t)lo * 16u;
         uint32_t raw_cp = fold_read_u32(p, 0);
         if ((raw_cp & FOLD_JA_KANJI_CP_MASK) == key) {
             *out = (fold_ja_kanji){
                 .cp = raw_cp,
                 .reading = fold_read_u32(p, 4),
                 .alternate = fold_read_u32(p, 8),
+                .on_reading = fold_read_u32(p, 12),
             };
             return true;
         }
     }
     return false;
+}
+
+uint32_t fold_internal_ja_variant(const fold_tables *t, uint32_t cp) {
+    uint32_t idx = 0;
+    if (!bsearch_u32_key(&t->ja_variants, cp, &idx)) {
+        return 0;
+    }
+    return fold_read_u32(t->ja_variants.data, (size_t)idx * 8u + 4u);
 }
 
 bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, size_t stem_len, const char *oku,
@@ -635,7 +721,7 @@ bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, siz
     uint32_t hi = t->ja_okurigana.count;
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2u;
-        const unsigned char *p = t->ja_okurigana.data + (size_t)mid * 16u;
+        const unsigned char *p = t->ja_okurigana.data + (size_t)mid * 20u;
         int cmp = compare_pool_bytes(t, fold_read_u32(p, 0), stem, stem_len);
         if (cmp == 0) {
             cmp = compare_pool_bytes(t, fold_read_u32(p, 4), oku, oku_len);
@@ -647,7 +733,7 @@ bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, siz
         }
     }
     if (lo < t->ja_okurigana.count) {
-        const unsigned char *p = t->ja_okurigana.data + (size_t)lo * 16u;
+        const unsigned char *p = t->ja_okurigana.data + (size_t)lo * 20u;
         fold_str rs = fold_read_u32(p, 0);
         fold_str ro = fold_read_u32(p, 4);
         if (compare_pool_bytes(t, rs, stem, stem_len) == 0 && compare_pool_bytes(t, ro, oku, oku_len) == 0) {
@@ -656,11 +742,59 @@ bool fold_internal_ja_okurigana_find(const fold_tables *t, const char *stem, siz
                 .okurigana = ro,
                 .reading = fold_read_u32(p, 8),
                 .alternate = fold_read_u32(p, 12),
+                .verb_class = fold_read_u32(p, 16),
             };
             return true;
         }
     }
     return false;
+}
+
+bool fold_internal_ja_okurigana_range(const fold_tables *t, const char *stem, size_t stem_len, uint32_t *out_begin,
+                                      uint32_t *out_end) {
+    uint32_t lo = 0;
+    uint32_t hi = t->ja_okurigana.count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        fold_str cur = fold_read_u32(t->ja_okurigana.data, (size_t)mid * 20u);
+        if (compare_pool_bytes(t, cur, stem, stem_len) < 0) {
+            lo = mid + 1u;
+        } else {
+            hi = mid;
+        }
+    }
+    uint32_t begin = lo;
+    hi = t->ja_okurigana.count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        fold_str cur = fold_read_u32(t->ja_okurigana.data, (size_t)mid * 20u);
+        if (compare_pool_bytes(t, cur, stem, stem_len) <= 0) {
+            lo = mid + 1u;
+        } else {
+            hi = mid;
+        }
+    }
+    if (begin >= lo) {
+        return false;
+    }
+    *out_begin = begin;
+    *out_end = lo;
+    return true;
+}
+
+void fold_internal_ja_okurigana_at(const fold_tables *t, uint32_t idx, fold_ja_okurigana *out) {
+    if (idx >= t->ja_okurigana.count) {
+        *out = (fold_ja_okurigana){0};
+        return;
+    }
+    const unsigned char *p = t->ja_okurigana.data + (size_t)idx * 20u;
+    *out = (fold_ja_okurigana){
+        .stem = fold_read_u32(p, 0),
+        .okurigana = fold_read_u32(p, 4),
+        .reading = fold_read_u32(p, 8),
+        .alternate = fold_read_u32(p, 12),
+        .verb_class = fold_read_u32(p, 16),
+    };
 }
 
 void fold_internal_kana_info(const fold_tables *t, uint32_t id, fold_kana_info *out) {
@@ -783,24 +917,21 @@ void fold_internal_tibetan_char(const fold_tables *t, uint32_t offset, fold_tibe
 }
 
 bool fold_internal_abjad_char(const fold_tables *t, uint32_t cp, fold_abjad_char *out) {
-    for (uint32_t i = 0; i < t->abjad_blocks.count; i++) {
-        const unsigned char *b = t->abjad_blocks.data + (size_t)i * 12u;
-        uint32_t first = fold_read_u32(b, 0);
-        uint32_t last = fold_read_u32(b, 4);
-        if (cp < first || cp > last) {
-            continue;
-        }
-        uint32_t idx = fold_read_u32(b, 8) + (cp - first);
-        const unsigned char *p = t->abjad_chars.data + (size_t)idx * 24u;
-        *out = (fold_abjad_char){
-            .role = fold_read_u32(p, 0),
-            .value = {fold_read_u32(p, 4), fold_read_u32(p, 8), fold_read_u32(p, 12)},
-            .soft = fold_read_u32(p, 16),
-            .geresh = fold_read_u32(p, 20),
-        };
-        return true;
+    uint32_t block_idx = 0;
+    if (!bsearch_range(&t->abjad_blocks, cp, &block_idx)) {
+        return false;
     }
-    return false;
+    const unsigned char *b = t->abjad_blocks.data + (size_t)block_idx * 12u;
+    uint32_t first = fold_read_u32(b, 0);
+    uint32_t idx = fold_read_u32(b, 8) + (cp - first);
+    const unsigned char *p = t->abjad_chars.data + (size_t)idx * 24u;
+    *out = (fold_abjad_char){
+        .role = fold_read_u32(p, 0),
+        .value = {fold_read_u32(p, 4), fold_read_u32(p, 8), fold_read_u32(p, 12)},
+        .soft = fold_read_u32(p, 16),
+        .geresh = fold_read_u32(p, 20),
+    };
+    return true;
 }
 
 fold_str fold_internal_abjad_const(const fold_tables *t, uint32_t idx) {
@@ -810,16 +941,17 @@ fold_str fold_internal_abjad_const(const fold_tables *t, uint32_t idx) {
     return fold_read_u32(t->abjad_consts.data, (size_t)idx * 4u);
 }
 
-bool fold_internal_brahmic_char(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
-                                fold_brahmic_reading *out_reading) {
-    for (uint32_t i = 0; i < t->brahmic_blocks.count; i++) {
-        const unsigned char *b = t->brahmic_blocks.data + (size_t)i * 16u;
-        uint32_t first = fold_read_u32(b, 0);
-        uint32_t last = fold_read_u32(b, 4);
-        if (cp < first || cp > last) {
-            continue;
-        }
-        uint32_t idx = fold_read_u32(b, 8) + (cp - first);
+bool fold_internal_brahmic_char_ex(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
+                                   fold_brahmic_reading *out_reading, uint32_t *out_script_id) {
+    uint32_t block_idx = 0;
+    if (!bsearch_range(&t->brahmic_blocks, cp, &block_idx)) {
+        return false;
+    }
+    const unsigned char *b = t->brahmic_blocks.data + (size_t)block_idx * 16u;
+    uint32_t first = fold_read_u32(b, 0);
+    uint32_t idx = fold_read_u32(b, 8) + (cp - first);
+    uint32_t meta = fold_read_u32(b, 12);
+    if (out != NULL) {
         const unsigned char *p = t->brahmic_chars.data + (size_t)idx * 20u;
         *out = (fold_brahmic_char){
             .role = fold_read_u32(p, 0),
@@ -828,12 +960,28 @@ bool fold_internal_brahmic_char(const fold_tables *t, uint32_t cp, fold_brahmic_
             .alt = fold_read_u32(p, 12),
             .nukta = fold_read_u32(p, 16),
         };
-        if (out_reading != NULL) {
-            *out_reading = (fold_brahmic_reading)fold_read_u32(b, 12);
-        }
-        return true;
     }
-    return false;
+    if (out_reading != NULL) {
+        *out_reading = (fold_brahmic_reading)(meta & 0xFFu);
+    }
+    if (out_script_id != NULL) {
+        *out_script_id = meta >> 8;
+    }
+    return true;
+}
+
+bool fold_internal_brahmic_char(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
+                                fold_brahmic_reading *out_reading) {
+    return fold_internal_brahmic_char_ex(t, cp, out, out_reading, NULL);
+}
+
+uint32_t fold_internal_brahmic_script_id(const fold_tables *t, uint32_t cp) {
+    uint32_t block_idx = 0;
+    if (!bsearch_range(&t->brahmic_blocks, cp, &block_idx)) {
+        return 0;
+    }
+    const unsigned char *b = t->brahmic_blocks.data + (size_t)block_idx * 16u;
+    return fold_read_u32(b, 12) >> 8;
 }
 
 bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, uint32_t first, uint32_t second,
@@ -845,4 +993,17 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
     }
     *out_roman = fold_read_u32(sec->data, (size_t)idx * 12u + 8u);
     return true;
+}
+
+bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp) {
+    uint32_t idx = 0;
+    return bsearch_range(&t->unspaced_ranges, cp, &idx);
+}
+
+uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp) {
+    uint32_t idx = 0;
+    if (!bsearch_range(&t->cluster_ext, cp, &idx)) {
+        return FOLD_CEXT_NONE;
+    }
+    return fold_read_u32(t->cluster_ext.data, (size_t)idx * 12u + 8u);
 }

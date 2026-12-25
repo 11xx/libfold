@@ -35,7 +35,10 @@ typedef enum hangul_coda {
 } hangul_coda;
 
 enum {
+    VOWEL_A = 0,
     VOWEL_YEO = 6,
+    VOWEL_O = 8,
+    VOWEL_YO = 12,
     VOWEL_I = 20,
     FINAL_NH = 6,
     FINAL_LH = 15,
@@ -54,6 +57,7 @@ typedef struct hangul_syllable {
     int vowel;
     int final_jamo;
     uint32_t src;
+    bool archaic;
 } hangul_syllable;
 
 typedef struct hangul_boundary {
@@ -72,6 +76,120 @@ static const hangul_liaison LIAISON[28] = {
     {8, INIT_P}, {0, INIT_R}, {0, INIT_M},  {0, INIT_B}, {17, INIT_S}, {0, INIT_S}, {0, INIT_SS},
     {21, -1},    {0, INIT_J}, {0, INIT_CH}, {0, INIT_K}, {0, INIT_T},  {0, INIT_P}, {0, -1},
 };
+
+static const char *const ARCHAIC_INIT_11[77] = {
+    "ng",  "nn",  "nd",  "nb",  "dg",  "rn",  "rr", "rh", "r",  "mb", "m",  "bg", "bn", "bd", "bs", "bsg",
+    "bsd", "bsb", "bss", "bsj", "bj",  "bch", "bt", "bp", "v",  "vv", "sg", "sn", "sd", "sr", "sm", "sb",
+    "sbg", "sss", "s",   "sj",  "sch", "sk",  "st", "sp", "sh", "s",  "ss", "s",  "ss", "z",  "g",  "d",
+    "m",   "b",   "s",   "z",   "ng",  "j",   "ch", "t",  "p",  "ng", "j",  "j",  "jj", "j",  "jj", "chk",
+    "chh", "ch",  "ch",  "pb",  "f",   "hh",  "'",  "gd", "ns", "nj", "nh", "dr", "",
+};
+
+static const char *const ARCHAIC_INIT_A9[29] = {
+    "dm", "db", "ds", "dj",  "rg", "rkk", "rd",  "rtt", "rm", "rb",  "rpp", "rv", "rs", "rj", "rk",
+    "mg", "md", "ms", "bst", "bk", "bh",  "ssb", "r",   "h",  "jjh", "tt",  "ph", "hs", "'",
+};
+
+static const char *const ARCHAIC_VOWEL_11[50] = {
+    "ao",  "au",    "yao",   "yayo",  "eoo", "eou", "eoeu", "yeoo", "yeou",  "oeo", "oe",   "oye", "oo",
+    "ou",  "yoya",  "yoyae", "yoyeo", "yoo", "yoi", "ua",   "uae",  "ueoeu", "uye", "uu",   "yua", "yueo",
+    "yue", "yuyeo", "yuye",  "yuu",   "yui", "euu", "eueu", "uiu",  "ia",    "iya", "io",   "iu",  "ieu",
+    "io",  "o",     "oeo",   "ou",    "oi",  "yo",  "aeu",  "yau",  "yeoya", "oya", "oyae",
+};
+
+static const char *const ARCHAIC_VOWEL_D7[23] = {
+    "oyeo", "ooi",  "yoa",  "yoae", "yoeo", "uyeo", "uii", "yuae", "yuo", "eua", "eueo", "eue",
+    "euo",  "iyao", "iyae", "iyeo", "iye",  "ioi",  "iyo", "iyu",  "ii",  "oa",  "oe",
+};
+
+static const char *const ARCHAIC_FINAL_11[61] = {
+    "kl",  "ksk", "nk", "nt",  "ns", "nz", "nt", "tk", "tl", "lks", "ln",  "lt",  "lth", "ll",  "lmk", "lms",
+    "lps", "lph", "lv", "lss", "lz", "lk", "l'", "mk", "ml", "mp",  "ms",  "mss", "mz",  "mch", "mh",  "m",
+    "pl",  "pp",  "ph", "v",   "sk", "st", "sl", "sp", "z",  "ngk", "ngk", "ng",  "ngk", "ng",  "ngs", "ngz",
+    "pp",  "f",   "hn", "hl",  "hm", "hp", "'",  "kn", "kp", "kch", "kk",  "kh",  "nn",
+};
+
+static const char *const ARCHAIC_FINAL_D7[49] = {
+    "nl",  "nch", "tt", "ttp", "tp", "ts",  "tsk", "tj", "tch", "tt",  "lk", "lkh", "llk", "lmh", "lpt", "lpp", "lng",
+    "l'h", "l",   "mn", "mnn", "mm", "mps", "mj",  "pt", "plp", "pm",  "pp", "pst", "pj",  "pch", "sm",  "sv",  "ssk",
+    "sst", "sz",  "sj", "sch", "st", "sh",  "zp",  "zv", "ngm", "ngh", "jp", "jpp", "jj",  "ps",  "pt",
+};
+
+static void put_cstr(fold_out *out, const char *s, uint32_t src) {
+    size_t len = 0;
+    while (s[len] != '\0') {
+        ++len;
+    }
+    if (len > 0) {
+        fold_internal_out_put_bytes(out, s, len, src);
+    }
+}
+
+static bool is_archaic_init(uint32_t cp) {
+    return (cp >= 0x1113u && cp <= 0x115Fu) || (cp >= 0xA960u && cp <= 0xA97Cu);
+}
+
+static bool is_archaic_vowel(uint32_t cp) {
+    return cp == 0x1160u || (cp >= 0x1176u && cp <= 0x11A7u) || (cp >= 0xD7B0u && cp <= 0xD7C6u);
+}
+
+static bool is_archaic_final(uint32_t cp) {
+    return (cp >= 0x11C3u && cp <= 0x11FFu) || (cp >= 0xD7CBu && cp <= 0xD7FBu);
+}
+
+static const char *archaic_init_str(uint32_t cp) {
+    if (cp >= 0x1113u && cp <= 0x115Fu) {
+        return ARCHAIC_INIT_11[cp - 0x1113u];
+    }
+    if (cp >= 0xA960u && cp <= 0xA97Cu) {
+        return ARCHAIC_INIT_A9[cp - 0xA960u];
+    }
+    return NULL;
+}
+
+static const char *archaic_vowel_str(uint32_t cp, int style) {
+    bool use_a = style == 1 || style == 2;
+    if (cp == 0x1160u) {
+        return "";
+    }
+    if (use_a) {
+        switch (cp) {
+        case 0x119Du:
+            return "ia";
+        case 0x119Eu:
+            return "a";
+        case 0x119Fu:
+            return "aeo";
+        case 0x11A0u:
+            return "au";
+        case 0x11A1u:
+            return "ae";
+        case 0xD7C5u:
+            return "aa";
+        case 0xD7C6u:
+            return "ae";
+        default:
+            break;
+        }
+    }
+    if (cp >= 0x1176u && cp <= 0x11A7u) {
+        return ARCHAIC_VOWEL_11[cp - 0x1176u];
+    }
+    if (cp >= 0xD7B0u && cp <= 0xD7C6u) {
+        return ARCHAIC_VOWEL_D7[cp - 0xD7B0u];
+    }
+    return NULL;
+}
+
+static const char *archaic_final_str(uint32_t cp) {
+    if (cp >= 0x11C3u && cp <= 0x11FFu) {
+        return ARCHAIC_FINAL_11[cp - 0x11C3u];
+    }
+    if (cp >= 0xD7CBu && cp <= 0xD7FBu) {
+        return ARCHAIC_FINAL_D7[cp - 0xD7CBu];
+    }
+    return NULL;
+}
 
 static int aspirated(int initial) {
     switch (initial) {
@@ -204,11 +322,11 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
 
     fold_hangul_surname surname;
     size_t next = 0;
-    if (n > 1 && fold_internal_hangul_surname(t, key, len2, &surname)) {
+    if (n > 1 && !syl[0].archaic && !syl[1].archaic && fold_internal_hangul_surname(t, key, len2, &surname)) {
         fold_internal_out_put_str(out, t, surname.syllables[0], syl[0].src);
         fold_internal_out_put_str(out, t, surname.syllables[1], syl[1].src);
         next = 2;
-    } else if (fold_internal_hangul_surname(t, key, len1, &surname)) {
+    } else if (!syl[0].archaic && fold_internal_hangul_surname(t, key, len1, &surname)) {
         fold_internal_out_put_str(out, t, surname.syllables[0], syl[0].src);
         next = 1;
     }
@@ -217,7 +335,7 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
         char gkey[4];
         size_t glen = fold_internal_encode_utf8(syllable_cp(&syl[next]), gkey);
         fold_word given;
-        if (fold_internal_find_word(t, &t->hangul_given, gkey, glen, &given)) {
+        if (!syl[next].archaic && fold_internal_find_word(t, &t->hangul_given, gkey, glen, &given)) {
             fold_internal_out_put_str(out, t, given.value, syl[next].src);
         } else {
             fold_hangul_word(ctx, &syl[next], 1, 0, out);
@@ -269,7 +387,62 @@ static int jamo_index(const fold_unit *u) {
     return (int)((fold_payload_of(u->entry) - 1u) % 32u);
 }
 
-static void fold_lone_jamo(const fold_tables *t, const fold_unit *u, fold_out *out) {
+static int modern_vowel_for(const fold_unit *u, int style) {
+    if (jamo_kind(u) == 1) {
+        return jamo_index(u);
+    }
+    if (u->cp == 0x119Eu) {
+        return (style == 0 || style == 3) ? VOWEL_O : VOWEL_A;
+    }
+    if (u->cp == 0x11A2u) {
+        return VOWEL_YO;
+    }
+    return -1;
+}
+
+static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, size_t n, size_t k, int style,
+                                    fold_out *out) {
+    fold_hangul_style st;
+    fold_internal_hangul_style(t, style == 2 ? 1u : 0u, &st);
+    const char *init = archaic_init_str(u[k].cp);
+    if (init != NULL) {
+        put_cstr(out, init, u[k].src);
+    } else {
+        fold_internal_out_put_str(out, t, st.initial[jamo_index(&u[k])], u[k].src);
+    }
+    if (k + 1 < n && (jamo_kind(&u[k + 1]) == 1 || is_archaic_vowel(u[k + 1].cp))) {
+        ++k;
+        const char *vowel = archaic_vowel_str(u[k].cp, style);
+        if (vowel != NULL) {
+            put_cstr(out, vowel, u[k].src);
+        } else {
+            fold_internal_out_put_str(out, t, st.vowel[jamo_index(&u[k])], u[k].src);
+        }
+        if (k + 1 < n && (jamo_kind(&u[k + 1]) == 2 || is_archaic_final(u[k + 1].cp))) {
+            ++k;
+            const char *fin = archaic_final_str(u[k].cp);
+            if (fin != NULL) {
+                put_cstr(out, fin, u[k].src);
+            } else {
+                fold_internal_out_put_str(out, t, st.coda[FINAL_CODA[jamo_index(&u[k])]], u[k].src);
+            }
+        }
+    }
+    return k;
+}
+
+static void fold_lone_jamo(const fold_tables *t, const fold_unit *u, int style, fold_out *out) {
+    const char *archaic = archaic_vowel_str(u->cp, style);
+    if (archaic == NULL) {
+        archaic = archaic_final_str(u->cp);
+    }
+    if (archaic == NULL) {
+        archaic = archaic_init_str(u->cp);
+    }
+    if (archaic != NULL) {
+        put_cstr(out, archaic, u->src);
+        return;
+    }
     fold_hangul_style st;
     fold_internal_hangul_style(t, 0u, &st);
     switch (jamo_kind(u)) {
@@ -324,25 +497,41 @@ void fold_internal_hangul(const fold_ctx *ctx, const fold_unit *u, size_t n, int
             };
             continue;
         }
-        if (jamo_kind(&u[k]) == 0 && k + 1 < n && jamo_kind(&u[k + 1]) == 1) {
-            int final_jamo = 0;
-            if (k + 2 < n && jamo_kind(&u[k + 2]) == 2) {
-                final_jamo = jamo_index(&u[k + 2]);
+        if (jamo_kind(&u[k]) == 0 && k + 1 < n) {
+            int mv = modern_vowel_for(&u[k + 1], style);
+            if (mv >= 0) {
+                int final_jamo = 0;
+                if (k + 2 < n && jamo_kind(&u[k + 2]) == 2) {
+                    final_jamo = jamo_index(&u[k + 2]);
+                }
+                word[word_len++] = (hangul_syllable){
+                    .initial = jamo_index(&u[k]),
+                    .vowel = mv,
+                    .final_jamo = final_jamo,
+                    .src = u[k].src,
+                    .archaic = jamo_kind(&u[k + 1]) != 1,
+                };
+                k += final_jamo != 0 ? 2u : 1u;
+                continue;
             }
-            word[word_len++] = (hangul_syllable){
-                .initial = jamo_index(&u[k]),
-                .vowel = jamo_index(&u[k + 1]),
-                .final_jamo = final_jamo,
-                .src = u[k].src,
-            };
-            k += final_jamo != 0 ? 2u : 1u;
-            continue;
+            if (is_archaic_vowel(u[k + 1].cp)) {
+                if (word_len > 0) {
+                    fold_hangul_word(ctx, word, word_len, style, out);
+                    word_len = 0;
+                }
+                k = emit_archaic_syllable(ctx->tables, u, n, k, style, out);
+                continue;
+            }
         }
         if (word_len > 0) {
             fold_hangul_word(ctx, word, word_len, style, out);
             word_len = 0;
         }
-        fold_lone_jamo(ctx->tables, &u[k], out);
+        if (is_archaic_init(cp)) {
+            k = emit_archaic_syllable(ctx->tables, u, n, k, style, out);
+            continue;
+        }
+        fold_lone_jamo(ctx->tables, &u[k], style, out);
     }
     if (word_len > 0) {
         fold_hangul_word(ctx, word, word_len, style, out);

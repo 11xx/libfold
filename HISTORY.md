@@ -149,6 +149,8 @@ also needed space-delimited word and syllable tokenization (`fold_fts_tokens`).
   `okurigana.tsv`, `words.tsv`, `names.tsv`) verified offline against
   unshipped reference dictionaries.
 - **Strict license hygiene:** Ships clean `FOLD_DATA_PROFILE=full` (with
-  scoped `NOTICE` and `licenses/` for attributed rare Han tiers) and
-  `FOLD_DATA_PROFILE=unlicense-core` (100% pure Unlicense), with zero CC BY-SA
-  data ever included.
+  scoped `NOTICE`, `UNICODE-LICENSE.txt`, and `licenses/` for attributed rare
+  Han and Unihan tiers) and `FOLD_DATA_PROFILE=unlicense-core` (Unlicense core
+  plus Unicode 16.0.0 UCD normalization under `UNICODE-LICENSE.txt`, excluding
+  Unihan, CNS, OpenCC, and rare-Han tiers), with zero CC BY-SA data ever
+  included.

@@ -27,6 +27,13 @@ typedef struct brahmic_syllable {
     uint32_t coda_src;
 } brahmic_syllable;
 
+typedef struct brahmic_pre_sign {
+    uint32_t cp;
+    uint32_t src;
+    fold_str roman;
+    bool active;
+} brahmic_pre_sign;
+
 static bool brahmic_has_coda(const brahmic_syllable *s) {
     return s->nasal_coda || s->coda != '\0';
 }
@@ -154,8 +161,66 @@ static void emit_word(brahmic_syllable *syl, size_t n, int style, fold_brahmic_r
     }
 }
 
+static void flush_pre_sign(const fold_tables *t, brahmic_pre_sign *pre, brahmic_syllable *word, size_t *word_len) {
+    if (!pre->active) {
+        return;
+    }
+    brahmic_syllable s = {
+        .kind = BRAHMIC_VOWEL_WRITTEN,
+        .src = pre->src,
+        .vowel_src = pre->src,
+    };
+    append_view(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, pre->roman));
+    word[(*word_len)++] = s;
+    pre->active = false;
+}
+
+static size_t apply_consonant_vowel(const fold_tables *t, const fold_unit *u, size_t n, size_t k, bool has_next,
+                                    const fold_brahmic_char *next, uint32_t inherent, brahmic_pre_sign *pre,
+                                    brahmic_syllable *s) {
+    if (has_next && next->role == FOLD_BRAHMIC_SIGN) {
+        ++k;
+        fold_str vowel_str = next->roman;
+        fold_str merged;
+        if (pre->active && fold_internal_brahmic_pair(t, &t->brahmic_merges, pre->cp, u[k].cp, &merged)) {
+            append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, merged));
+            pre->active = false;
+        } else {
+            if (pre->active) {
+                append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, pre->roman));
+                pre->active = false;
+            }
+            if (k + 1 < n && fold_internal_brahmic_pair(t, &t->brahmic_merges, u[k].cp, u[k + 1].cp, &merged)) {
+                vowel_str = merged;
+                ++k;
+            }
+            append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, vowel_str));
+        }
+        s->kind = BRAHMIC_VOWEL_WRITTEN;
+        s->vowel_src = u[k].src;
+    } else if (has_next && next->role == FOLD_BRAHMIC_VIRAMA) {
+        ++k;
+        s->kind = BRAHMIC_VOWEL_NONE;
+    } else if (pre->active) {
+        append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, pre->roman));
+        s->kind = BRAHMIC_VOWEL_WRITTEN;
+        s->vowel_src = pre->src;
+        pre->active = false;
+    } else {
+        if (inherent != 0u) {
+            char utf8[4];
+            size_t len = fold_internal_encode_utf8(inherent, utf8);
+            append_chars(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, utf8, len);
+        }
+        s->kind = BRAHMIC_VOWEL_INHERENT;
+        s->vowel_src = s->src;
+    }
+    return k;
+}
+
 static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
-                              int style, bool *geminate_next, brahmic_syllable *word, size_t *word_len) {
+                              int style, bool *geminate_next, brahmic_pre_sign *pre, brahmic_syllable *word,
+                              size_t *word_len) {
     uint32_t base_cp = u[k].cp;
     uint32_t inherent = c->inherent;
     brahmic_syllable s = {
@@ -218,29 +283,7 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         }
         has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
     }
-    if (has_next && next.role == FOLD_BRAHMIC_SIGN) {
-        ++k;
-        fold_str vowel_str = next.roman;
-        fold_str merged;
-        if (k + 1 < n && fold_internal_brahmic_pair(t, &t->brahmic_merges, u[k].cp, u[k + 1].cp, &merged)) {
-            vowel_str = merged;
-            ++k;
-        }
-        append_view(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, vowel_str));
-        s.kind = BRAHMIC_VOWEL_WRITTEN;
-        s.vowel_src = u[k].src;
-    } else if (has_next && next.role == FOLD_BRAHMIC_VIRAMA) {
-        ++k;
-        s.kind = BRAHMIC_VOWEL_NONE;
-    } else {
-        if (inherent != 0u) {
-            char utf8[4];
-            size_t len = fold_internal_encode_utf8(inherent, utf8);
-            append_chars(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, utf8, len);
-        }
-        s.kind = BRAHMIC_VOWEL_INHERENT;
-        s.vowel_src = s.src;
-    }
+    k = apply_consonant_vowel(t, u, n, k, has_next, &next, inherent, pre, &s);
     word[(*word_len)++] = s;
     return k;
 }
@@ -266,18 +309,32 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
     size_t word_len = 0;
     fold_brahmic_reading reading = FOLD_BRAHMIC_PLAIN;
     bool geminate_next = false;
+    brahmic_pre_sign pre_sign = {0};
     for (size_t k = 0; k < n; ++k) {
         fold_brahmic_char c;
         if (!fold_internal_brahmic_char(t, u[k].cp, &c, k == 0 ? &reading : NULL)) {
             continue;
         }
         switch ((fold_brahmic_role)c.role) {
+        case FOLD_BRAHMIC_PRE_SIGN:
+            flush_pre_sign(t, &pre_sign, word, &word_len);
+            pre_sign = (brahmic_pre_sign){
+                .cp = u[k].cp,
+                .src = u[k].src,
+                .roman = c.roman,
+                .active = true,
+            };
+            break;
         case FOLD_BRAHMIC_CONSONANT:
+            k = parse_consonant(t, u, n, k, &c, style, &geminate_next, &pre_sign, word, &word_len);
+            break;
         case FOLD_BRAHMIC_FINAL:
-            k = parse_consonant(t, u, n, k, &c, style, &geminate_next, word, &word_len);
+            flush_pre_sign(t, &pre_sign, word, &word_len);
+            k = parse_consonant(t, u, n, k, &c, style, &geminate_next, &pre_sign, word, &word_len);
             break;
         case FOLD_BRAHMIC_VOWEL:
         case FOLD_BRAHMIC_SIGN: {
+            flush_pre_sign(t, &pre_sign, word, &word_len);
             brahmic_syllable s = {
                 .kind = BRAHMIC_VOWEL_WRITTEN,
                 .src = u[k].src,
@@ -290,6 +347,7 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
         case FOLD_BRAHMIC_ANUSVARA:
         case FOLD_BRAHMIC_CANDRABINDU:
         case FOLD_BRAHMIC_VISARGA:
+            flush_pre_sign(t, &pre_sign, word, &word_len);
             if (word_len == 0) {
                 break;
             }
@@ -303,9 +361,11 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
             }
             break;
         case FOLD_BRAHMIC_GEMINATE:
+            flush_pre_sign(t, &pre_sign, word, &word_len);
             geminate_next = true;
             break;
         case FOLD_BRAHMIC_SILENCER:
+            flush_pre_sign(t, &pre_sign, word, &word_len);
             if (word_len > 0) {
                 --word_len;
             }
@@ -318,6 +378,7 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
             break;
         }
     }
+    flush_pre_sign(t, &pre_sign, word, &word_len);
     emit_word(word, word_len, style, reading, out);
 
     if (alloc_bytes > 0) {
