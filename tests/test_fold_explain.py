@@ -49,6 +49,10 @@ class Explain(unittest.TestCase):
         self.assertEqual(cli("--conventions", "pt", text="Müller"), "muller\x1fmiller\n")
         self.assertEqual(cli("--conventions", "latin-german,ja", "--segments", text="Müller"), "muller\x1fmueller\n")
         self.assertNotEqual(cli("--conventions", "pt", "--signature"), cli("--signature"))
+        self.assertEqual(cli("--conventions", "default", "--signature"), cli("--signature"))
+        self.assertEqual(cli("--conventions", "default,pt", text="Müller"), cli(text="Müller"))
+        self.assertEqual(cli("--conventions", "pt,default", text="Müller"), cli(text="Müller"))
+        self.assertIn("mueller", cli("--conventions", "all", text="Müller"))
         listed = [line.split()[0] for line in cli("--list-conventions").splitlines()]
         self.assertIn("latin-u-as-i", listed)
         refused = subprocess.run([ROOT / "build/fold-cli", "--conventions", "pt,klingon"], input="", text=True,

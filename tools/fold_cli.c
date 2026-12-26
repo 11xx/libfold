@@ -51,14 +51,23 @@ static void print_usage(FILE *stream, const char *prog) {
     for (size_t i = 0; i < sizeof MODES / sizeof MODES[0]; i++) {
         fprintf(stream, "  %-19s %s\n", MODES[i].flag, MODES[i].help);
     }
-    fputs("\nA NAME is a convention (latin-german) or a language (pt). Without --conventions, every one is used.\n",
+    fputs("\nA NAME is a convention (latin-german) or a language (pt). Without --conventions, defaults apply.\n",
+          stream);
+    fputs("Use default,NAME to extend the defaults, all for every convention, or NAME[,NAME] for only those.\n",
           stream);
 }
 
 static bool add_conventions(const char *names, fold_convention_set *set) {
     for (const char *name = names;; name++) {
         size_t len = strcspn(name, ",");
-        if (fold_conventions_find(NULL, name, len, set) != FOLD_OK) {
+        if (len == 3 && memcmp(name, "all", 3) == 0) {
+            *set = fold_conventions_all();
+        } else if (len == 7 && memcmp(name, "default", 7) == 0) {
+            fold_convention_set defaults = fold_conventions_default(NULL);
+            for (size_t i = 0; i < sizeof set->bits / sizeof set->bits[0]; i++) {
+                set->bits[i] |= defaults.bits[i];
+            }
+        } else if (fold_conventions_find(NULL, name, len, set) != FOLD_OK) {
             fprintf(stderr, "fold-cli: no convention or language is called '%.*s'; see --list-conventions\n", (int)len,
                     name);
             return false;
@@ -117,8 +126,8 @@ static int list_conventions(void) {
         if (st != FOLD_OK) {
             return report_failure("fold_convention_at", st);
         }
-        printf("%-20.*s %s%.*s [%.*s]\n", (int)c.name_len, c.name, c.is_expansion ? "expansion: " : "",
-               (int)c.summary_len, c.summary, (int)c.languages_len, c.languages);
+        printf("%-20.*s %-7s %s%.*s [%.*s]\n", (int)c.name_len, c.name, c.is_default ? "default" : "opt-in",
+               c.is_expansion ? "expansion: " : "", (int)c.summary_len, c.summary, (int)c.languages_len, c.languages);
     }
     return 0;
 }

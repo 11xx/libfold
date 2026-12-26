@@ -54,7 +54,15 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
 
     const char *muller = "M\xC3\xBC"
                          "ller";
-    if (fold_segments(NULL, alloc, muller, cstr_len(muller), NULL, &res) != FOLD_OK) {
+    fold_convention_set defaults = fold_conventions_default(NULL);
+    fold_options options = {.conventions = &defaults};
+    fold_convention first;
+    if (fold_convention_at(NULL, 0, &first) != FOLD_OK || !first.is_default ||
+        !fold_conventions_has(&defaults, first.id) ||
+        fold_cache_signature(NULL, &options) != fold_cache_signature(NULL, NULL)) {
+        return 99;
+    }
+    if (fold_segments(NULL, alloc, muller, cstr_len(muller), &options, &res) != FOLD_OK) {
         return 14;
     }
     if (!str_eq(res.text, res.text_len, "muller\x1Fmueller\x1Fmiller")) {

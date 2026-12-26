@@ -121,7 +121,12 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CEXT` | 12 (3 x u32) | `first`, `last`, `kind` (1 extend, 2 conjunct linker) sorted disjoint cluster-extension ranges for FTS5 |
 | `RDIR` | 8 (2 x u32) | `begin`, `count` of each named rule list in `RULE`, numbered as in `src/fold_rule_names.h` |
 | `RULE` | 8 (2 x u32) | rule records, see below |
-| `CONV` | 28 (7 x u32) | `id`, `script`, `reading`, `kind` (1 transliteration, 2 expansion), and `fold_str` `name`, `languages`, `summary`, sorted by `id` |
+| `CONV` | 28 (7 x u32) | `id`, `script`, `reading`, `kind` (1 transliteration, 2 expansion, OR with 4 for opt-in), and `fold_str` `name`, `languages`, `summary`, sorted by `id` |
+
+Every row in `conventions.json` requires a boolean `default`. The only
+valid `CONV` kinds are 1 and 2 for defaults and 5 and 6 for opt-in rows.
+A token style field holds four bits, including the primary fold. The
+generator checks that a reading fits the field and its script handler.
 
 ## Word encodings
 

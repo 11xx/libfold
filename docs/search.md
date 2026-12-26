@@ -91,6 +91,21 @@ It keeps case and accents in Unicode NFC. To include joins as
 `build/fold-cli --tokens-surface` does, request
 `FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED`.
 
+## Choosing conventions
+
+Passing NULL for the options or the convention set uses the table defaults.
+An explicit empty set requests the primary fold alone. To extend or restrict
+the defaults, copy them with `fold_conventions_default(tables)`, then use
+`fold_conventions_find` to add a name or language or `fold_conventions_remove`
+to drop an ID. Pass the set in `fold_options.conventions`. Each
+`fold_convention` reports its membership in the defaults through `is_default`.
+
+Conventions added after 1.0 stay off by default throughout 1.x.
+`fold_conventions_all()` includes those too. In the CLI, compare
+`--conventions default,NAME`, `--conventions all` and `--conventions NAME`.
+The last form uses only the named selection. An explicit copy of the
+defaults produces the same cache signature as NULL.
+
 ## Saved indexes
 
 Copy the spellings and ranges you need before calling `fold_all_free`

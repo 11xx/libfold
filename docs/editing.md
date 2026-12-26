@@ -204,6 +204,10 @@ code to `languages`. For a new convention, choose an unused ID from 0 to
 255. Keep existing IDs stable and put removed IDs in `retired` so saved
 settings keep their meaning.
 
+- Set `default` to a boolean on every row. Conventions introduced after
+  1.0 use `false` throughout 1.x. Test each alone and with the defaults
+  using `--conventions default,NAME`. Use `--conventions all` to include
+  every opt-in spelling.
 - `name` is the selection key. `languages` lists lower-case ISO 639 codes.
   Describe the spelling in `summary`.
 - `script` and `reading` select a spelling the C reader can produce. See

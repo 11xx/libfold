@@ -1298,12 +1298,20 @@ static void test_convention_arguments(void) {
 
     fold_convention_set all = fold_conventions_all();
     fold_convention_set german = named("latin-german");
-    fold_convention_set without = fold_conventions_all();
+    fold_convention_set defaults = fold_conventions_default(NULL);
+    fold_convention_set without = defaults;
     fold_conventions_remove(&without, 0);
     CHECK(fold_conventions_has(&german, 0) && !fold_conventions_has(&without, 0));
     CHECK(!fold_conventions_has(&all, FOLD_MAX_CONVENTIONS));
     uint64_t signature = fold_cache_signature(NULL, NULL);
-    CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &all}) == signature);
+    bool every = true;
+    for (size_t i = 0; i < fold_convention_count(NULL); i++) {
+        CHECK(fold_convention_at(NULL, i, &c) == FOLD_OK);
+        CHECK(fold_conventions_has(&defaults, c.id) == c.is_default);
+        every = every && c.is_default;
+    }
+    CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &defaults}) == signature);
+    CHECK((fold_cache_signature(NULL, &(fold_options){.conventions = &all}) == signature) == every);
     CHECK(fold_cache_signature(NULL, &(fold_options){0}) == signature);
     CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &without}) != signature);
     CHECK(fold_cache_signature(NULL, &(fold_options){.conventions = &german}) !=
@@ -1376,6 +1384,51 @@ static void test_vietnamese_letter_with_an_alternate(void) {
     free(blob);
 }
 
+/* Mark the German spelling opt-in in a loaded table. Nordic shares its style, so the style alone cannot decide. */
+static void test_convention_defaults(void) {
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    put_u32(blob_section(blob, "CONV") + 12u, 5u);
+    fold_tables storage = {0};
+    const fold_tables *t = NULL;
+    CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &t) == FOLD_OK);
+    fold_convention c;
+    CHECK(fold_convention_at(t, 0, &c) == FOLD_OK && !c.is_default && !c.is_expansion);
+    fold_convention_set defaults = fold_conventions_default(t);
+    CHECK(!fold_conventions_has(&defaults, c.id) && fold_conventions_has(&defaults, 1));
+    fold_options explicit_defaults = {.conventions = &defaults};
+    fold_convention_set all = fold_conventions_all();
+    fold_options every = {.conventions = &all};
+    CHECK(fold_cache_signature(t, NULL) == fold_cache_signature(t, &explicit_defaults));
+    CHECK(fold_cache_signature(t, NULL) != fold_cache_signature(t, &every));
+    fold_convention_set plus = defaults;
+    fold_conventions_add(&plus, c.id);
+    fold_options extended = {.conventions = &plus};
+    const fold_options *selections[] = {NULL, &(fold_options){0}, &explicit_defaults, &extended, &every};
+    for (size_t i = 0; i < sizeof selections / sizeof selections[0]; i++) {
+        static const char text[] = "Müller";
+        fold_all_result readings = {0};
+        CHECK(fold_all(t, NULL, text, sizeof text - 1, selections[i], &readings) == FOLD_OK && readings.complete);
+        CHECK(all_contains(&readings, "mueller") == (i >= 3));
+        CHECK(all_contains(&readings, "miller"));
+        fold_all_free(NULL, &readings);
+        fold_token_list list = {0};
+        CHECK(fold_tokens(t, NULL, text, sizeof text - 1, FOLD_TOKENS_INDEX, selections[i], &list) == FOLD_OK);
+        bool found = false;
+        for (size_t k = 0; k < list.count; k++) {
+            const fold_token *token = &list.items[k];
+            fold_convention_set used = fold_token_conventions(&list, token);
+            if (fold_conventions_has(&used, c.id)) {
+                found = true;
+                CHECK(token->text_len == 7 && memcmp(list.text + token->text, "mueller", 7) == 0);
+            }
+        }
+        CHECK(list.complete && found == (i >= 3));
+        fold_tokens_free(NULL, &list);
+    }
+    free(blob);
+}
+
 static void test_tables_reject_bad_conventions(void) {
     size_t size = 0;
     unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
@@ -1387,6 +1440,8 @@ static void test_tables_reject_bad_conventions(void) {
     CHECK(load_with_u32(blob, size, storage, "CONV", 2u, 0u) == FOLD_INVALID_TABLES); /* reading */
     CHECK(load_with_u32(blob, size, storage, "CONV", 2u, 4u) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "CONV", 4u, UINT32_MAX) == FOLD_INVALID_TABLES); /* name */
+    CHECK(load_with_u32(blob, size, storage, "CONV", 3u, 4u) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "CONV", 3u, 9u) == FOLD_INVALID_TABLES);
     size_t last = (fold_convention_count(NULL) - 1) * 7u;
     CHECK(load_with_u32(blob, size, storage, "CONV", last, FOLD_MAX_CONVENTIONS) == FOLD_INVALID_TABLES);
     /* A Latin spelling must name a convention that has a record. */
@@ -1411,6 +1466,7 @@ int main(void) {
     test_default_view_matches_loader();
     test_tables_reject_bad_rules();
     test_tables_reject_bad_conventions();
+    test_convention_defaults();
     test_cyrillic_companions();
     test_choosing_conventions();
     test_readings_name_their_conventions();

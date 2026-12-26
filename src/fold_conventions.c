@@ -2,6 +2,7 @@
 
 enum {
     CONVENTION_RECORD_SIZE = 28,
+    CONVENTION_OPT_IN = 4u,
 };
 
 typedef struct convention_record {
@@ -9,6 +10,7 @@ typedef struct convention_record {
     fold_script script;
     uint32_t style;
     uint32_t kind;
+    bool is_default;
     fold_str name;
     fold_str languages;
     fold_str summary;
@@ -20,7 +22,8 @@ static convention_record convention_record_at(const fold_tables *t, uint32_t ind
         .id = fold_read_u32(p, 0),
         .script = (fold_script)fold_read_u32(p, 4),
         .style = fold_read_u32(p, 8),
-        .kind = fold_read_u32(p, 12),
+        .kind = fold_read_u32(p, 12) & ~(uint32_t)CONVENTION_OPT_IN,
+        .is_default = (fold_read_u32(p, 12) & CONVENTION_OPT_IN) == 0,
         .name = fold_read_u32(p, 16),
         .languages = fold_read_u32(p, 20),
         .summary = fold_read_u32(p, 24),
@@ -47,7 +50,7 @@ bool fold_internal_valid_conventions(const fold_tables *t) {
         bool strings = fold_internal_valid_str(t, r.name) && fold_internal_valid_str(t, r.languages) &&
                        fold_internal_valid_str(t, r.summary);
         if (r.id >= FOLD_MAX_CONVENTIONS || (uint32_t)r.script >= FOLD_SCRIPT_COUNT || !has_style(r.script, r.style) ||
-            !strings) {
+            (r.kind != 1u && r.kind != FOLD_CONVENTION_EXPANSION) || !strings) {
             return false;
         }
     }
@@ -72,14 +75,16 @@ bool fold_internal_valid_options(const fold_options *options) {
 
 void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out) {
     *out = (fold_selection){.conventions = fold_conventions_all()};
-    bool all = options == NULL || options->conventions == NULL;
-    if (!all) {
+    bool defaults = options == NULL || options->conventions == NULL;
+    if (!defaults) {
         out->conventions = *options->conventions;
     }
     for (uint32_t i = 0; i < t->conventions.count; i++) {
         const unsigned char *row = t->conventions.data + (size_t)i * CONVENTION_RECORD_SIZE;
         uint32_t id = fold_read_u32(row, 0);
-        if (all || fold_conventions_has(&out->conventions, id)) {
+        if (defaults && (fold_read_u32(row, 12) & CONVENTION_OPT_IN) != 0u) {
+            fold_conventions_remove(&out->conventions, id);
+        } else if (defaults || fold_conventions_has(&out->conventions, id)) {
             fold_conventions_add(&out->styles[fold_read_u32(row, 4)][fold_read_u32(row, 8)], id);
         }
     }
@@ -87,6 +92,20 @@ void fold_internal_select(const fold_tables *t, const fold_options *options, fol
 
 bool fold_internal_selected(const fold_selection *selection, fold_script script, int style) {
     return style == 0 || !fold_conventions_is_empty(&selection->styles[script][style]);
+}
+
+fold_convention_set fold_conventions_default(const fold_tables *tables) {
+    fold_convention_set result = {0};
+    const fold_tables *t = NULL;
+    if (fold_internal_resolve_tables(tables, &t) == FOLD_OK) {
+        for (uint32_t i = 0; i < t->conventions.count; i++) {
+            convention_record r = convention_record_at(t, i);
+            if (r.is_default) {
+                fold_conventions_add(&result, r.id);
+            }
+        }
+    }
+    return result;
 }
 
 size_t fold_convention_count(const fold_tables *tables) {
@@ -109,6 +128,7 @@ fold_status fold_convention_at(const fold_tables *tables, size_t index, fold_con
     fold_str_view summary = fold_pool_view(t, r.summary);
     *out = (fold_convention){
         .id = r.id,
+        .is_default = r.is_default,
         .is_expansion = r.kind == FOLD_CONVENTION_EXPANSION,
         .name = name.data,
         .name_len = name.len,
@@ -161,15 +181,16 @@ fold_status fold_conventions_find(const fold_tables *tables, const char *key, si
     return FOLD_OK;
 }
 
-/* Zero when every convention the tables hold is selected, so the default signature depends on the tables alone. */
+/* Only departures from the table defaults contribute to the selection hash. */
 uint64_t fold_internal_selection_hash(const fold_tables *t, const fold_options *options) {
     if (options == NULL || options->conventions == NULL) {
         return 0;
     }
     uint64_t hash = 0;
     for (uint32_t i = 0; i < t->conventions.count; i++) {
-        uint32_t id = convention_record_at(t, i).id;
-        if (!fold_conventions_has(options->conventions, id)) {
+        convention_record r = convention_record_at(t, i);
+        uint32_t id = r.id;
+        if (fold_conventions_has(options->conventions, id) != r.is_default) {
             hash = (hash ^ (id + 1u)) * UINT64_C(0x9E3779B97F4A7C15);
             hash ^= hash >> 32;
         }

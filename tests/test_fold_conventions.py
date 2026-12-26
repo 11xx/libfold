@@ -14,13 +14,15 @@ sys.path.insert(0, str(ROOT / "tools"))
 import foldgen  # noqa: E402
 
 CONVENTIONS = foldgen.load_json(ROOT / "data/tables/conventions.json")
-EXAMPLE = {"id": 255, "name": "latin-example", "script": "LatinAlt", "reading": 1, "kind": "transliteration",
+EXAMPLE = {"id": 255, "default": False, "name": "latin-example", "script": "LatinAlt", "reading": 1, "kind": "transliteration",
            "languages": ["es"], "summary": "n with a tilde as ny"}
 
 
 class Conventions(unittest.TestCase):
     def test_mistakes_are_refused(self) -> None:
         for change, message in (
+            ({"default": 1}, "not a value of type bool"),
+            ({"reading": 4}, "does not fit the token style field"),
             ({"id": 0}, "repeated id"),
             ({"id": 256}, "id must be 0 to 255"),
             ({"id": 77}, "id 77 belonged to a retired convention"),
@@ -46,6 +48,12 @@ class Conventions(unittest.TestCase):
         self.assertEqual(foldgen.cyrillic_languages(rows), {"sr": 101, "cnr": 101})
         with self.assertRaisesRegex(SystemExit, "multiple national Cyrillic readings for sr"):
             foldgen.cyrillic_languages(rows + [row | {"id": 115}])
+
+    def test_default_is_required(self) -> None:
+        table = copy.deepcopy(CONVENTIONS)
+        del table["conventions"][0]["default"]
+        with self.assertRaisesRegex(SystemExit, "expected the fields .*default"):
+            foldgen.load_conventions(table)
 
     def test_retired_ids_are_numbers(self) -> None:
         with self.assertRaisesRegex(SystemExit, "retired is a list of ids"):

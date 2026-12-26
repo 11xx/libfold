@@ -6,6 +6,8 @@
  * - Compatibility: every 1.x release keeps the functions, the size and layout
  *   of the public records, and the meaning of each constant declared here.
  *   Additions come as new functions, new constants and new convention ids.
+ *   Conventions added after 1.0 are off by default throughout 1.x. Upgrading
+ *   alone never opts an index into a new convention.
  * - Encoding: all text inputs and outputs are UTF-8 (const char * + byte len).
  *   Each byte that cannot be decoded reads as one U+FFFD. Lengths are in bytes
  *   unless named *_scalars or src_index_len (Unicode scalar counts). Output
@@ -115,6 +117,7 @@ typedef struct fold_convention_set {
 typedef struct fold_convention {
     uint32_t id;
     bool is_expansion; /* A spelling people type although it does not follow the letter, such as miller for Müller. */
+    bool is_default; /* Selected when the caller supplies no convention set. */
     const char *name;
     size_t name_len;
     const char *languages;
@@ -124,8 +127,8 @@ typedef struct fold_convention {
 } fold_convention;
 
 typedef struct fold_options {
-    /* Which alternate readings to produce: NULL for every one, an empty set for none. Conventions that serve the same
-     * script variant combine, so German and Nordic together also give a text that uses letters of both. */
+    /* NULL options or a NULL set select the table defaults. An empty set selects only the primary fold.
+     * Conventions sharing a script variant can combine, as German and Nordic do in a text with both. */
     const fold_convention_set *conventions;
     uint64_t reserved[3]; /* Zero, or the call fails. */
 } fold_options;
@@ -183,7 +186,7 @@ typedef struct fold_token_list {
     bool ends_in_break; /* Whether a written break follows the last word. */
 } fold_token_list;
 
-/* How ambiguous the Chinese reading of a text is, with every convention chosen. A diagnostic: capped says nothing about
+/* How ambiguous the Chinese reading of a text is, with the default conventions. A diagnostic: capped says nothing about
  * whether fold_all or fold_tokens is complete. */
 typedef struct fold_census_info {
     uint32_t positions; /* Places with a choice of reading. */
@@ -230,6 +233,7 @@ static inline bool fold_conventions_is_empty(const fold_convention_set *set) {
     return (set->bits[0] | set->bits[1] | set->bits[2] | set->bits[3]) == 0u;
 }
 
+/* Include every convention, even those added in a future release. */
 static inline fold_convention_set fold_conventions_all(void) {
     fold_convention_set all = {{UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX}};
     return all;
@@ -245,6 +249,9 @@ static inline fold_convention_set fold_token_conventions(const fold_token_list *
     fold_convention_set none = {{0, 0, 0, 0}};
     return token->conventions > 0u ? list->conventions[token->conventions - 1u] : none;
 }
+
+/* A copy of the table defaults to extend or restrict. Invalid tables give an empty set. */
+FOLD_API fold_convention_set fold_conventions_default(const fold_tables *tables);
 
 /* The conventions the tables hold, in order of id. */
 FOLD_API size_t fold_convention_count(const fold_tables *tables);

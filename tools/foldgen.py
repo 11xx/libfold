@@ -75,6 +75,8 @@ BRAHMIC_ROLES = [
 ]
 CONVENTION_KINDS = ["transliteration", "expansion"]
 MAX_CONVENTIONS = 256
+CONVENTION_OPT_IN = 4
+MAX_STYLES = 4  # One bit per style, including the primary fold, in a token style field.
 MAX_WORD_LENGTH = 63
 MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
@@ -461,7 +463,8 @@ def without_doc(table: dict) -> dict:
 
 def load_conventions(table: dict) -> list[dict]:
     rows = table["conventions"]
-    fields = {"id": int, "name": str, "script": str, "reading": int, "kind": str, "languages": list, "summary": str}
+    fields = {"id": int, "name": str, "script": str, "reading": int, "kind": str,
+              "default": bool, "languages": list, "summary": str}
     if not isinstance(table["retired"], list) or not all(type(value) is int for value in table["retired"]):
         sys.exit("conventions.json: retired is a list of ids")
     for row in rows:
@@ -479,6 +482,8 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: id {row['id']} belonged to a retired convention")
         if row["script"] not in SCRIPT_READINGS:
             sys.exit(f"{label}: script must be one of {', '.join(SCRIPT_READINGS)}")
+        if not 1 <= row["reading"] < MAX_STYLES:
+            sys.exit(f"{label}: reading {row['reading']} does not fit the token style field")
         if row["reading"] not in SCRIPT_READINGS[row["script"]]:
             sys.exit(f"{label}: {row['script']} has no reading {row['reading']}; it has "
                      f"{', '.join(map(str, sorted(SCRIPT_READINGS[row['script']])))}")
@@ -2073,7 +2078,8 @@ class Generator:
             latin_ranges += [len(alpha_records), len(rows)]
             alpha_records += [(letter, convention, ps(spelling), ps(spelling)) for letter, convention, spelling in rows]
         convention_records = [
-            (row["id"], S[row["script"]], row["reading"], CONVENTION_KINDS.index(row["kind"]) + 1,
+            (row["id"], S[row["script"]], row["reading"],
+             (CONVENTION_KINDS.index(row["kind"]) + 1) | (0 if row["default"] else CONVENTION_OPT_IN),
              ps(row["name"]), ps(" ".join(row["languages"])), ps(row["summary"]))
             for row in self.conventions
         ]

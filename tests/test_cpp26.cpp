@@ -57,8 +57,13 @@ static void test_primary_and_text() {
 static void test_segments_and_all() {
     const std::string_view muller = "M\xC3\xBC"
                                     "ller";
+    const auto defaults = fold_conventions_default(nullptr);
+    const fold_options options{.conventions = &defaults, .reserved = {}};
+    check(fold_cache_signature(nullptr, &options) == fold_cache_signature(nullptr, nullptr), __LINE__);
+    fold_convention convention{};
+    check(fold_convention_at(nullptr, 0, &convention) == FOLD_OK && convention.is_default, __LINE__);
     fold_result seg{};
-    check(fold_segments(nullptr, nullptr, muller.data(), muller.size(), nullptr, &seg) == FOLD_OK, __LINE__);
+    check(fold_segments(nullptr, nullptr, muller.data(), muller.size(), &options, &seg) == FOLD_OK, __LINE__);
     const std::string expected =
         std::string("muller") + FOLD_SEGMENT_SEPARATOR + "mueller" + FOLD_SEGMENT_SEPARATOR + "miller";
     check(std::string_view(seg.text, seg.text_len) == expected, __LINE__);
