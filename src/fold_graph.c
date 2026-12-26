@@ -103,6 +103,10 @@ void fold_internal_graph_deinit(fold_graph *g) {
     }
     fold_internal_free(g->alloc, g->conventions, g->convention_capacity * sizeof *g->conventions,
                        alignof(fold_convention_set));
+    fold_internal_free(g->alloc, g->convention_index.slots,
+                       g->convention_index.capacity * sizeof *g->convention_index.slots, alignof(uint32_t));
+    fold_internal_free(g->alloc, g->style_index.slots, g->style_index.capacity * sizeof *g->style_index.slots,
+                       alignof(uint32_t));
     *g = (fold_graph){0};
 }
 
@@ -126,15 +130,83 @@ uint32_t fold_internal_graph_cut(fold_graph *g, uint32_t cut) {
     return g->status == FOLD_OK ? g->cuts[cut] : 0;
 }
 
+/* The first slot to try for a set. Sizes are whole numbers of 64-bit words. */
+static size_t hash_set(const void *set, size_t size) {
+    uint64_t hash = 0;
+    for (size_t at = 0; at < size; at += sizeof hash) {
+        uint64_t word;
+        memcpy(&word, (const unsigned char *)set + at, sizeof word);
+        hash = (hash ^ word) * UINT64_C(0x9E3779B97F4A7C15);
+        hash ^= hash >> 32;
+    }
+    return (size_t)hash;
+}
+
+/* Make room for one more set than the list has, at no more than half of the slots. */
+static bool grow_set_index(fold_graph *g, fold_set_index *index, const unsigned char *sets, size_t stride, size_t count,
+                           size_t size) {
+    if (count < index->capacity / 2) {
+        return true;
+    }
+    size_t capacity = index->capacity == 0 ? 64u : index->capacity * 2;
+    uint32_t *slots = capacity > index->capacity && capacity <= SIZE_MAX / sizeof *slots
+                          ? fold_internal_alloc(g->alloc, capacity * sizeof *slots, alignof(uint32_t))
+                          : NULL;
+    if (slots == NULL) {
+        g->status = FOLD_NO_MEMORY;
+        return false;
+    }
+    memset(slots, 0, capacity * sizeof *slots);
+    for (size_t i = 0; i < count; i++) {
+        size_t slot = hash_set(sets + i * stride, size) & (capacity - 1);
+        while (slots[slot] != 0) {
+            slot = (slot + 1) & (capacity - 1);
+        }
+        slots[slot] = (uint32_t)i + 1u;
+    }
+    fold_internal_free(g->alloc, index->slots, index->capacity * sizeof *index->slots, alignof(uint32_t));
+    *index = (fold_set_index){.slots = slots, .capacity = capacity};
+    return true;
+}
+
+/* The number of a set in a list without duplicates, from one, or 0 when it is new. The caller must then add it at the
+ * end of the list. Only the first size bytes of each set count. */
+uint32_t fold_internal_find_set(fold_graph *g, fold_set_index *index, const void *sets, size_t stride, size_t count,
+                                const void *set, size_t size) {
+    enum { FEW_SETS = 16 };
+    const unsigned char *at = sets;
+    if (count < FEW_SETS) {
+        for (size_t i = count; i > 0; i--) {
+            if (memcmp(at + (i - 1) * stride, set, size) == 0) {
+                return (uint32_t)i;
+            }
+        }
+        return 0;
+    }
+    if (!grow_set_index(g, index, at, stride, count, size)) {
+        return 0;
+    }
+    size_t slot = hash_set(set, size) & (index->capacity - 1);
+    while (index->slots[slot] != 0) {
+        uint32_t number = index->slots[slot];
+        if (memcmp(at + (number - 1u) * stride, set, size) == 0) {
+            return number;
+        }
+        slot = (slot + 1) & (index->capacity - 1);
+    }
+    index->slots[slot] = (uint32_t)count + 1u;
+    return 0;
+}
+
 /* The place of a convention set in the list, counted from one. The empty set is 0. */
 static uint32_t convention_index(fold_graph *g, const fold_convention_set *set) {
     if (fold_conventions_is_empty(set)) {
         return 0;
     }
-    for (size_t i = g->convention_count; i > 0; i--) {
-        if (memcmp(&g->conventions[i - 1], set, sizeof *set) == 0) {
-            return (uint32_t)i;
-        }
+    uint32_t known = fold_internal_find_set(g, &g->convention_index, g->conventions, sizeof *set, g->convention_count,
+                                            set, sizeof *set);
+    if (known != 0 || g->status != FOLD_OK) {
+        return known;
     }
     fold_convention_set *sets = grow(g, g->conventions, NULL, &g->convention_capacity, g->convention_count, 1,
                                      sizeof *sets, alignof(fold_convention_set));

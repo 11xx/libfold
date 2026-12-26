@@ -276,7 +276,7 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
         if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
             if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= 3u) {
                 /* The Latin letter classes have no readings of their own. Their three fields hold six
-                     * convention choices on paths through a proper subset of the combined Latin spelling. */
+                 * convention choices on paths through a proper subset of the combined Latin spelling. */
                 unsigned subset = styles[group] - 2u;
                 limit_style(&g->styles, group, 3u);
                 limit_style(&g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
@@ -647,14 +647,7 @@ static void place_token(const fold_graph *g, const fold_decoded *in, uint32_t sc
 }
 
 /* Style indexes start at one. The all-styles set needs no storage, including on the ASCII fast paths. */
-static fold_status save_styles(const fold_allocator *alloc, fold_token_list *list, const fold_edge_styles *styles,
-                               uint32_t *index) {
-    for (size_t i = list->style_count; i > 0; i--) {
-        if (memcmp(list->styles[i - 1].bits, styles->bits, sizeof styles->bits) == 0) {
-            *index = (uint32_t)i;
-            return FOLD_OK;
-        }
-    }
+static fold_status save_styles(fold_graph *g, fold_token_list *list, const fold_edge_styles *styles, uint32_t *index) {
     uint64_t common = UINT64_MAX;
     for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
         common &= styles->bits[i];
@@ -663,12 +656,17 @@ static fold_status save_styles(const fold_allocator *alloc, fold_token_list *lis
         *index = 0;
         return FOLD_OK;
     }
+    *index = fold_internal_find_set(g, &g->style_index, list->styles, sizeof *list->styles, list->style_count, styles,
+                                    sizeof *styles);
+    if (*index != 0 || g->status != FOLD_OK) {
+        return g->status;
+    }
     if (list->style_count == list->style_cap) {
         size_t cap = list->style_cap == 0 ? 4u : 2 * list->style_cap;
         if (cap <= list->style_cap || cap > SIZE_MAX / sizeof *list->styles || cap > UINT32_MAX) {
             return FOLD_CAPACITY;
         }
-        fold_style_set *sets = fold_internal_realloc(alloc, list->styles, list->style_cap * sizeof *sets,
+        fold_style_set *sets = fold_internal_realloc(g->alloc, list->styles, list->style_cap * sizeof *sets,
                                                      cap * sizeof *sets, alignof(fold_style_set));
         if (sets == NULL) {
             return FOLD_NO_MEMORY;
@@ -697,7 +695,7 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
             g->nodes[token->from].after_break = true;
         }
         if (is_wanted(token, kinds)) {
-            fold_status status = save_styles(g->alloc, &result, &g->edges[i].styles, &token->styles);
+            fold_status status = save_styles(g, &result, &g->edges[i].styles, &token->styles);
             if (status != FOLD_OK) {
                 fold_tokens_free(g->alloc, &result);
                 return status;
