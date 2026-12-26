@@ -574,6 +574,12 @@ typedef struct fold_readings {
     fold_name name;
     size_t length;
     struct thai_letter *thai;
+    fold_unit *units;
+    size_t count;
+    size_t begin;
+    size_t end;
+    fold_script family;
+    fold_unit local[32];
 } fold_readings;
 
 /* The caller's conventions, and which of them each script style stands for. */
@@ -1005,6 +1011,8 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
 void fold_internal_georgian(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out);
 void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_begin_readings(fold_selection *selection, fold_readings *readings, size_t length);
+void fold_internal_end_readings(fold_selection *selection, const fold_allocator *alloc);
 void fold_internal_clear_thai(const fold_allocator *alloc, fold_readings *readings);
 void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 bool fold_internal_brahmic_graph(const fold_part *part, fold_graph *g, fold_out *out);

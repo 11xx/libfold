@@ -770,6 +770,144 @@ static void primary_pass(const pass_spec *p, const uint32_t *cps, size_t len, ui
     }
 }
 
+void fold_internal_begin_readings(fold_selection *selection, fold_readings *readings, size_t length) {
+    readings->length = length;
+    readings->name.count = 0;
+    readings->thai = NULL;
+    readings->units = readings->local;
+    readings->end = 0;
+    selection->readings = readings;
+}
+
+void fold_internal_end_readings(fold_selection *selection, const fold_allocator *alloc) {
+    fold_readings *readings = selection->readings;
+    if (readings->thai != NULL) {
+        fold_internal_clear_thai(alloc, readings);
+    }
+    if (readings->units != readings->local) {
+        fold_internal_free(alloc, readings->units, 2 * readings->length * sizeof(fold_unit), alignof(fold_unit));
+    }
+    selection->readings = NULL;
+}
+
+/* The units of one script separated only by plain spaces have the same boundaries in every
+ * spelling. Script changes and spaces before repetition signs need the general pass. */
+static fold_script prepare_runs(const pass_spec *p, const uint32_t *cps, size_t begin, size_t n, fold_readings *r,
+                                fold_out *out) {
+    fold_script family = fold_family_of(fold_script_of(fold_internal_entry_for(p->t, cps[begin])));
+    if (family < FOLD_SCRIPT_GREEK || family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA) {
+        return FOLD_SCRIPT_NONE;
+    }
+    size_t capacity = sizeof r->local / sizeof r->local[0];
+    if (n - begin > capacity) {
+        if (p->graph != NULL || n > 1024) {
+            return FOLD_SCRIPT_NONE;
+        }
+        capacity = 2 * r->length;
+        fold_unit *data = fold_internal_alloc(p->alloc, capacity * sizeof *data, alignof(fold_unit));
+        if (data == NULL) {
+            out->status = FOLD_NO_MEMORY;
+            return FOLD_SCRIPT_NONE;
+        }
+        r->units = data;
+    }
+    r->count = 0;
+    for (size_t i = begin; i < n; i++) {
+        uint32_t cp = cps[i];
+        uint32_t entry = fold_internal_entry_for(p->t, cp);
+        if (cp == ' ') {
+            if (p->token_spaces || (family == FOLD_SCRIPT_HEBREW && fold_internal_is_typed_geresh(p->t, cp)) ||
+                (family == FOLD_SCRIPT_CYRILLIC && fold_internal_cyrillic_join(p->t, cps, n, i)) ||
+                (i + 1 < n && (cps[i + 1] == 0x0E46u || cps[i + 1] == 0x0EC6u))) {
+                return FOLD_SCRIPT_NONE;
+            }
+        } else {
+            fold_script script = fold_script_of(entry);
+            bool mark = script == FOLD_SCRIPT_INHERITED && i > begin && cps[i - 1] != ' ';
+            if (cp < 0x80u || (!mark && fold_family_of(script) != family)) {
+                return FOLD_SCRIPT_NONE;
+            }
+            if (fold_has_decomp(entry)) {
+                fold_str_view form = fold_internal_decomp_of(p->t, cp);
+                if (form.len == 0) {
+                    return FOLD_SCRIPT_NONE;
+                }
+                for (size_t pos = 0; pos < form.len;) {
+                    pos += fold_internal_decode_utf8(form.data, form.len, pos, &cp);
+                    if (r->count == capacity || cp == ' ') {
+                        return FOLD_SCRIPT_NONE;
+                    }
+                    r->units[r->count++] = (fold_unit){cp, fold_internal_entry_for(p->t, cp), (uint32_t)i};
+                }
+                continue;
+            }
+        }
+        if (r->count == capacity) {
+            return FOLD_SCRIPT_NONE;
+        }
+        r->units[r->count++] = (fold_unit){cp, entry, (uint32_t)i};
+    }
+    return family;
+}
+
+static bool read_prepared(const pass_spec *p, const uint32_t *cps, size_t begin, size_t n, fold_out *out) {
+    if (begin == n || p->selection == NULL || p->selection->readings == NULL || p->runs != NULL ||
+        out->status != FOLD_OK) {
+        return false;
+    }
+    fold_readings *r = p->selection->readings;
+    if (r->end != n || r->begin != begin) {
+        r->end = n;
+        r->begin = begin;
+        r->family = prepare_runs(p, cps, begin, n, r, out);
+    }
+    fold_script family = r->family;
+    if (family == FOLD_SCRIPT_NONE || p->styles[family] == 0) {
+        return false;
+    }
+    bool variable = (p->word_mask & fold_mask_of(family)) != 0;
+    fold_ctx ctx = {
+        .tables = p->t,
+        .alloc = p->alloc,
+        .mask = p->full_mask,
+        .selection = p->selection,
+        .pinyin = variable ? p->words : p->pinyin,
+        .variant = variable ? p->word_variant : p->variant,
+        .token_spaces = p->token_spaces,
+        .graph = is_token_spaced_family(family) ? p->graph : NULL,
+    };
+    unit_vec units;
+    for (size_t i = 0; i < r->count && out->status == FOLD_OK;) {
+        size_t j = i + 1;
+        uint32_t src = r->units[i].src;
+        if (r->units[i].cp == ' ') {
+            while (j < r->count && r->units[j].cp == ' ') {
+                ++j;
+            }
+            (void)fold_internal_out_put_ascii(out, cps + src, j - i, src, true);
+        } else {
+            if (p->token_spaces) {
+                j = r->count;
+            } else {
+                while (j < r->count && r->units[j].cp != ' ') {
+                    ++j;
+                }
+            }
+            units.data = r->units + i;
+            units.len = j - i;
+            ctx.before = src > 0 ? cps[src - 1] : 0;
+            if (ctx.graph != NULL) {
+                read_run_words(p, family, false, &units, src, (uint32_t)n, true, &ctx, out);
+                ctx.graph->pending = fold_internal_out_mark(out);
+            } else {
+                dispatch_run(p->t, family, false, &units, p->styles, &ctx, out);
+            }
+        }
+        i = j;
+    }
+    return true;
+}
+
 static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len, const uint32_t *src_map,
                              bool with_index, uint32_t *mask, fold_result *out) {
     fold_pinyin_plan *pinyin = p->pinyin;
@@ -780,7 +918,7 @@ static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len
     }
     if (p->styles == k_primary_styles && !p->token_spaces) {
         primary_pass(p, cps, len, mask, &buf);
-    } else {
+    } else if (!read_prepared(p, cps, 0, len, &buf)) {
         (void)run_pass(p, cps, 0, len, -1, mask, &buf);
     }
     if (pinyin != NULL && pinyin->status != FOLD_OK) {
@@ -2099,7 +2237,9 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         g->at_source = part->begin;
         g->part_end = part->to;
         g->pending = (fold_out_mark){0};
-        (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
+        if (part->selection == NULL || !read_prepared(&spec, g->cps, part->begin, part->end, out)) {
+            (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
+        }
         if (g->status != FOLD_OK || out->status != FOLD_OK) {
             return;
         }
@@ -2122,8 +2262,8 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_selection *selection, fold_all_result *out,
                                           fold_census_info *out_census) {
-    fold_readings readings = {.length = len};
-    selection->readings = &readings;
+    fold_readings readings;
+    fold_internal_begin_readings(selection, &readings, len);
     all_folds_ctx ac = {
         .t = t,
         .alloc = alloc,
@@ -2209,10 +2349,7 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         ac.folds = (fold_all_result){0};
     }
 cleanup:
-    if (readings.thai != NULL) {
-        fold_internal_clear_thai(alloc, &readings);
-    }
-    selection->readings = NULL;
+    fold_internal_end_readings(selection, alloc);
     fold_internal_runs_deinit(&ac.shared_runs);
     plan_deinit(&ac.plan, true);
     fold_all_free(alloc, &ac.folds);
