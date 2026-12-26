@@ -779,7 +779,7 @@ Cœur de Pirate	coeur de pirate
 웃어라	uteora	useora	usora
 값어치	gapeochi	gabeochi	kabochi
 생산량	saengsanryang	saengsannyang
-신문로	sinmunro	sinmunno	shinmunro
+신문로	sinmunro	sinmunno	shinmunro	shinmoonro
 의견란	uigyeonran	uigyeonnan	uigyonnan
 이원론	iwonron	iwonnon	leewonron
 난로	nanro	nallo
@@ -804,15 +804,15 @@ Cœur de Pirate	coeur de pirate
 굳히다	guthida	guchida	kuchida
 # A family name can precede either spelling of each given syllable.
 김선호	gimseonho	kimsonho	kimsunho	kimseonho
-이준호	ijunho	leejoonho	leejunho
-최민식	choeminsik	choiminshik	choiminsik
-박규영	bakgyuyeong	pakkyuyong	parkkyuyoung	parkgyuyoung	parkkyuyeong	parkgyuyeong
-박형식	bakhyeongsik	bakyeongsik	pakyongsik	parkhyungshik	parkhyeongshik	parkhyungsik	parkhyeongsik
+이준호	ijunho	leejoonho	yijoonho	leejunho	yijunho	leejuneho	yijuneho
+최민식	choeminsik	choiminshik	choeminshik	choiminsik
+박규영	bakgyuyeong	pakkyuyong	parkkyuyoung	pakkyuyoung	parkgyuyoung	pakgyuyoung	parkkyuyeong	pakkyuyeong	parkgyuyeong	pakgyuyeong	parkkyuyung	pakkyuyung	parkgyuyung	pakgyuyung
+박형식	bakhyeongsik	bakyeongsik	pakyongsik	parkhyungshik	pakhyungshik	parkhyeongshik	pakhyeongshik	parkhyungsik	pakhyungsik	parkhyeongsik	pakhyeongsik
 남궁민수	namgungminsu	namgoongminsoo	namgoongminsu
 김수현김수현	gimsuhyeongimsuhyeon	kimsuhyongimsuhyon	kimsoohyungimsoohyun
-김선호 이준호	gimseonho ijunho	kimsonho ijunho	kimsunho leejoonho	kimseonho leejoonho	kimsunho leejunho	kimseonho leejunho
+김선호 이준호	gimseonho ijunho	kimsonho ijunho	kimsunho leejoonho	kimseonho leejoonho	kimsunho yijoonho	kimseonho yijoonho	kimsunho leejunho	kimseonho leejunho	kimsunho yijunho	kimseonho yijunho	kimsunho leejuneho	kimseonho leejuneho	kimsunho yijuneho	kimseonho yijuneho
 김선호 Ä	gimseonho a	gimseonho ae	kimsonho a	kimsunho a	kimsonho ae	kimsunho ae	kimseonho a	kimseonho ae
-김수현 박형식	gimsuhyeon bakhyeongsik	gimsuhyeon bakyeongsik	kimsuhyon pakyongsik	kimsoohyun parkhyungshik	kimsuhyun parkhyungshik	kimsoohyeon parkhyungshik	kimsuhyeon parkhyungshik	kimsoohyun parkhyeongshik	kimsuhyun parkhyeongshik	kimsoohyeon parkhyeongshik	kimsuhyeon parkhyeongshik	kimsoohyun parkhyungsik	kimsuhyun parkhyungsik	kimsoohyeon parkhyungsik	kimsuhyeon parkhyungsik	kimsoohyun parkhyeongsik	kimsuhyun parkhyeongsik	kimsoohyeon parkhyeongsik	kimsuhyeon parkhyeongsik
+김수현 박형식	gimsuhyeon bakhyeongsik	gimsuhyeon bakyeongsik	kimsuhyon pakyongsik	kimsoohyun parkhyungshik	kimsuhyun parkhyungshik	kimsoohyeon parkhyungshik	kimsuhyeon parkhyungshik	kimsoohyun pakhyungshik	kimsuhyun pakhyungshik	kimsoohyeon pakhyungshik	kimsuhyeon pakhyungshik	kimsoohyun parkhyeongshik	kimsuhyun parkhyeongshik	kimsoohyeon parkhyeongshik	kimsuhyeon parkhyeongshik	kimsoohyun pakhyeongshik	kimsuhyun pakhyeongshik	kimsoohyeon pakhyeongshik	kimsuhyeon pakhyeongshik	kimsoohyun parkhyungsik	kimsuhyun parkhyungsik	kimsoohyeon parkhyungsik	kimsuhyeon parkhyungsik	kimsoohyun pakhyungsik	kimsuhyun pakhyungsik	kimsoohyeon pakhyungsik	kimsuhyeon pakhyungsik	kimsoohyun parkhyeongsik	kimsuhyun parkhyeongsik	kimsoohyeon parkhyeongsik	kimsuhyeon parkhyeongsik	kimsoohyun pakhyeongsik	kimsuhyun pakhyeongsik	kimsoohyeon pakhyeongsik	kimsuhyeon pakhyeongsik
 # McCune-Reischauer variants can differ independently at each boundary.
 발해 쉽다	balhae swipda	parhae shwipta	palhae shwipta	parhae swipta	palhae swipta
 발해 김선호	balhae gimseonho	parhae kimsonho	balhae kimsunho	palhae kimsonho	balhae kimseonho
@@ -820,7 +820,7 @@ Cœur de Pirate	coeur de pirate
 เพชรบุรีๆ	เพชรบุรีๆ	phetchaburiphetchaburi	phetburiphetburi	phetbureephetburee
 เพชรบุรี ๆ	เพชรบุรี ๆ	phetchaburi phetchaburi	phetburi phetburi	phetburee phetburee
 เพชรบุรี ราชบุรี	เพชรบุรี ราชบุรี	phetchaburi ratchaburi	phetburi ratburi	phetburee ratburi	phetburi ratburee	phetburee ratburee
-เพชรบุรี 이민호	เพชรบุรี iminho	phetchaburi iminho	phetburi iminho	เพชรบุรี leeminho	phetchaburi leeminho	phetburi leeminho	phetburee iminho	phetburee leeminho
+เพชรบุรี 이민호	เพชรบุรี iminho	phetchaburi iminho	phetburi iminho	เพชรบุรี leeminho	phetchaburi leeminho	phetburi leeminho	phetburee iminho	phetburee leeminho	เพชรบุรี yiminho	phetchaburi yiminho	phetburi yiminho	phetburee yiminho
 เพชรบุรี 김선호	เพชรบุรี gimseonho	phetchaburi gimseonho	phetburi gimseonho	เพชรบุรี kimsonho	เพชรบุรี kimsunho	phetchaburi kimsonho	phetburi kimsonho	phetchaburi kimsunho	phetburi kimsunho	phetburee gimseonho	phetburee kimsonho	phetburee kimsunho	เพชรบุรี kimseonho	phetchaburi kimseonho	phetburi kimseonho	phetburee kimseonho
 # A circled syllable reads as the syllable does.
 ㉮	ga	ka
@@ -1136,9 +1136,9 @@ Cœur de Pirate	coeur de pirate
 술자리	suljari	sulchari
 문법	munbeop	munpop	moonbeop	munbop
 문구	mungu	moonkoo
-이병헌	ibyeongheon	ibyonghon	leebyeongheon	leebyungheon	leebyeonghun	leebyunghun
-박근혜	bakgeunhye	pakkunhye	parkgeunhye	parkkeunhye
-박근혜 राम	bakgeunhye राम	bakgeunhye ram	bakgeunhye rama	pakkunhye राम	parkgeunhye राम	pakkunhye ram	pakkunhye rama	parkgeunhye ram	parkgeunhye rama	parkkeunhye राम	parkkeunhye ram	parkkeunhye rama
+이병헌	ibyeongheon	ibyonghon	leebyeongheon	yibyeongheon	leebyungheon	yibyungheon	leebyeonghun	yibyeonghun	leebyunghun	yibyunghun
+박근혜	bakgeunhye	pakkunhye	parkgeunhye	pakgeunhye	parkkeunhye	pakkeunhye
+박근혜 राम	bakgeunhye राम	bakgeunhye ram	bakgeunhye rama	pakkunhye राम	parkgeunhye राम	pakkunhye ram	pakkunhye rama	parkgeunhye ram	parkgeunhye rama	pakgeunhye राम	pakgeunhye ram	pakgeunhye rama	parkkeunhye राम	parkkeunhye ram	parkkeunhye rama	pakkeunhye राम	pakkeunhye ram	pakkeunhye rama
 병원	byeongwon	pyongwon
 བྱམས་པ	བྱམས་པ	byamspa	jampa	qamba
 དབྱངས་ཅན	དབྱངས་ཅན	dbyangscan	yangchen	yangjain
@@ -1639,3 +1639,14 @@ Straẞe	strasse
 ข้าว	ข้าว	khao	kao	khaao
 แสง	แสง	saeng
 หิวข้าว	หิวข้าว	hiokhao	hiokao	hiwkhaao
+영식	yeongsik	yongsik	youngshik	yeongshik	yungshik	youngsik	yungsik
+기문	gimun	kimun	kimoon	gimoon
+반기문	bangimun	pangimun	bankimun	bangimoon	bankimoon
+정운찬	jeongunchan	chongunchan	jungunchan	chungunchan	jungwoonchan	chungwoonchan
+정민지	jeongminji	chongminji	jungminji	chungminji
+양요섭	yangyoseop	yangyosop	yangyosup	yangyoseob
+윤지훈	yunjihun	yoonjihoon	yunjihoon	yoonjihun
+강아지	gangaji	kangaji	kangahji
+수영	suyeong	suyong	sooyoung
+영화	yeonghwa	yonghwa	younghwa
+웬일	wenil	wennil
