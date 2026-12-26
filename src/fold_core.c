@@ -969,7 +969,9 @@ static fold_status build_ordered_choices(const fold_allocator *alloc, const uint
         goto cleanup;
     }
     uint32_t max_radix = 1;
+    size_t branching = 0;
     for (size_t i = 0; i < n; i++) {
+        branching += radices[i] > 1u;
         if (radices[i] > max_radix) {
             max_radix = radices[i];
         }
@@ -1002,7 +1004,7 @@ static fold_status build_ordered_choices(const fold_allocator *alloc, const uint
         .cap = &cap,
         .status = FOLD_OK,
     };
-    for (size_t weight = 1; weight <= n && count < limit && dfs.status == FOLD_OK; weight++) {
+    for (size_t weight = 1; weight <= branching && count < limit && dfs.status == FOLD_OK; weight++) {
         memset(choice, 0, n);
         visit_ordered(&dfs, 0, weight);
     }
@@ -1147,18 +1149,46 @@ static uint64_t sat_mul_u64_u32(uint64_t a, uint32_t b) {
     return (hi << 32) | (lo & UINT64_C(0xFFFFFFFF));
 }
 
+/* A column of radix one participates only in the shared regional reading. Keep each column in the plan so that
+ * cached runs see the choices that affect them, including across spaces and punctuation. */
+static fold_status append_regional_choice(fold_pinyin_plan *plan) {
+    if (plan->product < UINT64_MAX) {
+        ++plan->product;
+    }
+    if (plan->choice_count >= FOLD_MAX_PINYIN_VARIANTS) {
+        plan->capped = true;
+        return FOLD_OK;
+    }
+    size_t n = plan->radices_len;
+    uint8_t *row = fold_internal_alloc(plan->alloc, n, 1);
+    if (row == NULL) {
+        return FOLD_NO_MEMORY;
+    }
+    for (size_t i = 0; i < n; ++i) {
+        row[i] = plan->radices[i] == 1u ? 1u : 0u;
+    }
+    bool added = choice_table_push(plan->alloc, &plan->choices, &plan->choice_count, &plan->choice_cap, n, row);
+    fold_internal_free(plan->alloc, row, n, 1);
+    return added ? FOLD_OK : FOLD_NO_MEMORY;
+}
+
 static fold_status prepare_choices(fold_pinyin_plan *plan) {
     plan->product = 1;
+    bool regional = false;
     for (size_t i = 0; i < plan->radices_len; i++) {
         plan->product = sat_mul_u64_u32(plan->product, plan->radices[i]);
+        regional = regional || plan->radices[i] == 1u;
     }
     plan->capped = plan->product > FOLD_MAX_PINYIN_VARIANTS;
-    if (!plan->capped) {
+    fold_status status;
+    if (plan->capped) {
+        status = prepare_capped_choices(plan);
+    } else {
         plan->choice_stride = plan->radices_len;
-        return build_ordered_choices(plan->alloc, plan->radices, plan->radices_len, (size_t)plan->product, false,
-                                     &plan->choices, &plan->choice_count, &plan->choice_cap);
+        status = build_ordered_choices(plan->alloc, plan->radices, plan->radices_len, (size_t)plan->product, false,
+                                       &plan->choices, &plan->choice_count, &plan->choice_cap);
     }
-    return prepare_capped_choices(plan);
+    return status == FOLD_OK && regional ? append_regional_choice(plan) : status;
 }
 
 typedef struct tied_dfs {

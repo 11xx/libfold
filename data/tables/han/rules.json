@@ -7,7 +7,16 @@
     "place_suffixes": "省市区县乡镇村"
   },
   "pairs": {
-    "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word.",
+    "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word. Words beginning with taiwan_prefixes share a single regional choice, given by the third field of words.tsv.",
+    "taiwan_prefixes": {
+      "说": "服", "大": "厦", "关": "卡", "曝": "光", "角": "力", "提": "防溜", "伽": "马",
+      "解": "数", "执": "拗", "成": "熟", "似": "的", "柏": "树", "粘": "贴", "薄": "片",
+      "藤": "蔓", "道": "行", "迫": "击", "趔": "趄", "骨": "殖", "怫": "然", "碌": "碡",
+      "腌": "臜", "垃": "圾", "天": "秤", "蜗": "牛", "酪": "梨", "馄": "饨", "口": "吃",
+      "携": "带", "姊": "姊", "肉": "燥", "玳": "瑁", "酵": "母", "发": "酵", "味": "噌",
+      "浅": "焙", "中": "焙", "深": "焙", "栉": "瓜", "哑": "然", "燥": "子", "堡": "子",
+      "靓": "丽", "阿": "胶"
+    },
     "erhua_stems": {"孙": "女", "发": "小", "打": "小", "从": "小", "起": "小"}
   },
   "sequences": {

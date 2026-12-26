@@ -540,6 +540,16 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
     end_token_space(out, mark);
 }
 
+static bool regional_word(const fold_tables *t, const zh_run *run, const zh_segment *seg) {
+    const uint32_t *key = run->simp_cps + seg->first;
+    return seg->length >= 2 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TAIWAN_PREFIXES, key[0], key[1]);
+}
+
+/* Alternate parses enumerate independent choices only. The main parse supplies the regional reading. */
+static bool independent_word_choice(const fold_tables *t, const zh_run *run, const zh_segment *seg) {
+    return (seg->word.alternate & 0xFFu) != 0u && !regional_word(t, run, seg);
+}
+
 static void emit_chinese_span(const fold_ctx *ctx, const zh_run *run, const zh_segment *segs, size_t count,
                               const uint8_t *choices, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -547,7 +557,7 @@ static void emit_chinese_span(const fold_ctx *ctx, const zh_run *run, const zh_s
     for (size_t i = 0; i < count; ++i) {
         const zh_segment *seg = &segs[i];
         uint8_t choice = 0;
-        bool poly = seg->has_word && (seg->word.alternate & 0xFFu) != 0u;
+        bool poly = seg->has_word && independent_word_choice(t, run, seg);
         if (!seg->has_word) {
             han_char_readings readings;
             han_resolve_char_readings(t, run->cps[seg->first], run->simp_cps[seg->first], &readings);
@@ -567,9 +577,13 @@ static void emit_segment_with_plan(const fold_ctx *ctx, const zh_run *run, const
     uint8_t choice = 0;
     if (seg->has_word) {
         if ((seg->word.alternate & 0xFFu) != 0u && ctx->pinyin != NULL) {
-            fold_internal_plan_position(ctx->pinyin, 2u, run->u[seg->first].src, 0u);
-            if (!ctx->pinyin->counting) {
-                choice = fold_internal_plan_choice(ctx->pinyin, ctx->variant);
+            bool regional = regional_word(t, run, seg);
+            /* Regional words have one independent choice. A single additional row selects all their alternates. */
+            if (!regional || !ctx->pinyin->expand_tied) {
+                fold_internal_plan_position(ctx->pinyin, regional ? 1u : 2u, run->u[seg->first].src, 0u);
+                if (!ctx->pinyin->counting) {
+                    choice = fold_internal_plan_choice(ctx->pinyin, ctx->variant);
+                }
             }
         }
     } else if (ctx->pinyin != NULL) {
@@ -593,7 +607,7 @@ static size_t collect_span_radices(const fold_tables *t, const zh_run *run, cons
     for (size_t i = 0; i < count; ++i) {
         const zh_segment *seg = &segs[i];
         if (seg->has_word) {
-            if ((seg->word.alternate & 0xFFu) != 0u) {
+            if (independent_word_choice(t, run, seg)) {
                 radices[rlen++] = 2u;
             }
         } else {
@@ -895,6 +909,19 @@ static uint32_t run_node(const fold_ctx *ctx, const fold_unit *u, size_t n, size
                : fold_internal_graph_node(g, u[k].src, g->nodes[g->run_from].rank + (uint32_t)k);
 }
 
+/* The last graph style field links the regional choice across separate Han runs. A regional reading takes
+ * the first parse and the first choice everywhere else, including the full er spelling. */
+enum {
+    ZH_REGION_SLOT = FOLD_STYLE_ARRAY_LEN - 1,
+    ZH_REGION_SHIFT = (ZH_REGION_SLOT % 16) * FOLD_MAX_STYLES,
+};
+static_assert((int)FOLD_SCRIPT_COUNT <= (int)ZH_REGION_SLOT, "regional style overlaps a script");
+
+static uint64_t regional_style(uint64_t styles, bool taiwan) {
+    uint64_t allowed = taiwan ? UINT64_C(2) : UINT64_C(1);
+    return styles & (~(UINT64_C(15) << ZH_REGION_SHIFT) | (allowed << ZH_REGION_SHIFT));
+}
+
 /* Add one way to read the segments between two nodes, with every choice each segment has. The places inside belong to
  * this way alone, since another way to divide the same letters can have different readings on either side of them. */
 static void add_chinese_parse(const fold_ctx *ctx, const zh_run *run, const zh_segment *segs, size_t first,
@@ -921,12 +948,22 @@ static void add_chinese_parse(const fold_ctx *ctx, const zh_run *run, const zh_s
             han_resolve_char_readings(ctx->tables, run->cps[seg->first], run->simp_cps[seg->first], &own);
             readings = own.count > 1u ? own.count : 1u;
         }
+        bool regional = seg->has_word && readings > 1 && regional_word(ctx->tables, run, seg);
+        uint64_t styles = g->styles[ZH_REGION_SLOT / 16];
         for (uint32_t choice = 0; choice < readings; ++choice) {
+            if (regional || choice != 0) {
+                uint64_t selected = regional_style(styles, regional && choice != 0);
+                if ((selected >> ZH_REGION_SHIFT) == 0) {
+                    continue;
+                }
+                g->styles[ZH_REGION_SLOT / 16] = selected;
+            }
             fold_out_mark mark = fold_internal_out_mark(out);
             emit_chinese_segment(ctx, run, seg, (uint8_t)choice, false, out);
             if (!fold_internal_graph_words(g, out, mark, from, next, src, src_end, g->kind, seg->has_word)) {
                 fold_internal_graph_silence(g, from, next, src, src_end);
             }
+            g->styles[ZH_REGION_SLOT / 16] = styles;
         }
         from = next;
     }
@@ -940,8 +977,11 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
     size_t erhua_pos = 0;
     bool has_erhua = zh_find_erhua(ctx->tables, bwd, bwd_len, run->cps, run->simp_cps, &erhua_pos) ||
                      zh_find_erhua(ctx->tables, fwd, fwd_len, run->cps, run->simp_cps, &erhua_pos);
+    uint64_t styles = g->styles[ZH_REGION_SLOT / 16];
     for (int mode = 0; mode <= (has_erhua ? 1 : 0); ++mode) {
         run->erhua_mode = mode == 1;
+        uint64_t parse_styles = run->erhua_mode ? regional_style(styles, false) : styles;
+        g->styles[ZH_REGION_SLOT / 16] = parse_styles;
         g->own_nodes = run->erhua_mode;
         size_t first_edge = g->edge_count;
         uint32_t from = g->run_from;
@@ -960,13 +1000,16 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
             uint32_t to = run_node(ctx, run->u, run->n, b_cut);
             add_chinese_parse(ctx, run, bwd, bi, b_end - bi, from, to, first_edge, out);
             if (!same_segment(&fwd[fi], &bwd[bi])) {
+                g->styles[ZH_REGION_SLOT / 16] = regional_style(styles, false);
                 add_chinese_parse(ctx, run, fwd, fi, f_end - fi, from, to, first_edge, out);
+                g->styles[ZH_REGION_SLOT / 16] = parse_styles;
             }
             from = to;
             fi = f_end;
             bi = b_end;
         }
     }
+    g->styles[ZH_REGION_SLOT / 16] = styles;
     g->own_nodes = false;
     for (size_t begin = 0; begin < run->n; ++begin) {
         size_t end = begin;
