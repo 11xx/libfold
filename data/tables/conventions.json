@@ -60,6 +60,10 @@
     {"id": 78, "name": "cyrillic-tajik", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["tg"], "summary": "Tajik Latin spelling with gh for ғ, j for ҷ, y for й and q for қ"},
     {"id": 79, "name": "greek-greeklish", "script": "Greek", "reading": 4, "default": false, "kind": "transliteration", "languages": ["el"], "summary": "Greeklish with x for chi, ks for xi and w for omega"},
     {"id": 80, "name": "armenian-surnames", "script": "Armenian", "reading": 4, "default": true, "kind": "transliteration", "languages": ["hy", "hyw"], "summary": "Armenian surnames spelled with final ian for յան or եան"},
-    {"id": 81, "name": "georgian-russian", "script": "Georgian", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ka"], "summary": "Georgian names written through Russian with dzh for ჯ and k for ყ"}
+    {"id": 81, "name": "georgian-russian", "script": "Georgian", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ka"], "summary": "Georgian names written through Russian with dzh for ჯ and k for ყ"},
+    {"id": 60, "name": "latin-telex", "script": "LatinAlt", "reading": 3, "default": false, "kind": "transliteration", "languages": ["vi"], "summary": "Vietnamese Telex keys, with the tone at the end of the word"},
+    {"id": 61, "name": "latin-pinyin-numbers", "script": "LatinAlt", "reading": 4, "default": false, "kind": "transliteration", "languages": ["zh"], "summary": "numbered pinyin for Latin text with tone marks, using v for ü"},
+    {"id": 62, "name": "latin-esperanto-x", "script": "LatinAlt", "reading": 5, "default": false, "kind": "transliteration", "languages": ["eo"], "summary": "Esperanto x-system, as in cx and ux"},
+    {"id": 63, "name": "latin-esperanto-h", "script": "LatinAlt", "reading": 6, "default": false, "kind": "transliteration", "languages": ["eo"], "summary": "Esperanto h-system, as in ch and plain u"}
   ]
 }

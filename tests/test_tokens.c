@@ -412,21 +412,21 @@ static bool has_way(const ways *w, const char *letters) {
 }
 
 /* The coherent ways through a text are its readings, no more and no fewer. */
-static void check_ways_are_readings(const char *text) {
+static void check_selected_ways(const char *text, const fold_options *options) {
     const fold_tables *t = fold_tables_default();
     fold_allocator alloc;
     CHECK(fold_internal_resolve_alloc(NULL, &alloc) == FOLD_OK);
     fold_decoded in = {0};
     CHECK(fold_internal_decode(t, &alloc, text, strlen(text), true, &in) == FOLD_OK);
     fold_selection selection;
-    fold_internal_select(t, NULL, &selection);
+    fold_internal_select(t, options, &selection);
     fold_all_result all = {0};
     CHECK(fold_internal_all_folds_utf32(t, &alloc, in.cps, in.len, NULL, false, true, &selection, &all, NULL) ==
           FOLD_OK);
     fold_internal_decoded_free(&alloc, &in);
     fold_token_list list = {0};
     uint32_t kinds = FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT;
-    CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, NULL, &list) == FOLD_OK);
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, options, &list) == FOLD_OK);
     if (all.complete && list.complete) {
         ways *w = calloc(1, sizeof *w);
         ways *readings = calloc(1, sizeof *readings);
@@ -470,7 +470,16 @@ static void check_ways_are_readings(const char *text) {
     fold_all_free(&alloc, &all);
 }
 
+static void check_ways_are_readings(const char *text) {
+    check_selected_ways(text, NULL);
+}
+
 static void test_ways_are_readings(void) {
+    fold_convention_set all = fold_conventions_all();
+    fold_options options = {.conventions = &all};
+    check_selected_ways("Nguyễn Thị Hồng", &options);
+    check_selected_ways("Běijīng Shànghǎi", &options);
+    check_selected_ways("Müller Ørsted Ĉiu ĵaŭdo Đorđe", &options);
     FILE *cases = fopen(FOLD_CASES_PATH, "rb");
     CHECK(cases != NULL);
     char line[4096];

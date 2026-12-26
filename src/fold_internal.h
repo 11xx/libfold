@@ -39,7 +39,8 @@ enum {
 enum {
     FOLD_MAX_STYLES = 8,
     FOLD_LATIN_CHOICES = 6,
-    FOLD_LATIN_OPTIONS = (1 << FOLD_LATIN_CHOICES) + 1,
+    FOLD_LATIN_SUBSETS = 7,
+    FOLD_LATIN_OPTIONS = (1 << FOLD_LATIN_CHOICES) - 2 + FOLD_LATIN_SUBSETS,
     FOLD_MAX_WORD_LENGTH = 63, /* Letters in a dictionary word, so that a set of lengths fits 64 bits. */
     FOLD_HAN_PINYIN_STYLE = 3,
     FOLD_HAN_WADE_GILES_STYLE = 4,

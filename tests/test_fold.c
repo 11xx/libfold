@@ -1209,6 +1209,16 @@ static void test_cyrillic_companions(void) {
 
 static void test_choosing_conventions(void) {
     check_chosen("Müller", "", "muller");
+    check_chosen("Nguyễn", "latin-telex", "nguyen|nguyeenx");
+    check_chosen("Trường", "vi", "truong|truowngf");
+    check_chosen("Đặng Thị Hồng", "latin-telex", "dang thi hong|ddawngj thij hoongf");
+    check_chosen("Běijīng", "latin-pinyin-numbers", "beijing|bei3jing1");
+    check_chosen("Nǚhái", "latin-pinyin-numbers", "nuhai|nv3hai2");
+    check_chosen("Shànghǎi", "zh", "shanghai|shang4hai3");
+    check_chosen("Ĉiu ĵaŭdo", "latin-esperanto-x", "ciu jaudo|cxiu jxauxdo");
+    check_chosen("Ĥoro Ŝako", "latin-esperanto-h", "horo sako|hhoro shako");
+    check_chosen("Mueller", "latin-telex", "mueller");
+    check_chosen("Beijing", "latin-pinyin-numbers", "beijing");
     check_chosen("Müller", "latin-german", "muller|mueller");
     check_chosen("Müller", "latin-u-as-i", "muller|miller");
     check_chosen("Müller", "pt", "muller|miller");
@@ -1436,16 +1446,19 @@ static void test_vietnamese_letter_with_an_alternate(void) {
     size_t size = 0;
     unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
     unsigned char *slot = blob_section(blob, "BMP ") + 0x0103u * 4u;
-    CHECK(fold_script_of(get_u32(slot)) == FOLD_SCRIPT_LATIN_VI);
-    put_u32(slot, (get_u32(slot) & ~(uint32_t)SCRIPT_BITS) | (uint32_t)FOLD_SCRIPT_LATIN_VI_ALT << SCRIPT_SHIFT);
-    fold_tables storage = {0};
-    const fold_tables *tables = NULL;
-    CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
-    static const char dang[] = "\xC4\x90\xC4\x83ng";
-    fold_result r = {0};
-    CHECK(fold_segments(tables, NULL, dang, sizeof dang - 1, NULL, &r) == FOLD_OK);
-    CHECK_MSG(strcmp(r.text, "dang") == 0, r.text);
-    fold_result_free(NULL, &r);
+    CHECK(fold_script_of(get_u32(slot)) == FOLD_SCRIPT_LATIN_VI_ALT);
+    static const fold_script scripts[] = {FOLD_SCRIPT_LATIN_VI_ALT, FOLD_SCRIPT_LATIN_VI};
+    for (size_t i = 0; i < sizeof scripts / sizeof scripts[0]; i++) {
+        put_u32(slot, (get_u32(slot) & ~(uint32_t)SCRIPT_BITS) | (uint32_t)scripts[i] << SCRIPT_SHIFT);
+        fold_tables storage = {0};
+        const fold_tables *tables = NULL;
+        CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
+        static const char dang[] = "\xC4\x90\xC4\x83ng";
+        fold_result r = {0};
+        CHECK(fold_segments(tables, NULL, dang, sizeof dang - 1, NULL, &r) == FOLD_OK);
+        CHECK_MSG(strcmp(r.text, "dang") == 0, r.text);
+        fold_result_free(NULL, &r);
+    }
     free(blob);
 }
 
@@ -1503,7 +1516,7 @@ static void test_tables_reject_bad_conventions(void) {
     CHECK(load_with_u32(blob, size, storage, "CONV", 0u, 1u) == FOLD_INVALID_TABLES); /* repeated id */
     CHECK(load_with_u32(blob, size, storage, "CONV", 1u, UINT32_MAX) == FOLD_INVALID_TABLES); /* script */
     CHECK(load_with_u32(blob, size, storage, "CONV", 2u, 0u) == FOLD_INVALID_TABLES); /* reading */
-    CHECK(load_with_u32(blob, size, storage, "CONV", 2u, 4u) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "CONV", 2u, FOLD_LATIN_SUBSETS) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "CONV", 4u, UINT32_MAX) == FOLD_INVALID_TABLES); /* name */
     CHECK(load_with_u32(blob, size, storage, "CONV", 3u, 4u) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "CONV", 3u, 9u) == FOLD_INVALID_TABLES);

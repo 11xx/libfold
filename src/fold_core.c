@@ -4,7 +4,7 @@ static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_NONE] = 1,         [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
-    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 5,       [FOLD_SCRIPT_CYRILLIC] = 8,
+    [FOLD_SCRIPT_LATIN_ALT] = 7,    [FOLD_SCRIPT_GREEK] = 5,       [FOLD_SCRIPT_CYRILLIC] = 8,
     [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
     [FOLD_SCRIPT_ARMENIAN] = 5,     [FOLD_SCRIPT_GEORGIAN] = 2,    [FOLD_SCRIPT_HEBREW] = 3,
     [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
@@ -234,6 +234,8 @@ static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, s
         uint32_t cp = cps[i];
         uint32_t e = fold_internal_entry_for(t, cp);
         bool inside = continues_run(e, cps, n, i, family, coalesce_ja) ||
+                      (family == FOLD_SCRIPT_LATIN_ALT && (style == 3 || style == 4) &&
+                       ((cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z'))) ||
                       (family == FOLD_SCRIPT_CYRILLIC && (style == 3 || style == 5 || style == 6) &&
                        fold_internal_cyrillic_join(t, cps, n, i));
         if (!inside) {
@@ -1362,7 +1364,7 @@ typedef struct script_group {
     fold_script group;
     int count;
     int established_count;
-    int distinct[FOLD_MAX_PINYIN_VARIANTS + 4];
+    int distinct[FOLD_LATIN_OPTIONS > FOLD_MAX_PINYIN_VARIANTS + 4 ? FOLD_LATIN_OPTIONS : FOLD_MAX_PINYIN_VARIANTS + 4];
     size_t distinct_len;
     size_t established_size;
 } script_group;
@@ -1433,8 +1435,8 @@ bool fold_internal_group_selected(const fold_selection *selection, fold_script g
                    ? fold_internal_selected(selection, FOLD_SCRIPT_KANA, option)
                    : fold_internal_selected(selection, FOLD_SCRIPT_HAN, FOLD_HAN_PINYIN_STYLE);
     }
-    if (group == FOLD_SCRIPT_LATIN_ALT && option >= 3) {
-        return option < 3 + selection->latin_extra;
+    if (group == FOLD_SCRIPT_LATIN_ALT && option >= FOLD_LATIN_SUBSETS) {
+        return option < FOLD_LATIN_SUBSETS + selection->latin_extra;
     }
     return fold_internal_selected(selection, group, option);
 }

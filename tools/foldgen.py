@@ -81,7 +81,7 @@ MAX_WORD_LENGTH = 63
 MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
-    "LatinAlt": {1, 2}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
+    "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2},
     "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
     "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
@@ -1072,6 +1072,9 @@ class Generator:
 
         self.latin_alternates = self.load_latin_alternates()
         self.latin_alternate_letters = {letter for rows in self.latin_alternates.values() for letter, _ in rows}
+        for kind in ("spellings", "letters"):
+            for rows in self.latin["rules"][kind].values():
+                self.latin_alternate_letters.update(rows)
         self.cyrillic_letters = self.cyrillic["letters"]
         self.language_of: dict[str, str] = {}
         for lang, letters in self.cyrillic["language_letters"].items():
@@ -1591,7 +1594,8 @@ class Generator:
 
     def load_latin_alternates(self) -> dict[int, dict[tuple[str, int], str]]:
         """Reading -> {(letter, convention id): spelling}."""
-        by_name = {row["name"]: row for row in self.conventions if row["script"] == "LatinAlt"}
+        by_name = {row["name"]: row for row in self.conventions
+                   if row["script"] == "LatinAlt" and row["reading"] <= 2}
         table = without_doc(self.latin["alternates"])
         if set(table) != set(by_name):
             sys.exit(f"latin.json: alternates and the Latin conventions differ: {sorted(set(table) ^ set(by_name))}")

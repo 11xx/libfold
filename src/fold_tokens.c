@@ -274,11 +274,11 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
     while (remaining != 0u) {
         fold_script group = next_group(&remaining);
         if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
-            if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= 3u) {
+            if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= FOLD_LATIN_SUBSETS) {
                 /* The Latin letter classes have no readings of their own. Their three fields hold six
                  * convention choices on paths through a proper subset of the combined Latin spelling. */
-                unsigned subset = styles[group] - 2u;
-                limit_style(&g->styles, group, 3u);
+                unsigned subset = styles[group] - (FOLD_LATIN_SUBSETS - 1u);
+                limit_style(&g->styles, group, FOLD_LATIN_SUBSETS);
                 limit_style(&g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
                 limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI, (subset >> 2) & 3u);
                 limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI_ALT, (subset >> 4) & 3u);

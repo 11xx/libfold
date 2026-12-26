@@ -159,13 +159,7 @@ static void latin_subsets(const fold_tables *t, const uint32_t *cps, size_t len,
     while (first_non_ascii < len && cps[first_non_ascii] < 0x80u) {
         first_non_ascii++;
     }
-    size_t second = first_non_ascii + 1;
-    while (second < len && (cps[second] < 0x80u || cps[second] == cps[first_non_ascii])) {
-        second++;
-    }
-    if (second >= len) {
-        return;
-    }
+    bool second = false;
     uint32_t first = 0;
     unsigned count = 0;
     bool mixed = false;
@@ -184,6 +178,11 @@ static void latin_subsets(const fold_tables *t, const uint32_t *cps, size_t len,
                 continue;
             }
             (void)fold_internal_decode_utf8(form.data, form.len, 0, &cp);
+        }
+        fold_alpha_range expansion = t->latin_styles[1];
+        for (uint32_t i = 0; !second && i < expansion.count; i++) {
+            const unsigned char *row = t->alpha_rules.data + (size_t)(expansion.begin + i) * 16u;
+            second = fold_read_u32(row, 0) == cp;
         }
         for (uint32_t i = 0; i < range.count; i++) {
             const unsigned char *row = t->alpha_rules.data + (size_t)(range.begin + i) * 16u;
@@ -206,6 +205,12 @@ static void latin_subsets(const fold_tables *t, const uint32_t *cps, size_t len,
                 selection->latin_ids[count++] = (uint8_t)id;
             }
         }
+    }
+    if (!count) {
+        selection->styles[FOLD_SCRIPT_LATIN_ALT][1] = (fold_convention_set){0};
+    }
+    if (!second) {
+        selection->styles[FOLD_SCRIPT_LATIN_ALT][2] = (fold_convention_set){0};
     }
     if (mixed && count > 1) {
         selection->latin_extra = (uint8_t)((1u << count) - 2u);
@@ -448,8 +453,8 @@ static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uin
         const unsigned char *rule = ctx->tables->alpha_rules.data + (size_t)(table.begin + i) * 16u;
         uint32_t convention = fold_read_u32(rule, 4);
         if (fold_read_u32(rule, 0) == cp && fold_conventions_has(&ctx->selection->conventions, convention)) {
-            if (style >= 3) {
-                unsigned subset = (unsigned)style - 2u;
+            if (style >= FOLD_LATIN_SUBSETS) {
+                unsigned subset = (unsigned)style - (FOLD_LATIN_SUBSETS - 1u);
                 unsigned j = 0;
                 while (subset != 0 && ((subset & 1u) == 0u || ctx->selection->latin_ids[j] != convention)) {
                     subset >>= 1;
@@ -467,8 +472,73 @@ static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uin
     return found;
 }
 
+static uint32_t latin_lower(uint32_t cp) {
+    return cp >= 'A' && cp <= 'Z' ? cp + 32u : cp;
+}
+
+/* The tone follows the whole final, including a following offglide, n or ng. An onset before a vowel stays
+ * with the next syllable. Pinyin has no unmarked syllable boundary before an independent a, e or o. */
+static size_t pinyin_end(const fold_tables *t, const fold_unit *u, size_t n, size_t i) {
+    if (i + 1 == n) {
+        return i;
+    }
+    uint32_t next = latin_lower(u[i + 1].cp);
+    if (fold_internal_rule_has(t, FOLD_SET_LATIN_PINYIN_TAIL, next)) {
+        return i + 1;
+    }
+    if (!fold_internal_rule_has(t, FOLD_SET_LATIN_PINYIN_N, next)) {
+        return i;
+    }
+    if (i + 2 == n) {
+        return i + 1;
+    }
+    uint32_t after = latin_lower(u[i + 2].cp);
+    if (fold_internal_rule_has(t, FOLD_SET_LATIN_PINYIN_VOWELS, after)) {
+        return i;
+    }
+    return i + 1 +
+           (fold_internal_rule_has(t, FOLD_SET_LATIN_PINYIN_G, after) &&
+            (i + 3 == n || !fold_internal_rule_has(t, FOLD_SET_LATIN_PINYIN_VOWELS, latin_lower(u[i + 3].cp))));
+}
+
+static void keyboard(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    static const fold_rule_spelling shapes[] = {FOLD_SPELLING_LATIN_TELEX, FOLD_SPELLING_LATIN_PINYIN,
+                                                FOLD_SPELLING_LATIN_ESPERANTO_X, FOLD_SPELLING_LATIN_ESPERANTO_H};
+    const fold_tables *t = ctx->tables;
+    fold_internal_conventions_join(&out->conventions, &ctx->selection->styles[FOLD_SCRIPT_LATIN_ALT][style]);
+    uint32_t tone = 0;
+    size_t end = n;
+    for (size_t i = 0; i < n; i++) {
+        uint32_t cp = u[i].cp;
+        fold_str text;
+        bool double_horn =
+            style == 3 && i + 1 < n && fold_internal_rule_pair(t, FOLD_PAIRS_LATIN_TELEX_HORNS, cp, u[i + 1].cp);
+        if (!double_horn && fold_internal_rule_spelling(t, shapes[style - 3], cp, &text)) {
+            fold_internal_out_put_str(out, t, text, u[i].src);
+        } else {
+            fold_internal_emit_primary(t, &u[i], out);
+        }
+        uint32_t mark = 0;
+        if (style == 3 || style == 4) {
+            mark = fold_internal_rule_letter(
+                t, style == 3 ? FOLD_LETTERS_LATIN_TELEX_TONE : FOLD_LETTERS_LATIN_PINYIN_TONE, cp);
+        }
+        if (mark) {
+            tone = mark;
+            end = style == 3 ? n - 1 : pinyin_end(t, u, n, i);
+        }
+        if (i == end) {
+            fold_internal_out_put_cp(out, tone, u[i].src);
+        }
+    }
+}
+
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
+    if (style >= 3 && style < FOLD_LATIN_SUBSETS) {
+        keyboard(ctx, u, n, style, out);
+        return;
+    }
     fold_alpha_range table = t->latin_styles[style == 2 ? 1 : 0];
     uint32_t vietnamese_letters = fold_mask_of(FOLD_SCRIPT_LATIN_VI) | fold_mask_of(FOLD_SCRIPT_LATIN_VI_ALT);
     bool vietnamese = (ctx->mask & vietnamese_letters) != 0u;

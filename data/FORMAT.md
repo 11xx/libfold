@@ -157,6 +157,11 @@ generator checks that a reading fits the field and its script handler.
   enable map readings without providing a language vote. The `ky_words`
   sequence holds whole words whose first letter belongs to `ky_initials`.
 
+Latin keyboard readings use ordinary rule lists, separate from the two
+`latin_styles` ranges. Their spelling keys mark the letters that select
+the Latin alternate handler. The Telex and numbered pinyin tone lists
+supply the key written after the syllable.
+
 ## Rule Lists (`RDIR`, `RULE`)
 
 The position of an entry in `RDIR` gives the list number. The lists are

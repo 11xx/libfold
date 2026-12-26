@@ -28,7 +28,7 @@ class Conventions(unittest.TestCase):
             ({"id": 254}, "id 254 belonged to a retired convention"),
             ({"name": "Spanish"}, "a name is"),
             ({"script": "Latin"}, "script must be one of"),
-            ({"reading": 3}, "LatinAlt has no reading 3; it has 1, 2"),
+            ({"reading": 7}, "LatinAlt has no reading 7; it has 1, 2, 3, 4, 5, 6"),
             ({"kind": "other"}, "kind must be"),
             ({"languages": []}, "languages is"),
             ({"languages": ["Spanish"]}, "languages are ISO 639 codes"),

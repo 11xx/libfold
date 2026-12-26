@@ -241,7 +241,11 @@ settings keep their meaning.
 - Use `transliteration` for a conventional spelling and `expansion` for an
   extra search spelling, such as `miller` for Müller.
 
-For a Latin spelling, add a matching key under `alternates` in
+For a Latin keyboard convention (readings 3 through 6), use `rules.spellings`
+for shapes and `rules.letters` for tone keys in the Latin table. Tone keys follow a Vietnamese word or a marked pinyin
+syllable. Test these opt-in readings with native text and an ASCII query.
+
+For a Latin letter expansion, add a matching key under `alternates` in
 [latin.json](../data/tables/latin.json) and map lower-case letters to
 spellings. Latin conventions can share a reading. Greek and Cyrillic
 each use reading 3 for several conventions. Cyrillic reading 7 serves older
