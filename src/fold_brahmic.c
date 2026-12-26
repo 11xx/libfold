@@ -1235,6 +1235,7 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
                   out);
         choose_local(ctx, begin, regular, out);
     } else {
+        choices = choices && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_SCHOLARLY_SCRIPTS, u[0].cp & ~UINT32_C(127));
         fold_out_mark begin = fold_internal_out_mark(out);
         size_t split = style == 3 ? find_ending(t, u, n, FOLD_SEQUENCE_BRAHMIC_PLACE_ENDINGS) : n;
         if (split < n) {
