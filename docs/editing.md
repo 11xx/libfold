@@ -190,6 +190,13 @@ files for its generated name. Adding a list or changing its kind needs a
 matching reader. The [rule tests](../tests/test_fold_rules.py) check that
 the name appears in the C sources.
 
+In `abjad.json`, an unpointed word can match a shape in a language’s
+`*_patterns` list after word lookup. In `["CاCC", "1a3i4", "1a3e4"]`,
+each C matches a consonant and the digits copy letters by position,
+counting from one. Put the more specific shape first. The optional last
+spelling is for the common Arabic-script reading. Use `shared_patterns`
+for a fallback shared by Arabic, Persian and Urdu.
+
 ### Try a Greek rule
 
 In a clean copy, compare ευχή and ευγενής. The pair ευ reads `ef` before

@@ -178,7 +178,11 @@ grouped by kind in the order below.
 | sequences | `fold_str` text, 0 | source order, with the exceptions below |
 | spellings | letter, `fold_str` text | by letter |
 
-Five groups of sequences use a different order.
+The following groups of sequences use a different order.
+
+- Abjad patterns sort stably by shape length. Each entry is a one-digit
+  length, the shape, an equals sign and the output pattern. A slash can
+  introduce a second output pattern for the common reading.
 
 - Korean compounds sort by the two syllables at the join, followed by the
   spelling with the slash. The stored string for `서울/역` is `울역서울/역`.

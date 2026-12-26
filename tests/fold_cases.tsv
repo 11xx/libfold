@@ -1660,3 +1660,133 @@ Straẞe	strasse
 ไสร้	ไสร้	sai
 ไฟลน	ไฟลน	failon
 ไพร	ไพร	phrai	prai
+# Whole unpointed word patterns, written and exceptional forms
+استقبال	استقبال	astqbal	istiqbal
+استخراج	استخراج	astkhraj	istikhraj
+استخدم	استخدم	astkhdm	istakhdam
+مستقبل	مستقبل	mstqbl	mustaqbil	mustaqbal
+مستحيل	مستحيل	msthil	mustahil	mostahil
+ميدان	ميدان	midan	maydan
+مهاجر	مهاجر	mhajr	muhajir	mohajer
+مقاتل	مقاتل	mqatl	muqatil	moqatel
+مكتب	مكتب	mktb	maktab	muktib
+مكتبة	مكتبه	mktba	maktaba	maktabah
+مقصود	مقصود	mqsud	maqsud	maqsoud
+مفتاح	مفتاح	mftah	miftah	maftah
+مقدار	مقدار	mqdar	miqdar	maqdar
+اسلام	اسلام	aslam	islam	eslam
+إسلام	اسلام	islam	eslam
+الحق	الحق	alhq	alhaq	elhaq
+جنازة	جنازه	jnaza	jinaza	janaza
+شاهدة	شاهده	shahda	shahida	shaheda
+سامح	سامح	samh	samih	sameh
+جالس	جالس	jals	jalis	jales
+جبال	جبال	jbal	jabal	jibal
+مداد	مداد	mdad	madad	midad
+رشيد	رشيد	rshid	rashid
+جدود	جدود	jdud	judud	jadud
+طينة	طينه	tina	teenah
+قصيدة	قصيده	qsida	qasida	ghasideh
+عملية	عمليه	mlia	amliya	amaliya
+رسالة	رساله	rsala	risala	rasala
+فلاح	فلاح	flah	falah	filah
+سلطان	سلطان	sltan	sultan	soltan
+نيل	نيل	nil	nayl
+ضوء	ضوء	du	dou
+نظر	نظر	nzr	nazr	nazar
+مسافر	مسافر	msafr	musafir	mosafer
+تسجيل	تسجيل	tsjil	tasjil	tasjeel
+طالب	طالب	talb	talib	taleb
+أجمل	اجمل	ajml	ajmal
+قائد	قايد	qad	qaid
+طائف	طايف	taf	taif
+قوم	قوم	qum	qawm
+هبة	هبه	hba	hiba	heba
+حياة	حياه	hyaa	hayat
+مَكْتَب	مكتب	maktab
+مَكْتَبَة	مكتبه	maktaba	maktabah
+پسر	پسر	psr	pesar
+خسته	خسته	khsth	khasteh	khaste
+سبزه	سبزه	sbzh	sabzeh	sabze
+کوزه	كوزه	kuzh	kuzeh	kuze
+خنده	خنده	khndh	khandeh
+گزینه	گزينه	gzinh	gazineh	gozine
+پلنگ	پلنگ	plng	palnag	pelnag
+کشیدن	كشيدن	kshidn	kashidan	keshidan
+خریدن	خريدن	khridn	kharidan	kheridan
+گفتن	گفتن	gftn	gaftan	goftan
+آسمان	اسمان	asman	aseman	aasman
+کیسه	كيسه	kish	kiseh	kise
+خرید	خريد	khrid	kharid	kherid
+یکتا	يكتا	ykta
+کھل	كهل	khl	khal
+بھرت	بهرت	bhrt	bhart	bharat
+پردہ	پرده	prdh	parda	parada
+چہرہ	چهره	chhrh	chahra	chahara
+پڑھنا	پڑهنا	prhna	parhna	parahna
+چلنا	چلنا	chlna	chalna
+گھڑی	گهڑي	ghri	ghari	gharee
+מלך	מלכ	mlkh	melech
+גשם	גשמ	gshm	geshem
+נשר	נשר	nshr	nesher
+רגל	רגל	rgl	regel
+מעט	מעט	mt	mat
+חודש	חודש	chodsh	hodesh
+בוקר	בוקר	bokr	boker
+שומר	שומר	shomr	shomer
+סיפור	סיפור	sifor	sipur
+עמוד	עמוד	amod
+חלום	חלומ	chlom	halom
+מגדל	מגדל	mgdl	migdal
+לכתוב	לכתוב	lkhtov	likhtov
+ללמוד	ללמוד	llmod	lilmod
+ילדה	ילדה	ylda	yalda
+שדות	שדות	shdot	shadot
+בִּירָה	בירה	bira	birah
+رفيق	رفيق	rfiq	rafiq	rafique
+مجلس	مجلس	mjls	majlas	mujlis
+مصنع	مصنع	msn	masna	musni
+منزل	منزل	mnzl	manzal	munzil
+مرسم	مرسم	mrsm	marsam	mursim
+مزرعة	مزرعه	mzra	mazraa	mazraah
+مدخل	مدخل	mdkhl	madkhal	mudkhil
+جريدة	جريده	jrida	jarida	jareeda
+أبيض	ابيض	abid	abeed
+رحلة	رحله	rhla	rahla	rihla
+خدمة	خدمه	khdma	khadma	khidma
+إبريق	ابريق	ibriq	ibreeq
+عضوية	عضويه	duya	aduya	adouyah
+رياضة	رياضه	ryada	ryadah
+حربية	حربيه	hrbia	harbiya	harabiya
+كاتب	كاتب	katb	katib	kateb
+داعية	داعيه	daya	dayah
+مجهول	مجهول	mjhul	majhul	majhoul
+أعمال	اعمال	amal
+کبوتر	كبوتر	kbutr	kabutr	kaboutr
+شکستن	شكستن	shkstn	shakstn
+گذر	گذر	gdhr	gazr	gazar
+گوهر	گوهر	guhr	gouhr
+کمان	كمان	kman	kaman
+پنجره	پنجره	pnjrh	panjrh
+نوشیدن	نوشيدن	nushidn	nousheedn
+گمان	گمان	gman	gaman	geman
+کھڑکی	كهڑكي	khrki	kahrki
+دکان	دكان	dkan	dakan	dekan
+بانٹ	بانٹ	bant	banit	banet
+کتب	كتب	ktb	kutub	kataba
+رستہ	رسته	rsth	rasta	rasata
+واسطہ	واسطه	wasth	vasth
+סרט	סרט	srt	seret
+מכתב	מכתב	mkhtv	mikhtav
+משרה	משרה	mshra	mishra
+מכונה	מכונה	mkhona	makonah
+סידור	סידור	sidor	sidur
+פינה	פינה	pina	pinah
+רובע	רובע	rova	roba
+קודש	קודש	kodsh	kodesh
+לזכור	לזכור	lzkhor	lizkhor
+לחשוב	לחשוב	lchshov	lihshov
+דיבור	דיבור	divor	divur
+חוף	חופ	chof	huf
+חוט	חוט	chot	hut
+חוק	חוק	chok	huk

@@ -659,12 +659,94 @@
     ["ایوب", "ayub", "ayyub"], ["قدیم", "qadim", "ghadim"], ["قصة", "qissa", "qissa"]
   ],
   "rules": {
-    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text.",
+    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text. Pattern rows give a whole word shape, a reading and an optional common reading. C stands for a consonant. Each digit copies the consonant at that position, counting from one.",
     "letters": {
       "typed_geresh": {"'": "׳", "’": "׳"}
     },
     "sets": {
+      "urdu_letters": "ےںٹڈڑہھ",
+      "persian_letters": "یپچژگک",
       "thaana_gemination": "އށ"
+    },
+    "sequences": {
+      "arabic_patterns": [
+        ["CيC", "1i3", "1ay3"],
+        ["CوC", "1u3", "1aw3"],
+        ["CCة", "1a2a", "1i2a"],
+        ["CCية", "1a2iyya", "1a2iya"],
+        ["CCان", "1a2an", "1i2an"],
+        ["اCCي", "i23i"],
+        ["CCاء", "1a2a", "1i2a"],
+        ["CائC", "1ai4"],
+        ["مCCC", "ma23a4", "mu23i4"],
+        ["CCاC", "1a2a4", "1i2a4"],
+        ["CCيC", "1a2i4", "1a2ee4"],
+        ["CCوC", "1u2u4", "1a2u4"],
+        ["CCCة", "1a23a", "1i23a"],
+        ["أCCC", "a23a4"],
+        ["اCCC", "i23a4", "a23a4"],
+        ["CيCان", "1ay3an", "1i3an"],
+        ["مCاCC", "mu2a4i5", "mo2a4e5"],
+        ["مCCاC", "mi23a5", "ma23a5"],
+        ["مCCCة", "ma23a4a", "ma23a4ah"],
+        ["اCCاC", "i23a5", "a23a5"],
+        ["CCاCة", "1i2a4a", "1a2a4a"],
+        ["CاCCة", "1a3i4a", "1a3e4a"],
+        ["CCCية", "1a23iya", "1a2a3iya"],
+        ["CCCان", "1a23an", "1u23an"],
+        ["CCيCة", "1a2i4a", "1a2ee4a"],
+        ["CCوCة", "1u2u4a"],
+        ["CCاCي", "1a2a4i", "1i2a4i"],
+        ["CاCCي", "1a3i4i"],
+        ["مستCيC", "musta4i6", "mosta4i6"],
+        ["استCCC", "ista45a6"],
+        ["مستCCC", "musta45i6", "musta45a6"],
+        ["استCCاC", "isti45a7"]
+      ],
+      "persian_patterns": [
+        ["CCه", "1a2eh", "1a2e"],
+        ["CCی", "1a2i", "1e2i"],
+        ["CیCه", "1i3eh", "1i3e"],
+        ["CCان", "1a2an", "1e2an"],
+        ["CوCه", "1u3eh", "1u3e"],
+        ["CCیC", "1a2i4", "1e2i4"],
+        ["CCCی", "1a23i", "1a2a3i"],
+        ["CCیدن", "1a2idan", "1e2idan"],
+        ["CCCان", "1a23an", "1o23an"],
+        ["CCیCه", "1a2i4eh", "1o2i4e"]
+      ],
+      "urdu_patterns": [
+        ["CھC", "1ha3"],
+        ["CCہ", "1a2a", "1a2ah"],
+        ["CھCی", "1ha3i", "1ha3ee"],
+        ["CاCہ", "1a3a", "1a3ah"],
+        ["CھCC", "1ha34", "1ha3a4"],
+        ["CCCہ", "1a23a", "1a2a3a"],
+        ["CCCنا", "1a23na", "1a2a3na"]
+      ],
+      "hebrew_patterns": [
+        ["CCה", "1a2a"],
+        ["CוC", "1u3"],
+        ["CCC", "1e2e3"],
+        ["מCCה", "mi23a"],
+        ["CוCC", "1o3e4"],
+        ["CיCC", "1i3a4"],
+        ["CCCה", "1a23a"],
+        ["מCCC", "mi23a4"],
+        ["לCCC", "le2a3e4"],
+        ["CיCוC", "1i3u5"],
+        ["לCCוC", "li23o5"]
+      ],
+      "shared_patterns": [
+        ["CCC", "1a23", "1a2a3"],
+        ["CاCه", "1a3eh", "1a3e"],
+        ["CاCن", "1a3an"],
+        ["CاCC", "1a3i4", "1a3e4"],
+        ["CCCه", "1a23eh", "1a23e"],
+        ["CCCن", "1a23an", "1o23an"],
+        ["CCCC", "1a23a4", "1e23a4"],
+        ["CاCCه", "1a3e4eh", "1a3i4a"]
+      ]
     },
     "spellings": {
       "thaana_sukun": {"ތ": "iy"},

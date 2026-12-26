@@ -726,7 +726,28 @@ class Rules:
         return [(group, 0) for group in groups]
 
     @staticmethod
+    def _abjad_patterns(label: str, rows: list) -> list[tuple]:
+        # Index by word length, preserving priority among shapes of equal length.
+        groups = [[] for _ in range(10)]
+        seen = set()
+        for row in rows:
+            if not isinstance(row, list) or len(row) not in (2, 3) or not all(isinstance(s, str) for s in row):
+                sys.exit(f"{label}: expected [shape, spelling] or [shape, spelling, common]")
+            shape, *spellings = row
+            if shape in seen or not re.fullmatch(r"[Cא-תء-يپچگکژٹڈڑھںہیے]{2,9}", shape):
+                sys.exit(f"{label}: invalid or repeated shape {shape!r}")
+            seen.add(shape)
+            for spelling in spellings:
+                if not re.fullmatch("[a-z1-9]+", spelling) or any(
+                        int(c) > len(shape) or shape[int(c)-1] != "C" for c in spelling if c.isdigit()):
+                    sys.exit(f"{label}: invalid consonant position or spelling in {row!r}")
+            groups[len(shape)].append(shape + "=" + "/".join(spellings))
+        return [(str(size) + row, 0) for size, group in enumerate(groups) for row in group]
+
+    @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
+        if label.startswith("abjad rules: sequences.") and label.endswith("_patterns"):
+            return Rules._abjad_patterns(label, value)
         if label.startswith("hangul rules: sequences.") and label.rsplit(".", 1)[-1] in (
                 "n_compounds", "neutral_compounds", "nasal_liquid", "mr_tense"):
             if not isinstance(value, list):

@@ -311,6 +311,119 @@ static bool try_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, i
     return true;
 }
 
+static fold_rule_sequence word_patterns(const fold_tables *t, const abjad_letter *w, size_t n, bool hebrew) {
+    if (hebrew) {
+        return FOLD_SEQUENCE_ABJAD_HEBREW_PATTERNS;
+    }
+    bool persian = false;
+    for (size_t i = 0; i < n; ++i) {
+        if (fold_internal_rule_has(t, FOLD_SET_ABJAD_URDU_LETTERS, w[i].cp)) {
+            return FOLD_SEQUENCE_ABJAD_URDU_PATTERNS;
+        }
+        persian = persian || fold_internal_rule_has(t, FOLD_SET_ABJAD_PERSIAN_LETTERS, w[i].cp);
+    }
+    return persian ? FOLD_SEQUENCE_ABJAD_PERSIAN_PATTERNS : FOLD_SEQUENCE_ABJAD_ARABIC_PATTERNS;
+}
+
+static bool match_shape(bool hebrew, fold_str_view row, const abjad_letter *w, size_t n, bool common,
+                        fold_str_view *result) {
+    size_t pos = 1;
+    for (size_t i = 0; i < n; ++i) {
+        if (pos >= row.len) {
+            return false;
+        }
+        if (row.data[pos] == 'C') {
+            uint32_t role = w[i].ch.role;
+            if (role != FOLD_ABJAD_CONSONANT && role != FOLD_ABJAD_SHIN && !(role == FOLD_ABJAD_AIN && !hebrew)) {
+                return false;
+            }
+            ++pos;
+        } else {
+            uint32_t cp;
+            pos += fold_internal_decode_utf8(row.data, row.len, pos, &cp);
+            if (cp != w[i].cp) {
+                return false;
+            }
+        }
+    }
+    if (pos >= row.len || row.data[pos++] != '=') {
+        return false;
+    }
+    size_t start = pos;
+    while (pos < row.len && row.data[pos] != '/') {
+        ++pos;
+    }
+    if (common && pos < row.len) {
+        start = pos + 1;
+        pos = row.len;
+    }
+    *result = (fold_str_view){.data = row.data + start, .len = pos - start};
+    return result->len != 0;
+}
+
+static void spell_pattern(const fold_tables *t, const abjad_letter *w, size_t n, fold_rule_sequence group,
+                          fold_str_view reading, fold_out *out) {
+    size_t k = 0;
+    for (size_t i = 0; i < reading.len; ++i) {
+        char c = reading.data[i];
+        if (c >= '1' && c <= '9' && (size_t)(c - '1') < n) {
+            k = (size_t)(c - '1');
+            const abjad_letter *l = w + k;
+            fold_str spelling = l->ch.value[1];
+            if (group == FOLD_SEQUENCE_ABJAD_HEBREW_PATTERNS && k > 0 && (l->ch.soft & 0xffu) != 0) {
+                spelling = l->ch.soft;
+            } else if (group == FOLD_SEQUENCE_ABJAD_PERSIAN_PATTERNS || group == FOLD_SEQUENCE_ABJAD_URDU_PATTERNS) {
+                fold_str regional;
+                if (fold_internal_rule_spelling(t, FOLD_SPELLING_ABJAD_PERSIAN, l->cp, &regional)) {
+                    spelling = regional;
+                }
+            }
+            fold_internal_out_put_str(out, t, spelling, l->src);
+        } else {
+            fold_internal_out_put_bytes(out, reading.data + i, 1, w[k].src);
+        }
+    }
+}
+
+/* The generator groups shapes by length, most specific first within each source group. */
+static bool pattern_in(const fold_tables *t, const abjad_letter *w, size_t n, int style, fold_rule_sequence group,
+                       fold_rule_sequence language, fold_out *out) {
+    uint32_t lo = 0;
+    uint32_t count = fold_internal_rule_count(t, group);
+    uint32_t hi = count;
+    char length = (char)('0' + n);
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2;
+        fold_str_view row = fold_internal_rule_sequence(t, group, mid);
+        if (!row.len || row.data[0] < length) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    for (; lo < count; ++lo) {
+        fold_str_view row = fold_internal_rule_sequence(t, group, lo);
+        if (!row.len || row.data[0] != length) {
+            break;
+        }
+        fold_str_view spelling;
+        if (match_shape(language == FOLD_SEQUENCE_ABJAD_HEBREW_PATTERNS, row, w, n, style == 3, &spelling)) {
+            spell_pattern(t, w, n, language, spelling, out);
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool try_pattern(const fold_tables *t, const abjad_letter *w, size_t n, int style, bool hebrew, fold_out *out) {
+    if (style < 2 || n < 2 || n > 9 || (!hebrew && w[0].cp == 0x0627u && w[1].cp == 0x0644u)) {
+        return false;
+    }
+    fold_rule_sequence group = word_patterns(t, w, n, hebrew);
+    return pattern_in(t, w, n, style, group, group, out) ||
+           (!hebrew && pattern_in(t, w, n, style, FOLD_SEQUENCE_ABJAD_SHARED_PATTERNS, group, out));
+}
+
 void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     if (try_abjad_word(ctx->tables, u, n, style, true, out)) {
         return;
@@ -324,7 +437,9 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
     bool persian = (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u;
-    emit_arabic_letters(ctx->tables, w, count, style, persian, out);
+    if (count != n || !try_pattern(ctx->tables, w, count, style, false, out)) {
+        emit_arabic_letters(ctx->tables, w, count, style, persian, out);
+    }
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, w, alloc_bytes, alignof(abjad_letter));
     }
@@ -471,7 +586,8 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     }
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
-    if (count != n || !try_abjad_word(ctx->tables, u, n, style, false, out)) {
+    if (count != n || (!try_abjad_word(ctx->tables, u, n, style, false, out) &&
+                       !try_pattern(ctx->tables, w, count, style, true, out))) {
         emit_hebrew_letters(ctx->tables, w, count, pointed, style, out);
     }
     if (alloc_bytes > 0) {

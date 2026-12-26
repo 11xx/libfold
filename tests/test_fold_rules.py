@@ -35,6 +35,14 @@ class RuleLists(unittest.TestCase):
             declared += sum(len(foldgen.without_doc(named)) for named in foldgen.without_doc(rules).values())
         self.assertEqual(len(foldgen.Generator(tables).rules.names()), declared)
 
+    def test_abjad_shape_positions(self) -> None:
+        rules = foldgen.Rules()
+        rules.load("abjad", {"sequences": {"arabic_patterns": [["CاCC", "1a3i4"], ["CCC", "1a23"]]}})
+        self.assertEqual(rules.lists["sequences"][0][1], [("3CCC=1a23", 0), ("4CاCC=1a3i4", 0)])
+        for rows in [[["CاCC", "12"]], [["CC", "13"]], [["CC", "1"], ["CC", "2"]]]:
+            with self.subTest(rows=rows), self.assertRaises(SystemExit):
+                rules.load("abjad", {"sequences": {"arabic_patterns": rows}})
+
     def test_records(self) -> None:
         self.assertEqual(load("sets", "ba").records(None)[1], [(97, 0), (98, 0)])
         self.assertEqual(load("pairs", {"b": "dc", "a": "e"}).records(None)[1], [(97, 101), (98, 99), (98, 100)])
