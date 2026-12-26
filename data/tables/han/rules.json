@@ -4,5 +4,9 @@
     "function_words": "的了着著地得都也和就在是不很还又才把被给让从向对与跟为以而并或吗呢吧啊么过",
     "erhua_suffixes": "儿兒",
     "iteration_marks": "々〻"
+  },
+  "pairs": {
+    "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word.",
+    "erhua_stems": {"孙": "女", "发": "小", "打": "小", "从": "小", "起": "小"}
   }
 }

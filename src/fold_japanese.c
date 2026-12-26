@@ -1062,6 +1062,11 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     if (n > t->chinese_longest || !fold_internal_find_word(t, &t->zh_words, keys, key_len, &fwd[0].word)) {
         for (size_t k = 0; k < n; ++k) {
             lengths[k] = fold_internal_word_lengths(t, &t->zh_words, t->chinese_longest, keys, offsets, n, k);
+            /* A stem ending here licenses a separate suffix in both parses, with er and r on the same plan. */
+            if ((lengths[k] & (UINT64_C(1) << 2)) && k > 0 && k + 1 < n && is_erhua(t, cps[k + 1]) &&
+                fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp_cps[k - 1], simp_cps[k])) {
+                lengths[k] &= ~(UINT64_C(1) << 2);
+            }
         }
         fwd_len = segment_chinese_forward(t, keys, offsets, n, lengths, fwd);
         bwd_len = segment_chinese_backward(t, keys, offsets, n, lengths, bwd);
