@@ -50,6 +50,13 @@ syllables whose unmarked spelling differs. Use plain lowercase letters
 and separate the pinyin key and its spelling with a tab. Syllables absent
 from the table keep their pinyin.
 
+The two opt-in Cantonese conventions share [cantonese.tsv](../data/tables/han/romanization/cantonese.tsv).
+Give a character, its toneless Jyutping and its customary Hong Kong spelling
+in three tab-separated columns. An explicit character wins over a simplified
+alias. Put exceptions such as 音樂 in the corresponding `jyutping-words.tsv`
+or `hong-kong-words.tsv`, with one space-separated syllable per character.
+The longest word wins. Unknown characters keep their primary form.
+
 ### Japanese
 
 Look for a word in `ja/words.tsv` or a full name in

@@ -1391,6 +1391,75 @@ cleanup:
     }
 }
 
+typedef struct han_romanization {
+    fold_rule_pairs starts;
+    fold_rule_sequence words;
+    fold_rule_spelling chars;
+} han_romanization;
+
+static han_romanization han_romanization_for(int style) {
+    if (style == FOLD_HAN_JYUTPING_STYLE) {
+        return (han_romanization){FOLD_PAIRS_ZH_JYUTPING_WORDS_STARTS, FOLD_SEQUENCE_ZH_JYUTPING_WORDS,
+                                  FOLD_SPELLING_ZH_JYUTPING};
+    }
+    return (han_romanization){FOLD_PAIRS_ZH_HONG_KONG_WORDS_STARTS, FOLD_SEQUENCE_ZH_HONG_KONG_WORDS,
+                              FOLD_SPELLING_ZH_HONG_KONG};
+}
+
+/* Try the longest compound first. Both the initial pair and the full key use the simplified spelling. */
+static fold_str_view han_compound(const fold_tables *t, han_romanization table, const uint32_t *cps, size_t n) {
+    if (n < 2 || !fold_internal_rule_pair(t, table.starts, simplified_han(t, cps[0]), simplified_han(t, cps[1]))) {
+        return (fold_str_view){0};
+    }
+    char key[4 * FOLD_MAX_WORD_LENGTH];
+    uint8_t ends[FOLD_MAX_WORD_LENGTH];
+    size_t bytes = 0;
+    size_t count = n < FOLD_MAX_WORD_LENGTH ? n : FOLD_MAX_WORD_LENGTH;
+    for (size_t i = 0; i < count; ++i) {
+        bytes += fold_internal_encode_utf8(simplified_han(t, cps[i]), key + bytes);
+        ends[i] = (uint8_t)bytes;
+    }
+    for (size_t i = count; i >= 2; --i) {
+        fold_str_view word = han_spelling(t, table.words, key, ends[i - 1]);
+        if (word.len > 0) {
+            return word;
+        }
+    }
+    return (fold_str_view){0};
+}
+
+static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_t n, const uint32_t *cps, int style,
+                                  fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    han_romanization table = han_romanization_for(style);
+    size_t start = out->len;
+    fold_str_view word = {0};
+    for (size_t i = 0; i < n; ++i) {
+        if (word.len == 0) {
+            word = han_compound(t, table, cps + i, n - i);
+        }
+        uint32_t src = u[i].src;
+        space_mark mark = begin_token_space(ctx, out, start, src);
+        fold_str spelling;
+        if (word.len != 0) {
+            const char *space = memchr(word.data, ' ', word.len);
+            size_t len = space != NULL ? (size_t)(space - word.data) : word.len;
+            fold_internal_out_put_bytes(out, word.data, len, src);
+            word.len -= len;
+            if (space != NULL) {
+                word.data = space + 1;
+                --word.len;
+            }
+        } else if (fold_internal_rule_spelling(t, table.chars, cps[i], &spelling) ||
+                   fold_internal_rule_spelling(t, table.chars, simplified_han(t, cps[i]), &spelling)) {
+            fold_internal_out_put_str(out, t, spelling, src);
+        } else {
+            emit_surface(t, cps[i], src, out);
+        }
+        end_token_space(out, mark);
+    }
+}
+
 void fold_internal_han(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     if (style == 1 || style == 2) {
         fold_internal_japanese_run(ctx, u, n, style, out);
@@ -1434,7 +1503,9 @@ void fold_internal_han(const fold_ctx *ctx, const fold_unit *u, size_t n, int st
         }
         cps[k] = cp;
     }
-    if (style == FOLD_HAN_WADE_GILES_STYLE) {
+    if (style >= FOLD_HAN_JYUTPING_STYLE) {
+        emit_han_romanization(ctx, u, n, cps, style, out);
+    } else if (style == FOLD_HAN_WADE_GILES_STYLE) {
         fold_ctx preferred = *ctx;
         preferred.pinyin = NULL;
         preferred.graph = NULL;

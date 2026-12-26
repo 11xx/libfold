@@ -46,6 +46,8 @@
     {"id": 28, "name": "japanese-hepburn", "script": "Kana", "reading": 2, "default": true, "kind": "transliteration", "languages": ["ja"], "summary": "Hepburn without macrons: tokyo"},
     {"id": 29, "name": "chinese-pinyin", "script": "Han", "reading": 3, "default": true, "kind": "transliteration", "languages": ["zh"], "summary": "pinyin without tones, with each reading of an ambiguous character"},
     {"id": 45, "name": "chinese-wade-giles", "script": "Han", "reading": 4, "default": false, "kind": "transliteration", "languages": ["cmn"], "summary": "Wade-Giles without tones, apostrophes or hyphens: Hsiao, Tsai, Hsinchu"},
+    {"id": 46, "name": "cantonese-jyutping", "script": "Han", "reading": 5, "default": false, "kind": "transliteration", "languages": ["yue"], "summary": "Cantonese in toneless Jyutping: Hoeng Gong, Zoeng, Loeng"},
+    {"id": 47, "name": "cantonese-hong-kong", "script": "Han", "reading": 6, "default": false, "kind": "transliteration", "languages": ["yue"], "summary": "customary Hong Kong spelling of Cantonese names: Cheung, Leung, Kowloon"},
     {"id": 30, "name": "korean-revised", "script": "Hangul", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ko"], "summary": "Revised Romanization by sound: dongnip"},
     {"id": 31, "name": "korean-mccune", "script": "Hangul", "reading": 2, "default": true, "kind": "transliteration", "languages": ["ko"], "summary": "McCune-Reischauer without its marks: tongnip"},
     {"id": 32, "name": "korean-names", "script": "Hangul", "reading": 3, "default": true, "kind": "transliteration", "languages": ["ko"], "summary": "customary spelling of family and given names: lee, park"},

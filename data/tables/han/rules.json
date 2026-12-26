@@ -14,6 +14,8 @@
   },
   "pairs": {
     "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word. title_releases: a listed title ending in the first character can leave it to the word it begins with the second, as in 白蛇 传说. The reading with the whole title stays beside it.",
+    "jyutping_words_starts": "jyutping_words",
+    "hong_kong_words_starts": "hong_kong_words",
     "title_releases": {"传": "说奇书承统教授"},
     "original_word_alternate": {"發": "卡", "下": "頦"},
     "place_word_alternate": {"朝": "阳"},
@@ -63,7 +65,13 @@
       "宁愿", "宁可", "宁肯", "岛上",
       "跑步", "跑路", "长期", "长跑", "长途", "上街", "到县", "到市", "进城", "下乡", "进村", "视察"
     ],
+    "jyutping_words": "romanization/jyutping-words.tsv",
+    "hong_kong_words": "romanization/hong-kong-words.tsv",
     "wade_giles": "romanization/wade-giles.tsv"
+  },
+  "spellings": {
+    "jyutping": "romanization/cantonese.tsv",
+    "hong_kong": "romanization/cantonese.tsv"
   },
   "letters": {
     "_doc": "Also consult the partner's Mandarin readings. The original spelling and primary key stay independent.",

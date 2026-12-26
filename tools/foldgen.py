@@ -84,7 +84,7 @@ SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
-    "Han": {3, 4}, "Hangul": {1, 2, 3},
+    "Han": {3, 4, 5, 6}, "Hangul": {1, 2, 3},
 }
 
 THAI_VOWELS = [
@@ -1006,21 +1006,53 @@ def resolve_simplification_chains(mappings: dict[str, str]) -> dict[str, str]:
 # Table generator.
 
 
-def han_spellings(path: pathlib.Path, *, latin: bool = False) -> list[str]:
+def han_spellings(path: pathlib.Path, simplified: dict[str, str] | None = None) -> list[str]:
     """Search the generated key=value records in byte order, one syllable per source character."""
     rows = {}
     for line, (key, text) in tsv_rows(path, 2):
+        if simplified is not None:
+            key = "".join(simplified.get(ch, ch) for ch in key)
         if key in rows:
             sys.exit(f"{path}:{line}: duplicate spelling for {key!r}")
-        if latin:
+        if simplified is None:
             valid = re.fullmatch("[a-z]+", key) and re.fullmatch("[a-z]+", text)
         else:
-            valid = all(is_han(ord(ch)) for ch in key) and len(key) == len(text.split(" "))
+            valid = len(key) >= 2 and all(is_han(ord(ch)) for ch in key) and len(key) == len(text.split(" "))
             valid = valid and re.fullmatch("[a-z]+( [a-z]+)*", text)
         if not valid or len(key) > MAX_WORD_LENGTH:
             sys.exit(f"{path}:{line}: invalid spelling {key!r} -> {text!r}")
         rows[key] = text
     return sorted(f"{key}={text}" for key, text in rows.items())
+
+
+def han_romanization(directory: pathlib.Path, rules: dict, simplified: dict[str, str]) -> None:
+    sequences = rules["sequences"]
+    sequences["wade_giles"] = han_spellings(directory / sequences["wade_giles"])
+    for name in ("jyutping_words", "hong_kong_words"):
+        starts = name + "_starts"
+        if rules["pairs"][starts] != name:
+            sys.exit(f"han rules: {starts} must refer to {name}")
+        sequences[name] = han_spellings(directory / sequences[name], simplified)
+        pairs = {}
+        for row in sequences[name]:
+            pairs.setdefault(row[0], set()).add(row[1])
+        rules["pairs"][starts] = {ch: "".join(sorted(chars)) for ch, chars in pairs.items()}
+
+    spellings = rules["spellings"]
+    if spellings["jyutping"] != spellings["hong_kong"]:
+        sys.exit("han rules: both Cantonese spellings share one character table")
+    path = directory / spellings["jyutping"]
+    chars = {}
+    for line, (ch, jyutping, customary) in tsv_rows(path, 3):
+        if len(ch) != 1 or not is_han(ord(ch)) or ch in chars:
+            sys.exit(f"{path}:{line}: invalid or duplicate Han character {ch!r}")
+        if not all(re.fullmatch("[a-z]+", value) for value in (jyutping, customary)):
+            sys.exit(f"{path}:{line}: expected two lowercase Latin syllables")
+        chars[ch] = (jyutping, customary)
+    for ch, values in list(chars.items()):
+        chars.setdefault(simplified.get(ch, ch), values)
+    for column, name in enumerate(("jyutping", "hong_kong")):
+        spellings[name] = {ch: values[column] for ch, values in chars.items()}
 
 
 class Generator:
@@ -1070,10 +1102,6 @@ class Generator:
         self.abjad = load("abjad")
         self.tibetan = load("tibetan")
         han_rules = load_json(tables / "han" / "rules.json")
-        sequences = han_rules["sequences"]
-        sequences["wade_giles"] = han_spellings(tables / "han" / sequences["wade_giles"], latin=True)
-        self.rules.load("zh", han_rules)
-        self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
         load("sound")
         for letters, rows in self.rules.lists["letters"]:
             if letters.startswith("hangul_modern_vowels") and any(not 0x1161 <= vowel <= 0x1175 for _, vowel in rows):
@@ -1236,6 +1264,9 @@ class Generator:
                                  han_rules["letters"]["reading_variants"] | self.simplified)
 
         self.chinese_words = load_han_words(tables / "han" / "words.tsv", self.simplified)
+        han_romanization(tables / "han", han_rules, self.simplified)
+        self.rules.load("zh", han_rules)
+        self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
         ja_dir = tables / "ja"
         self.ja_words = load_ja_words(ja_dir / "words.tsv")
         self.ja_names = load_ja_words(ja_dir / "names.tsv")

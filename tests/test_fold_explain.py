@@ -45,6 +45,20 @@ class Explain(unittest.TestCase):
         self.assertNotIn("hsiao", cli(text="蕭"))
         self.assertIn("kao", cli("--explain", "--conventions", "chinese-wade-giles", text="高雄"))
 
+    def test_cantonese(self) -> None:
+        for text, sound, customary in (("張國榮", "zoenggwokwing", "cheungkwokwing"), ("梁", "loeng", "leung"),
+                                       ("九龍", "gaulung", "kowloon"), ("九龙", "gaulung", "kowloon"),
+                                       ("香港", "hoenggong", "hongkong"), ("音樂", "jamngok", "yamngok"),
+                                       ("快樂", "faailok", "failok")):
+            with self.subTest(text=text):
+                for name, spelling in (("cantonese-jyutping", sound), ("cantonese-hong-kong", customary)):
+                    self.assertEqual(cli("--conventions", name, text=text).strip().split("\x1f")[1:], [spelling])
+                    self.assertIn(spelling, cli("--graph", "--conventions", name, text=text))
+                self.assertEqual(cli("--conventions", "yue", text=text).strip().split("\x1f")[1:], [sound, customary])
+        self.assertNotIn("cheung", cli(text="張"))
+        self.assertNotIn("zoeng", cli(text="張"))
+        self.assertIn("hoifuttinhung", cli("--conventions", "cantonese-jyutping", text="海闊天空"))
+
     def test_verb_rows_need_a_kana_ending(self) -> None:
         self.assertNotIn("okurigana.tsv", [path.name for _, path, _, _ in explain.table_rows(explain.pieces("重慶"))])
 

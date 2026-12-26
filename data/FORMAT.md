@@ -136,6 +136,10 @@ Han readings from 4 onward share one bit in the script field. A second
 byte selects the additional spelling, independently of the Taiwan choice.
 Han spelling sequences in `RULE` use UTF-8 byte order on `key=value` strings.
 The Wade-Giles keys and values are unmarked Latin syllables.
+Cantonese uses separate character maps for Jyutping and customary spelling.
+Each compound key has two or more simplified Han characters, and each
+value has one lowercase Latin syllable per character, separated by spaces.
+The generator derives the pairs that can begin a compound from the keys.
 
 ## Word encodings
 
