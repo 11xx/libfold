@@ -688,7 +688,38 @@ class Rules:
 
     @classmethod
     def _letters(cls, label: str, value) -> list[tuple]:
-        return sorted((cls._letter(label, a), cls._letter(label, b)) for a, b in cls._object(label, value).items())
+        rows = cls._object(label, value)
+        if label == "sound rules: letters.long":
+            for a, b in rows.items():
+                if not all(isinstance(c, str) and re.fullmatch("[B-DF-HJ-NP-TV-Z]", c) for c in (a, b)):
+                    sys.exit(f"{label}: expected consonant classes")
+        return sorted((cls._letter(label, a), cls._letter(label, b)) for a, b in rows.items())
+
+    @staticmethod
+    def _sound_classes(label: str, value: list) -> list[tuple]:
+        seen = set()
+        singles = set()
+        for row in value:
+            if not isinstance(row, str) or not re.fullmatch(r"\^?[a-z]{1,3}=(?:[B-DF-HJ-NP-TV-Zaiu]{1,3}|-)", row):
+                sys.exit(f"{label}: invalid sound rule {row!r}")
+            key, classes = row.split("=")
+            letters = key.removeprefix("^")
+            if len(classes) > len(letters):
+                sys.exit(f"{label}: too many classes in {row!r}")
+            if any(key.startswith(k) or letters.startswith(k) for k in seen):
+                sys.exit(f"{label}: unreachable spelling {key!r}")
+            if len(key) == 1:
+                singles.add(key)
+            elif singles:
+                sys.exit(f"{label}: put {key!r} before single letters")
+            seen.add(key)
+        if len(singles) != 26:
+            sys.exit(f"{label}: expected all 26 single letters")
+        groups = [" ".join(row for row in value if row.removeprefix("^").startswith(c))
+                  for c in "abcdefghijklmnopqrstuvwxyz"]
+        if any(len(group) > 255 for group in groups):
+            sys.exit(f"{label}: more than 255 bytes for one initial")
+        return [(group, 0) for group in groups]
 
     @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
@@ -723,6 +754,8 @@ class Rules:
             return [(f"{key}={rows[key]}", 0) for key in sorted(rows)]
         if not isinstance(value, list):
             sys.exit(f"{label}: expected a list of strings, not {value!r}")
+        if label == "sound rules: sequences.classes":
+            return Rules._sound_classes(label, value)
         rhymes = label == "brahmic rules: sequences.burmese_rhymes"
         for index, text in enumerate(value):
             if not isinstance(text, str) or not text:
@@ -980,6 +1013,7 @@ class Generator:
         han_rules = load_json(tables / "han" / "rules.json")
         self.rules.load("zh", han_rules)
         self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
+        load("sound")
         for letters, rows in self.rules.lists["letters"]:
             if letters.startswith("hangul_modern_vowels") and any(not 0x1161 <= vowel <= 0x1175 for _, vowel in rows):
                 sys.exit(f"hangul rules: letters.{letters.removeprefix('hangul_')}: a value is not a modern vowel letter")

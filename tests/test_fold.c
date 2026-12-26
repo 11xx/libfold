@@ -605,8 +605,8 @@ static void check_tables_match_default(const fold_tables *mem_t) {
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);
 
-        CHECK(token_text(NULL, samples[i], slen, FOLD_TOKENS_INDEX, NULL, &a) == FOLD_OK);
-        CHECK(token_text(mem_t, samples[i], slen, FOLD_TOKENS_INDEX, NULL, &b) == FOLD_OK);
+        CHECK(token_text(NULL, samples[i], slen, FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND, NULL, &a) == FOLD_OK);
+        CHECK(token_text(mem_t, samples[i], slen, FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND, NULL, &b) == FOLD_OK);
         CHECK(a.text_len == b.text_len && memcmp(a.text, b.text, a.text_len) == 0);
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);

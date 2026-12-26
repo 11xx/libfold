@@ -56,6 +56,20 @@ class RuleLists(unittest.TestCase):
             with self.subTest(partners=partners), self.assertRaisesRegex(SystemExit, "^甲: 17 toneless"):
                 foldgen.check_han_reading_counts(lists, {}, partners)
 
+    def test_sound_classes(self) -> None:
+        def classes(rows):
+            return foldgen.Rules._sequences("sound rules: sequences.classes", rows)
+
+        letters = [f"{c}=S" for c in "abcdefghijklmnopqrstuvwxyz"]
+        self.assertEqual(classes(["sch=S", "sh=S", "^s=Z", *letters])[18], ("sch=S sh=S ^s=Z s=S", 0))
+        for rows in (letters[:-1], letters + ["sh=S"], ["sh=S", "sh=S", *letters],
+                     ["sh=S", "^sha=S", *letters], ["sh=SSS", *letters], ["sh=1", *letters],
+                     ["sh=A", *letters], ["sh=", *letters], ["SH=S", *letters]):
+            with self.subTest(rows=rows), self.assertRaises(SystemExit):
+                classes(rows)
+        with self.assertRaises(SystemExit):
+            foldgen.Rules().load("sound", {"letters": {"long": {"B": "a"}}})
+
     def test_mistakes_are_refused(self) -> None:
         for kind, value, message in (
             ("sets", "aba", "repeated a"),

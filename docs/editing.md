@@ -116,6 +116,21 @@ Some spellings come from Unicode character names. If there is no explicit
 entry, see `syllable_by_name` in [foldgen.py](../tools/foldgen.py) for
 scripts such as Cherokee and Ethiopic.
 
+### Sound keys
+
+Edit [sound.json](../data/tables/sound.json) to group Latin spellings
+for approximate search. In `rules.sequences.classes`, put longer spellings
+before their prefixes and all single letters last. The first match wins.
+For example, `sch=S` reads three letters as one class. A caret in `^y=Y`
+restricts the rule to the start of a token. The plain `y=i` then covers
+the other positions. A hyphen in `h=-` skips the letter.
+
+Use upper-case consonants and lower-case vowel groups (`a`, `i`, `u`).
+For keys with four or more consonants, `rules.letters.long` combines
+additional classes. Check both a name that should match and a nearby
+one that should stay distinct in [the token tests](../tests/test_tokens.c).
+These rules apply to all languages. Check short names in particular.
+
 ## Check a correction
 
 In [tests/fold_cases.tsv](../tests/fold_cases.tsv), add missing cases
@@ -155,8 +170,8 @@ level of `han/rules.json` and `ja/rules.json`.
 - `sets` list letters. `pairs` map a first letter to possible followers.
 - `letters` replace one letter with another. `spellings` map a letter to text.
 - Ordinary `sequences` are tried in order. Put longer strings before their
-  prefixes. Korean compounds, Lao vowels, Tibetan spoken forms and Burmese
-  rhymes have [their own ordering](../data/FORMAT.md#rule-lists-rdir-rule).
+  prefixes. Korean compounds, Lao vowels, Tibetan spoken forms, Burmese
+  rhymes and sound classes have [their own ordering](../data/FORMAT.md#rule-lists-rdir-rule).
 
 The C reader decides when to use a list. To find the reader, look up the
 list in [fold_rule_names.h](../src/fold_rule_names.h) and search the C

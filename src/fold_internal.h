@@ -820,6 +820,12 @@ bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t en
 bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp);
 bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_text_word *word);
 
+bool fold_internal_merge_key_styles(uint32_t key_kind, fold_style_set *key, uint32_t kind,
+                                    const fold_style_set *styles);
+fold_status fold_internal_put_styles(const fold_allocator *alloc, fold_set_pool *pool, const fold_style_set *set,
+                                     uint32_t *number);
+fold_status fold_internal_add_sounds(const fold_tables *t, const fold_allocator *alloc, uint32_t kinds,
+                                     fold_token_list *list);
 fold_status fold_internal_put_set(const fold_allocator *alloc, fold_set_pool *pool, const void *set, size_t size,
                                   uint32_t *number);
 void fold_internal_free_slots(const fold_allocator *alloc, fold_set_pool *pool);

@@ -65,7 +65,11 @@ extern "C" {
  * same place agrees. Marked wherever it applies, and not a kind to ask for. */
 #define FOLD_TOKEN_BREAK (UINT32_C(1) << 7)
 
-/* What an index needs for every way to look for a text. */
+/* An approximate key for a Latin fold, reading or join. Match only to other sound keys, after exact spellings.
+ * The key starts with ~ and uses upper-case ASCII. With one or two consonants, require more evidence. */
+#define FOLD_TOKEN_SOUND (UINT32_C(1) << 8)
+
+/* The tokens for exact word search. */
 #define FOLD_TOKENS_INDEX (FOLD_TOKEN_CHARACTER | FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED)
 
 #define FOLD_PROFILE_FULL (UINT32_C(1) << 0)
@@ -309,8 +313,8 @@ FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *a
                               const fold_options *options, fold_all_result *out);
 
 /* The words of a text for a search index, however long. kinds needs one of SURFACE, CHARACTER, FOLD and READING, which
- * JOINED and SILENT then add to. complete tells when a limit left out a spelling, and a joined spelling covers a short
- * stretch only. See docs/search.md. */
+ * JOINED and SILENT then add to. SOUND adds keys for the requested FOLD and READING edges, including requested joins.
+ * complete tells when a limit left out a spelling. Joins cover short stretches. See docs/search.md. */
 FOLD_API fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                  size_t src_len, uint32_t kinds, const fold_options *options, fold_token_list *out);
 

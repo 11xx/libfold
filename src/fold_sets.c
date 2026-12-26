@@ -109,3 +109,14 @@ fold_status fold_internal_put_set(const fold_allocator *alloc, fold_set_pool *po
     }
     return st;
 }
+
+/* The number of a style set, or 0 for the one that allows every style, which needs no storage. */
+fold_status fold_internal_put_styles(const fold_allocator *alloc, fold_set_pool *pool, const fold_style_set *set,
+                                     uint32_t *number) {
+    uint64_t common = UINT64_MAX;
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        common &= set->bits[i];
+    }
+    *number = 0;
+    return common == UINT64_MAX ? FOLD_OK : fold_internal_put_set(alloc, pool, set, sizeof *set, number);
+}

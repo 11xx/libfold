@@ -665,6 +665,117 @@ static size_t count_spelling(const fold_token_list *list, const char *letters) {
     return count;
 }
 
+static void test_sound_keys(void) {
+    const uint32_t kinds = FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND;
+    CHECK(FOLD_TOKENS_INDEX == 30u);
+    check_tokens("Tchaikovsky Chaikovski Schmidt Schmitt Nguy\u1ec5n Nguyen", kinds,
+                 "tchaikovsky ~CKVSK chaikovski ~CKVSK schmidt ~SMT schmitt ~SMT nguyen ~NGN nguyen ~NGN");
+    check_tokens("Yaa Wii Aah J2 321", kinds, "yaa ~YA wii ~VI aah j2 321");
+    check_tokens("Ma Me Mu Mi Ana Annah Mama", kinds, "ma ~MA me ~MI mu ~MU mi ~MI ana ~ANA annah ~ANA mama ~MAMA");
+    check_tokens("Bell Abel Lala Rara Anpa Ampa", kinds,
+                 "bell ~BAL abel ~ABAL lala ~LALA rara ~RARA anpa ~AMFA ampa ~AMFA");
+    check_tokens("Kai Qai Chai Khai", kinds, "kai ~KAI qai ~KAI chai ~CAI khai ~HAI");
+    check_tokens("Phil Fill Pill", kinds, "phil ~FAL fill ~FAL pill ~FAL");
+    check_tokens("DJ Jo Go So Zo", kinds, "dj ~J jo ~JU go ~GU so ~SU zo ~ZU");
+    check_tokens("MLR", FOLD_TOKEN_SURFACE | FOLD_TOKEN_SOUND, "MLR");
+    check_tokens("M\u00fcller", FOLD_TOKEN_FOLD | FOLD_TOKEN_SOUND, "muller ~MLR");
+    check_tokens("M\u00fcller", FOLD_TOKEN_READING | FOLD_TOKEN_SOUND, "mueller miller ~MLR");
+    check_graph("O'Connor", kinds, "0-1 o,0-2 oconnor,0-2 ~ACNR,1-2 connor,1-2 ~CNR");
+    check_graph("O'Connor", kinds & ~FOLD_TOKEN_JOINED, "0-1 o,1-2 connor,1-2 ~CNR");
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, "a", 1, FOLD_TOKEN_SOUND, NULL, &list) == FOLD_INVALID_ARGUMENT);
+    const char *name = " M\u00fcller";
+    CHECK(fold_tokens(NULL, NULL, name, strlen(name), kinds, NULL, &list) == FOLD_OK);
+    CHECK(list.complete && list.count == 4 && count_spelling(&list, "~MLR") == 1);
+    const fold_token *key = &list.items[3];
+    CHECK(key->kind == (FOLD_TOKEN_SOUND | FOLD_TOKEN_BREAK) && key->from == 0 && key->to == 1);
+    CHECK(key->begin == 1 && key->end == 7 && key->byte_begin == 1 && key->byte_end == 8);
+    fold_convention_set expected = {0};
+    fold_style_set styles = {{0}};
+    for (size_t i = 0; i < 3; i++) {
+        fold_convention_set used = fold_token_conventions(&list, &list.items[i]);
+        fold_internal_conventions_join(&expected, &used);
+        fold_style_set allowed = fold_token_styles(&list, &list.items[i]);
+        for (size_t j = 0; j < sizeof styles.bits / sizeof styles.bits[0]; j++) {
+            styles.bits[j] |= allowed.bits[j];
+        }
+    }
+    fold_convention_set actual = fold_token_conventions(&list, key);
+    CHECK(!fold_conventions_is_empty(&actual) && memcmp(&actual, &expected, sizeof actual) == 0);
+    fold_style_set found = fold_token_styles(&list, key);
+    CHECK(memcmp(&found, &styles, sizeof styles) == 0);
+    fold_tokens_free(NULL, &list);
+    const fold_convention_set none = {0};
+    const fold_options options = {.conventions = &none};
+    CHECK(fold_tokens(NULL, NULL, name, strlen(name), kinds, &options, &list) == FOLD_OK);
+    CHECK(list.complete && list.count == 2 && count_spelling(&list, "~MLR") == 1);
+    CHECK(list.items[1].conventions == 0);
+    fold_tokens_free(NULL, &list);
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
+        const char *wangfei = "\u738b\u83f2";
+        CHECK(fold_tokens(NULL, NULL, wangfei, strlen(wangfei), kinds, NULL, &list) == FOLD_OK);
+        CHECK(count_spelling(&list, "~VNGF") == 1);
+        for (size_t i = 0; i < list.count; i++) {
+            if ((list.items[i].kind & FOLD_TOKEN_SOUND) != 0u && list.items[i].text_len == 5) {
+                key = &list.items[i];
+                CHECK(key->kind == (FOLD_TOKEN_UNSPACED | FOLD_TOKEN_JOINED | FOLD_TOKEN_SOUND));
+                CHECK(key->from == 0 && key->to == list.last && key->begin == 0 && key->end == 2);
+                CHECK(key->byte_begin == 0 && key->byte_end == 6);
+            }
+        }
+        fold_tokens_free(NULL, &list);
+    }
+}
+
+/* Two readings allow (1,1) and (2,2). A shared key must never admit (1,2) or (2,1). */
+static void test_sound_styles(void) {
+    fold_allocator alloc;
+    CHECK(fold_internal_resolve_alloc(NULL, &alloc) == FOLD_OK);
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, "sam sem", 7, FOLD_TOKEN_FOLD, NULL, &list) == FOLD_OK);
+    CHECK(list.count == 2);
+    list.items[1].from = 0;
+    list.items[1].to = 1;
+    list.items[1].begin = 0;
+    list.items[1].byte_begin = 0;
+    list.items[1].end = 3;
+    list.items[1].byte_end = 3;
+    list.items[1].kind = FOLD_TOKEN_FOLD;
+    list.last = 1;
+    fold_set_pool pool = {0};
+    fold_style_set set = fold_token_styles(&list, &list.items[0]);
+    for (size_t i = 0; i < 2; i++) {
+        set.bits[0] = UINT64_MAX ^ (i == 0 ? UINT64_C(0xFEFE) : UINT64_C(0xFDFD));
+        CHECK(fold_internal_put_styles(&alloc, &pool, &set, &list.items[i].styles) == FOLD_OK);
+    }
+    list.styles = pool.sets;
+    list.style_count = pool.count;
+    list.style_cap = pool.capacity;
+    CHECK(fold_internal_add_sounds(fold_tables_default(), &alloc, FOLD_TOKEN_FOLD, &list) == FOLD_OK);
+    CHECK(count_spelling(&list, "~SAM") == 2);
+    for (size_t i = 2; i < list.count; i++) {
+        CHECK(list.items[i].styles == list.items[i - 2].styles);
+    }
+    fold_tokens_free(NULL, &list);
+}
+
+/* A set keeps its number however many there are. */
+static void test_set_pool(void) {
+    fold_allocator alloc;
+    CHECK(fold_internal_resolve_alloc(NULL, &alloc) == FOLD_OK);
+    fold_set_pool pool = {0};
+    for (uint32_t round = 0; round < 2; round++) {
+        for (uint32_t i = 0; i < 1000; i++) {
+            const fold_convention_set set = {{i, 0, i % 7u, 0}};
+            uint32_t number = 0;
+            CHECK(fold_internal_put_set(&alloc, &pool, &set, sizeof set, &number) == FOLD_OK && number == i + 1u);
+        }
+    }
+    CHECK(pool.count == 1000 && pool.slot_capacity >= 2000);
+    fold_internal_free_slots(&alloc, &pool);
+    fold_internal_free(&alloc, pool.sets, pool.capacity * sizeof(fold_convention_set), alignof(uint64_t));
+}
+
 /* A run combines the spellings of seven places. Beyond them the list says that it is incomplete. */
 static void test_tokens_spelling_limit(void) {
     static const struct {
@@ -673,9 +784,10 @@ static void test_tokens_spelling_limit(void) {
         size_t fits; /* How many copies leave every spelling of last. */
     } runs[] = {{"\u0e23\u0e32\u0e0a\u0e1a\u0e38\u0e23\u0e35", "\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35", 6},
                 {"\uc26c", "", 7}};
-    const uint32_t kinds[] = {FOLD_TOKENS_INDEX, FOLD_TOKENS_INDEX & ~FOLD_TOKEN_JOINED};
+    const uint32_t kinds[] = {FOLD_TOKENS_INDEX, FOLD_TOKENS_INDEX & ~FOLD_TOKEN_JOINED,
+                              FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND};
     for (size_t run = 0; run < 2; run++) {
-        for (size_t extra = 0; extra < 4; extra++) {
+        for (size_t extra = 0; extra < 6; extra++) {
             char text[512] = "";
             for (size_t i = 0; i < runs[run].fits + (extra & 1u); i++) {
                 strcat(text, runs[run].text);
@@ -735,6 +847,9 @@ static void test_shared_style_sets(void) {
 
 void test_tokens(void) {
     test_shared_style_sets();
+    test_sound_keys();
+    test_sound_styles();
+    test_set_pool();
     test_tokens_of();
     test_tokens_of_latin();
     test_tokens_queries_find_their_text();

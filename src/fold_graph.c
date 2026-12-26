@@ -192,13 +192,30 @@ static bool allows_all(const fold_edge_styles *styles, const fold_edge_styles *o
 
 /* Whether an edge can stand for a token with the same letters. A step of a reading can stand for a joined word, but it
  * must not gain a style that only the joined word has: with it, the step would fit readings it is no part of. */
-static bool stands_for(const fold_graph_edge *edge, const fold_graph *g, const fold_token *token) {
-    bool known_joined = (edge->token.kind & FOLD_TOKEN_JOINED) != 0u;
-    bool token_joined = (token->kind & FOLD_TOKEN_JOINED) != 0u;
+static bool stands_for(uint32_t known_kind, const fold_edge_styles *known, uint32_t kind,
+                       const fold_edge_styles *styles) {
+    bool known_joined = (known_kind & FOLD_TOKEN_JOINED) != 0u;
+    bool token_joined = (kind & FOLD_TOKEN_JOINED) != 0u;
     if (known_joined == token_joined) {
-        return styles_combine(&edge->styles, &g->styles);
+        return styles_combine(known, styles);
     }
-    return known_joined ? allows_all(&g->styles, &edge->styles) : allows_all(&edge->styles, &g->styles);
+    return known_joined ? allows_all(styles, known) : allows_all(known, styles);
+}
+
+/* Let one key stand for another too, if no reading gains by it. */
+bool fold_internal_merge_key_styles(uint32_t key_kind, fold_style_set *key, uint32_t kind,
+                                    const fold_style_set *styles) {
+    fold_edge_styles known;
+    fold_edge_styles other;
+    memcpy(known.bits, key->bits, sizeof known.bits);
+    memcpy(other.bits, styles->bits, sizeof other.bits);
+    if (!stands_for(key_kind, &known, kind, &other)) {
+        return false;
+    }
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        key->bits[i] |= styles->bits[i];
+    }
+    return true;
 }
 
 /* The conventions of both. A fold that is primary needs none. */
@@ -225,7 +242,7 @@ static uint32_t merge_edge(fold_graph *g, uint32_t from, uint32_t to, const fold
         if (!same_end || known->kind == 0 || known->text_len != token->text_len || known->begin != token->begin ||
             known->end != token->end ||
             (token->text_len > 0 && memcmp(g->text + known->text, g->text + token->text, token->text_len) != 0) ||
-            !stands_for(edge, g, token)) {
+            !stands_for(known->kind, &edge->styles, token->kind, &g->styles)) {
             continue;
         }
         merge_conventions(g, known, token);

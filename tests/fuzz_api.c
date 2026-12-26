@@ -177,7 +177,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_normalize_nfc(NULL, &alloc, src, len, &res);
         break;
     default:
-        st = fold_tokens(NULL, &alloc, src, len, data[2] & 63u, NULL, &tokens);
+        st = fold_tokens(NULL, &alloc, src, len, (data[2] & 63u) | ((op & 1u) ? FOLD_TOKEN_SOUND : 0u), NULL, &tokens);
         break;
     }
 

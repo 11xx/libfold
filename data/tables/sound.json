@@ -1,0 +1,58 @@
+{
+  "_doc": "Sound classes for Latin spellings. A caret requires the start of the token. Lower-case classes mark vowels and a hyphen skips the spelling.",
+  "rules": {
+    "sequences": {
+      "classes": [
+        "sch=S",
+        "tch=C",
+        "ch=C",
+        "dh=D",
+        "dj=J",
+        "dt=T",
+        "gh=G",
+        "kh=H",
+        "np=MF",
+        "ph=F",
+        "sh=S",
+        "th=T",
+        "zh=S",
+        "^h=H",
+        "^y=Y",
+        "a=a",
+        "b=B",
+        "c=C",
+        "d=D",
+        "e=i",
+        "f=F",
+        "g=G",
+        "h=-",
+        "i=i",
+        "j=J",
+        "k=K",
+        "l=L",
+        "m=M",
+        "n=N",
+        "o=u",
+        "p=F",
+        "q=K",
+        "r=R",
+        "s=S",
+        "t=T",
+        "u=u",
+        "v=V",
+        "w=V",
+        "x=S",
+        "y=i",
+        "z=Z"
+      ]
+    },
+    "letters": {
+      "long": {
+        "B": "V",
+        "D": "T",
+        "J": "G",
+        "Z": "S"
+      }
+    }
+  }
+}

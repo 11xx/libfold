@@ -161,7 +161,7 @@ grouped by kind in the order below.
 | sequences | `fold_str` text, 0 | source order, with the exceptions below |
 | spellings | letter, `fold_str` text | by letter |
 
-Four groups of sequences use a different order.
+Five groups of sequences use a different order.
 
 - Korean compounds sort by the two syllables at the join, followed by the
   spelling with the slash. The stored string for `서울/역` is `울역서울/역`.
@@ -169,6 +169,13 @@ Four groups of sequences use a different order.
 - Tibetan spoken forms sort by key and store `key=reading`.
 - Burmese rhymes sort by the first two characters and keep source order
   within each group.
+- Sound classes in `sound.json` use 26 strings in order of initial letter
+  from `a` through `z`. Each string holds space-separated `spelling=classes`
+  rules in source order. An optional leading `^` requires token start.
+  Spellings have one to three lower-case ASCII letters. The right side
+  is `-` for silence or up to one class per letter, an upper-case consonant
+  or a vowel group (`a`, `i`, `u`). The `long` letter list maps consonant
+  classes for words with at least four consonants.
 
 `rule_names_digest` covers the kind and name of each list in directory
 order. The loader requires the same digest as the compiled reader.

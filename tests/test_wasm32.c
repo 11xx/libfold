@@ -72,10 +72,12 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
 
     const char *music = "\xE9\x9F\xB3\xE4\xB9\x90";
     fold_token_list list;
-    if (fold_tokens(NULL, alloc, music, cstr_len(music), FOLD_TOKENS_INDEX, NULL, &list) != FOLD_OK) {
+    if (fold_tokens(NULL, alloc, music, cstr_len(music), FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND, NULL, &list) !=
+        FOLD_OK) {
         return 16;
     }
     bool has_joined = false;
+    bool has_key = false;
     for (size_t i = 0; i < list.count; i++) {
         const fold_token *token = &list.items[i];
         if (token->styles > list.style_count) {
@@ -85,10 +87,13 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
         if (!fold_styles_agree(fold_styles_intersect(styles, styles))) {
             return 98;
         }
+        has_key = has_key ||
+                  ((token->kind & (FOLD_TOKEN_SOUND | FOLD_TOKEN_JOINED)) == (FOLD_TOKEN_SOUND | FOLD_TOKEN_JOINED) &&
+                   str_eq(list.text + token->text, token->text_len, "~YANA"));
         has_joined = has_joined || (token->from == 0 && token->to == list.last &&
                                     str_eq(list.text + token->text, token->text_len, "yinyue"));
     }
-    if (!has_joined || !list.complete) {
+    if (!has_joined || !has_key || !list.complete) {
         return 17;
     }
     fold_tokens_free(alloc, &list);
