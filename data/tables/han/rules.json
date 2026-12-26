@@ -17,6 +17,7 @@
     "jyutping_words_starts": "jyutping_words",
     "hong_kong_words_starts": "hong_kong_words",
     "hokkien_places_starts": "hokkien_places",
+    "local_names_starts": "local_names",
     "title_releases": {"传": "说奇书承统教授"},
     "original_word_alternate": {"發": "卡", "下": "頦"},
     "place_word_alternate": {"朝": "阳"},
@@ -67,8 +68,9 @@
       "跑步", "跑路", "长期", "长跑", "长途", "上街", "到县", "到市", "进城", "下乡", "进村", "视察"
     ],
     "jyutping_words": "romanization/jyutping-words.tsv",
-    "hong_kong_words": "romanization/hong-kong-words.tsv",
+    "hong_kong_words": ["romanization/hong-kong-words.tsv", "romanization/hong-kong-names.tsv"],
     "hokkien_places": "romanization/hokkien-places.tsv",
+    "local_names": ["romanization/taiwan-names.tsv", "romanization/hong-kong-names.tsv"],
     "wade_giles": "romanization/wade-giles.tsv"
   },
   "spellings": {

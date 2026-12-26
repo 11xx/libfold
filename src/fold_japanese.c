@@ -1398,6 +1398,9 @@ typedef struct han_romanization {
 } han_romanization;
 
 static han_romanization han_romanization_for(int style) {
+    if (style == FOLD_HAN_LOCAL_STYLE) {
+        return (han_romanization){.starts = FOLD_PAIRS_ZH_LOCAL_NAMES_STARTS, .words = FOLD_SEQUENCE_ZH_LOCAL_NAMES};
+    }
     if (style == FOLD_HAN_HOKKIEN_STYLE) {
         return (han_romanization){FOLD_PAIRS_ZH_HOKKIEN_PLACES_STARTS, FOLD_SEQUENCE_ZH_HOKKIEN_PLACES,
                                   FOLD_SPELLING_ZH_HOKKIEN_SUFFIXES};
@@ -1423,13 +1426,46 @@ static fold_str_view han_compound(const fold_tables *t, han_romanization table, 
         bytes += fold_internal_encode_utf8(simplified_han(t, cps[i]), key + bytes);
         ends[i] = (uint8_t)bytes;
     }
-    for (size_t i = count; i >= 2; --i) {
+    size_t shortest = 2;
+    if (table.words == FOLD_SEQUENCE_ZH_LOCAL_NAMES) {
+        if (count < n) {
+            return (fold_str_view){0};
+        }
+        shortest = n;
+        if (n > 2 && fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_KINDS, simplified_han(t, cps[n - 1]))) {
+            shortest--;
+        }
+    }
+    for (size_t i = count; i >= shortest; --i) {
         fold_str_view word = han_spelling(t, table.words, key, ends[i - 1]);
         if (word.len > 0) {
             return word;
         }
     }
     return (fold_str_view){0};
+}
+
+/* Local spellings are listed names. Avoid a second pass when no Han run can begin with one. */
+void fold_internal_prepare_han(const fold_tables *t, const uint32_t *cps, size_t len, fold_selection *selection) {
+    uint16_t *id = &selection->han_extra[FOLD_HAN_LOCAL_STYLE - FOLD_HAN_WADE_GILES_STYLE];
+    if (*id == 0) {
+        return;
+    }
+    han_romanization table = han_romanization_for(FOLD_HAN_LOCAL_STYLE);
+    for (size_t i = 0; i + 1 < len;) {
+        if (!is_han_entry(fold_internal_entry_for(t, cps[i]))) {
+            ++i;
+            continue;
+        }
+        size_t start = i++;
+        while (i < len && is_han_entry(fold_internal_entry_for(t, cps[i]))) {
+            ++i;
+        }
+        if (han_compound(t, table, cps + start, i - start).len > 0) {
+            return;
+        }
+    }
+    *id = 0;
 }
 
 static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_t n, const uint32_t *cps, int style,
@@ -1441,7 +1477,16 @@ static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_
     bool after_name = false;
     for (size_t i = 0; i < n; ++i) {
         if (word.len == 0) {
-            word = han_compound(t, table, cps + i, n - i);
+            if (i == 0 || style != FOLD_HAN_LOCAL_STYLE) {
+                word = han_compound(t, table, cps + i, n - i);
+            }
+            if (word.len == 0 && style == FOLD_HAN_LOCAL_STYLE) {
+                fold_ctx preferred = *ctx;
+                preferred.pinyin = NULL;
+                preferred.graph = NULL;
+                fold_chinese_han(&preferred, u + i, n - i, cps + i, start, false, out);
+                return;
+            }
         }
         uint32_t src = u[i].src;
         space_mark mark = begin_token_space(ctx, out, start, src);

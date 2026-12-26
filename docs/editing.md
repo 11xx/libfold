@@ -62,6 +62,14 @@ The opt-in `hokkien-places` list uses the same word format in
 Use Taiwanese Romanization without tones or hyphens. The single-character
 `hokkien_suffixes` in `han/rules.json` apply directly after a listed place.
 
+The default `chinese-local-names` convention accepts listed places and
+full personal names in [taiwan-names.tsv](../data/tables/han/romanization/taiwan-names.tsv)
+and [hong-kong-names.tsv](../data/tables/han/romanization/hong-kong-names.tsv).
+Use the compound format above. The Hong Kong list also covers Macau and
+feeds the opt-in customary spelling. A name must fill its Han run, apart
+from one following place designator. This keeps 黎明 out of 黎明之前.
+Keep surname spellings in the opt-in conventions. Pinyin takes precedence.
+
 ### Japanese
 
 Look for a word in `ja/words.tsv` or a full name in

@@ -479,6 +479,8 @@ static void test_han_spellings(void) {
     fold_convention_set all = fold_conventions_all();
     fold_options options = {.conventions = &all};
     check_selected_ways("新竹 高雄", &options);
+    check_selected_ways("黎明之前 王家衛", &options);
+    check_selected_ways("香港/台北市 新竹站", &options);
     check_selected_ways("新竹縣 臺南安平", &options);
     check_selected_ways("台北市/高雄市", &options);
     check_selected_ways("香港九龍 張國榮", &options);
@@ -738,16 +740,32 @@ static void test_sound_keys(void) {
     fold_tokens_free(NULL, &list);
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
         const char *wangfei = "\u738b\u83f2";
-        CHECK(fold_tokens(NULL, NULL, wangfei, strlen(wangfei), kinds, NULL, &list) == FOLD_OK);
+        fold_convention_set pinyin = fold_conventions_default(NULL);
+        fold_conventions_remove(&pinyin, FOLD_ID_CHINESE_LOCAL_NAMES);
+        const fold_options mandarin = {.conventions = &pinyin};
+        CHECK(fold_tokens(NULL, NULL, wangfei, strlen(wangfei), kinds, &mandarin, &list) == FOLD_OK);
         CHECK(count_spelling(&list, "~VNGF") == 1);
+        fold_tokens_free(NULL, &list);
+        /* Wang and Wong share the sound key but only one admits a local spelling on the next word. */
+        CHECK(fold_tokens(NULL, NULL, wangfei, strlen(wangfei), kinds, NULL, &list) == FOLD_OK);
+        CHECK(count_spelling(&list, "~VNGF") == 2);
+        bool saw_local = false;
+        bool saw_pinyin = false;
         for (size_t i = 0; i < list.count; i++) {
             if ((list.items[i].kind & FOLD_TOKEN_SOUND) != 0u && list.items[i].text_len == 5) {
                 key = &list.items[i];
+                fold_convention_set spelling = fold_token_conventions(&list, key);
+                bool local = fold_conventions_has(&spelling, FOLD_ID_CHINESE_LOCAL_NAMES);
+                bool standard = fold_conventions_has(&spelling, FOLD_ID_CHINESE_PINYIN);
+                CHECK(local != standard);
+                saw_local |= local;
+                saw_pinyin |= standard;
                 CHECK(key->kind == (FOLD_TOKEN_UNSPACED | FOLD_TOKEN_JOINED | FOLD_TOKEN_SOUND));
                 CHECK(key->from == 0 && key->to == list.last && key->begin == 0 && key->end == 2);
                 CHECK(key->byte_begin == 0 && key->byte_end == 6);
             }
         }
+        CHECK(saw_local && saw_pinyin);
         fold_tokens_free(NULL, &list);
     }
 }

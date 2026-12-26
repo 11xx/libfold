@@ -2107,6 +2107,9 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         goto cleanup;
     }
     fold_internal_prepare_alphabets(t, cps, len, ac.mask, selection);
+    if ((ac.mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u) {
+        fold_internal_prepare_han(t, cps, len, selection);
+    }
     (void)add_unique_fold(&ac, &primary);
     if (ac.status != FOLD_OK) {
         goto cleanup;

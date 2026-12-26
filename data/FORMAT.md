@@ -141,7 +141,9 @@ Each compound key has two or more simplified Han characters, and each
 value has one lowercase Latin syllable per character, separated by spaces.
 The generator derives the pairs that can begin a compound from the keys.
 The Hokkien place list has the same encoding. Its character map supplies
-only suffixes after a listed name.
+only suffixes after a listed name. A sequence built from multiple word
+files requires unique keys across all files after simplification. Local names
+share the Hong Kong word data with the customary Cantonese convention.
 
 ## Word encodings
 

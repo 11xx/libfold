@@ -923,9 +923,10 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
 fold_script fold_internal_style_group(fold_script family);
 void fold_internal_assign_style(uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_script group, int option, size_t *variant);
 bool fold_internal_group_selected(const fold_selection *selection, fold_script group, int option);
-/* Ukrainian without a letter of its own is known by its words. */
+void fold_internal_prepare_han(const fold_tables *t, const uint32_t *cps, size_t len, fold_selection *selection);
 void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
                                      fold_selection *selection);
+/* Ukrainian without a letter of its own is known by its words. */
 void fold_internal_prepare_cyrillic(const fold_tables *t, const uint32_t *cps, size_t len, fold_selection *selection);
 bool fold_internal_cyrillic_join(const fold_tables *t, const uint32_t *cps, size_t len, size_t i);
 /* A geresh typed as an apostrophe. It changes the Hebrew letter before it, unless it closes a quote that opened before

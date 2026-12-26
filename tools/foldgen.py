@@ -84,7 +84,7 @@ SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
-    "Han": {3, 4, 5, 6, 7}, "Hangul": {1, 2, 3},
+    "Han": {3, 4, 5, 6, 7, 8}, "Hangul": {1, 2, 3},
 }
 
 THAI_VOWELS = [
@@ -1028,11 +1028,15 @@ def han_spellings(path: pathlib.Path, simplified: dict[str, str] | None = None) 
 def han_romanization(directory: pathlib.Path, rules: dict, simplified: dict[str, str]) -> None:
     sequences = rules["sequences"]
     sequences["wade_giles"] = han_spellings(directory / sequences["wade_giles"])
-    for name in ("jyutping_words", "hong_kong_words", "hokkien_places"):
+    for name in ("jyutping_words", "hong_kong_words", "hokkien_places", "local_names"):
         starts = name + "_starts"
         if rules["pairs"][starts] != name:
             sys.exit(f"han rules: {starts} must refer to {name}")
-        sequences[name] = han_spellings(directory / sequences[name], simplified)
+        files = sequences[name] if isinstance(sequences[name], list) else [sequences[name]]
+        sequences[name] = sorted(row for file in files for row in han_spellings(directory / file, simplified))
+        keys = [row.partition("=")[0] for row in sequences[name]]
+        if len(keys) != len(set(keys)):
+            sys.exit(f"han rules: duplicate compound across {name} tables")
         pairs = {}
         for row in sequences[name]:
             pairs.setdefault(row[0], set()).add(row[1])
@@ -2528,9 +2532,12 @@ def default_selection(conventions: list[dict]) -> str:
     """The built-in tables have one immutable selection for calls without options."""
     words = [(1 << 64) - 1] * (MAX_CONVENTIONS // 64)
     styles = {}
+    han_extra = {}
     for row in conventions:
         word, bit = divmod(row["id"], 64)
-        if row["default"]:
+        if row["default"] and row["script"] == "Han" and row["reading"] >= 4:
+            han_extra[row["reading"] - 4] = row["id"] + 1
+        elif row["default"]:
             key = S[row["script"]], row["reading"], word
             styles[key] = styles.get(key, 0) | (1 << bit)
         else:
@@ -2538,6 +2545,8 @@ def default_selection(conventions: list[dict]) -> str:
     lines = ["#define FOLD_DEFAULT_SELECTION", "    {", "        .conventions.bits =", "            {"]
     lines.extend(f"                UINT64_C(0x{bits:016x})," for bits in words)
     lines.append("            },")
+    for index, value in sorted(han_extra.items()):
+        lines.append(f"        .han_extra[{index}] = {value},")
     for (script, reading, word), bits in sorted(styles.items()):
         lines.append(f"        .styles[{script}][{reading}].bits[{word}] = UINT64_C(0x{bits:016x}),")
     return "".join(line.ljust(119) + chr(92) + "\n" for line in lines) + "    }\n"

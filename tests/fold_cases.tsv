@@ -356,7 +356,7 @@ Motörhead	motorhead	motoerhead
 种师中	种师中	chongshizhong
 乐毅	乐毅	yueyi
 唐三藏	唐三藏	tangsanzang	tousanzou	tosanzo
-張柏芝	张柏芝	zhangbozhi	zhangbaizhi	chouhakushi	chohakushi
+張柏芝	张柏芝	zhangbozhi	zhangbaizhi	cheungpakchi	chouhakushi	chohakushi
 单子	单子	danzi	shanzi	chanzi
 解决	解决	jiejue
 仇人	仇人	chouren	kyuujin	kyujin
@@ -1100,9 +1100,22 @@ Cœur de Pirate	coeur de pirate
 花子	花子	huazi	kashi
 健	健	jian	ken
 林志玲	林志玲	linzhiling	rinshirei
-王菲	王菲	wangfei
+王菲	王菲	wangfei	wongfei
+九龍	九龙	jiulong	kowloon	kyuuryuu	kyuryu
+香港	香港	xianggang	hongkong	koukou	koko
+臺北	台北	taibei	taipei	daihoku
+台北市	台北市	taibeishi	taipeishi	daihokushi
+新竹	新竹	xinzhu	hsinchu	shinchiku
+高雄	高雄	gaoxiong	kaohsiung	kouyuu	koyu
+荃灣	荃湾	quanwan	tsuenwan
+澳門	澳门	aomen	macau
+王家衛	王家卫	wangjiawei	wongkarwai	oukaei	okaei
+梁朝偉	梁朝伟	liangchaowei	liangzhaowei	leungchiuwai	ryouchoui	ryochoi
+侯孝賢	侯孝贤	houxiaoxian	houhsiaohsien	koukouken	kokoken
+蔡琴	蔡琴	caiqin	tsaichin
+黎明之前	黎明之前	limingzhiqian	reimeishizen
 张伟	张伟	zhangwei
-李小龙	李小龙	lixiaolong
+李小龙	李小龙	lixiaolong	leesiulung
 # Topic and direction particles follow a script boundary, a noun or another particle.
 君はロックを聴かない	君harokkuwo听kanai	kimiharokkuwokikanai	kimiwarokkuokikanai	junharokkuwotingkanai
 明日はきっと晴れる	明日hakitto晴reru	ashitahakittohareru	ashitawakittohareru	mingrihakittoqingreru	asuhakittohareru	asuwakittohareru

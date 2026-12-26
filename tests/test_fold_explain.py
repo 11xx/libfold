@@ -68,6 +68,19 @@ class Explain(unittest.TestCase):
         self.assertNotIn("taipak", cli(text="台北"))
         self.assertNotIn("tshi", cli("--conventions", "nan", text="市場"))
 
+    def test_chinese_local_names(self) -> None:
+        for text, sound, local in (("臺北", "taibei", "taipei"), ("九龙", "jiulong", "kowloon"),
+                                   ("淡水", "danshui", "tamsui"), ("王家衛", "wangjiawei", "wongkarwai"),
+                                   ("張國榮", "zhangguorong", "cheungkwokwing")):
+            with self.subTest(text=text):
+                self.assertEqual(cli(text=text).strip().split("\x1f")[1:3], [sound, local])
+                self.assertEqual(cli(text=text), cli("--conventions", "default", text=text))
+                self.assertEqual(cli("--conventions", "chinese-local-names", text=text).strip().split("\x1f")[1:], [local])
+                self.assertNotIn(local, cli("--conventions", "chinese-pinyin", text=text))
+                self.assertIn(local, cli("--graph", "--conventions", "chinese-local-names", text=text))
+        for text in ("黎明之前", "梁", "梁朝", "太和正音譜"):
+            self.assertEqual(cli("--conventions", "chinese-local-names", text=text), cli("--primary", text=text))
+
     def test_verb_rows_need_a_kana_ending(self) -> None:
         self.assertNotIn("okurigana.tsv", [path.name for _, path, _, _ in explain.table_rows(explain.pieces("重慶"))])
 
