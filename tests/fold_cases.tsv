@@ -2312,3 +2312,16 @@ Straẞe	strasse
 見目陽一	见目阳一	jianmuyangyi	xianmuyangyi	mimeyouichi	mimeyoichi	kenmokuyouichi	kenmokuyoichi
 見目	见目	jianmu	xianmu	mime
 大家啓太郎	大家启太郎	dajiaqitailang	ooyakeitarou	oyakeitaro	daikakeitarou	daikakeitaro	ooyakeitairou	oyakeitairo
+# Administrative names retain their local readings of town and village endings.
+利尻郡利尻富士町	利尻郡利尻富士町	likaojunlikaofushiding	likaojunlikaofushiting	rishirigunrishirifujichou	rishirigunrishirifujicho
+北佐久郡軽井沢町	北佐久郡轻井泽町	beizuojiujunqingjingzeding	beizuojiujunqingjingzeting	kitasakugunkaruizawamachi	kitasakugunkaruizawachou	kitasakugunkaruizawacho
+国頭郡恩納村	国头郡恩纳村	guotoujunennacun	kunigamigunonnason
+南牧村	南牧村	nanmucun	namucun	nanmokumura	minamimakimura
+東村	东村	dongcun	higashison	higashimura
+東村山	东村山	dongcunshan	higashimurayama
+大阪市阿倍野区	大坂市阿倍野区	dabanshiabeiyequ	daibanshiebeiyeou	daibanshiabeiyequ	dabanshiebeiyequ	dabanshiabeiyeou	daibanshiebeiyequ	daibanshiabeiyeou	dabanshiebeiyeou	oosakashiabenoku	osakashiabenoku
+角館町	角馆町	jiaoguanding	jueguanting	jueguanding	jiaoguanting	kakunodatemachi
+# District and town homographs retain the common surname and neighborhood alternatives.
+中郡	中郡	zhongjun	nakagun	chuugun	chugun
+大宮町	大宫町	dagongding	daigongting	daigongding	dagongting	oomiyamachi	omiyamachi	oomiyachou	omiyacho
+東村太郎	东村太郎	dongcuntailang	higashimuratarou	higashimurataro
