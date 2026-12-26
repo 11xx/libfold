@@ -5,6 +5,7 @@ enum {
     TIBETAN_FIRST = 0x0F00,
     TIBETAN_LAST = 0x0FFF,
     TIBETAN_BA = 0x0F56,
+    TIBETAN_ACHUNG = 0x0F60,
 };
 
 typedef struct tibetan_stack {
@@ -54,7 +55,7 @@ static bool reads_root_first(const fold_tables *t, const tibetan_stack stacks[3]
     return false;
 }
 
-static size_t root_of(const fold_tables *t, const tibetan_stack *stacks, size_t count) {
+static size_t root_of(const fold_tables *t, const tibetan_stack *stacks, size_t count, bool attached) {
     for (size_t k = 0; k < count; ++k) {
         if (stacks[k].vowel_len > 0) {
             return k;
@@ -73,7 +74,8 @@ static size_t root_of(const fold_tables *t, const tibetan_stack *stacks, size_t 
                         is_suffix_letter(t, stacks[2].base);
         return prefixed && !reads_root_first(t, stacks) ? 1u : 0u;
     }
-    if (count == 2 && !is_suffix_letter(t, stacks[1].base) && prefixes_root(t, stacks[0].base, stacks[1].base)) {
+    if (count == 2 && (attached || !is_suffix_letter(t, stacks[1].base)) &&
+        prefixes_root(t, stacks[0].base, stacks[1].base)) {
         return 1;
     }
     return 0;
@@ -89,6 +91,18 @@ static bool is_valid_silent_prefix(const fold_tables *t, const tibetan_stack *s,
     return prefixes_root(t, s->base, root_stack->base);
 }
 
+/* A vowel on an attached particle belongs to that particle, independently of the stem vowel. */
+static size_t particle_at(const fold_tables *t, const tibetan_stack *stacks, size_t n) {
+    if (n >= 2 && stacks[n - 1].base == TIBETAN_ACHUNG && stacks[n - 1].vowel_len > 0) {
+        return n - 1;
+    }
+    if (n >= 3 && stacks[n - 2].base == TIBETAN_ACHUNG &&
+        fold_internal_rule_has(t, FOLD_SET_TIBETAN_PARTICLE_FINALS, stacks[n - 1].base)) {
+        return n - 2;
+    }
+    return n;
+}
+
 static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style, bool token_spaces, size_t run_start,
                           fold_out *out) {
     if (syl->stack_len == 0) {
@@ -101,7 +115,8 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         added_space = true;
         fold_internal_out_put_cp(out, ' ', syl->stacks[0].src);
     }
-    size_t root = root_of(t, syl->stacks, syl->stack_len);
+    size_t particle = particle_at(t, syl->stacks, syl->stack_len);
+    size_t root = root_of(t, syl->stacks, particle, particle < syl->stack_len);
     for (size_t k = 0; k < syl->stack_len; ++k) {
         const tibetan_stack *s = &syl->stacks[k];
         for (size_t i = 0; i < s->letter_len; ++i) {
@@ -115,7 +130,7 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         if (k < root && (k + 1 < root || !is_valid_silent_prefix(t, s, &syl->stacks[root]))) {
             fold_internal_out_put_cp(out, 'a', s->src);
         }
-        if (k != root) {
+        if (k != root && k != particle) {
             continue;
         }
         if (s->vowel_len == 0) {
