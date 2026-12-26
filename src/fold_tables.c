@@ -49,8 +49,6 @@ typedef struct section_spec {
     X(CWRD, "CWRD", 12, 0, 0, zh_words)                                                                               \
     X(GRKS, "GRKS", 112, 0, 2, greek_styles)                                                                          \
     X(GRKP, "GRKP", 20, 0, 0, greek_pairs)                                                                            \
-    X(CMPB, "CMPB", 4, 2048, 0, composable_bmp)                                                                       \
-    X(CMPA, "CMPA", 4, 0, 0, composable_astral)                                                                       \
     X(TIBT, "TIBT", 8, 256, 0, tibetan)                                                                               \
     X(ABJB, "ABJB", 12, 0, 0, abjad_blocks)                                                                           \
     X(ABJC, "ABJC", 24, 0, 0, abjad_chars)                                                                            \
@@ -67,7 +65,8 @@ typedef struct section_spec {
     X(ALPH, "ALPH", 16, 0, 0, alpha_rules)                                                                            \
     X(CYRS, "CYRS", 32, 0, 2, cyrillic_styles)                                                                        \
     X(CYRW, "CYRW", 12, 0, 0, cyrillic_words)                                                                         \
-    X(CCCR, "CCCR", 12, 0, 0, ccc_runs)                                                                               \
+    X(NFCI, "NFCI", 1, 0x110000u / FOLD_NFC_PAGE_SIZE, 0, nfc_index)                                                  \
+    X(NFCQ, "NFCQ", 2, 0, FOLD_NFC_PAGE_SIZE, nfc_checks)                                                             \
     X(CDEC, "CDEC", 12, 0, 0, cdec)                                                                                   \
     X(CDCP, "CDCP", 4, 0, 0, cdcp)                                                                                    \
     X(CCMP, "CCMP", 12, 0, 0, ccmp)                                                                                   \
@@ -533,6 +532,15 @@ fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void
         !validate_rules(&parsed) || !fold_internal_valid_conventions(&parsed)) {
         return FOLD_INVALID_TABLES;
     }
+    uint32_t pages = parsed.nfc_checks.count / FOLD_NFC_PAGE_SIZE;
+    if (pages > 256 || parsed.nfc_checks.count % FOLD_NFC_PAGE_SIZE != 0) {
+        return FOLD_INVALID_TABLES;
+    }
+    for (size_t i = 0; i < parsed.nfc_index.count; i++) {
+        if (parsed.nfc_index.data[i] >= pages) {
+            return FOLD_INVALID_TABLES;
+        }
+    }
     memcpy(storage, &parsed, sizeof parsed);
     *out = (const fold_tables *)storage;
     return FOLD_OK;
@@ -674,15 +682,6 @@ fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp) {
         return (fold_str_view){.data = "", .len = 0};
     }
     return fold_pool_view(t, fold_read_u32(t->decomp.data, (size_t)idx * 8u + 4u));
-}
-
-bool fold_internal_normalizes(const fold_tables *t, uint32_t cp) {
-    if (cp < 0x10000u) {
-        uint32_t word = fold_read_u32(t->composable_bmp.data, (size_t)(cp >> 5) * 4u);
-        return ((word >> (cp & 31u)) & 1u) != 0u;
-    }
-    uint32_t idx = 0;
-    return bsearch_u32_key(&t->composable_astral, cp, &idx);
 }
 
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,

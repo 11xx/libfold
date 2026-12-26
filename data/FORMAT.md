@@ -1,4 +1,4 @@
-# Binary Fold Tables, Format 6 (MZFT)
+# Binary Fold Tables, Format 7 (MZFT)
 
 `tools/foldgen.py` compiles the [language data](../docs/editing.md),
 optional Unihan tables and Unicode normalization and cluster data into
@@ -12,7 +12,7 @@ the buffer and the storage for the view alive and unchanged while in use.
 | Offset | Type | Field |
 | --- | --- | --- |
 | 0 | 4 bytes | magic, `MZFT` |
-| 4 | u32 | format version, must be `6` |
+| 4 | u32 | format version, must be `7` |
 | 8 | u32 | data digest, the first 32 bits of SHA-256 over the sections |
 | 12 | u32 | section count `n` |
 | 16 | 16 * `n` bytes | directory entries |
@@ -95,8 +95,6 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CWRD` | 12 (3 x u32) | Chinese words under simplified UTF-8 keys (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `GRKS` | 112 (28 x u32) | 25 letter `fold_str`, `pair_first`, `pair_count`, `front_gamma` |
 | `GRKP` | 20 (5 x u32) | `first`, `second`, `a`, `b`, `kind` |
-| `CMPB` | 4 (u32) | 2,048-word bitset over BMP code points that NFC can change or that can join what precedes them |
-| `CMPA` | 4 (u32) | astral code points of the same kind, sorted |
 | `TIBT` | 8 (2 x u32) | `role`, `roman` for U+0F00..U+0FFF |
 | `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC`, sorted by `first` |
 | `ABJC` | 24 (6 x u32) | `role`, `value[3]`, `soft`, `geresh` |
@@ -113,7 +111,8 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `ALPH` | 16 (4 x u32) | `first`, `second`, `initial`, `medial`, sorted per range. In the `latin_styles` ranges `second` is the ID of the convention that supplies the spelling. |
 | `CYRS` | 32 (8 x u32) | `map`, `uk`, `be`, `sr` alpha ranges (2 x u32 each) |
 | `CYRW` | 12 (3 x u32) | Cyrillic language clues (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
-| `CCCR` | 12 (3 x u32) | `first`, `last`, `cls` nonzero canonical combining class runs |
+| `NFCI` | 1 | 8,704 page numbers, indexed by code point divided by 128 |
+| `NFCQ` | 2 (u16) | Pages of 128 records. Bits 0 through 7 give the canonical combining class. Bit 8 marks a scalar that NFC can change or that can join what precedes it. |
 | `CDEC` | 12 (3 x u32) | `cp`, `first`, `count` canonical decomposition slices into `CDCP` |
 | `CDCP` | 4 (u32) | decomposed Unicode scalars |
 | `CCMP` | 12 (3 x u32) | `first`, `second`, `composite` canonical composition pairs, sorted |
@@ -122,6 +121,11 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `RDIR` | 8 (2 x u32) | `begin`, `count` of each named rule list in `RULE`, numbered as in `src/fold_rule_names.h` |
 | `RULE` | 8 (2 x u32) | rule records, see below |
 | `CONV` | 28 (7 x u32) | `id`, `script`, `reading`, `kind` (1 transliteration, 2 expansion, OR with 4 for opt-in), and `fold_str` `name`, `languages`, `summary`, sorted by `id` |
+
+The NFC lookup uses record `128 * NFCI[cp / 128] + cp % 128` of `NFCQ`.
+Identical pages share a page number. The loader requires 1 to 256 complete
+pages and checks every page number. Below U+0300 the class and flag are
+both zero, so the reader skips the lookup.
 
 Every row in `conventions.json` requires a boolean `default`. The only
 valid `CONV` kinds are 1 and 2 for defaults and 5 and 6 for opt-in rows.

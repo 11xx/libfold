@@ -24,7 +24,9 @@ void *memchr(const void *s, int c, size_t n);
 
 enum {
     FOLD_PIPELINE_VERSION = 27,
-    FOLD_MZFT_VERSION = 6,
+    FOLD_MZFT_VERSION = 7,
+    FOLD_NFC_PAGE_SIZE = 128,
+    FOLD_NFC_CHECK = 256,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
     FOLD_MAX_JA_VARIANTS = 8,
@@ -429,8 +431,6 @@ struct fold_tables {
     fold_section zh_words;
     fold_section greek_styles;
     fold_section greek_pairs;
-    fold_section composable_bmp;
-    fold_section composable_astral;
     fold_section tibetan;
     fold_section abjad_blocks;
     fold_section abjad_chars;
@@ -447,7 +447,8 @@ struct fold_tables {
     fold_section alpha_rules;
     fold_section cyrillic_styles;
     fold_section cyrillic_words;
-    fold_section ccc_runs;
+    fold_section nfc_index;
+    fold_section nfc_checks;
     fold_section cdec;
     fold_section cdcp;
     fold_section ccmp;
@@ -754,7 +755,13 @@ fold_status fold_internal_out_take(fold_out *out, fold_result *res);
 fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_tables **out);
 uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp);
 fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
-bool fold_internal_normalizes(const fold_tables *t, uint32_t cp);
+static inline uint32_t fold_internal_nfc_check(const fold_tables *t, uint32_t cp) {
+    if (cp < 0x0300u || cp > 0x10FFFFu) {
+        return 0;
+    }
+    size_t page = t->nfc_index.data[cp / FOLD_NFC_PAGE_SIZE];
+    return fold_read_u16(t->nfc_checks.data, (page * FOLD_NFC_PAGE_SIZE + cp % FOLD_NFC_PAGE_SIZE) * 2u);
+}
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,
                              fold_alpha_rule *out);
 /* The lengths, in letters, of the words in sec that start at letter first of a text, as bits: bit 2 for a word of two.

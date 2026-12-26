@@ -791,6 +791,11 @@ static void test_tables_reject_bad_rules(void) {
     CHECK(load_with_u32(blob, size, storage, "META", 16u, FOLD_RULE_NAMES_DIGEST) == FOLD_OK);
     CHECK(load_with_u32(blob, size, storage, "META", 16u, FOLD_RULE_NAMES_DIGEST ^ 1u) == FOLD_INVALID_TABLES);
 
+    /* Every index, including the final page of plane 16, must name a complete page. */
+    CHECK(load_with_u32(blob, size, storage, "NFCI", 0, UINT32_MAX) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "NFCI", 2175, UINT32_MAX) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "NFCI", 2175, 0) == FOLD_OK);
+
     size_t last_count = (size_t)(FOLD_RULE_COUNT - 1) * 2u + 1u;
     uint32_t count = get_u32(blob_section(blob, "RDIR") + last_count * 4u);
     CHECK(load_with_u32(blob, size, storage, "RDIR", last_count, count + 1u) == FOLD_INVALID_TABLES);

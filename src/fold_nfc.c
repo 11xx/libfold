@@ -72,28 +72,11 @@ static bool u32_vec_shrink(u32_vec *v) {
 }
 
 uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp) {
-    if (cp < 0x0300u) {
-        return 0;
-    }
-    const fold_section *sec = &t->ccc_runs;
-    uint32_t lo = 0;
-    uint32_t hi = sec->count;
-    while (lo < hi) {
-        uint32_t mid = lo + (hi - lo) / 2u;
-        uint32_t last = fold_read_u32(sec->data, (size_t)mid * 12u + 4u);
-        if (last < cp) {
-            lo = mid + 1u;
-        } else {
-            hi = mid;
-        }
-    }
-    if (lo < sec->count) {
-        const unsigned char *p = sec->data + (size_t)lo * 12u;
-        if (fold_read_u32(p, 0) <= cp) {
-            return fold_read_u32(p, 8);
-        }
-    }
-    return 0;
+    return fold_internal_nfc_check(t, cp) & 0xFFu;
+}
+
+static bool normalizes(const fold_tables *t, uint32_t cp) {
+    return (fold_internal_nfc_check(t, cp) & FOLD_NFC_CHECK) != 0u;
 }
 
 static uint32_t compose_pair(const fold_tables *t, uint32_t first, uint32_t second) {
@@ -299,16 +282,9 @@ static bool nfc_slice(const fold_tables *t, const uint32_t *src, size_t n, u32_v
 bool fold_internal_needs_composition(const fold_tables *t, const uint32_t *cps, size_t len) {
     uint32_t prev_cls = 0;
     for (size_t i = 0; i < len; i++) {
-        uint32_t cp = cps[i];
-        if (cp < 0x0300u) {
-            prev_cls = 0;
-            continue;
-        }
-        if (fold_internal_normalizes(t, cp)) {
-            return true;
-        }
-        uint32_t cls = fold_internal_combining_class(t, cp);
-        if (cls != 0u && prev_cls > cls) {
+        uint32_t check = fold_internal_nfc_check(t, cps[i]);
+        uint32_t cls = check & 0xFFu;
+        if ((check & FOLD_NFC_CHECK) != 0u || (cls != 0u && prev_cls > cls)) {
             return true;
         }
         prev_cls = cls;
@@ -321,12 +297,12 @@ static bool joins_previous(const fold_tables *t, uint32_t cp) {
     if (fold_internal_combining_class(t, cp) != 0u) {
         return true;
     }
-    if (!fold_internal_normalizes(t, cp)) {
+    if (!normalizes(t, cp)) {
         return false;
     }
     canonical_decomp d = find_canonical_decomp(t, cp);
     uint32_t lead = d.count > 0u ? fold_read_u32(t->cdcp.data, (size_t)d.first * 4u) : cp;
-    return fold_internal_normalizes(t, lead) || fold_internal_combining_class(t, lead) != 0u;
+    return normalizes(t, lead) || fold_internal_combining_class(t, lead) != 0u;
 }
 
 typedef struct nfc_span {
@@ -341,7 +317,7 @@ static nfc_span find_nfc_span(const fold_tables *t, const uint32_t *cps, size_t 
     do {
         uint32_t cp = cps[span.end];
         uint32_t cls = fold_internal_combining_class(t, cp);
-        if (fold_internal_normalizes(t, cp)) {
+        if (normalizes(t, cp)) {
             bool is_partner = cls == 0u && find_canonical_decomp(t, cp).count == 0u;
             span.may_compose = span.may_compose || is_partner;
             span.has_change = span.has_change || !is_partner;

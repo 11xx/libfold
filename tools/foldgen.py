@@ -51,7 +51,7 @@ UNIFIED_HAN_RANGES = [
 ]
 
 BINARY_MAGIC = b"MZFT"
-BINARY_VERSION = 6
+BINARY_VERSION = 7
 
 KANA_KINDS = [
     "None", "Syllable", "Moraic", "Small", "Sokuon", "Long", "Iteration",
@@ -2265,25 +2265,6 @@ class Generator:
             role, sound = self.tibetan_info(cp)
             tibetan_records.append((TIBETAN_ROLES.index(role), ps(sound)))
 
-        # Code points NFC can change, or that can join what precedes them.
-        joining = {chr(cp) for cp in range(0x11A8, 0x11C3)} | {
-            ucd.decomposition_pair(chr(cp))[1]
-            for cp in range(0x110000)
-            if ucd.decomposition_pair(chr(cp)) and ucd.normalize("NFC", chr(cp)) == chr(cp)
-        }
-        composable_bmp = [0] * (0x10000 // 32)
-        composable_astral: list[int] = []
-        for cp in range(0x110000):
-            if 0xD800 <= cp <= 0xDFFF:
-                continue
-            ch = chr(cp)
-            if ucd.normalize("NFC", ch) == ch and ucd.normalize("NFD", ch)[0] not in joining:
-                continue
-            if cp < 0x10000:
-                composable_bmp[cp // 32] |= 1 << (cp % 32)
-            else:
-                composable_astral.append(cp)
-
         # FTS5 unspaced script ranges and cluster extension ranges.
         unspaced_records = merge_ranges(UNSPACED_SCRIPT_RANGES)
         linker_cps = set(EXPLICIT_CEXT_LINKERS) | brahmic_virama_cps
@@ -2355,8 +2336,6 @@ class Generator:
         binary.u32("CWRD", chinese_records, 3)
         binary.u32("GRKS", greek_style_records, 28)
         binary.u32("GRKP", greek_pair_records, 5)
-        binary.u32("CMPB", composable_bmp, 1)
-        binary.u32("CMPA", composable_astral, 1)
         binary.u32("TIBT", tibetan_records, 2)
         binary.u32("ABJB", abjad_block_records, 3)
         binary.u32("ABJC", abjad_records, 6)
@@ -2383,8 +2362,14 @@ class Generator:
 
 
 def add_normalization(binary: Binary) -> None:
-    """Emit UAX #15 NFC tables (CCCR, CDEC, CDCP, CCMP)."""
-    runs: list[list[int]] = []
+    """Emit UAX #15 NFC tables with shared pages of 128 quick checks."""
+    # Code points NFC can change, or that can join what precedes them.
+    joining = {chr(cp) for cp in range(0x11A8, 0x11C3)} | {
+        ucd.decomposition_pair(chr(cp))[1]
+        for cp in range(0x110000)
+        if ucd.decomposition_pair(chr(cp)) and ucd.normalize("NFC", chr(cp)) == chr(cp)
+    }
+    checks = [0] * 0x110000
     decompositions: list[tuple[int, int, int]] = []
     decomposed: list[int] = []
     compositions: list[tuple[int, int, int]] = []
@@ -2392,15 +2377,11 @@ def add_normalization(binary: Binary) -> None:
         if 0xD800 <= cp <= 0xDFFF:
             continue
         ch = chr(cp)
-        cls = ucd.combining(ch)
-        if cls:
-            if runs and runs[-1][1] == cp - 1 and runs[-1][2] == cls:
-                runs[-1][1] = cp
-            else:
-                runs.append([cp, cp, cls])
+        nfd = ucd.normalize("NFD", ch)
+        needs_check = ucd.normalize("NFC", ch) != ch or nfd[0] in joining
+        checks[cp] = ucd.combining(ch) | (int(needs_check) << 8)
         if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1]:
             continue
-        nfd = ucd.normalize("NFD", ch)
         if nfd != ch:
             decompositions.append((cp, len(decomposed), len(nfd)))
             decomposed.extend(ord(c) for c in nfd)
@@ -2410,7 +2391,15 @@ def add_normalization(binary: Binary) -> None:
             if len(parts) == 2 and ucd.normalize("NFC", ch) == ch:
                 compositions.append((parts[0], parts[1], cp))
     compositions.sort()
-    binary.u32("CCCR", runs, 3)
+    pages: dict[tuple[int, ...], int] = {}
+    directory = []
+    for start in range(0, len(checks), 128):
+        page = tuple(checks[start:start + 128])
+        directory.append(pages.setdefault(page, len(pages)))
+    if len(pages) > 256:
+        sys.exit("NFCI page number exceeds one byte")
+    binary.raw("NFCI", bytes(directory))
+    binary.u16("NFCQ", [value for page in pages for value in page])
     binary.u32("CDEC", decompositions, 3)
     binary.u32("CDCP", decomposed, 1)
     binary.u32("CCMP", compositions, 3)
