@@ -427,7 +427,9 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
         if (joined && !more) {
             add_joined(g, out, &all, mark.text + word.end, after, word_to);
         }
-        if (joined && (more ? has_apostrophe(scan.text, &word, &next) : side.count < all.count)) {
+        if (joined && !more && side.count < all.count) {
+            add_joined(g, out, &side, mark.text + word.end, after, word_to);
+        } else if (joined && more && has_apostrophe(scan.text, &word, &next)) {
             add_joined(g, out, &side, mark.text + word.end, after, word_to);
             side = (joined_words){.first = mark.text + next.begin, .from = after, .begin = next_from, .kind = kind};
         }
