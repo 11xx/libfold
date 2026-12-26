@@ -2476,7 +2476,7 @@ static void ja_emit_component(const fold_ctx *ctx, const fold_unit *u, const ja_
     ja_emit_word(ctx, u, jk, j, len, part.value, part.alternate, style, start, out);
 }
 
-/* Require two complete components. One-character surnames provide too little evidence for Japanese. */
+/* Require at least three kanji. A one-character family needs a multi-character given name. */
 static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     size_t n = jk->n;
@@ -2484,10 +2484,14 @@ static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_key
     if (n < 3u || n >= 2u * limit) {
         return false;
     }
-    for (size_t split = n < limit ? n - 1u : limit - 1u; split >= 2u && n - split < limit; --split) {
+    for (size_t split = n < limit ? n - 1u : limit - 1u; split > 0 && n - split < limit; --split) {
         fold_word family;
         fold_word given;
-        if (ja_may_match(t, jk, 0, split) && ja_name_component(t, jk, 0, split, 'F', &family) &&
+        /* Avoid splitting a given name such as 平八郎 at its first letter. */
+        if (split == 1u && ja_name_component(t, jk, 0, n, 'G', &given)) {
+            return false;
+        }
+        if ((split == 1u || ja_may_match(t, jk, 0, split)) && ja_name_component(t, jk, 0, split, 'F', &family) &&
             ja_name_component(t, jk, split, n - split, 'G', &given)) {
             size_t start = out->len;
             fold_ja_kanji k;

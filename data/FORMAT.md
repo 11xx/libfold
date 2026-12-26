@@ -141,8 +141,9 @@ generator checks that a reading fits the field and its script handler.
 - **Japanese (`JWRD`, `JNAM`).** A leading digit on `value` counts source
   scalars in the first part. A vertical bar divides parts and a dot
   separates vowels. For example, 坂本龍一 has `2さかもと|りゅういち`.
-  A component marked `family` has a plain key and a key prefixed with
-  `F`. One marked `given` has only the key prefixed with `G`.
+  A component marked `family` has a key prefixed with `F` and, for
+  two or more kanji, a plain key. One marked `given` has only the key
+  prefixed with `G`.
 - **Arabic script and Hebrew (`ABJW`).** The key is the primary fold
   unless a `distinct_words` row preserves the original spelling. Reading 2
   uses `value` in both scripts. Arabic-script reading 3 uses `alternate`

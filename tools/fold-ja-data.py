@@ -768,7 +768,7 @@ def check_tables(
             validate_field_basics(findings, filename, line_number, key, fields)
             if not key or not all(is_valid_key_char(ch) for ch in key):
                 findings.append((filename, line_number, key, "key", clean_tsv(key), "Han/Kana"))
-            elif len(key) < 2 and role != "G":
+            elif len(key) < 2 and not role:
                 findings.append((filename, line_number, key, "key-length", clean_tsv(key), ">=2"))
             if key in seen_keys:
                 findings.append((filename, line_number, key, "duplicate", key, f"line {seen_keys[key]}"))

@@ -52,8 +52,9 @@ hiragana reading, optional alternate and optional role or reading parts.
 Leave the third field empty if you only need the fourth.
 
 For a name like 佐藤太郎, look up both parts. The fourth field marks 佐藤
-as `family` and 太郎 as `given`. A family name can stand alone. A given
-name marked this way needs a family name before it.
+as `family` and 太郎 as `given`. A family name of two or more kanji can stand
+alone. One-kanji family names need a given name of at least two kanji.
+A given name marked this way needs a family name before it.
 
 A full entry can show where to split the reading. The fourth field for
 坂本龍一 is `坂本:さかもと|龍一:りゅういち`. A dot keeps adjacent vowels

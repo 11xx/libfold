@@ -234,7 +234,7 @@ Motörhead	motorhead	motoerhead
 西安市長安區	西安市长安区	xianshichanganqu	xianshizhanganou	xianshizhanganqu	xianshichanganou	seianshichouanku	seianshichoanku
 上海市长	上海市长	shanghaishizhang
 台北市长安西路	台北市长安西路	taibeishichanganxilu	taibeishizhanganxilu
-臺北市長安東路	台北市长安东路	taibeishichangandonglu	taibeishizhangandonglu	daihokushichouantouro	daihokushichoantoro
+臺北市長安東路	台北市长安东路	taibeishichangandonglu	taibeishizhangandonglu	daihokushichouandoumichi	daihokushichoandomichi	daihokushichouandouro	daihokushichoandoro
 宁波市长春路	宁波市长春路	ningboshichangchunlu	ningboshizhangchunlu
 北京市长城	北京市长城	beijingshichangcheng
 上海市长江路	上海市长江路	shanghaishichangjianglu
@@ -1058,7 +1058,7 @@ Cœur de Pirate	coeur de pirate
 # Both name components must cover the run. A given name alone does not license a Japanese reading.
 山田花子	山田花子	shantianhuazi	yamadahanako
 佐藤健	佐藤健	zuotengjian	satouken	satoken	satoutakeru	satotakeru
-大谷翔平	大谷翔平	daguxiangping	daiyuxiangping	daiguxiangping	dayuxiangping	ootanishouhei	otanishohei
+大谷翔平	大谷翔平	daguxiangping	daiyuxiangping	daiguxiangping	dayuxiangping	ootanishouhei	otanishohei	ooyashouhei	oyashohei
 鈴木一郎	铃木一郎	lingmuyilang	suzukiichirou	suzukiichiro
 田中美咲	田中美咲	tianzhongmeixiao	tanakamisaki
 佐々木美咲	佐々木美咲	sasakimisaki	zuozuomumeixiao
@@ -1378,6 +1378,12 @@ Cœur de Pirate	coeur de pirate
 百科	百科	baike	hyakka
 活発	活发	huofa	kappatsu
 一発	一发	yifa	ippatsu
+# A one-kanji surname requires a longer given name. The two-kanji term 林学 keeps its compound sound.
+森進一	森进一	senjinyi	morishinichi
+林真理子	林真理子	linzhenlizi	hayashimariko
+原辰徳	原辰德	yuanchende	haratatsunori
+佐久間健一	佐久间健一	zuojiujianjianyi	sakumakenichi
+林学	林学	linxue	ringaku
 Tchaikovsky Chaikovski Schmidt Schmitt Nguyễn Nguyen	tchaikovsky chaikovski schmidt schmitt nguyen nguyen
 Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 김선호 김수현 김선호	gimseonho gimsuhyeon gimseonho	kimsonho kimsuhyon kimsonho	kimsunho kimsoohyun kimsunho	kimseonho kimsoohyun kimsunho	kimsunho kimsuhyun kimsunho	kimseonho kimsuhyun kimsunho	kimsunho kimsoohyeon kimsunho	kimseonho kimsoohyeon kimsunho	kimsunho kimsuhyeon kimsunho	kimseonho kimsuhyeon kimsunho	kimsunho kimsoohyun kimseonho	kimseonho kimsoohyun kimseonho	kimsunho kimsuhyun kimseonho	kimseonho kimsuhyun kimseonho	kimsunho kimsoohyeon kimseonho	kimseonho kimsoohyeon kimseonho	kimsunho kimsuhyeon kimseonho	kimseonho kimsuhyeon kimseonho

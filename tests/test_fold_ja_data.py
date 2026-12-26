@@ -119,14 +119,16 @@ class FoldJaDataTests(unittest.TestCase):
 
     def test_name_roles_require_a_complete_pair(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            names = "佐藤\tさとう\t\tfamily\n健\tけん\tたける\tgiven\n"
+            names = "林\tはやし\t\tfamily\n佐藤\tさとう\t\tfamily\n健\tけん\tたける\tgiven\n"
             ja_dir = write_ja_dir(pathlib.Path(tmp), names=names)
             table = fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")
             self.assertEqual(table["佐藤"], table["F佐藤"])
             self.assertEqual(table["G健"], ("けん", "たける"))
             self.assertNotIn("健", table)
+            self.assertIn("F林", table)
+            self.assertNotIn("林", table)
             self.assertEqual(fold_ja_data.check_tables(ja_dir, offline=True)[0], [])
-            for row in ("林\tはやし\t\tfamily", "はな\tはな\t\tgiven", "佐藤\tさとう\t\tother"):
+            for row in ("あ\tあ\t\tfamily", "はな\tはな\t\tgiven", "佐藤\tさとう\t\tother"):
                 ja_dir = write_ja_dir(pathlib.Path(tmp), names=row + "\n")
                 with self.assertRaises(SystemExit):
                     fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")

@@ -315,8 +315,8 @@ def ja_word_metadata(filename: str, key: str, reading: str, field: str) -> tuple
     role, _, parts = field.partition(" ")
     if filename != "names.tsv" or role not in ("family", "given"):
         return "", ja_word_parts(key, reading, field)
-    if not (2 if role == "family" else 1) <= len(key) <= 4 or not re.fullmatch("[一-鿿][一-鿿々]*", key):
-        raise ValueError("expected a family of two to four kanji or a given name of one to four kanji")
+    if not 1 <= len(key) <= 4 or not re.fullmatch("[一-鿿][一-鿿々]*", key):
+        raise ValueError("expected a family or given name of one to four kanji")
     if "|" in parts:
         raise ValueError("a name component cannot include another component")
     return ("F" if role == "family" else "G"), ja_word_parts(key, reading, parts) if parts else reading
@@ -355,7 +355,7 @@ def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
         seen[key] = line_number
         if role:
             entries[role + key] = (reading, alternate)
-        if role != "G":
+        if role != "G" and (role != "F" or len(key) > 1):
             entries[key] = (reading, alternate)
     return entries
 
