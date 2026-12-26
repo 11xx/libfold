@@ -273,7 +273,8 @@ static bool print_tokens(const fold_token_list *list, bool once) {
 }
 
 static void print_graph(const fold_token_list *list) {
-    static const char *const kinds[] = {"surface", "character", "fold", "reading", "joined", "silent", "unspaced"};
+    static const char *const kinds[] = {"surface", "character", "fold",     "reading",
+                                        "joined",  "silent",    "unspaced", "break"};
     for (size_t i = 0; i < list->count; i++) {
         const fold_token *token = &list->items[i];
         printf("%" PRIu32 "-%" PRIu32 "\t%" PRIu32 "-%" PRIu32 "\t", token->from, token->to, token->begin, token->end);

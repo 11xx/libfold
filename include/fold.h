@@ -51,6 +51,9 @@ extern "C" {
 /* Of a script that leaves out the spaces between words always or at times, so a break found there says little. Marked
  * wherever it applies, and not a kind to ask for. */
 #define FOLD_TOKEN_UNSPACED (UINT32_C(1) << 6)
+/* A written break stands before it: a space or punctuation, and not just an apostrophe. Every token that starts at the
+ * same place agrees. Marked wherever it applies, and not a kind to ask for. */
+#define FOLD_TOKEN_BREAK (UINT32_C(1) << 7)
 
 /* What an index needs for every way to look for a text. */
 #define FOLD_TOKENS_INDEX (FOLD_TOKEN_CHARACTER | FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED)
@@ -157,7 +160,8 @@ typedef struct fold_token_list {
     size_t convention_count;
     size_t convention_cap;
     uint32_t last; /* The place after the last word. */
-    bool complete; /* False when a word had so many spellings that some were left out. */
+    bool complete; /* False when a word had so many spellings, joined ones included, that some were left out. */
+    bool ends_in_break; /* Whether a written break follows the last word. */
 } fold_token_list;
 
 typedef struct fold_census_info {

@@ -1979,8 +1979,14 @@ static void ja_emit_repeated(const fold_ctx *ctx, const fold_unit *u, const ja_k
     size_t plen = ja_decode_kana_str(t, chosen, part, KANA_READING_CAP);
     fold_unit kbuf[KANA_READING_CAP];
     size_t kana_len = 0;
+    fold_out_mark at = fold_internal_out_mark(out);
+    space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
     for (size_t rep = 0; rep < reps; ++rep) {
-        for (size_t r = 0; r < plen && kana_len < KANA_READING_CAP; ++r) {
+        if (plen > KANA_READING_CAP - kana_len) {
+            fold_internal_kana(ctx, kbuf, kana_len, style, out);
+            kana_len = 0;
+        }
+        for (size_t r = 0; r < plen; ++r) {
             kbuf[kana_len++] = (fold_unit){
                 .cp = part[r],
                 .entry = fold_internal_entry_for(t, part[r]),
@@ -1988,8 +1994,6 @@ static void ja_emit_repeated(const fold_ctx *ctx, const fold_unit *u, const ja_k
             };
         }
     }
-    fold_out_mark at = fold_internal_out_mark(out);
-    space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
     fold_internal_kana(ctx, kbuf, kana_len, style, out);
     end_token_space(out, mark);
     ja_add_word(ctx, u, jk, j, reps, at, out);

@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 18,
+    FOLD_PIPELINE_VERSION = 19,
     FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
@@ -574,6 +574,7 @@ typedef struct fold_graph_node {
     uint32_t last_edge;
     uint32_t first_into; /* The first edge that ends here. */
     bool inner; /* Lies inside a spelling, so another that begins alike may use it. */
+    bool after_break; /* A break was written between the words before and after it. */
 } fold_graph_node;
 
 typedef struct fold_graph_edge {
@@ -612,6 +613,8 @@ typedef struct fold_graph {
     uint32_t kind; /* Of the reading being added, and the styles it allows. */
     uint64_t styles[2];
     bool joins;
+    bool is_literal; /* A break in the output being added is one that was written, if it is not beside a script
+                      * without spaces. The handlers of those scripts divide words themselves. */
     bool own_nodes; /* The words being added depend on each other in a way that their styles do not show. */
     bool complete;
     fold_status status;
@@ -762,6 +765,9 @@ typedef struct fold_text_word {
 } fold_text_word;
 
 bool fold_internal_is_separator(uint32_t cp);
+bool fold_internal_is_break(const fold_tables *t, uint32_t cp);
+bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t entry);
+bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp);
 bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_text_word *word);
 
 void fold_internal_graph_init(fold_graph *g, fold_graph_space *space, const fold_tables *t, const fold_allocator *alloc,

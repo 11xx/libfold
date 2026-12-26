@@ -506,6 +506,7 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
                 : src_end > g->nodes[g->at].cut ? fold_internal_graph_cut(g, src_end)
                                                 : fold_internal_graph_node(g, src_end, g->nodes[g->at].rank + 1u);
     g->run_source_end = src_end;
+    g->is_literal = false;
     fold_out_mark mark = fold_internal_out_mark(out);
     dispatch_run(p->t, family, japanese, units, p->styles, ctx, out);
     bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
@@ -523,6 +524,7 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
         (void)fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind | FOLD_TOKEN_JOINED,
                                         false);
     }
+    g->is_literal = true;
     g->at = g->run_to;
     g->at_source = src_end;
 }
@@ -1846,19 +1848,21 @@ size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t 
     bool japanese = family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA;
     size_t end = begin + 1;
     if (cps[begin] >= 0x80u && is_token_spaced_family(family)) {
-        while (end < len && continues_run(t, cps, len, end, family, japanese)) {
+        /* The space before a Thai repetition sign is part of the run. */
+        while (end < len && continues_run(t, cps, len, end, family, japanese) &&
+               (cps[end] == ' ' || !fold_internal_is_break(t, cps[end]))) {
             end++;
         }
         return end;
     }
-    while (end < len) {
+    for (; end < len; end++) {
         uint32_t cp = cps[end];
-        if (cp < 0x80u
-                ? cp != '\'' && !fold_internal_is_ascii_dropped((unsigned char)cp) && fold_internal_is_separator(cp)
-                : is_token_spaced_family(fold_family_of(fold_script_of(fold_internal_entry_for(t, cp))))) {
+        uint32_t entry = cp >= 0x80u ? fold_internal_entry_for(t, cp) : 0;
+        if (cp < 0x80u ? fold_internal_is_break(t, cp)
+                       : is_token_spaced_family(fold_family_of(fold_script_of(entry))) ||
+                             fold_internal_is_break_entry(t, cp, entry)) {
             break;
         }
-        end++;
     }
     return end;
 }

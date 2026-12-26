@@ -405,8 +405,11 @@ static void check_ways_are_readings(const char *text) {
         free(readings);
         free(w);
     }
+    CHECK(list.text[list.text_len] == '\0');
     for (size_t i = 0; i < list.count; i++) {
         const fold_token *token = &list.items[i];
+        CHECK_MSG(i == 0 || token->from != token[-1].from || ((token->kind ^ token[-1].kind) & FOLD_TOKEN_BREAK) == 0u,
+                  text);
         CHECK(token->from < token->to && token->to <= list.last && token->begin < token->end);
         CHECK(token->byte_begin < token->byte_end && token->byte_end <= strlen(text));
         CHECK(i == 0 || token->from >= token[-1].from);
@@ -434,6 +437,109 @@ static void test_ways_are_readings(void) {
     for (size_t i = 0; i < sizeof divided / sizeof divided[0]; i++) {
         check_ways_are_readings(divided[i]);
     }
+}
+
+/* The bytes of the first token spelled like this, and whether a break stands before it. */
+static void check_place(const char *text, const char *letters, uint32_t begin, uint32_t end, bool has_break) {
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    size_t i = 0;
+    while (i < list.count && (list.items[i].text_len != strlen(letters) ||
+                              memcmp(list.text + list.items[i].text, letters, strlen(letters)) != 0)) {
+        i++;
+    }
+    CHECK_MSG(i < list.count, letters);
+    CHECK_MSG(list.items[i].byte_begin == begin && list.items[i].byte_end == end, letters);
+    CHECK_MSG(((list.items[i].kind & FOLD_TOKEN_BREAK) != 0u) == has_break, letters);
+    fold_tokens_free(NULL, &list);
+}
+
+/* Every separator divides words alike, whatever script it comes from. */
+static void test_written_breaks(void) {
+    static const char *const separators[] = {" ", ", ", "\u00a0", "\u3000", "\u3001", "\u30fb", "\u060c", "\u2014"};
+    for (size_t i = 0; i < sizeof separators / sizeof separators[0]; i++) {
+        char text[64];
+        uint32_t gap = (uint32_t)strlen(separators[i]);
+        (void)snprintf(text, sizeof text, "hello%sworld%s", separators[i], separators[i]);
+        check_place(text, "hello", 0, 5, false);
+        check_place(text, "world", 5 + gap, 10 + gap, true);
+        fold_token_list list = {0};
+        CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX | FOLD_TOKEN_SILENT, NULL, &list) ==
+              FOLD_OK);
+        CHECK_MSG(list.count == 2 && list.ends_in_break, text);
+        fold_tokens_free(NULL, &list);
+    }
+    check_place("can't stop", "t", 4, 5, false);
+    check_place("can't stop", "cant", 0, 5, false);
+    check_place("\u00bd", "2", 0, 2, true);
+    check_place("A\u30fcB", "b", 4, 5, false);
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, "world'", 6, FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK && !list.ends_in_break);
+    fold_tokens_free(NULL, &list);
+    /* A separator that is no space does not make one word of a whole line, which would have too many spellings. */
+    const char *names = "M\u00fcller\u00a0\u0391\u03b8\u03ae\u03bd\u03b1\u00a0"
+                        "\u041c\u043e\u0441\u043a\u0432\u0430\u00a0\u0535\u0580\u0587\u0561\u0576\u00a0"
+                        "\u05e9\u05dc\u05d5\u05dd\u00a0\u0645\u062d\u0645\u062f";
+    CHECK(fold_tokens(NULL, NULL, names, strlen(names), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK && list.complete);
+    fold_tokens_free(NULL, &list);
+}
+
+/* A mark lies in the word it is written on, and a separator before a mark in none. */
+static void test_marks_have_sources(void) {
+    check_place("A \u0301\u0327b", "b", 2, 7, true);
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
+        check_place("\u6f22\U000e0100\u5b57", "han", 0, 7, false);
+        check_place("\u6f22\U000e0100\u5b57", "zi", 7, 10, false);
+        /* The fragment before an apostrophe is a word that a reader types without it. */
+        check_place("\u0f62\u0f44\u0f0b\u0f56\u0f60\u0f72", "rangba", 0, 12, false);
+    }
+}
+
+/* A joined word that is spelled like an ordinary one lends it neither its style nor its place in a reading. */
+static void test_joined_words_keep_their_styles(void) {
+    const char *text = "\u30bf\u30e2\u30ea\u3055\u3093 \u6771\u4eac";
+    fold_convention_set hepburn = {0};
+    fold_conventions_add(&hepburn, 28);
+    const fold_options options = {.conventions = &hepburn};
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, &options, &list) == FOLD_OK);
+    const fold_token *ordinary = NULL;
+    const fold_token *tokyo = NULL;
+    for (size_t i = 0; i < list.count; i++) {
+        const fold_token *token = &list.items[i];
+        const char *letters = list.text + token->text;
+        if (token->text_len == 9 && memcmp(letters, "tamorisan", 9) == 0 && (token->kind & FOLD_TOKEN_JOINED) == 0u) {
+            ordinary = token;
+        }
+        if (token->text_len == 5 && memcmp(letters, "tokyo", 5) == 0) {
+            tokyo = token;
+        }
+    }
+    CHECK(ordinary != NULL);
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
+        CHECK(tokyo != NULL);
+        const uint64_t both[2] = {ordinary->styles[0] & tokyo->styles[0], ordinary->styles[1] & tokyo->styles[1]};
+        CHECK(!fold_styles_agree(both));
+    }
+    fold_tokens_free(NULL, &list);
+}
+
+/* No repetition is lost, however long. */
+static void test_long_repetition(void) {
+    enum { MARKS = 300 };
+    char text[3 + MARKS * 3];
+    memcpy(text, "\u53cb", 3);
+    for (size_t i = 0; i < MARKS; i++) {
+        memcpy(text + 3 + i * 3, "\u3005", 3);
+    }
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, sizeof text, FOLD_TOKEN_READING, NULL, &list) == FOLD_OK);
+    bool found = (fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u;
+    for (size_t i = 0; i < list.count; i++) {
+        found = found || list.items[i].text_len == (MARKS + 1) * strlen("tomo");
+    }
+    CHECK(found);
+    fold_tokens_free(NULL, &list);
 }
 
 /* Every alternate of a long text is there, in space that grows with the text alone. */
@@ -481,6 +587,10 @@ void test_tokens(void) {
     test_silent_letters_have_sources();
     test_unspaced_scripts_are_marked();
     test_ways_are_readings();
+    test_written_breaks();
+    test_marks_have_sources();
+    test_joined_words_keep_their_styles();
+    test_long_repetition();
     test_tokens_of_long_text();
     test_tokens_arguments();
 }

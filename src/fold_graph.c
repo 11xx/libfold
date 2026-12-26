@@ -8,43 +8,53 @@ enum {
     FIRST_CAPACITY = 32,
 };
 
-/* Make room for needed items. first is the storage inside the graph's space, or NULL. */
-static bool grow(fold_graph *g, void **items, const void *first, size_t *capacity, size_t needed, size_t size,
-                 size_t align) {
-    if (needed <= *capacity) {
-        return true;
+/* Room for more items beside count. Returns the array, moved if it had to grow, or NULL. first is the storage inside
+ * the graph's space, or NULL. */
+static void *grow(fold_graph *g, void *items, const void *first, size_t *capacity, size_t count, size_t more,
+                  size_t size, size_t align) {
+    /* Offsets and links are 32 bits wide. */
+    if (count > UINT32_MAX || more > UINT32_MAX - count) {
+        g->status = FOLD_CAPACITY;
+        return NULL;
+    }
+    size_t needed = count + more;
+    if (needed <= *capacity && items != NULL) {
+        return items;
     }
     size_t next = *capacity > 0 ? *capacity : FIRST_CAPACITY;
     while (next < needed && next <= SIZE_MAX / 2) {
         next *= 2;
     }
-    if (next < needed || needed > UINT32_MAX || next > SIZE_MAX / size) {
+    if (next < needed || next > SIZE_MAX / size) {
         g->status = FOLD_CAPACITY;
-        return false;
+        return NULL;
     }
-    void *moved = *items == first && first != NULL
-                      ? fold_internal_alloc(g->alloc, next * size, align)
-                      : fold_internal_realloc(g->alloc, *items, *capacity * size, next * size, align);
+    bool is_first = items == first && first != NULL;
+    void *moved = is_first ? fold_internal_alloc(g->alloc, next * size, align)
+                           : fold_internal_realloc(g->alloc, items, *capacity * size, next * size, align);
     if (moved == NULL) {
         g->status = FOLD_NO_MEMORY;
-        return false;
+        return NULL;
     }
-    if (*items == first && first != NULL) {
+    if (is_first) {
         memcpy(moved, first, *capacity * size);
     }
-    *items = moved;
     *capacity = next;
-    return true;
+    return moved;
 }
 
 static bool grow_nodes(fold_graph *g, size_t more) {
-    return grow(g, (void **)&g->nodes, g->space->nodes, &g->node_capacity, g->node_count + more, sizeof *g->nodes,
-                alignof(fold_graph_node));
+    fold_graph_node *nodes = grow(g, g->nodes, g->space->nodes, &g->node_capacity, g->node_count, more,
+                                  sizeof *g->nodes, alignof(fold_graph_node));
+    g->nodes = nodes != NULL ? nodes : g->nodes;
+    return nodes != NULL;
 }
 
 static bool grow_edges(fold_graph *g, size_t more) {
-    return grow(g, (void **)&g->edges, g->space->edges, &g->edge_capacity, g->edge_count + more, sizeof *g->edges,
-                alignof(fold_graph_edge));
+    fold_graph_edge *edges = grow(g, g->edges, g->space->edges, &g->edge_capacity, g->edge_count, more,
+                                  sizeof *g->edges, alignof(fold_graph_edge));
+    g->edges = edges != NULL ? edges : g->edges;
+    return edges != NULL;
 }
 
 void fold_internal_graph_init(fold_graph *g, fold_graph_space *space, const fold_tables *t, const fold_allocator *alloc,
@@ -62,6 +72,7 @@ void fold_internal_graph_init(fold_graph *g, fold_graph_space *space, const fold
         .edge_capacity = sizeof space->edges / sizeof space->edges[0],
         .text = space->text,
         .text_capacity = sizeof space->text,
+        .is_literal = true,
         .complete = true,
         .status = FOLD_OK,
     };
@@ -125,17 +136,23 @@ static uint32_t convention_index(fold_graph *g, const fold_convention_set *set) 
             return (uint32_t)i;
         }
     }
-    if (!grow(g, (void **)&g->conventions, NULL, &g->convention_capacity, g->convention_count + 1, sizeof *set,
-              alignof(fold_convention_set))) {
+    fold_convention_set *sets = grow(g, g->conventions, NULL, &g->convention_capacity, g->convention_count, 1,
+                                     sizeof *sets, alignof(fold_convention_set));
+    if (sets == NULL) {
         return 0;
     }
+    g->conventions = sets;
     g->conventions[g->convention_count++] = *set;
     return (uint32_t)g->convention_count;
 }
 
 static bool reserve_text(fold_graph *g, size_t len) {
-    return g->status == FOLD_OK &&
-           grow(g, (void **)&g->text, g->space->text, &g->text_capacity, g->text_len + len, 1, 1);
+    if (g->status != FOLD_OK) {
+        return false;
+    }
+    char *text = grow(g, g->text, g->space->text, &g->text_capacity, g->text_len, len, 1, 1);
+    g->text = text != NULL ? text : g->text;
+    return text != NULL;
 }
 
 static bool append(fold_graph *g, const char *text, size_t len) {
@@ -167,6 +184,35 @@ static bool styles_combine(const uint64_t a[2], const uint64_t b[2]) {
     return (different & (different - 1u)) == 0u;
 }
 
+static bool allows_all(const uint64_t styles[2], const uint64_t of[2]) {
+    return (of[0] & ~styles[0]) == 0u && (of[1] & ~styles[1]) == 0u;
+}
+
+/* Whether an edge can stand for a token with the same letters. A step of a reading can stand for a joined word, but it
+ * must not gain a style that only the joined word has: with it, the step would fit readings it is no part of. */
+static bool stands_for(const fold_token *known, const fold_token *token) {
+    bool known_joined = (known->kind & FOLD_TOKEN_JOINED) != 0u;
+    bool token_joined = (token->kind & FOLD_TOKEN_JOINED) != 0u;
+    if (known_joined == token_joined) {
+        return styles_combine(known->styles, token->styles);
+    }
+    return known_joined ? allows_all(token->styles, known->styles) : allows_all(known->styles, token->styles);
+}
+
+/* The conventions of both. A fold that is primary needs none. */
+static void merge_conventions(fold_graph *g, fold_token *known, const fold_token *token) {
+    if ((known->kind & FOLD_TOKEN_FOLD) != 0u || known->conventions == token->conventions) {
+        return;
+    }
+    if ((token->kind & FOLD_TOKEN_FOLD) != 0u || known->conventions == 0 || token->conventions == 0) {
+        known->conventions = (token->kind & FOLD_TOKEN_FOLD) != 0u ? token->conventions : 0;
+        return;
+    }
+    fold_convention_set both = g->conventions[known->conventions - 1];
+    fold_internal_conventions_join(&both, &g->conventions[token->conventions - 1]);
+    known->conventions = convention_index(g, &both);
+}
+
 /* Find an edge that says the same, and let it stand for this one too. Returns the node after it, or 0. A token that
  * is a step of a reading is not marked as joined, whichever came first. */
 static uint32_t merge_edge(fold_graph *g, uint32_t from, uint32_t to, const fold_token *token) {
@@ -176,12 +222,10 @@ static uint32_t merge_edge(fold_graph *g, uint32_t from, uint32_t to, const fold
         if (!same_end || known->kind == 0 || known->text_len != token->text_len || known->begin != token->begin ||
             known->end != token->end ||
             (token->text_len > 0 && memcmp(g->text + known->text, g->text + token->text, token->text_len) != 0) ||
-            !styles_combine(known->styles, token->styles)) {
+            !stands_for(known, token)) {
             continue;
         }
-        if ((known->kind & FOLD_TOKEN_FOLD) == 0u && (token->kind & FOLD_TOKEN_FOLD) != 0u) {
-            known->conventions = token->conventions;
-        }
+        merge_conventions(g, known, token);
         uint32_t joined = known->kind & token->kind & FOLD_TOKEN_JOINED;
         known->kind = ((known->kind | token->kind) & ~FOLD_TOKEN_JOINED) | joined;
         known->styles[0] |= token->styles[0];
@@ -271,6 +315,25 @@ static uint32_t word_begin(const fold_graph *g, const fold_out *out, fold_out_ma
     return begin;
 }
 
+/* Whether a break was written between two words of the output. The space that divides a script without spaces from its
+ * neighbor was not. */
+static bool has_break(const fold_graph *g, const fold_out *out, fold_out_mark mark, const fold_text_word *before,
+                      const fold_text_word *word) {
+    const char *text = out->text + mark.text;
+    bool spaces = false;
+    for (size_t pos = before->end; pos < word->begin && g->is_literal;) {
+        uint32_t cp = 0;
+        pos += fold_internal_decode_utf8(text, word->begin, pos, &cp);
+        if (cp != ' ' && fold_internal_is_break(g->tables, cp)) {
+            return true;
+        }
+        spaces = spaces || cp == ' ';
+    }
+    const uint32_t *source = out->src_index + mark.index;
+    return spaces && !fold_internal_is_unspaced_letter(g->tables, g->cps[source[before->index_end - 1u]]) &&
+           !fold_internal_is_unspaced_letter(g->tables, g->cps[source[word->index_begin]]);
+}
+
 /* A word ends where the next begins, without the separators between them. */
 static uint32_t word_end(const fold_graph *g, const fold_out *out, size_t index, const fold_text_word *word,
                          uint32_t begin, uint32_t limit) {
@@ -290,11 +353,12 @@ typedef struct joined_words {
     size_t first; /* Offset of the first word in the output, or SIZE_MAX. */
     uint32_t from;
     uint32_t begin;
+    uint32_t kind;
     size_t count;
 } joined_words;
 
 static void add_joined(fold_graph *g, const fold_out *out, const joined_words *words, size_t text_end, uint32_t to,
-                       uint32_t end, uint32_t kind) {
+                       uint32_t end) {
     if (!g->joins || words->count < 2 || g->status != FOLD_OK) {
         return;
     }
@@ -304,14 +368,18 @@ static void add_joined(fold_graph *g, const fold_out *out, const joined_words *w
     while (fold_internal_next_word(g->tables, &scan, &word) &&
            append(g, scan.text + word.begin, word.end - word.begin)) {
     }
-    (void)add_edge(g, words->from, to, text_begin, words->begin, end, end, kind | FOLD_TOKEN_JOINED, &out->conventions);
+    (void)add_edge(g, words->from, to, text_begin, words->begin, end, end, words->kind | FOLD_TOKEN_JOINED,
+                   &out->conventions);
 }
 
-/* Add the words written to out since text (scalar index), read from source begin up to end, as one way from a node to
- * another. Returns whether there was a word. joined also adds all of them as one token. */
+/* Add the words written to out since mark, read from source begin up to end, as one way from a node to another. Returns
+ * whether there was a word. joined also adds all of them as one token, and those before an apostrophe. */
 bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark mark, uint32_t from, uint32_t to,
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined) {
     if (g->status != FOLD_OK || out->status != FOLD_OK) {
+        return false;
+    }
+    if (out->len == mark.text) {
         return false;
     }
     fold_text_scan scan = {.text = out->text + mark.text, .len = out->len - mark.text};
@@ -326,7 +394,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
     }
     uint32_t at = from;
     uint32_t word_from = begin;
-    joined_words all = {.first = mark.text + word.begin, .from = from, .begin = begin};
+    joined_words all = {.first = mark.text + word.begin, .from = from, .begin = begin, .kind = kind};
     joined_words elided = {0};
     while (more) {
         fold_text_word next;
@@ -341,16 +409,19 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
         uint32_t after =
             add_edge(g, at, more ? 0u : to, text_begin, word_from, word_to, next_from, kind, &out->conventions);
         if (elided.count == 0) {
-            elided = (joined_words){.first = mark.text + word.begin, .from = at, .begin = word_from};
+            elided = (joined_words){.first = mark.text + word.begin, .from = at, .begin = word_from, .kind = kind};
         }
         elided.count++;
         all.count++;
         if (!word.elided) {
-            add_joined(g, out, &elided, mark.text + word.end, after, word_to, kind);
+            add_joined(g, out, &elided, mark.text + word.end, after, word_to);
             elided.count = 0;
         }
-        if (!more && joined) {
-            add_joined(g, out, &all, mark.text + word.end, after, word_to, kind);
+        if (joined && (!more || word.elided)) {
+            add_joined(g, out, &all, mark.text + word.end, after, word_to);
+        }
+        if (more && has_break(g, out, mark, &word, &next)) {
+            g->nodes[after].after_break = true;
         }
         at = after;
         word_from = next_from;

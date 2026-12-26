@@ -31,6 +31,12 @@ token's `to`. You can take `wang` then `fei`, or take the **joined** token
 `wangfei` in one step. You can't take `wang` then `wangfei`. Both start at 0.
 A join can also skip an apostrophe, as in `oconnor` for O'Connor.
 
+A token with `FOLD_TOKEN_BREAK` follows a written space or punctuation mark.
+Without it, the words touch in the original, as 王 and 菲 do. Scripts marked
+`FOLD_TOKEN_UNSPACED` can leave out breaks, so don't require one there.
+The list's `ends_in_break` tells you whether the last word of a query is
+finished or may be the start of a longer one.
+
 Places tell you what can come next. Source ranges tell you what to highlight.
 For `fei`, the range is [1, 2) in Unicode scalars (`begin`, `end`) and
 [3, 6) in UTF-8 bytes (`byte_begin`, `byte_end`). Both exclude the end.
@@ -57,7 +63,7 @@ original text's graph. Inspect it with `build/fold-cli --graph`.
 
 For accent-sensitive search, request `FOLD_TOKEN_SURFACE` on both sides.
 It keeps the written form in Unicode NFC. Check the token list's `complete`
-flag if missing a spelling matters. A word or join with too many combinations
+flag before saving an index entry. A word or join with too many combinations
 can leave the list incomplete.
 
 ## Saved indexes

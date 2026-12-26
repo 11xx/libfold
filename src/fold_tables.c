@@ -269,7 +269,7 @@ static bool validate_jamo_payload(uint32_t payload) {
 
 static bool validate_entry(const fold_tables *t, uint32_t e) {
     fold_kind kind = fold_kind_of(e);
-    if (kind > FOLD_KIND_EXPAND) {
+    if (kind > FOLD_KIND_EXPAND || (unsigned)fold_script_of(e) >= FOLD_SCRIPT_COUNT) {
         return false;
     }
     if (kind == FOLD_KIND_POOL || kind == FOLD_KIND_EXPAND) {

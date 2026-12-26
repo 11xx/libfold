@@ -9,11 +9,11 @@ static bool is_ascii_alnum(uint32_t cp) {
 }
 
 bool fold_internal_is_separator(uint32_t cp) {
-    if (cp <= 0x20u || cp == 0x7Fu || fold_internal_is_unicode_space(cp)) {
-        return true;
-    }
     if (cp < 0x80u) {
         return !is_ascii_alnum(cp);
+    }
+    if (fold_internal_is_unicode_space(cp)) {
+        return true;
     }
     if ((cp >= 0x0080u && cp <= 0x009Fu) || (cp >= 0x00A1u && cp <= 0x00BFu) || (cp >= 0x0F0Bu && cp <= 0x0F14u) ||
         (cp >= 0x2010u && cp <= 0x206Fu)) {
@@ -28,6 +28,61 @@ bool fold_internal_is_separator(uint32_t cp) {
         return true;
     }
     return false;
+}
+
+/* Whether a character divides the words around it in every reading: a separator, or one that is read as separators
+ * alone. An apostrophe may stand inside a word, and the Tibetan tsheg divides syllables, not words. */
+bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t entry) {
+    fold_str_view read = {0};
+    switch (fold_kind_of(entry)) {
+    case FOLD_KIND_KEEP:
+        return fold_internal_is_separator(cp) && cp != '\'' && cp != 0x0F0Bu && cp != 0x0F0Cu;
+    case FOLD_KIND_CHAR:
+        return cp != 0x0F0Bu && cp != 0x0F0Cu && fold_payload_of(entry) != '\'' &&
+               fold_internal_is_separator(fold_payload_of(entry));
+    case FOLD_KIND_POOL:
+    case FOLD_KIND_EXPAND:
+        read = fold_pool_slice(t, fold_payload_of(entry), fold_length_of(entry));
+        break;
+    case FOLD_KIND_DROP:
+    case FOLD_KIND_SCRIPT:
+        return false;
+    }
+    for (size_t pos = 0; pos < read.len;) {
+        uint32_t part = 0;
+        pos += fold_internal_decode_utf8(read.data, read.len, pos, &part);
+        if (part == '\'' || !fold_internal_is_separator(part)) {
+            return false;
+        }
+    }
+    return read.len > 0;
+}
+
+bool fold_internal_is_break(const fold_tables *t, uint32_t cp) {
+    if (is_ascii_alnum(cp)) {
+        return false;
+    }
+    if (cp < 0x80u) {
+        return cp != '\'' && !fold_internal_is_ascii_dropped((unsigned char)cp);
+    }
+    return fold_internal_is_break_entry(t, cp, fold_internal_entry_for(t, cp));
+}
+
+/* Whether a letter belongs to a script written without spaces, or stands for letters of one, as \u337b does. */
+bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp) {
+    enum { FIRST_CJK = 0x2E80 }; /* No character before it stands for such letters. */
+    bool unspaced = is_unspaced_script_cp(t, cp);
+    if (unspaced || cp < FIRST_CJK) {
+        return unspaced;
+    }
+    uint32_t entry = fold_internal_entry_for(t, cp);
+    if (fold_kind_of(entry) != FOLD_KIND_EXPAND && fold_kind_of(entry) != FOLD_KIND_POOL) {
+        return false;
+    }
+    fold_str_view letters = fold_pool_slice(t, fold_payload_of(entry), fold_length_of(entry));
+    uint32_t first = 0;
+    (void)fold_internal_decode_utf8(letters.data, letters.len, 0, &first);
+    return is_unspaced_script_cp(t, first);
 }
 
 static bool is_unspaced_cluster_ext(const fold_tables *t, uint32_t prev_cp, uint32_t next_cp) {
@@ -181,7 +236,7 @@ static void limit_style(uint64_t styles[2], fold_script group, unsigned style) {
 static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
     g->styles[0] = UINT64_MAX;
     g->styles[1] = UINT64_MAX;
-    for (unsigned s = 0; mask >> s != 0u; s++) {
+    for (unsigned s = 0; s < FOLD_SCRIPT_COUNT; s++) {
         if ((mask >> s & 1u) != 0u) {
             fold_script group = fold_internal_style_group(fold_family_of((fold_script)s));
             if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
@@ -297,7 +352,8 @@ static uint32_t scripts_in(const fold_graph *g, uint32_t begin, uint32_t end) {
 
 /* Whether a character is a mark that has no sound, such as the one that chooses a form of a Han character. */
 static bool is_unread_mark(const fold_tables *t, uint32_t cp) {
-    return cp >= 0x80u && fold_kind_of(fold_internal_entry_for(t, cp)) == FOLD_KIND_DROP &&
+    bool may_be = cp >= 0x0300u && !(cp >= 0x3400u && cp <= 0x9FFFu) && !(cp >= 0xAC00u && cp <= 0xD7A3u);
+    return may_be && fold_kind_of(fold_internal_entry_for(t, cp)) == FOLD_KIND_DROP &&
            fold_internal_cluster_ext(t, cp) == FOLD_CEXT_EXTEND;
 }
 
@@ -311,8 +367,8 @@ static uint32_t read_primary(fold_graph *g, const fold_decoded *in, bool folds, 
     g->kind = FOLD_TOKEN_FOLD;
     for (size_t i = 0; i < in->len && g->status == FOLD_OK && out->status == FOLD_OK;) {
         uint32_t cp = in->cps[i];
-        if (cp != '\'' && fold_internal_is_separator(cp) &&
-            fold_kind_of(fold_internal_entry_for(g->tables, cp)) == FOLD_KIND_KEEP) {
+        if (fold_internal_is_break(g->tables, cp)) {
+            g->nodes[at].after_break = true;
             i++;
             continue;
         }
@@ -468,15 +524,13 @@ static uint32_t number_nodes(const fold_graph *g, size_t len, sorting *s) {
     return used;
 }
 
-/* Allocate size bytes and copy the first used of them. Nothing to allocate is a success. */
-static bool copy_out(const fold_graph *g, void **to, const void *from, size_t size, size_t used, size_t align) {
-    if (size > 0) {
-        *to = fold_internal_alloc(g->alloc, size, align);
-        if (*to != NULL && used > 0) {
-            memcpy(*to, from, used);
-        }
+/* Allocate size bytes and copy the first used of them. */
+static void *copy_out(const fold_graph *g, const void *from, size_t size, size_t used, size_t align) {
+    void *to = size > 0 ? fold_internal_alloc(g->alloc, size, align) : NULL;
+    if (to != NULL && used > 0) {
+        memcpy(to, from, used);
     }
-    return size == 0 || *to != NULL;
+    return to;
 }
 
 /* Turn a token's composed scalars into those of the text as given. Marks can be composed out of their order, and one
@@ -488,8 +542,33 @@ static void place_in_source(const fold_decoded *in, uint32_t scalars, fold_token
         begin = in->map[i] < begin ? in->map[i] : begin;
         end = in->map[i] >= end ? in->map[i] + 1u : end;
     }
+    /* A mark has the place of the character it follows, even of a separator that is no part of the word. */
+    if (token->begin > 0 && begin == in->map[token->begin - 1u] && begin + 1u < end) {
+        begin++;
+    }
     token->begin = begin;
     token->end = end;
+}
+
+/* Whether all letters of a token are of scripts written without spaces. */
+static bool is_unspaced_token(const fold_graph *g, const fold_token *token) {
+    bool found = false;
+    for (uint32_t i = token->begin; i < token->end; i++) {
+        uint32_t cp = g->cps[i];
+        if (fold_internal_is_unspaced_letter(g->tables, cp)) {
+            found = true;
+        } else if (!fold_internal_is_separator(cp) && fold_internal_cluster_ext(g->tables, cp) == FOLD_CEXT_NONE) {
+            return false;
+        }
+    }
+    return found;
+}
+
+/* A mark without a sound belongs to the word that it is written on. */
+static void take_marks(const fold_graph *g, fold_token *token) {
+    while (token->end < g->len && is_unread_mark(g->tables, g->cps[token->end])) {
+        token->end++;
+    }
 }
 
 /* Copy the tokens asked for, in the order of the nodes they start from, and with places in the text as given. */
@@ -518,11 +597,14 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
         .convention_cap = g->convention_count,
         .last = s->number[last] - 1u,
         .complete = g->complete,
+        .ends_in_break = g->nodes[last].after_break,
     };
-    if (!copy_out(g, (void **)&result.text, g->text, g->text_len + 1, g->text_len, 1) ||
-        !copy_out(g, (void **)&result.conventions, g->conventions, g->convention_count * sizeof *g->conventions,
-                  g->convention_count * sizeof *g->conventions, alignof(fold_convention_set)) ||
-        !copy_out(g, (void **)&result.items, NULL, count * sizeof(fold_token), 0, alignof(fold_token))) {
+    size_t convention_bytes = g->convention_count * sizeof *g->conventions;
+    result.text = copy_out(g, g->text, g->text_len + 1, g->text_len, 1);
+    result.conventions = copy_out(g, g->conventions, convention_bytes, convention_bytes, alignof(fold_convention_set));
+    result.items = copy_out(g, NULL, count * sizeof *result.items, 0, alignof(fold_token));
+    if (result.text == NULL || (result.conventions == NULL && convention_bytes > 0) ||
+        (result.items == NULL && count > 0)) {
         fold_tokens_free(g->alloc, &result);
         return FOLD_NO_MEMORY;
     }
@@ -537,9 +619,11 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
         if (token.kind == 0) {
             continue;
         }
+        token.kind |= g->nodes[token.from].after_break ? FOLD_TOKEN_BREAK : 0u;
+        token.kind |= is_unspaced_token(g, &token) ? FOLD_TOKEN_UNSPACED : 0u;
+        take_marks(g, &token);
         token.from = s->number[token.from] - 1u;
         token.to = s->number[token.to] - 1u;
-        token.kind |= is_unspaced_script_cp(g->tables, in->cps[token.begin]) ? FOLD_TOKEN_UNSPACED : 0u;
         if (in->map != NULL) {
             place_in_source(in, (uint32_t)s->scalars, &token);
         }
@@ -629,10 +713,12 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
     }
     size_t count = 0;
     size_t text_len = len;
+    bool after_break = false;
     size_t first = SIZE_MAX; /* The token for several words around apostrophes, once it has begun. */
     uint32_t node = 0;
     for (size_t begin = 0; begin < len;) {
         if (end == begin) {
+            after_break = after_break || text[begin] != '\'';
             begin++;
             end = ascii_word_end(text, len, begin);
             continue;
@@ -646,10 +732,11 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
             .byte_end = (uint32_t)end,
             .from = node,
             .to = node + 1u,
-            .kind = kind,
+            .kind = kind | (after_break ? FOLD_TOKEN_BREAK : 0u),
             .styles = {UINT64_MAX, UINT64_MAX},
         };
         node++;
+        after_break = false;
         bool elided = joined > 0 && end + 1 < len && text[end] == '\'' &&
                       is_latin_word_letter(t, (unsigned char)text[end - 1]) &&
                       is_latin_word_letter(t, (unsigned char)text[end + 1]);
@@ -672,6 +759,7 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
         }
         begin = end;
     }
+    text[text_len] = '\0';
     *list = (fold_token_list){
         .text = text,
         .text_len = text_len,
@@ -681,13 +769,15 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
         .capacity = capacity,
         .last = node,
         .complete = true,
+        .ends_in_break = after_break,
     };
     return FOLD_OK;
 }
 
-static bool is_ascii(const char *src, size_t len) {
+/* Whether a text is all ASCII without the control characters that a fold leaves out. */
+static bool is_plain_ascii(const char *src, size_t len) {
     size_t i = 0;
-    while (i < len && (unsigned char)src[i] < 0x80u) {
+    while (i < len && ((unsigned char)(src[i] - 0x20) < 0x5Fu || (unsigned char)(src[i] - 0x09) < 5u)) {
         i++;
     }
     return i == len;
@@ -761,7 +851,7 @@ fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, 
     if (fold && fold_internal_fold_ascii(&resolved, src, src_len, false, &ascii, &st)) {
         return st == FOLD_OK ? ascii_tokens(t, &resolved, ascii.text, ascii.text_len, FOLD_TOKEN_FOLD, joins, out) : st;
     }
-    if (surface && is_ascii(src, src_len)) {
+    if (surface && is_plain_ascii(src, src_len)) {
         char *copy = fold_internal_alloc(&resolved, src_len + 1, 1);
         if (copy == NULL) {
             return FOLD_NO_MEMORY;
