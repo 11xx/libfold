@@ -1984,7 +1984,10 @@ class Generator:
         thai_word_table: dict[str, tuple[str, str]] = {}
         for key, value in self.thai["words"].items():
             readings = [value] if isinstance(value, str) else list(value)
-            thai_word_table[key] = (" ".join(readings), "")
+            if not 1 <= len(readings) <= 3 or not all(
+                    isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
+                sys.exit(f"thai.json: {key!r} needs one to three Latin readings")
+            thai_word_table[key] = (" ".join(readings[:2]), readings[2] if len(readings) == 3 else "")
         thai_word_records, thai_longest = build_word_records(thai_word_table)
 
         # Brahmic.

@@ -365,7 +365,7 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
             b = style == 0 ? written_boundary(s->final_jamo, syl[k + 1].initial)
                            : word_boundary(ctx, syl, k, n, style == 2);
             onset = b.onset;
-            voiced = is_voiced_coda(b.coda) && !(style == 2 && mr_tense(t, s, n - k));
+            voiced = is_voiced_coda(b.coda) && !(style == 2 && mr_tense(t, s, n - k) && !alternate_at(ctx));
         }
         if (style == 2 && b.coda == CODA_L && b.onset == INIT_H && !alternate_at(ctx)) {
             fold_internal_out_put_str(out, t, st.initial[INIT_R], s->src);

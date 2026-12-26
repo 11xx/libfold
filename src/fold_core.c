@@ -296,8 +296,9 @@ typedef struct pass_spec {
     uint32_t full_mask;
     fold_pinyin_plan *pinyin;
     size_t variant;
-    fold_pinyin_plan *korean;
-    size_t hangul_variant;
+    fold_pinyin_plan *words;
+    uint32_t word_mask;
+    size_t word_variant;
     bool token_spaces;
     bool shared_wylie;
     fold_runs *runs; /* NULL when no other reading will share this one's runs. */
@@ -499,26 +500,32 @@ static void flush_words(fold_graph *g, const fold_out *out, uint32_t src) {
     g->at_source = src;
 }
 
-/* Each Korean run has one edge per spelling. The first pass also counts the variable positions. */
-static void read_hangul_words(const unit_vec *units, const fold_ctx *ctx, int style, uint32_t src, uint32_t end,
-                              fold_out *out) {
+static bool has_word_choices(fold_script family, int style) {
+    return (family == FOLD_SCRIPT_HANGUL && style >= 2) || (family == FOLD_SCRIPT_THAI && style == 2);
+}
+
+/* The first pass counts the variable positions. Repeated words must agree with the choice they repeat. */
+static void read_variable_words(const pass_spec *p, const unit_vec *units, const fold_ctx *ctx, fold_script family,
+                                uint32_t src, uint32_t end, bool joined, fold_out *out) {
     fold_graph *g = ctx->graph;
     fold_pinyin_plan choices = {0};
-    fold_ctx korean = *ctx;
-    korean.pinyin = &choices;
-    credit_style(ctx, FOLD_SCRIPT_HANGUL, style, out);
+    fold_ctx words = *ctx;
+    words.pinyin = &choices;
+    bool own_nodes = g->own_nodes;
     fold_out_mark mark = fold_internal_out_mark(out);
     bool any = false;
     for (size_t variant = 0; variant < (1u << choices.cursor) && out->status == FOLD_OK; ++variant) {
         choices.cursor = 0;
-        korean.variant = variant;
+        words.variant = variant;
         out->len = mark.text;
         out->idx_len = mark.index;
-        fold_internal_hangul(&korean, units->data, units->len, style, out);
-        if (fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, end, g->kind, false)) {
+        dispatch_run(p->t, family, false, units, p->styles, &words, out);
+        g->own_nodes = own_nodes || choices.cursor != 0;
+        if (fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, end, g->kind, joined)) {
             any = true;
         }
     }
+    g->own_nodes = own_nodes;
     if (!any) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, end);
     }
@@ -552,18 +559,18 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     g->run_source_end = src_end;
     g->is_literal = false;
     fold_out_mark mark = fold_internal_out_mark(out);
-    bool korean = family == FOLD_SCRIPT_HANGUL && p->styles[family] >= 2;
-    if (korean) {
-        read_hangul_words(units, ctx, p->styles[family], src, src_end, out);
+    bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
+    bool syllables = joins && joins_syllables(family, units);
+    bool variable = has_word_choices(family, p->styles[family]);
+    if (variable) {
+        read_variable_words(p, units, ctx, family, src, src_end, syllables, out);
     } else {
         dispatch_run(p->t, family, japanese, units, p->styles, ctx, out);
     }
-    bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
     if (p->shared_wylie) {
         credit_style(ctx, FOLD_SCRIPT_TIBETAN, 2, out);
     }
-    bool syllables = joins && joins_syllables(family, units);
-    if (!korean && !japanese && family != FOLD_SCRIPT_HAN &&
+    if (!variable && !japanese && family != FOLD_SCRIPT_HAN &&
         !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
     }
@@ -606,8 +613,8 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
     if (to_graph) {
         flush_words(p->graph, out, src);
     }
-    bool korean = p->korean != NULL && family == FOLD_SCRIPT_HANGUL;
-    bool shares = !korean && p->runs != NULL && src_override < 0 && (p->pinyin == NULL || !p->pinyin->counting);
+    bool variable = (p->word_mask & fold_mask_of(family)) != 0;
+    bool shares = !variable && p->runs != NULL && src_override < 0 && (p->pinyin == NULL || !p->pinyin->counting);
     if (!shares || !fold_internal_runs_copy(p->runs, &key, out, &end)) {
         size_t cursor = p->pinyin != NULL ? p->pinyin->cursor : 0;
         fold_convention_set earlier = out->conventions;
@@ -619,8 +626,8 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
             .alloc = p->alloc,
             .mask = p->full_mask | *mask,
             .before = (src_override < 0 && i > 0) ? cps[i - 1] : 0u,
-            .pinyin = korean ? p->korean : p->pinyin,
-            .variant = korean ? p->hangul_variant : p->variant,
+            .pinyin = variable ? p->words : p->pinyin,
+            .variant = variable ? p->word_variant : p->variant,
             .token_spaces = p->token_spaces,
             .selection = p->selection,
             .graph = to_graph ? p->graph : NULL,
@@ -1349,7 +1356,9 @@ typedef struct all_folds_ctx {
     fold_pinyin_plan plan;
     size_t japanese_positions;
     size_t hangul_positions[FOLD_MAX_STYLES];
-    size_t hangul_variant;
+    size_t thai_positions;
+    uint32_t word_mask;
+    size_t word_variant;
     script_group groups[FOLD_STYLE_ARRAY_LEN];
     size_t group_count;
     size_t additional_groups[FOLD_STYLE_ARRAY_LEN];
@@ -1363,10 +1372,11 @@ typedef struct all_folds_ctx {
 
 static fold_status fold_reading(const all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN],
                                 fold_pinyin_plan *plan, size_t variant, fold_result *out) {
-    fold_pinyin_plan korean = {0};
+    fold_pinyin_plan words = {0};
     pass_spec spec = {
-        .korean = ac->hangul_variant != 0 ? &korean : NULL,
-        .hangul_variant = ac->hangul_variant,
+        .words = &words,
+        .word_mask = ac->word_mask,
+        .word_variant = ac->word_variant,
         .t = ac->t,
         .alloc = ac->alloc,
         .styles = styles,
@@ -1493,7 +1503,7 @@ static void run_solo_readings(all_folds_ctx *ac) {
     /* Both Japanese styles divide the text alike. An empty plan picks the first reading of each word and
      * counts binary choices as it goes, even when the resulting reading is a duplicate. */
     fold_pinyin_plan japanese = {.kind = FOLD_PLAN_JAPANESE};
-    fold_pinyin_plan korean = {.counting = true};
+    fold_pinyin_plan words = {.counting = true};
     for (size_t gi = 0; gi < ac->group_count && ac->status == FOLD_OK; gi++) {
         script_group *g = &ac->groups[gi];
         text_list readings = {.alloc = ac->alloc};
@@ -1512,8 +1522,8 @@ static void run_solo_readings(all_folds_ctx *ac) {
             fold_internal_assign_style(alone, g->group, k, &variant);
             fold_result alt = {0};
             fold_pinyin_plan *pass_plan = is_japanese_pass(alone) ? &japanese : &ac->plan;
-            if (g->group == FOLD_SCRIPT_HANGUL && k >= 2) {
-                pass_plan = &korean;
+            if (has_word_choices(g->group, k)) {
+                pass_plan = &words;
             }
             fold_status st = fold_reading(ac, alone, pass_plan, variant, &alt);
             if (st != FOLD_OK) {
@@ -1522,8 +1532,12 @@ static void run_solo_readings(all_folds_ctx *ac) {
             }
             if (pass_plan == &japanese) {
                 ac->japanese_positions = japanese.cursor;
-            } else if (pass_plan == &korean) {
-                ac->hangul_positions[k] = korean.cursor;
+            } else if (pass_plan == &words) {
+                if (g->group == FOLD_SCRIPT_HANGUL) {
+                    ac->hangul_positions[k] = words.cursor;
+                } else {
+                    ac->thai_positions = words.cursor;
+                }
             }
             if (text_list_contains(&readings, alt.text, alt.text_len)) {
                 fold_result_free(ac->alloc, &alt);
@@ -1618,6 +1632,9 @@ static void enumerate_additional(all_folds_ctx *ac, size_t at, bool any, int fix
     }
     size_t g = ac->additional_groups[at];
     enumerate_additional(ac, at + 1, any, fixed);
+    if (fixed[ac->groups[g].group] >= 0) {
+        return;
+    }
     for (size_t opt = ac->groups[g].established_size; opt < ac->groups[g].distinct_len && ac->status == FOLD_OK;
          opt++) {
         fixed[ac->groups[g].group] = ac->groups[g].distinct[opt];
@@ -1755,39 +1772,42 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
     plan_deinit(&alt_plan, false);
 }
 
-/* Each bit selects an alternate at one Korean syllable, independent of choices in other scripts. */
-static void run_hangul_alternates(all_folds_ctx *ac, uint8_t style) {
+/* Each bit selects an alternate at one position. Other scripts retain their own independent choices. */
+static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
+    size_t positions = ac->hangul_positions[hangul] + (thai ? ac->thai_positions : 0);
     uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
-    styles[FOLD_SCRIPT_HANGUL] = style;
     int fixed[FOLD_STYLE_ARRAY_LEN];
     for (size_t i = 0; i < FOLD_STYLE_ARRAY_LEN; ++i) {
         fixed[i] = -1;
     }
-    fixed[FOLD_SCRIPT_HANGUL] = style;
+    if (hangul != 0) {
+        fixed[FOLD_SCRIPT_HANGUL] = hangul;
+        styles[FOLD_SCRIPT_HANGUL] = hangul;
+        ac->word_mask |= fold_mask_of(FOLD_SCRIPT_HANGUL);
+    }
+    if (thai) {
+        fixed[FOLD_SCRIPT_THAI] = 2;
+        styles[FOLD_SCRIPT_THAI] = 2;
+        ac->word_mask |= fold_mask_of(FOLD_SCRIPT_THAI);
+    }
+    size_t limit = 1u << positions;
     for (size_t v = 1;
-         v < (1u << ac->hangul_positions[style]) && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; ++v) {
-        ac->hangul_variant = v;
-        fold_result alt = {0};
-        ac->status = fold_reading(ac, styles, NULL, 0, &alt);
-        if (ac->status != FOLD_OK) {
-            break;
-        }
-        (void)add_unique_fold(ac, &alt);
-        if (ac->group_count > 1) {
-            enumerate_combos(ac, fixed, NULL, 0);
-            for (size_t i = 0; i < ac->additional_count; ++i) {
-                const script_group *g = &ac->groups[ac->additional_groups[i]];
-                if (g->group == FOLD_SCRIPT_HAN) {
-                    for (size_t j = g->established_size; j < g->distinct_len; ++j) {
-                        fixed[g->group] = g->distinct[j];
-                        enumerate_combos(ac, fixed, NULL, 0);
-                    }
-                    fixed[g->group] = -1;
-                }
+         v < limit && v < FOLD_MAX_SEGMENTS && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; ++v) {
+        ac->word_variant = v;
+        if (!thai || hangul == 0) {
+            fold_result alt = {0};
+            ac->status = fold_reading(ac, styles, NULL, 0, &alt);
+            if (ac->status != FOLD_OK) {
+                break;
             }
+            (void)add_unique_fold(ac, &alt);
+        }
+        if (ac->group_count > 1) {
+            enumerate_additional(ac, 0, true, fixed);
         }
     }
-    ac->hangul_variant = 0;
+    ac->word_variant = 0;
+    ac->word_mask = 0;
 }
 
 static void run_japanese_alternates(all_folds_ctx *ac) {
@@ -2094,9 +2114,15 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     if (ac.status == FOLD_OK) {
         run_japanese_alternates(&ac);
     }
+    if (ac.thai_positions > 0 && ac.status == FOLD_OK) {
+        run_word_alternates(&ac, 0, true);
+    }
     for (uint8_t style = 2; style <= 3 && ac.status == FOLD_OK; ++style) {
         if (ac.hangul_positions[style] > 0) {
-            run_hangul_alternates(&ac, style);
+            run_word_alternates(&ac, style, false);
+            if (ac.thai_positions > 0) {
+                run_word_alternates(&ac, style, true);
+            }
         }
     }
     if (ac.status != FOLD_OK) {

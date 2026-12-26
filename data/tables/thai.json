@@ -1,5 +1,5 @@
 {
-  "_doc": "Thai and Lao. Thai text keeps its surface in the primary fold; its readings are alternates parsed syllable by syllable (leading vowels, unwritten vowels, final-consonant values). `consonants` gives [RTGS initial, RTGS final, common initial, common final]; the common reading is how names are usually spelled (jai, sawasdee, khob khun). `vowels` spells each vowel pattern [RTGS, common]. `marks` gives each vowel sign or mark its role (pre: written before the consonant; above: a sign on the consonant, with the vowel it spells; post: after it; tone; silencer; repeat; letter: a vowel letter). Lao `consonants` add the Thai letter they behave like, and Lao readings are [standard initial, final, French-style initial, final] (Vientiane, Xieng). `words` spells Thai words that spelling rules misread (a silent letter, a letter read twice), [RTGS, common] or one reading for both; the longest word matches first, inside compounds too.",
+  "_doc": "Thai and Lao. Thai text keeps its surface in the primary fold; its readings are alternates parsed syllable by syllable (leading vowels, unwritten vowels, final-consonant values). `consonants` gives [RTGS initial, RTGS final, common initial, common final]; the common reading is how names are usually spelled (jai, sawasdee, khob khun). `vowels` spells each vowel pattern [RTGS, common]. `marks` gives each vowel sign or mark its role (pre: written before the consonant; above: a sign on the consonant, with the vowel it spells; post: after it; tone; silencer; repeat; letter: a vowel letter). Lao `consonants` add the Thai letter they behave like, and Lao readings are [standard initial, final, French-style initial, final] (Vientiane, Xieng). `words` spells Thai words that spelling rules misread (a silent letter, a letter read twice), [RTGS, common, optional second common spelling] or one reading for both; the longest word matches first, inside compounds too.",
   "vowels": {
     "A": ["a", "a"], "I": ["i", "i"], "II": ["i", "ee"], "UE": ["ue", "ue"], "UEE": ["ue", "ue"],
     "U": ["u", "u"], "UU": ["u", "oo"], "E": ["e", "e"], "AE": ["ae", "ae"], "O": ["o", "o"],
@@ -11,10 +11,10 @@
   "words": {
     "นคร": "nakhon", "นครินทร์": "nakharin", "สกล": "sakon", "อุดร": "udon",
     "ราช": "rat", "ราชา": "racha", "ราชวงศ์": "ratchawong", "ราชวัง": "ratchawang",
-    "ราชธานี": ["ratchathani", "ratchathanee"], "ราชบุรี": ["ratchaburi", "ratchaburee"],
+    "ราชธานี": ["ratchathani", "ratchathanee"], "ราชบุรี": ["ratchaburi", "ratburi", "ratburee"],
     "ราชเทวี": ["ratchathewi", "ratchathewee"], "ราชสีมา": ["ratchasima", "ratchaseema"],
     "ราชินี": ["rachini", "rachinee"], "ธรรมราช": "thammarat", "ราชสมบัติ": "ratchasombat",
-    "เพชรบุรี": ["phetchaburi", "phetburi"], "เพชรบูรณ์": "phetchabun",
+    "เพชรบุรี": ["phetchaburi", "phetburi", "phetburee"], "เพชรบูรณ์": "phetchabun",
     "สาร": "san", "สาระ": "sara", "สารคาม": "sarakham", "สารภี": ["saraphi", "saraphee"],
     "สารสนเทศ": "sarasonthet", "วัฒนา": "watthana", "สวรรค์": "sawan", "สุวรรณ": "suwan",
     "สุวรรณภูมิ": "suwannaphum", "สุพรรณ": "suphan", "แก้ว": "kaeo", "วิทยา": "witthaya",

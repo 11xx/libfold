@@ -452,9 +452,9 @@ Cœur de Pirate	coeur de pirate
 # Thai compounds keep the final of the first word and any pronounced connecting syllable.
 นครปฐม	นครปฐม	nakhonpathom
 นครสวรรค์	นครสวรรค์	nakhonsawan
-ราชบุรี	ราชบุรี	ratchaburi	ratchaburee
+ราชบุรี	ราชบุรี	ratchaburi	ratburi	ratburee
 ราช	ราช	rat
-เพชรบุรี	เพชรบุรี	phetchaburi	phetburi
+เพชรบุรี	เพชรบุรี	phetchaburi	phetburi	phetburee
 เพชร	เพชร	phet
 สารคาม	สารคาม	sarakham
 สาร	สาร	san
@@ -525,7 +525,7 @@ Cœur de Pirate	coeur de pirate
 태권도	taegwondo	taekwondo
 대궐	daegwol	taegwol
 전등	jeondeung	chondung
-손등	sondeung	sontung
+손등	sondeung	sontung	sondung
 한자	hanja	hancha
 환자	hwanja
 물방울	mulbangul	mulpangul
@@ -553,3 +553,9 @@ Cœur de Pirate	coeur de pirate
 # McCune-Reischauer variants can differ independently at each boundary.
 발해 쉽다	balhae swipda	parhae shwipta	palhae shwipta	parhae swipta	palhae swipta
 발해 김선호	balhae gimseonho	parhae kimsonho	balhae kimsunho	palhae kimsonho	balhae kimseonho
+# A common Thai spelling agrees with its repetition and varies separately from another word.
+เพชรบุรีๆ	เพชรบุรีๆ	phetchaburiphetchaburi	phetburiphetburi	phetbureephetburee
+เพชรบุรี ๆ	เพชรบุรี ๆ	phetchaburi phetchaburi	phetburi phetburi	phetburee phetburee
+เพชรบุรี ราชบุรี	เพชรบุรี ราชบุรี	phetchaburi ratchaburi	phetburi ratburi	phetburee ratburi	phetburi ratburee	phetburee ratburee
+เพชรบุรี 이민호	เพชรบุรี iminho	phetchaburi iminho	phetburi iminho	เพชรบุรี leeminho	phetchaburi leeminho	phetburi leeminho	phetburee iminho	phetburee leeminho
+เพชรบุรี 김선호	เพชรบุรี gimseonho	phetchaburi gimseonho	phetburi gimseonho	เพชรบุรี kimsonho	เพชรบุรี kimsunho	phetchaburi kimsonho	phetburi kimsonho	phetchaburi kimsunho	phetburi kimsunho	phetburee gimseonho	phetburee kimsonho	phetburee kimsunho	เพชรบุรี kimseonho	phetchaburi kimseonho	phetburi kimseonho	phetburee kimseonho
