@@ -152,9 +152,9 @@ Motörhead	motorhead	motoerhead
 เขต	เขต	khet
 เมตตา	เมตตา	metta
 # Lao reads through the same parser: standard, then French-style.
-ວຽງຈັນ	ວຽງຈັນ	viangchan	wiangjan
-ຫຼວງພະບາງ	ຫຼວງພະບາງ	luangphabang
-ສະບາຍດີ	ສະບາຍດີ	sabaidi	sabaidee
+ວຽງຈັນ	ວຽງຈັນ	viangchan	wiangjan	viengchan
+ຫຼວງພະບາງ	ຫຼວງພະບາງ	luangphabang	louangphabang
+ສະບາຍດີ	ສະບາຍດີ	sabaidi	sabaidee	sabaydy
 # Thai marks keep their written identity even where their Latin readings agree.
 ป๊อด	ป๊อด	pot	pod
 ป็อด	ป็อด	pot	pod
@@ -483,3 +483,16 @@ Cœur de Pirate	coeur de pirate
 ถนนๆ	ถนนๆ	thanonthanon
 ตลอดๆ	ตลอดๆ	talottalot	talodtalod
 การ์ดใบนี้	การ์ดใบนี้	katbaini	kadbainee
+# Lao geographic spellings keep a separate vowel inventory and final values.
+ວັງວຽງ	ວັງວຽງ	vangviang	wangwiang	vangvieng
+ຜົ້ງສາລີ	ຜົ້ງສາລີ	phongsali	phongsalee	phongsaly
+ສີງ	ສີງ	sing	seeng
+ປາກອູ	ປາກອູ	paku	pakoo	pakou
+ພູກູດ	ພູກູດ	phukut	phookoot	phoukout
+ແບ່ງ	ແບ່ງ	baeng	beng
+ເງິນ	ເງິນ	ngoen	ngeun
+ວຽງໄຊ	ວຽງໄຊ	viangsai	wiangxai	viengxay
+ຂວາ	ຂວາ	khva	khwa	khoua
+ແກ້ວ	ແກ້ວ	kaeo	keo
+ລາວ	ລາວ	lao
+ດີໆ	ດີໆ	didi	deedee

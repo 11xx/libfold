@@ -27,6 +27,7 @@
     {"id": 22, "name": "thai-common", "script": "Thai", "reading": 2, "kind": "transliteration", "languages": ["th"], "summary": "customary spelling of names: jai, sawasdee"},
     {"id": 23, "name": "lao-standard", "script": "Lao", "reading": 1, "kind": "transliteration", "languages": ["lo"], "summary": "by sound: viangchan"},
     {"id": 24, "name": "lao-french", "script": "Lao", "reading": 2, "kind": "transliteration", "languages": ["lo"], "summary": "French-style letters: x for s, gn for ny"},
+    {"id": 54, "name": "lao-geographic", "script": "Lao", "reading": 3, "kind": "transliteration", "languages": ["lo"], "summary": "geographic spellings with ie, ou and final y: Vangvieng, Phongsaly"},
     {"id": 25, "name": "tibetan-wylie", "script": "Tibetan", "reading": 1, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie, letter by letter"},
     {"id": 26, "name": "tibetan-plain", "script": "Tibetan", "reading": 2, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie without its apostrophes"},
     {"id": 53, "name": "tibetan-spoken", "script": "Tibetan", "reading": 3, "kind": "transliteration", "languages": ["bo"], "summary": "common spoken spellings of Tibetan names and words: tashi, tenzin"},

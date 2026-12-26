@@ -79,9 +79,14 @@ MAX_WORD_LENGTH = 63
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2}, "Greek": {1, 2}, "Cyrillic": {1, 2}, "Armenian": {1, 2}, "Hebrew": {1, 2},
-    "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2},
+    "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
     "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }
+
+THAI_VOWELS = [
+    "A", "I", "II", "UE", "UEE", "U", "UU", "E", "AE", "O", "OO", "IA", "UEA", "UA",
+    "OE", "OEI", "AI", "AO", "AM", "IMPLICIT_A", "IMPLICIT_O", "RUE", "LUE", "RI",
+]
 
 BRAHMIC_READINGS = ["plain", "north", "bengali", "south", "khmer"]
 
@@ -606,6 +611,15 @@ class Rules:
 
     @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
+        if label == "thai rules: sequences.lao_vowels":
+            rows = Rules._object(label, value)
+            if set(rows) != set(THAI_VOWELS):
+                sys.exit(f"{label}: expected the same vowel names as Thai")
+            for name, readings in rows.items():
+                if not isinstance(readings, list) or len(readings) != 3 or not all(
+                        isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
+                    sys.exit(f"{label}: {name} needs sound, French and geographic spellings")
+            return [(v, 0) for name in THAI_VOWELS for v in rows[name]]
         if label.startswith("tibetan rules: sequences.spoken_"):
             rows = Rules._object(label, value)
             for key, reading in rows.items():
@@ -1926,10 +1940,7 @@ class Generator:
         ]
 
         # Thai and Lao.
-        vowel_names = [
-            "A", "I", "II", "UE", "UEE", "U", "UU", "E", "AE", "O", "OO", "IA", "UEA", "UA",
-            "OE", "OEI", "AI", "AO", "AM", "IMPLICIT_A", "IMPLICIT_O", "RUE", "LUE", "RI",
-        ]
+        vowel_names = THAI_VOWELS
         thai_vowels = self.thai["vowels"]
         vowel_records = [(ps(thai_vowels[v][0]), ps(thai_vowels[v][1])) for v in vowel_names]
         role_names = {

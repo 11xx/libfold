@@ -110,6 +110,24 @@
   },
   "rules": {
     "_doc": "Consonants written together: `clusters` maps a first letter to the letters that may follow it in one onset, and `native_clusters` is the subset found in inherited words. In `silent_clusters` the second letter is written and not read.",
+    "sequences": {
+      "lao_vowels": {
+        "_doc": "Lao vowels by sound, French-style spelling and map spelling. The map reading also uses y for final long i.",
+        "A": ["a", "a", "a"], "I": ["i", "i", "i"], "II": ["i", "ee", "i"],
+        "UE": ["ue", "ue", "u"], "UEE": ["ue", "ue", "u"], "U": ["u", "u", "ou"],
+        "UU": ["u", "oo", "ou"], "E": ["e", "e", "e"], "AE": ["ae", "ae", "e"],
+        "O": ["o", "o", "o"], "OO": ["o", "o", "o"], "IA": ["ia", "ia", "ie"],
+        "UEA": ["uea", "uea", "eua"], "UA": ["ua", "ua", "oua"], "OE": ["oe", "oe", "eu"],
+        "OEI": ["oei", "oei", "euy"], "AI": ["ai", "ai", "ay"], "AO": ["ao", "ao", "ao"],
+        "AM": ["am", "am", "am"], "IMPLICIT_A": ["a", "a", "a"], "IMPLICIT_O": ["o", "o", "o"],
+        "RUE": ["rue", "rue", "ru"], "LUE": ["lue", "lue", "lu"], "RI": ["ri", "ri", "ri"]
+      }
+    },
+    "spellings": {
+      "lao_map_initials": {"ຊ": "x", "ຍ": "y"},
+      "lao_map_finals": {"ຍ": "y", "ີ": "y"},
+      "lao_map_medials": {"ວ": "ou"}
+    },
     "sets": {
       "low_sonorants": "งญนมยรลว",
       "nasal_finals": "งนม"
