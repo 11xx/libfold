@@ -1756,7 +1756,7 @@ Straẞe	strasse
 خدمة	خدمه	khdma	khadma	khidma
 إبريق	ابريق	ibriq	ibreeq
 عضوية	عضويه	duya	aduya	adouyah
-رياضة	رياضه	ryada	ryadah
+رياضة	رياضه	ryada	riyada	riyadah
 حربية	حربيه	hrbia	harbiya	harbiyya
 كاتب	كاتب	katb	katib	kateb
 داعية	داعيه	daya	dayah
@@ -1939,3 +1939,48 @@ Straẞe	strasse
 שמים	שמימ	shmim	shamayim
 שבת	שבת	shvt	shabbat
 שבוע	שבוע	shvoa	shavua
+# Clitics, vowel letters and alternate readings of unpointed words
+نتيجة	نتيجه	ntija	natija	nateeja
+نتیجه	نتيجه	ntijh	natijeh
+أميرة	اميره	amira
+اميرة	اميره	amira
+فحمة	فحمه	fhma	fahma	fahmah
+فریماه	فريماه	frimah	farimah	fareemah
+کتابه	كتابه	ktabh	katabh
+کتابهم	كتابهم	ktabhm	katabhm
+غلامعلی	غلامعلي	ghlamli	ghulamali	gholamali
+فکتاب	فكتاب	fktab	faktab
+فكتاب	فكتاب	fktab	fakitab
+بکتاب	بكتاب	bktab	baktab
+بكتاب	بكتاب	bktab	bikitab	bekitab
+وکتاب	وكتاب	wktab	vktab
+وكتاب	وكتاب	wktab	wakitab	wekitab
+فریما	فريما	frima	farima	fareema
+وخاص	وخاص	wkhas
+كبير	كبير	kbir	kabir	kabeer
+جنوب	جنوب	jnub	junub	janub
+الجنوب	الجنوب	aljnub	aljunub	eljunub
+عابدين	عابدين	abdin	abidin	abdeen
+أميرة في عابدين	اميره في عابدين	amira fi abdin	amira fi abidin	amira fi abdeen
+نصري	نصري	nsri	nasri
+أصالة نصري	اصاله نصري	asala nsri	asala nasri	assala nasri
+کمی نور	كمي نور	kmi nur	kami nur	kami nour
+בסוף	בסופ	bsof	besof	basof
+בספר	בספר	bsfr	besefer
+שר	שר	shr	sar	shar
+שָׂר	שר	sar
+שָׁר	שר	shar
+שרים	שרימ	shrim	sarim	sharim
+בוב	בוב	bov	buv	bob
+גוב	גוב	gov	guv	gob
+טוב	טוב	tov
+נחף	נחפ	nchf	nahf
+גלילית	גלילית	glilit	galilit
+חצור הגלילית	חצור הגלילית	chtsor hglilit	hatzor haglilit	hatzor hagalilit
+לה	לה	la	lah
+לָהּ	לה	lah
+زيادة	زياده	zyada	ziyada	ziyadah
+زیادہ	زياده	zyadh	zyada	ziyada
+خياطة	خياطه	khyata	khiyata	khiyatah
+سياحة	سياحه	syaha	siyaha	siyahah
+النتيجة	النتيجه	alntija	alnatija	elnateejah

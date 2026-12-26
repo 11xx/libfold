@@ -194,10 +194,17 @@ In `abjad.json`, an unpointed word can match a shape in a language’s
 `*_patterns` list after word lookup. In `["CاCC", "1a3i4", "1a3e4"]`,
 each C matches a consonant and the digits copy letters by position,
 counting from one. Put the more specific shape first. The optional last
-spelling is for the common Arabic-script reading. Use `shared_patterns`
-for a fallback shared by Arabic, Persian and Urdu.
+spelling is for the common Arabic-script reading or the Hebrew variant.
+For Hebrew homographs put the second vocalization in the last column
+of the word row. Repeat the first spelling for an unambiguous word.
+A final letter in `word_letters` must match in the source even when
+other letters fold. This separates Arabic ة from Persian ه.
+Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
 
 Affixes in `abjad.json` use `letters=reading` or `letters=reading/common`.
+Use `!` after the equals sign for an Arabic clitic that cannot attach
+to words with Persian or Urdu letters. For example `ف=!fa` can match
+فكتاب but cannot split فریماه.
 A final tilde in an Arabic prefix copies a sun consonant and otherwise
 writes l. A whole word wins over a prefix or suffix and the remaining
 stem must have its own entry. Longer affixes are tried first. Use

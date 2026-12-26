@@ -146,8 +146,10 @@ generator checks that a reading fits the field and its script handler.
   prefixed with `G`.
 - **Arabic script, Hebrew and Syriac (`ABJW`).** The key is the primary fold
   unless a `distinct_words` row preserves the original spelling. Reading 2
-  uses `value` in all three scripts. Arabic-script reading 3 uses `alternate`
-  when present and falls back to `value`. Arabic-script reading 4 and
+  uses `value` in all three scripts. The generator also emits a key retaining
+  a final `word_letters` character, so a folded he cannot supply the reading
+  of a ta marbuta. Arabic-script reading 3 and Hebrew reading 4 use `alternate`
+  when present and fall back to `value`. Arabic-script reading 4 and
   Hebrew reading 3 derive catalogue forms from reading 2, including
   words composed from a known stem and affixes.
 - **Thai and Lao (`THWD`).** The `value` field holds space-separated
@@ -183,9 +185,10 @@ grouped by kind in the order below.
 The following groups of sequences use a different order.
 
 - Abjad affixes store space-separated `letters=reading/common` entries,
-  with the second spelling optional. Suffix letters run in reverse order.
-  The edge code point modulo the record count selects a bucket. Longer
-  affixes come first within the bucket.
+  with the second spelling optional. A leading `!` on the first spelling
+  restricts the affix to words without Persian or Urdu letters. Suffix
+  letters run in reverse order. The edge code point modulo the record
+  count selects a bucket. Longer affixes come first within the bucket.
 - Abjad patterns store space-separated `shape=reading/common` entries.
   For a shape of length n, record 2n contains literal initials and 2n+1
   contains consonant placeholders as initials. Each preserves source order.

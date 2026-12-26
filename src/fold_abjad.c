@@ -286,7 +286,7 @@ static bool find_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, 
         uint32_t cp = u[k].cp;
         if (kind == FOLD_KIND_CHAR) {
             changed = true;
-            if (!exact) {
+            if (!exact && (k + 1 < n || !fold_internal_rule_has(t, FOLD_SET_ABJAD_WORD_LETTERS, cp))) {
                 cp = fold_payload_of(u[k].entry);
             }
         }
@@ -332,6 +332,7 @@ static bool try_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, i
 typedef struct abjad_affix {
     size_t letters;
     fold_str_view spelling;
+    bool arabic_only;
 } abjad_affix;
 
 static fold_str_view affix_rows(const fold_tables *t, fold_rule_sequence group, uint32_t cp) {
@@ -373,7 +374,10 @@ static bool match_affix(const fold_tables *t, fold_str_view row, const fold_unit
                                  u[suffix ? n - 1 : 0].cp))) {
         return false;
     }
-    size_t start = ++pos;
+    ++pos;
+    part->arabic_only = pos < row.len && row.data[pos] == '!';
+    pos += part->arabic_only;
+    size_t start = pos;
     while (pos < row.len && row.data[pos] != '/') {
         ++pos;
     }
@@ -411,6 +415,13 @@ static void put_prefix(const fold_tables *t, const fold_unit *u, abjad_affix pre
 static bool known_stem(const fold_tables *t, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
                        abjad_affix suffix, fold_out *out) {
     fold_word word;
+    if (prefix.arabic_only || suffix.arabic_only) {
+        for (size_t k = 0; k < n; ++k) {
+            if (fold_script_of(u[k].entry) == FOLD_SCRIPT_ARABIC_FA) {
+                return false;
+            }
+        }
+    }
     size_t len = n - prefix.letters - suffix.letters;
     if (!find_abjad_word(t, u + prefix.letters, len, !hebrew, &word)) {
         return false;
@@ -897,7 +908,7 @@ static void hebrew_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, in
     if (count != n ||
         (!try_abjad_word(ctx->tables, u, n, style, false, out) && !try_affixes(ctx->tables, u, n, style, true, out) &&
          !try_pattern(ctx, w, count, style, true, out))) {
-        emit_hebrew_letters(ctx->tables, w, count, pointed, style, out);
+        emit_hebrew_letters(ctx->tables, w, count, pointed, style == 1 ? 1 : 2, out);
     }
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, w, alloc_bytes, alignof(abjad_letter));
@@ -910,7 +921,7 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
         hebrew_reading(ctx, u, n, 2, out);
         catalogue_reading(ctx->tables, u, n, start, out);
     } else {
-        hebrew_reading(ctx, u, n, style, out);
+        hebrew_reading(ctx, u, n, style == 4 ? 3 : style, out);
     }
 }
 

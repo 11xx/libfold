@@ -1,5 +1,5 @@
 {
-  "_doc": "Scripts that write consonants and leave short vowels to optional marks: Arabic (with Persian, Urdu, Kurdish and Pashto letters), Hebrew (with Yiddish), Syriac and Thaana. `surface` maps a character onto the form the primary fold keeps (alef variants onto alef, final Hebrew letters onto their plain form); `drop` lists marks the primary fold removes. Readings are alternates. Each words row gives a native spelling and its formal and common readings. Hebrew names repeat the same spelling in both columns. A distinct_words row takes precedence when the original letters distinguish words with the same primary fold. `letters` spells consonants, a value [a, b] giving the reading-2 spelling second; `roles` names letters the readers treat specially (the vowel letters, the article, the Hebrew letters a dot hardens); `marks` spells vowel marks and names the others. Arabic letters missing from `letters` read as the letter their Unicode name modifies (`names`).",
+  "_doc": "Scripts that write consonants and leave short vowels to optional marks: Arabic (with Persian, Urdu, Kurdish and Pashto letters), Hebrew (with Yiddish), Syriac and Thaana. `surface` maps a character onto the form the primary fold keeps (alef variants onto alef, final Hebrew letters onto their plain form); `drop` lists marks the primary fold removes. Readings are alternates. Each words row gives a native spelling and its formal and common readings. Hebrew homographs can give a second common reading in the last column. A distinct_words row takes precedence when the original letters distinguish words with the same primary fold. `letters` spells consonants, a value [a, b] giving the reading-2 spelling second; `roles` names letters the readers treat specially (the vowel letters, the article, the Hebrew letters a dot hardens); `marks` spells vowel marks and names the others. Arabic letters missing from `letters` read as the letter their Unicode name modifies (`names`).",
   "arabic": {
     "surface": {
       "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ٲ": "ا", "ٳ": "ا", "ى": "ي", "ی": "ي", "ې": "ي", "ۍ": "ي",
@@ -2309,7 +2309,11 @@
     ["مشرق", "mashriq", "mashriq"],
     ["مغرب", "maghrib", "maghrib"],
     ["شمال", "shumal", "shumal"],
-    ["جنوب", "junoob", "junub"],
+    ["جنوب", "junub", "janub"],
+    ["عابدين", "abidin", "abdeen"],
+    ["نصري", "nasri", "nasri"],
+    ["فحمة", "fahma", "fahmah"],
+    ["کمی", "kami", "kami"],
     ["سعودی", "saudi", "saudi"],
     ["دبئی", "dubai", "dubai"],
     ["مشہور", "mashhoor", "mashhur"],
@@ -2392,6 +2396,9 @@
     ["הווה", "hove", "hove"],
     ["התחלה", "hatchala", "hatchala"],
     ["סוף", "sof", "sof"],
+    ["בסוף", "besof", "basof"],
+    ["נחף", "nahf", "nahf"],
+    ["גלילית", "glilit", "galilit"],
     ["אחרון", "aharon", "aharon"],
     ["חדשה", "hadasha", "hadasha"],
     ["ישן", "yashan", "yashan"],
@@ -2629,7 +2636,7 @@
     ["אותך", "otcha", "otcha"],
     ["אותנו", "otanu", "otanu"],
     ["לו", "lo", "lo"],
-    ["לה", "la", "la"],
+    ["לה", "la", "lah"],
     ["לי", "li", "li"],
     ["לכם", "lachem", "lachem"],
     ["להם", "lahem", "lahem"],
@@ -2750,7 +2757,7 @@
     ["ממשלת", "memshelet", "memshelet"],
     ["ממשל", "mimshal", "mimshal"],
     ["נשיא", "nasi", "nasi"],
-    ["שר", "sar", "sar"],
+    ["שר", "sar", "shar"],
     ["כנסת", "knesset", "knesset"],
     ["צבא", "tzava", "tzava"],
     ["משטרה", "mishtara", "mishtara"],
@@ -2980,7 +2987,7 @@
     ["اکتوبر", "october", "aktubar"]
   ],
   "rules": {
-    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text. Pattern rows give a whole word shape, a reading and an optional common reading. C stands for a consonant. Each digit copies the consonant at that position, counting from one. Prefixes and suffixes surround a known stem. A final tilde in a prefix represents the article consonant, which assimilates before a sun letter.",
+    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text. Pattern rows give a whole word shape, a reading and an optional common reading. C stands for a consonant. Each digit copies the consonant at that position, counting from one. Prefixes and suffixes surround a known stem. A leading ! on the reading restricts an affix to Arabic spelling. A final tilde in a prefix represents the article consonant, which assimilates before a sun letter.",
     "letters": {
       "catalogue": {
         "ش": "s", "ث": "t", "ذ": "d", "خ": "k", "غ": "g", "چ": "c", "ژ": "z",
@@ -2989,6 +2996,7 @@
       "typed_geresh": {"'": "׳", "’": "׳"}
     },
     "sets": {
+      "word_letters": "ة",
       "ezafe_yeh": "ی",
       "syriac_shared_dot": "ܼ",
       "catalogue_he": "هہ",
@@ -3009,13 +3017,13 @@
         ["CCCCܐ", "1a23a4a"], ["CCܝܐ", "1a2ya"]
       ],
       "arabic_prefixes": [
-        "عبدال=abdul/abdel", "محمد=muhammad/mohammad", "غلام=ghulam/gholam", "وال=wal/wa~",
-        "فال=fal/fa~", "بال=bil/bi~", "كال=kal/ka~", "أبو=abu/abo",
+        "عبدال=abdul/abdel", "محمد=muhammad/mohammad", "غلام=ghulam/gholam", "وال=!wal/wa~",
+        "فال=!fal/fa~", "بال=!bil/bi~", "كال=!kal/ka~", "أبو=abu/abo",
         "ابو=abu/abo", "أبي=abi", "ابن=ibn", "علی=ali",
         "میر=mir", "شاه=shah", "سید=syed/seyyed",
-        "نمی=nemi", "لل=lil/li~", "ال=al/a~", "بن=bin",
+        "نمی=nemi", "لل=!lil/li~", "ال=!al/a~", "بن=bin",
         "بی=bi/be", "هم=ham", "نا=na", "می=mi",
-        "و=wa/we", "ب=bi/be", "ف=fa", "ل=li/le"
+        "و=!wa/we", "ب=!bi/be", "ف=!fa", "ل=!li/le"
       ],
       "arabic_suffixes": [
         "آبادی=abadi", "الدين=uddin/eldin", "الدین=uddin/eddin", "آباد=abad",
@@ -3023,10 +3031,10 @@
         "نامه=nameh/nama", "خانه=khaneh/khana", "الله=ullah/allah", "والا=wala",
         "والی=wali", "پور=pur/poor", "شهر=shahr", "دار=dar",
         "گاه=gah", "رضا=reza/rida", "علی=ali", "های=haye",
-        "ها=ha", "ات=at", "ون=un/oon",
-        "ين=in/een", "ية=iya/iyya", "نا=na", "هم=hum/hom",
-        "كم=kum/kom", "وں=on", "یں=en/ain", "ي=i/y",
-        "ه=hu/oh", "ك=ka/ak", "ی=i", "ے=e/ay"
+        "ها=ha", "ات=at", "ون=!un/oon",
+        "ين=!in/een", "ية=!iya/iyya", "نا=!na", "هم=!hum/hom",
+        "كم=!kum/kom", "وں=on", "یں=en/ain", "ي=!i/y",
+        "ه=!hu/oh", "ك=!ka/ak", "ی=i", "ے=e/ay"
       ],
       "hebrew_prefixes": [
         "קריית=kiryat", "קרית=kiryat", "גבעת=givat", "כפר=kfar",
@@ -3056,6 +3064,7 @@
         ["CCCة", "1a23a", "1i23a"],
         ["أCCC", "a23a4"],
         ["اCCC", "i23a4", "a23a4"],
+        ["CياCة", "1iya4a", "1iya4ah"],
         ["CيCان", "1ay3an", "1i3an"],
         ["مCاCC", "mu2a4i5", "mo2a4e5"],
         ["مCCاC", "mi23a5", "ma23a5"],
@@ -3097,6 +3106,7 @@
       ],
       "hebrew_patterns": [
         ["CCה", "1a2a"],
+        ["Cוב", "1uv", "1ob"],
         ["CוC", "1u3"],
         ["CCC", "1e2e3"],
         ["מCCה", "mi23a"],

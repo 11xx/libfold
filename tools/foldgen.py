@@ -82,7 +82,7 @@ MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
-    "Georgian": {1}, "Hebrew": {1, 2, 3}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
+    "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
     "Han": {3}, "Hangul": {1, 2, 3},
 }
@@ -749,7 +749,7 @@ class Rules:
         if label.startswith("abjad rules: sequences.") and label.endswith(("_prefixes", "_suffixes")):
             keys = set()
             for row in value:
-                if not isinstance(row, str) or not re.fullmatch(r"[א-תء-يپچگکژٹڈڑھںہیےآ]{1,9}=[a-z]+(/[a-z]+~?)?", row):
+                if not isinstance(row, str) or not re.fullmatch(r"[א-תء-يپچگکژٹڈڑھںہیےآ]{1,9}=!?[a-z]+(/[a-z]+~?)?", row):
                     sys.exit(f"{label}: expected affix=reading or affix=reading/common, got {row!r}")
                 key = row.split("=")[0]
                 if key in keys:
@@ -2290,6 +2290,7 @@ class Generator:
             + [ps(s) for s in self.abjad["hebrew"]["final_he"]]
         )
         abjad_word_table: dict[str, tuple[str, str]] = {}
+        word_letters = self.abjad["rules"]["sets"]["word_letters"]
         abjad_sources = set()
         for group in ("words", "distinct_words"):
             for idx, row in enumerate(self.abjad.get(group, []), 1):
@@ -2317,6 +2318,9 @@ class Generator:
                 if (formal and old_formal and formal != old_formal) or (common and old_common and common != old_common):
                     sys.exit(f"{label} {raw_word!r} conflicts with existing entry for {key!r}")
                 abjad_word_table[key] = (old_formal or formal, old_common or common)
+                if group == "words" and nfc_word[-1] in word_letters:
+                    # Retain the source ending for guarded lookups, including words with a folded initial.
+                    abjad_word_table["".join(parts[:-1]) + nfc_word[-1]] = abjad_word_table[key]
         abjad_word_records, abjad_word_longest = build_word_records(abjad_word_table)
 
         # Tibetan.

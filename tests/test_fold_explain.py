@@ -72,6 +72,16 @@ class Explain(unittest.TestCase):
         self.assertEqual(cli(*selected, text="ܫܠܳܡܳܐ"), "ܫܠܡܐ\x1fshlomo\n")
         self.assertIn("malka", cli(*selected, "--graph", text="ܡܠܟܐ"))
 
+    def test_hebrew_common_variants(self) -> None:
+        for source, first, second in (("שר", "sar", "shar"), ("בסוף", "besof", "basof"), ("לה", "la", "lah"),
+                                      ("בוב", "buv", "bob"), ("שלום", "shalom", "shalom"), ("שָׁר", "shar", "shar")):
+            with self.subTest(source=source):
+                for name, expected in (("hebrew-common", first), ("hebrew-variant", second)):
+                    actual = cli("--conventions", name, text=source).strip().split("\x1f")
+                    self.assertEqual(actual[1:], [expected])
+                    self.assertIn(expected, cli("--conventions", name, "--graph", text=source))
+                self.assertIn(second, cli(text=source).strip().split("\x1f"))
+
     def test_catalogue_readings(self) -> None:
         for convention, text, spelling in (("arabic-catalogue", "كتاب العين", "kitab al ayn"),
                                             ("arabic-catalogue", "شاهنامه", "sahnama"),
