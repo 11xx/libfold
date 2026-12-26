@@ -444,20 +444,64 @@ static uint8_t surname_choice(const fold_tables *t, const zh_run *run, const cha
     return 0;
 }
 
+static bool place_reading(fold_str_view reading) {
+    return reading.len >= 6 && memcmp(reading.data, "place:", 6) == 0;
+}
+
+/* The name starts on the last letter of a possible title. Allow a directional qualifier before the street kind. */
+static bool place_shape(const fold_tables *t, const uint32_t *cp, size_t n, const char *keys, const size_t *offsets,
+                        size_t first) {
+    if (first + 2 >= n) {
+        return false;
+    }
+    uint32_t kind = cp[first + 2];
+    if (fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_KINDS, kind) ||
+        (first + 3 < n && fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_DIRECTIONS, kind) &&
+         fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_KINDS, cp[first + 3]))) {
+        return true;
+    }
+    for (size_t k = first + 2; k < n && k <= first + 5; ++k) {
+        if (k > first + 2 && !fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_QUALIFIERS, cp[k - 1])) {
+            continue;
+        }
+        if (matches_han_key(t, FOLD_SEQUENCE_ZH_PLACE_ENDINGS, keys + offsets[k], offsets[n] - offsets[k], false)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static void chinese_word_lengths(const fold_tables *t, const char *keys, const size_t *offsets, const uint32_t *cps,
                                  const uint32_t *simp, size_t n, uint64_t *lengths) {
     const uint64_t pair = UINT64_C(1) << 2;
     for (size_t k = 0; k < n; ++k) {
         lengths[k] = fold_internal_word_lengths(t, &t->zh_words, t->chinese_longest, keys, offsets, n, k);
-        if ((lengths[k] & pair) == 0 || k == 0 || k + 1 >= n) {
+        if (k > 0 && k + 1 < n && (lengths[k] & pair) && is_erhua(t, cps[k + 1]) &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp[k - 1], simp[k])) {
+            lengths[k] &= ~pair;
+        }
+        if (k == 0 || k + 1 >= n || !(lengths[k - 1] & pair) ||
+            !fold_internal_rule_has(t, FOLD_SET_ZH_TITLE_FINALS, simp[k])) {
             continue;
         }
-        /* Both parses must respect a boundary inside a two-character word. */
-        if ((is_erhua(t, cps[k + 1]) && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp[k - 1], simp[k])) ||
-            (k + 2 < n && fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_SUFFIXES, simp[k]) &&
-             matches_han_key(t, FOLD_SEQUENCE_ZH_FOLLOWING_PLACES, keys + offsets[k + 1], offsets[n] - offsets[k + 1],
-                             false))) {
-            lengths[k] &= ~pair;
+        bool title = fold_internal_rule_has(t, FOLD_SET_ZH_TITLE_PREDICATES, simp[k + 1]) ||
+                     matches_han_key(t, FOLD_SEQUENCE_ZH_TITLE_CONTINUATIONS, keys + offsets[k + 1],
+                                     offsets[n] - offsets[k + 1], false);
+        bool place = false;
+        for (size_t len = 2; len <= t->chinese_longest && (lengths[k] >> len) != 0; ++len) {
+            if (((lengths[k] >> len) & 1u) != 0) {
+                zh_segment word = chinese_segment(t, keys, offsets, k, len);
+                if (place_reading(fold_pool_view(t, word.word.value))) {
+                    place = true;
+                    if (title) {
+                        lengths[k] &= ~(UINT64_C(1) << len);
+                    }
+                }
+            }
+        }
+        if (!title && fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_SUFFIXES, simp[k - 1]) &&
+            (place || place_shape(t, simp, n, keys, offsets, k))) {
+            lengths[k - 1] &= ~pair;
         }
     }
 }
@@ -559,6 +603,9 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
         bool alternate = (choice != 0u) != prefer_word_alternate(t, run, seg);
         fold_str_view reading = fold_pool_view(t, alternate ? seg->word.alternate : seg->word.value);
         size_t pos = alternate && taiwan_reading(reading) ? 3u : 0u;
+        if (!alternate && place_reading(reading)) {
+            pos = 6u;
+        }
         for (;;) {
             const char *space = pos < reading.len ? memchr(reading.data + pos, ' ', reading.len - pos) : NULL;
             size_t next = space != NULL ? (size_t)(space - reading.data) : reading.len;

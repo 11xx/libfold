@@ -4,6 +4,11 @@
     "function_words": "的了着著地得都也和就在是不很还又才把被给让从向对与跟为以而并或吗呢吧啊么过",
     "erhua_suffixes": "儿兒",
     "iteration_marks": "々〻",
+    "place_qualifiers": "族",
+    "title_predicates": "在去来到赴往向从为与把就说称将被访问看走过",
+    "title_finals": "长",
+    "place_kinds": "市县区镇乡村里路街巷道桥站港岛山湖河",
+    "place_directions": "东西南北中",
     "place_suffixes": "省市区县乡镇村"
   },
   "pairs": {
@@ -20,16 +25,15 @@
     "erhua_stems": {"孙": "女", "发": "小", "打": "小", "从": "小", "起": "小"}
   },
   "sequences": {
-    "_doc": "A named place following a place suffix can start inside an official title such as 市长.",
+    "_doc": "A place can start inside a title such as 市长. A continuation of the title takes priority over an overlapping place.",
     "personal_names": [
       "单田芳", "单霁翔", "单依纯", "单立文", "解缙", "解晓东", "解振华",
       "仇和", "仇兆鳌", "区楚良", "区瑞强", "查良铮"
     ],
-    "following_places": [
-      "长安区", "长安镇", "长安街", "长春市", "长沙市", "长沙县", "长治市", "长江路",
-      "长宁区", "长宁县", "长寿区", "长乐区", "长清区", "长泰区", "长洲区", "长垣市",
-      "长葛市", "长兴县", "长海县", "长丰县", "长岭县", "长武县", "长汀县", "长顺县",
-      "长阳土家族自治县", "长白朝鲜族自治县"
+    "place_endings": ["自治县", "自治州", "自治区", "大道", "大街", "大桥", "公路", "高速", "车站", "机场", "公园"],
+    "title_continuations": [
+      "安排", "安慰", "安抚", "安置", "安装", "安顿", "安插", "安心", "安然", "安保", "安全",
+      "跑步", "跑路", "长期", "长跑", "长途", "上街", "到县", "到市", "进城", "下乡", "进村", "视察"
     ]
   },
   "letters": {

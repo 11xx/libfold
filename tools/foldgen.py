@@ -239,7 +239,7 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
     words: dict[str, tuple[str, str]] = {}
     spellings: dict[str, int] = {}
     first_rows: dict[str, tuple[str, int]] = {}
-    for line_number, fields, section in tsv_rows(path, (2, 3), sections=("words", "taiwan")):
+    for line_number, fields, section in tsv_rows(path, (2, 3), sections=("words", "taiwan", "places")):
         word, *reading_fields = fields
         if not word or any(not is_han(ord(ch)) for ch in word):
             sys.exit(f"{path}:{line_number}: word must contain only Han ideographs")
@@ -266,11 +266,15 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
             if len(plain_readings) != 2 or plain_readings[0] == plain_readings[1]:
                 sys.exit(f"{path}:{line_number}: a Taiwan variant needs two distinct toneless readings")
             plain_readings[1] = "tw:" + plain_readings[1]
+        elif section == "places":
+            plain_readings[0] = "place:" + plain_readings[0]
         if word in spellings:
             sys.exit(f"{path}:{line_number}: duplicate Han word {word!r}; first listed at {path}:{spellings[word]}")
         spellings[word] = line_number
         key = "".join(simplified.get(ch, ch) for ch in word)
         existing = [reading for reading in words.get(key, ()) if reading]
+        if existing and (section == "places") != existing[0].startswith("place:"):
+            sys.exit(f"{path}:{line_number}: conflicting place tags for simplified key {key!r}")
         if existing and (section == "taiwan" or existing[-1].startswith("tw:")) and existing != plain_readings:
             sys.exit(f"{path}:{line_number}: conflicting Taiwan readings for simplified key {key!r}")
         for reading in plain_readings:

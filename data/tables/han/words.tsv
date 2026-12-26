@@ -1,5 +1,6 @@
 # Public domain, hand-authored Chinese word readings.
 # word<TAB>tone-marked pinyin, one syllable per character[<TAB>second reading]
+# The section [places] marks names that can follow a place suffix across a title boundary.
 # Under [taiwan] all third fields form one shared regional reading. [words] restores independent choices.
 # [words]
 一丘之貉	yī qiū zhī hé
@@ -3257,7 +3258,6 @@
 长号	cháng hào
 长吁	cháng xū
 长吁短叹	cháng xū duǎn tàn
-长城	cháng chéng
 长大	zhǎng dà
 长女	zhǎng nǚ
 长姐	zhǎng jiě
@@ -3271,7 +3271,6 @@
 长得	zhǎng de
 长房	zhǎng fáng
 长期	cháng qī
-长江	cháng jiāng
 长男	zhǎng nán
 长相	zhǎng xiàng
 长相厮守	cháng xiāng sī shǒu
@@ -3585,3 +3584,7 @@
 靓丽	liàng lì	jìng lì
 馄饨	hún tun	hún dun
 骨殖	gǔ shi	gǔ zhí
+# [places]
+长城	cháng chéng
+长安	cháng ān	zhǎng ān
+长江	cháng jiāng
