@@ -80,7 +80,7 @@ MAX_WORD_LENGTH = 63
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2}, "Greek": {1, 2}, "Cyrillic": {1, 2}, "Armenian": {1, 2}, "Hebrew": {1, 2},
     "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2},
-    "Tibetan": {1, 2}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
+    "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }
 
 BRAHMIC_READINGS = ["plain", "north", "bengali", "south", "khmer"]
@@ -606,6 +606,12 @@ class Rules:
 
     @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
+        if label.startswith("tibetan rules: sequences.spoken_"):
+            rows = Rules._object(label, value)
+            for key, reading in rows.items():
+                if not re.fullmatch("[a-z']+", key) or not isinstance(reading, str) or not re.fullmatch("[a-z]+", reading):
+                    sys.exit(f"{label}: invalid Wylie or pronunciation: {key!r} -> {reading!r}")
+            return [(f"{key}={rows[key]}", 0) for key in sorted(rows)]
         if not isinstance(value, list):
             sys.exit(f"{label}: expected a list of strings, not {value!r}")
         for index, text in enumerate(value):

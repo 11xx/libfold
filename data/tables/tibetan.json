@@ -59,6 +59,9 @@
       "particle_finals": "ངམ",
       "suffixes": "གངདནབམའརལས"
     },
+    "spellings": {
+      "after_vowel": {"བ": "wa"}
+    },
     "pairs": {
       "prefix_roots": {
         "ག": "ཅཉཏདནཙཞཟཡཤས",
@@ -69,6 +72,32 @@
       }
     },
     "sequences": {
+      "_doc": "Spoken readings use apostrophe-free Wylie keys. A whole syllable takes precedence over an onset and a rhyme.",
+      "spoken_syllables": {
+        "bkra": "ta", "shis": "shi", "bstan": "ten", "dzin": "zin", "bsod": "so", "nams": "nam",
+        "rdo": "dor", "rje": "je", "dpal": "pal", "chos": "choe", "blo": "lo", "bzang": "sang",
+        "skal": "kel", "grub": "drup", "sgrol": "dol", "mtshan": "tsen",
+        "dbang": "wang", "dbyangs": "yang", "zla": "da", "bde": "de", "legs": "lek",
+        "rigs": "rik", "skyes": "kye", "sangs": "sang", "rgyas": "gye", "skyid": "kyi",
+        "bod": "boe", "skad": "ke", "glu": "lu", "bsgrubs": "drup", "rnying": "nying", "dgon": "gon", "pad": "pe",
+        "grong": "drong", "rtse": "tse", "rdzong": "dzong", "thugs": "tuk",
+        "dkar": "kar", "brgyud": "gyu", "bka": "ka", "rgyal": "gyal",
+        "mgon": "gon", "mchog": "chok", "phrin": "trin", "las": "le"
+      },
+      "spoken_onsets": {
+        "bkr": "tr", "brg": "g", "brgy": "gy", "bst": "t", "bsh": "sh", "bs": "s",
+        "db": "w", "dg": "g", "dk": "k", "dm": "m", "dp": "p", "dby": "y",
+        "gd": "d", "gl": "l", "gn": "n", "gny": "ny", "gs": "s", "gzh": "zh",
+        "mk": "k", "mkh": "kh", "mg": "g", "mth": "th", "mtsh": "ts",
+        "rd": "d", "rdz": "dz", "rg": "g", "rgy": "gy", "rn": "n", "rny": "ny",
+        "rt": "t", "sg": "g", "sky": "ky", "sm": "m", "sn": "n", "sny": "ny",
+        "sp": "p", "st": "t", "tsh": "ts", "bk": "k"
+      },
+      "spoken_rhymes": {
+        "as": "e", "ad": "e", "ags": "ak", "angs": "ang", "ams": "am",
+        "es": "e", "ed": "e", "egs": "ek", "is": "i", "id": "i", "igs": "ik",
+        "os": "oe", "od": "oe", "ogs": "ok", "ongs": "ong", "us": "u", "ud": "u", "ugs": "uk"
+      },
       "root_first": [
         "མངས",
         "བགས"

@@ -29,6 +29,7 @@
     {"id": 24, "name": "lao-french", "script": "Lao", "reading": 2, "kind": "transliteration", "languages": ["lo"], "summary": "French-style letters: x for s, gn for ny"},
     {"id": 25, "name": "tibetan-wylie", "script": "Tibetan", "reading": 1, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie, letter by letter"},
     {"id": 26, "name": "tibetan-plain", "script": "Tibetan", "reading": 2, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie without its apostrophes"},
+    {"id": 53, "name": "tibetan-spoken", "script": "Tibetan", "reading": 3, "kind": "transliteration", "languages": ["bo"], "summary": "common spoken spellings of Tibetan names and words: tashi, tenzin"},
     {"id": 27, "name": "japanese-wapuro", "script": "Kana", "reading": 1, "kind": "transliteration", "languages": ["ja"], "summary": "as typed on a keyboard, long vowels spelled out: toukyou"},
     {"id": 28, "name": "japanese-hepburn", "script": "Kana", "reading": 2, "kind": "transliteration", "languages": ["ja"], "summary": "Hepburn without macrons: tokyo"},
     {"id": 29, "name": "chinese-pinyin", "script": "Han", "reading": 3, "kind": "transliteration", "languages": ["zh"], "summary": "pinyin without tones, with each reading of an ambiguous character"},

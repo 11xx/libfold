@@ -103,6 +103,88 @@ static size_t particle_at(const fold_tables *t, const tibetan_stack *stacks, siz
     return n;
 }
 
+/* Entries are sorted by their Wylie key, with '=' separating the key from its reading. */
+static fold_str_view spoken_part(const fold_tables *t, fold_rule_sequence rule, const char *key, size_t len) {
+    uint32_t lo = 0;
+    uint32_t hi = fold_internal_rule_count(t, rule);
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        fold_str_view entry = fold_internal_rule_sequence(t, rule, mid);
+        const char *sep = memchr(entry.data, '=', entry.len);
+        if (sep == NULL) {
+            break;
+        }
+        size_t n = (size_t)(sep - entry.data);
+        int cmp = memcmp(key, entry.data, len < n ? len : n);
+        if (cmp == 0 && len == n) {
+            return (fold_str_view){.data = sep + 1, .len = entry.len - n - 1};
+        }
+        if (cmp < 0 || (cmp == 0 && len < n)) {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    return (fold_str_view){0};
+}
+
+static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fold_out_mark mark, bool after_vowel,
+                           fold_out *out) {
+    if (out->status != FOLD_OK || out->len <= mark.text) {
+        return;
+    }
+    const char *word = out->text + mark.text;
+    size_t n = out->len - mark.text;
+    fold_str weak = 0;
+    bool simple = syl->stack_len == 1 && syl->letter_len == 1 && syl->vowel_len == 0;
+    fold_str_view whole =
+        after_vowel && simple &&
+                fold_internal_rule_spelling(t, FOLD_SPELLING_TIBETAN_AFTER_VOWEL, syl->stacks[0].base, &weak)
+            ? fold_pool_view(t, weak)
+            : spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_SYLLABLES, word, n);
+    if (whole.len > 0) {
+        out->len = mark.text;
+        out->idx_len = mark.index;
+        fold_internal_out_put_bytes(out, whole.data, whole.len, syl->stacks[0].src);
+        return;
+    }
+    size_t split = 0;
+    while (split < n && memchr("aeiou", word[split], 5) == NULL) {
+        ++split;
+    }
+    if (split == n) {
+        return;
+    }
+    fold_str_view onset = spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_ONSETS, word, split);
+    fold_str_view rhyme = spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_RHYMES, word + split, n - split);
+    if (onset.len == 0 && rhyme.len == 0) {
+        return;
+    }
+    /* Wylie is ASCII. A contracted onset leaves the source mapping of the rhyme intact. */
+    if (onset.len > split || (out->with_index && out->idx_len - mark.index != n)) {
+        return;
+    }
+    if (onset.len > 0) {
+        char *text = out->text + mark.text;
+        memcpy(text, onset.data, onset.len);
+        memmove(text + onset.len, text + split, n - split);
+        out->len -= split - onset.len;
+        if (out->with_index) {
+            uint32_t *index = out->src_index + mark.index;
+            memmove(index + onset.len, index + split, (n - split) * sizeof *index);
+            out->idx_len -= split - onset.len;
+        }
+    }
+    if (rhyme.len > 0) {
+        out->len -= n - split;
+        if (out->with_index) {
+            out->idx_len -= n - split;
+        }
+        uint32_t src = out->with_index ? out->src_index[out->idx_len] : syl->stacks[0].src;
+        fold_internal_out_put_bytes(out, rhyme.data, rhyme.len, src);
+    }
+}
+
 static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style, bool token_spaces, size_t run_start,
                           fold_out *out) {
     if (syl->stack_len == 0) {
@@ -115,6 +197,7 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         added_space = true;
         fold_internal_out_put_cp(out, ' ', syl->stacks[0].src);
     }
+    fold_out_mark start = fold_internal_out_mark(out);
     size_t particle = particle_at(t, syl->stacks, syl->stack_len);
     size_t root = root_of(t, syl->stacks, particle, particle < syl->stack_len);
     for (size_t k = 0; k < syl->stack_len; ++k) {
@@ -122,7 +205,7 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         for (size_t i = 0; i < s->letter_len; ++i) {
             fold_str letter = syl->letters[s->letter_off + i];
             fold_str_view lv = fold_pool_view(t, letter);
-            if (style == 2 && lv.len == 1 && lv.data[0] == '\'') {
+            if (style >= 2 && lv.len == 1 && lv.data[0] == '\'') {
                 continue;
             }
             fold_internal_out_put_str(out, t, letter, s->src);
@@ -142,6 +225,10 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
     }
     for (size_t i = 0; i < syl->coda_len; ++i) {
         fold_internal_out_put_str(out, t, syl->coda[i], syl->coda_src);
+    }
+    if (style == 3 && syl->coda_len == 0) {
+        bool after_vowel = space_text_pos > run_start && memchr("aeiou", out->text[space_text_pos - 1], 5) != NULL;
+        speak_syllable(t, syl, start, after_vowel, out);
     }
     if (added_space && out->len == space_text_pos + 1) {
         out->len = space_text_pos;

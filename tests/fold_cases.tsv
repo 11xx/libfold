@@ -218,22 +218,22 @@ Motörhead	motorhead	motoerhead
 𖩀𖩁𖩂	tngy
 𐘀𐘁𐘂	𐘀𐘁𐘂
 # Tibetan keeps its surface; readings are Wylie with syllables joined.
-སྨོན་ལམ་	སྨོན་ལམ་	smonlam
-བོད་སྐད་	བོད་སྐད་	bodskad
+སྨོན་ལམ་	སྨོན་ལམ་	smonlam	monlam
+བོད་སྐད་	བོད་སྐད་	bodskad	boeke
 ལྷ་ས་	ལྷ་ས་	lhasa
-རྒྱ་མཚོ་	རྒྱ་མཚོ་	rgyamtsho
-བསྒྲུབས་	བསྒྲུབས་	bsgrubs
+རྒྱ་མཚོ་	རྒྱ་མཚོ་	rgyamtsho	gyatso
+བསྒྲུབས་	བསྒྲུབས་	bsgrubs	drup
 ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ	ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ	ommanipadmehum
 # The root follows legal spelling; the silent འ is an apostrophe, then omitted.
-གངས་	གངས་	gangs
-མངས་	མངས་	mangs
-དགའ་	དགའ་	dga'	dga
-བགས་	བགས་	bags
-དམས་	དམས་	dmas
-དགས་	དགས་	dgas
-འགས་	འགས་	'gas	gas
-བཀའ་	བཀའ་	bka'	bka
-འོད་	འོད་	'od	od
+གངས་	གངས་	gangs	gang
+མངས་	མངས་	mangs	mang
+དགའ་	དགའ་	dga'	dga	ga
+བགས་	བགས་	bags	bak
+དམས་	དམས་	dmas	me
+དགས་	དགས་	dgas	ge
+འགས་	འགས་	'gas	gas	ge
+བཀའ་	བཀའ་	bka'	bka	ka
+འོད་	འོད་	'od	od	oe
 # Chinese phrases keep their written primary folds.
 著急	著急
 大排长龙	大排长龙
@@ -433,10 +433,19 @@ Cœur de Pirate	coeur de pirate
 དེའོ	དེའོ	de'o	deo
 དེའང	དེའང	de'ang	deang
 དེའམ	དེའམ	de'am	deam
-བཀའི	བཀའི	bka'i	bkai
-མཁའི	མཁའི	mkha'i	mkhai
-མཐའི	མཐའི	mtha'i	mthai
-དགའི	དགའི	dga'i	dgai
+བཀའི	བཀའི	bka'i	bkai	kai
+མཁའི	མཁའི	mkha'i	mkhai	khai
+མཐའི	མཐའི	mtha'i	mthai	thai
+དགའི	དགའི	dga'i	dgai	gai
 ལྷའི	ལྷའི	lha'i	lhai
 ངའི	ངའི	nga'i	ngai
 དེ	དེ	de
+# Common Tibetan sound spellings coexist with the written syllables.
+བཀྲ་ཤིས	བཀྲ་ཤིས	bkrashis	tashi
+བསྟན་འཛིན	བསྟན་འཛིན	bstan'dzin	bstandzin	tenzin
+སྒྲོལ་མ	སྒྲོལ་མ	sgrolma	dolma
+སྙེ་མོ	སྙེ་མོ	snyemo	nyemo
+ཡེ་ཤེས	ཡེ་ཤེས	yeshes	yeshe
+ཟླ་བ	ཟླ་བ	zlaba	dawa
+བ	བ	ba
+ཉི་མ	ཉི་མ	nyima
