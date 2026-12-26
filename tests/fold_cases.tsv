@@ -470,9 +470,9 @@ Motörhead	motorhead	motoerhead
 दिलवाले	दिलवाले	dilvale	dilavale	dilwale
 समझ	समझ	samajh	samajha
 ज़िंदगी	ज़िंदगी	zindagi	zindagee
-दीवाना	दीवाना	divana	deewana
+दीवाना	दीवाना	divana	deewana	deevana
 फूल	फूल	phul	phula	phool
-ज्ञान	ज्ञान	gyan	gyana
+ज्ञान	ज्ञान	gyan	gyana	gyaan
 मित्र	मित्र	mitr	mitra
 दर्द है	दर्द है	dard hai	darda hai
 धर्म	धर्म	dharm	dharma
@@ -487,7 +487,7 @@ Motörhead	motorhead	motoerhead
 మలయాళం	మలయాళం	malayalam
 മലയാളം	മലയാളം	malayalam
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
-ලංකාව	ලංකාව	lankava
+ලංකාව	ලංකාව	lankava	lankawa
 မြန်မာ	မြန်မာ	myanma	mranma	myanmar
 ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho	phnumpenh
 # Arabic keeps a normalized surface (no harakat or tatweel, one alef, one
@@ -922,16 +922,16 @@ Cœur de Pirate	coeur de pirate
 उदयपुर	उदयपुर	udaypur	udayapura	udaipur
 रायगढ़	रायगढ़	raygarh	rayagarha	raigarh
 कानपुर	कानपुर	kanpur	kanapura
-श्रीनगर	श्रीनगर	shringar	shrinagara	shrinagar
+श्रीनगर	श्रीनगर	shringar	shrinagara	shrinagar	shreenagar
 मयूर	मयूर	mayur	mayura	mayoor
 गोरखपुर	गोरखपुर	gorakhpur	gorakhapura
 जयनगर	जयनगर	jayangar	jayanagara	jaynagar
 नगर	नगर	nagar	nagara
-गांधीनगर	गांधीनगर	gandhingar	gandhinagara	gandhinagar
+गांधीनगर	गांधीनगर	gandhingar	gandhinagara	gandhinagar	gandheenagar
 અશોકનગર	અશોકનગર	ashokangar	ashokanagara	ashoknagar
-ભાવનગર	ભાવનગર	bhavangar	bhavanagara	bhavnagar
+ભાવનગર	ભાવનગર	bhavangar	bhavanagara	bhavnagar	bhawnagar
 જામનગર	જામનગર	jamangar	jamanagara	jamnagar
-ગાંધીનગર	ગાંધીનગર	gandhingar	gandhinagara	gandhinagar
+ગાંધીનગર	ગાંધીનગર	gandhingar	gandhinagara	gandhinagar	gandheenagar
 અમદાવાદ	અમદાવાદ	amdavad	amadavada	amdawad	ahmedabad
 কৃষ্ণনগর	কৃষ্ণনগর	krishnangar	krishnanagara	krishnanagar
 চন্দননগর	চন্দননগর	chandanangar	chandananagara	chandannagar
@@ -949,7 +949,7 @@ Cœur de Pirate	coeur de pirate
 ஆம்பூர்	ஆம்பூர்	ambur	ampur	amboor
 காஞ்சிபுரம்	காஞ்சிபுரம்	kanjiburam	kanchipuram
 ஷங்கர்	ஷங்கர்	shangar	shankar
-நண்பன்	நண்பன்	nanpan
+நண்பன்	நண்பன்	nanpan	nanban
 வந்த	வந்த	vanda	vanta	vantha
 வண்டி	வண்டி	vandi	vanti
 அன்பே	அன்பே	anbe	anpe
@@ -1194,7 +1194,7 @@ Cœur de Pirate	coeur de pirate
 문구	mungu	moonkoo
 이병헌	ibyeongheon	ibyonghon	leebyeongheon	yibyeongheon	leebyungheon	yibyungheon	leebyeonghun	yibyeonghun	leebyunghun	yibyunghun
 박근혜	bakgeunhye	pakkunhye	parkgeunhye	pakgeunhye	parkkeunhye	pakkeunhye
-박근혜 राम	bakgeunhye राम	bakgeunhye ram	bakgeunhye rama	pakkunhye राम	parkgeunhye राम	pakkunhye ram	pakkunhye rama	parkgeunhye ram	parkgeunhye rama	pakgeunhye राम	pakgeunhye ram	pakgeunhye rama	parkkeunhye राम	parkkeunhye ram	parkkeunhye rama	pakkeunhye राम	pakkeunhye ram	pakkeunhye rama
+박근혜 राम	bakgeunhye राम	bakgeunhye ram	bakgeunhye rama	pakkunhye राम	parkgeunhye राम	pakkunhye ram	pakkunhye rama	parkgeunhye ram	parkgeunhye rama	pakgeunhye राम	pakgeunhye ram	pakgeunhye rama	parkkeunhye राम	parkkeunhye ram	parkkeunhye rama	pakkeunhye राम	pakkeunhye ram	pakkeunhye rama	bakgeunhye raam	pakkunhye raam	parkgeunhye raam	pakgeunhye raam	parkkeunhye raam	pakkeunhye raam
 병원	byeongwon	pyongwon
 བྱམས་པ	བྱམས་པ	byamspa	jampa	qamba
 དབྱངས་ཅན	དབྱངས་ཅན	dbyangscan	yangchen	yangjain
@@ -1315,8 +1315,8 @@ Cœur de Pirate	coeur de pirate
 লতিফ	লতিফ	latiph	latipha	lotiph
 দত্ত	দত্ত	datt	datta	dotto	dutta
 পথ	পথ	path	patha	poth
-অজয়	অজয়	ajay	ajaya	ojoy
-জয়	জয়	jay	jaya	joy
+অজয়	অজয়	ajay	ajaya	ojoy	ozoy
+জয়	জয়	jay	jaya	joy	zoy
 আনন্দ	আনন্দ	anand	ananda	anondo
 অবাক	অবাক	abak	abaka	obak
 পদ্ম	পদ্ম	padm	padma	podmo
@@ -1324,33 +1324,33 @@ Cœur de Pirate	coeur de pirate
 গঙ্গা	গঙ্গা	ganga	gonga
 গান	গান	gan	gana
 পাঞ্জাব	পাঞ্জাব	panjab	panjaba	punjab
-সংগীত	সংগীত	sangit	sangita	songit
+সংগীত	সংগীত	sangit	sangita	songit	xongit
 নদী	নদী	nadi	nodi
 ওয়াদা	ওয়াদা	oyada	wada
 মারওয়ান	মারওয়ান	maraoyan	maraoyana	marwan
 দয়া	দয়া	daya	doya
-যদি	যদি	yadi	jodi
+যদি	যদি	yadi	jodi	zodi
 যাত্রা	যাত্রা	yatra	jatra
-আকাশ	আকাশ	akash	akasha
-সহজ	সহজ	sahaj	sahaja	sohoj
+আকাশ	আকাশ	akash	akasha	akax
+সহজ	সহজ	sahaj	sahaja	sohoj	xohoz
 স্বামী	স্বামী	sbami	swami
 বাবা	বাবা	baba
-খুশি	খুশি	khushi
-ছায়া	ছায়া	chhaya	chaya
-চিঠি	চিঠি	chithi
+খুশি	খুশি	khushi	khuxi
+ছায়া	ছায়া	chhaya	chaya	saya
+চিঠি	চিঠি	chithi	sithi
 কন্যা	কন্যা	kanya	konna
 বিদ্যা	বিদ্যা	bidya	bidda
-সত্য	সত্য	saty	satya	sotto
+সত্য	সত্য	saty	satya	sotto	xotto
 বিশ্ব	বিশ্ব	bishb	bishba	bisso
 ক্ষমা	ক্ষমা	kshama	khoma
 রক্ষা	রক্ষা	raksha	roksha
-ঔষধ	ঔষধ	aushadh	aushadha	ousodh
+ঔষধ	ঔষধ	aushadh	aushadha	ousodh	ouxodh
 ঐক্য	ঐক্য	aiky	aikya	oikyo
-কৌশল	কৌশল	kaushal	kaushala	kousol
-বৈশাখ	বৈশাখ	baishakh	baishakha	boisakh
+কৌশল	কৌশল	kaushal	kaushala	kousol	kouxol
+বৈশাখ	বৈশাখ	baishakh	baishakha	boisakh	boixakh
 দাঁত	দাঁত	dant	danta	dat
 দান	দান	dan	dana
-শুভেচ্ছা	শুভেচ্ছা	shubhechchha
+শুভেচ্ছা	শুভেচ্ছা	shubhechchha	xubhechchha
 চাৰি	চাৰি	chari	sari
 চারি	চারি	chari
 চৌধুৰী	চৌধুৰী	chaudhuri	soudhuri	chowdhury
@@ -2050,18 +2050,18 @@ Straẞe	strasse
 ഗംഗ	ഗംഗ	ganga
 മാങ്ങ	മാങ്ങ	manga
 മഞ്ഞ	മഞ്ഞ	manja
-മാമാങ്കം	മാമാങ്കം	mamankam
+മാമാങ്കം	മാമാങ്കം	mamankam	mamangam
 மாமாங்கம்	மாமாங்கம்	mamangam	mamankam
 அவசியம்	அவசியம்	avasiyam	avachiyam
 அரசன்	அரசன்	arasan	arachan
 இசை	இசை	isai	ichai
-சூர்யா	சூர்யா	surya	churya	soorya
+சூர்யா	சூர்யா	surya	churya	soorya	choorya
 சென்னை	சென்னை	sennai	chennai
 பஞ்சாப்	பஞ்சாப்	panjap	panchap	punjab
 தங்கம்	தங்கம்	thangam	tankam
 செந்தில்	செந்தில்	sendil	chentil	senthil
 கார்த்திக்	கார்த்திக்	karttik	kartthik	karthik
-பச்சை	பச்சை	pacchai
+பச்சை	பச்சை	pacchai	pachai
 அக்கா	அக்கா	akka
 நாடு	நாடு	nadu	natu
 
@@ -2074,7 +2074,7 @@ Straẞe	strasse
 சந்திரசேகரன்	சந்திரசேகரன்	sandirasegaran	chantirachekaran	santhirachekaran	chandrasekaran
 சீனிவாசன்	சீனிவாசன்	sinivasan	chinivachan	seenivachan	srinivasan
 రెడ్డి	రెడ్డి	reddi	reddy
-शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	shiw delhi
+शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	shiv dillee	shiw delhi	shiv delhi
 안녕 दिल्ली	annyeong दिल्ली	annyeong dilli	annyeong dillee	annyong दिल्ली	ahnnyeong दिल्ली	annyong dilli	annyong dillee	ahnnyeong dilli	ahnnyeong dillee	annyeong delhi	annyong delhi	ahnnyeong delhi
 
 ខ្មែរ	ខ្មែរ	khmaer	khmaero	khmer
@@ -2133,3 +2133,59 @@ Straẞe	strasse
 ပွတ်	ပွတ်	pwat	put
 ပွန်း	ပွန်း	pwan	pun
 ကွမ်း	ကွမ်း	kwan	kwam	kun
+
+कुछ	कुछ	kuchh	kuchha	kuch
+छाता	छाता	chhata	chata
+चाय	चाय	chay	chaya	chaay
+लगान	लगान	lagan	lagana	lagaan
+प्यार	प्यार	pyar	pyara	pyaar
+नवलपुर	नवलपुर	navalpur	navalapura	nawalpur
+भरत	भरत	bharat	bharata
+राजनगर	राजनगर	rajangar	rajanagara	rajnagar
+रामगंज	रामगंज	ramganj	ramaganja
+विश्वनाथ	विश्वनाथ	vishvanath	vishvanatha	wishwanath
+गुरप्रीत	गुरप्रीत	guraprit	guraprita	gurapreet	gurpreet
+ਗੁਰਪ੍ਰੀਤ	ਗੁਰਪ੍ਰੀਤ	guraprit	guraprita	gurapreet	gurpreet
+ਗੁਰਦਾਸ	ਗੁਰਦਾਸ	gurdas	guradasa	gurdaas
+ਅੱਜ	ਅੱਜ	ajj	ajja
+ਅੱਖ	ਅੱਖ	akkh	akkha
+ਇੱਕ	ਇੱਕ	ikk	ikka
+ਕਿੱਥੇ	ਕਿੱਥੇ	kitthe
+ਕੁੱਝ	ਕੁੱਝ	kujjh	kujjha	kujh
+ਕਿੰਨਾ	ਕਿੰਨਾ	kinna
+ਅੰਮ੍ਰਿਤ	ਅੰਮ੍ਰਿਤ	ammrit	ammrita	amrit
+ਗੱਲ	ਗੱਲ	gall	galla
+ਕਾਂ	ਕਾਂ	kan	ka
+ਸਿੰਘ	ਸਿੰਘ	singh	singha
+ਗੁਰਦੀਪ	ਗੁਰਦੀਪ	gurdip	guradipa	gurdeep
+വീട്	വീട്	vit	veet	veedu
+മാമ്പഴം	മാമ്പഴം	mampazham	mambazham
+വണ്ടി	വണ്ടി	vanti	vandi
+കലം	കലം	kalam
+പാട്ട്	പാട്ട്	patt	paattu
+പാൽ	പാൽ	pal
+കുഞ്ഞ്	കുഞ്ഞ്	kunj
+කඳු	කඳු	kandu	kadu
+වතුර	වතුර	vatura	watura
+ගඟ	ගඟ	ganga	gaga
+අඹ	අඹ	amba	aba
+සඳ වැව	සඳ වැව	sanda vaeva	sada vaeva	sanda waewa	sada waewa
+දවස	දවස	davasa	dawasa
+ਭੱਟ	ਭੱਟ	bhatt	bhatta
+દત્ત	દત્ત	datt	datta
+ভীষণ	ভীষণ	bhishan	bhishana	bhison	bhixon
+সংগঠন	সংগঠন	sangathan	sangathana	songothon	xongothon
+অসমীয়া	অসমীয়া	asmiya	asamiya	osmiya	axomiya
+ভাত	ভাত	bhat	bhata
+ভোর	ভোর	bhor	bhora
+സിനിമ	സിനിമ	sinima	cinema
+போதும்	போதும்	podhum	potum	pothum
+மாலை	மாலை	malai
+ਅੰਮ੍ਰਿਤਸਰ	ਅੰਮ੍ਰਿਤਸਰ	ammritsar	ammritasara	amritsar
+চলচ্চিত্র	চলচ্চিত্র	chalachchitr	chalachchitra	cholochchitro
+திரைப்படம்	திரைப்படம்	thiraippadam	tiraippatam
+মনের	মনের	maner	manera	moner
+মন	মন	man	mana	mon
+প্রীতম	প্রীতম	pritam	pritama	pritom
+
+राम	राम	ram	rama	raam

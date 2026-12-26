@@ -260,6 +260,9 @@ Under `rules.sequences.indic_words` in `brahmic.json`, write a complete
 word, an equals sign and its everyday spelling. Separate native spellings
 that share a reading with spaces, as in `প্ৰদীপ প্রদীপ=pradeep`. The
 common convention offers this spelling alongside its regular reading.
+For compounds add a suffix to `name_endings` and its last letter to
+`name_final`. For a contextual spelling add the triggering letter to
+`name_clues`. The two parts of a compound lose their schwas independently.
 
 In `khmer_words` and `burmese_words`, give the everyday spelling of a word or a name part.
 The longest match inside a run wins. An attached vowel or a subscript
@@ -270,7 +273,8 @@ stacking sign closes the syllable to its left.
 For the South Asian scripts in `indic-scholarly`, list one independent vowel per Unicode block in
 `scholarly_scripts` in `brahmic.json`. Add exceptions to ordinary letters
 under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
-ज्ञान (`jnana`), and omit length and accent marks. Select this convention
+ज्ञान (`jnana`), and omit length and accent marks. For northern letters in
+`catalogue_short`, both final schwa spellings are available. Select this convention
 by name or use `--conventions default,indic-scholarly` to include both
 everyday and catalogue spellings. For Khmer, `khmer_letter` accompanies
 doubled long vowels. For Burmese, edit `burmese_letter` and the paired

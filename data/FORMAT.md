@@ -196,7 +196,8 @@ grouped by kind in the order below.
 | sequences | `fold_str` text, 0 | source order, with the exceptions below |
 | spellings | letter, `fold_str` text | by letter |
 
-The Brahmic `scholarly_scripts` set stores each representative letter
+Brahmic `name_endings` lists suffixes in matching order, with their
+last letters in `name_final`. The Brahmic `scholarly_scripts` set stores each representative letter
 as the first code point of its aligned 128-character block.
 
 The following groups of sequences use a different order.

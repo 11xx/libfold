@@ -1214,7 +1214,8 @@ static void test_cyrillic_companions(void) {
 }
 
 static void test_indic_choices(void) {
-    check_chosen("शिव चक्रवर्ति लक्ष्मी", "indic-scholarly", "शिव चक्रवर्ति लक्ष्मी|siva cakravarti laksmi");
+    check_chosen("शिव चक्रवर्ति लक्ष्मी", "indic-scholarly",
+                 "शिव चक्रवर्ति लक्ष्मी|siva cakravarti laksmi|siv cakravarti laksmi");
     check_chosen("పంచతంత్రం", "indic-scholarly", "పంచతంత్రం|pancatantram");
     check_chosen("ਗੰਗਾ", "indic-scholarly", "ਗੰਗਾ|ganga");
     check_chosen("ज्ञान", "indic-scholarly", "ज्ञान|jnana");
