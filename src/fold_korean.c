@@ -291,11 +291,31 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
         next = 1;
     }
 
+    /* Each recognized two-syllable given name has at most two independent spelling choices. */
+    bool mix = next > 0 && n - next == 2 && ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE;
     for (; next < n; ++next) {
         char gkey[4];
         size_t glen = fold_internal_encode_utf8(syllable_cp(&syl[next]), gkey);
         fold_word given;
         if (!syl[next].archaic && fold_internal_find_word(t, &t->hangul_given, gkey, glen, &given)) {
+            if (mix && (1u << ctx->pinyin->cursor) < FOLD_MAX_SEGMENTS) {
+                fold_out_mark mark = fold_internal_out_mark(out);
+                fold_hangul_word(ctx, &syl[next], 1, 0, out);
+                if (out->status != FOLD_OK) {
+                    return;
+                }
+                fold_str_view customary = fold_pool_view(t, given.value);
+                if (out->len - mark.text == customary.len &&
+                    (customary.len == 0 || memcmp(out->text + mark.text, customary.data, customary.len) == 0)) {
+                    continue;
+                }
+                size_t position = ctx->pinyin->cursor++;
+                if (((ctx->variant >> position) & 1u) != 0u) {
+                    continue;
+                }
+                out->len = mark.text;
+                out->idx_len = mark.index;
+            }
             fold_internal_out_put_str(out, t, given.value, syl[next].src);
         } else {
             fold_hangul_word(ctx, &syl[next], 1, 0, out);
