@@ -182,13 +182,13 @@ grouped by kind in the order below.
 
 The following groups of sequences use a different order.
 
-- Abjad prefix and suffix sequences store `letters=reading/common`, with
-  the suffix letters in reverse order and the second spelling optional.
-  They sort by the edge letter and then by decreasing affix length.
-- Abjad patterns sort stably by shape length. Each entry is a one-digit
-  length, the shape, an equals sign and the output pattern. A slash can
-  introduce a second output pattern for the common reading.
-
+- Abjad affixes store space-separated `letters=reading/common` entries,
+  with the second spelling optional. Suffix letters run in reverse order.
+  The edge code point modulo the record count selects a bucket. Longer
+  affixes come first within the bucket.
+- Abjad patterns store space-separated `shape=reading/common` entries.
+  For a shape of length n, record 2n contains literal initials and 2n+1
+  contains consonant placeholders as initials. Each preserves source order.
 - Korean compounds sort by the two syllables at the join, followed by the
   spelling with the slash. The stored string for `서울/역` is `울역서울/역`.
 - Lao vowels use sound, French, geographic and phrase spellings in Thai vowel table order.

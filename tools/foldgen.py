@@ -728,7 +728,7 @@ class Rules:
     @staticmethod
     def _abjad_patterns(label: str, rows: list) -> list[tuple]:
         # Index by word length, preserving priority among shapes of equal length.
-        groups = [[] for _ in range(10)]
+        groups = [[] for _ in range(20)]
         seen = set()
         for row in rows:
             if not isinstance(row, list) or len(row) not in (2, 3) or not all(isinstance(s, str) for s in row):
@@ -741,8 +741,8 @@ class Rules:
                 if not re.fullmatch("[a-z1-9]+", spelling) or any(
                         int(c) > len(shape) or shape[int(c)-1] != "C" for c in spelling if c.isdigit()):
                     sys.exit(f"{label}: invalid consonant position or spelling in {row!r}")
-            groups[len(shape)].append(shape + "=" + "/".join(spellings))
-        return [(str(size) + row, 0) for size, group in enumerate(groups) for row in group]
+            groups[2 * len(shape) + int(shape.startswith("C"))].append(shape + "=" + "/".join(spellings))
+        return [(" ".join(group), 0) for group in groups]
 
     @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
@@ -757,7 +757,11 @@ class Rules:
                 keys.add(key)
             if label.endswith("_suffixes"):
                 value = [row.split("=")[0][::-1] + "=" + row.split("=")[1] for row in value]
-            return [(row, 0) for row in sorted(value, key=lambda row: (row[0], -row.index("=")))]
+            # A reader need only check the bucket of the boundary letter.
+            buckets = [[] for _ in range(64)]
+            for row in sorted(value, key=lambda row: -row.index("=")):
+                buckets[ord(row[0]) % len(buckets)].append(row)
+            return [(" ".join(bucket), 0) for bucket in buckets]
         if label.startswith("abjad rules: sequences.") and label.endswith("_patterns"):
             return Rules._abjad_patterns(label, value)
         if label.startswith("hangul rules: sequences.") and label.rsplit(".", 1)[-1] in (
@@ -2286,6 +2290,7 @@ class Generator:
             + [ps(s) for s in self.abjad["hebrew"]["final_he"]]
         )
         abjad_word_table: dict[str, tuple[str, str]] = {}
+        abjad_sources = set()
         for group in ("words", "distinct_words"):
             for idx, row in enumerate(self.abjad.get(group, []), 1):
                 label = f"abjad.json: {group}[{idx}]"
@@ -2295,6 +2300,9 @@ class Generator:
                 if not all(re.fullmatch("[a-z]*", text) for text in (formal, common)):
                     sys.exit(f"{label}: expected lowercase Latin spellings")
                 nfc_word = ucd.normalize("NFC", raw_word)
+                if nfc_word in abjad_sources:
+                    sys.exit(f"{label}: repeated original spelling {nfc_word!r}")
+                abjad_sources.add(nfc_word)
                 parts = [self.primary_text(ch) for ch in nfc_word]
                 if any(p is None for p in parts):
                     sys.exit(f"{label} {raw_word!r} contains handler-only character")

@@ -38,7 +38,9 @@ class RuleLists(unittest.TestCase):
     def test_abjad_shape_positions(self) -> None:
         rules = foldgen.Rules()
         rules.load("abjad", {"sequences": {"arabic_patterns": [["CاCC", "1a3i4"], ["CCC", "1a23"]]}})
-        self.assertEqual(rules.lists["sequences"][0][1], [("3CCC=1a23", 0), ("4CاCC=1a3i4", 0)])
+        groups = rules.lists["sequences"][0][1]
+        self.assertEqual(groups[7], ("CCC=1a23", 0))
+        self.assertEqual(groups[9], ("CاCC=1a3i4", 0))
         for rows in [[["CاCC", "12"]], [["CC", "13"]], [["CC", "1"], ["CC", "2"]]]:
             with self.subTest(rows=rows), self.assertRaises(SystemExit):
                 rules.load("abjad", {"sequences": {"arabic_patterns": rows}})
