@@ -456,24 +456,35 @@ bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, ui
     if (len >= out->cap - out->len && !out_grow_text(out, len)) {
         return false;
     }
+    if (!out->with_index) {
+        if (len == 1) {
+            out->text[out->len] = data[0];
+        } else {
+            memcpy(out->text + out->len, data, len);
+        }
+        out->len += len;
+        return true;
+    }
+    /* One byte always contributes one scalar, including a lone malformed byte. */
+    if (len == 1 && out->idx_len < out->idx_cap) {
+        out->text[out->len++] = data[0];
+        out->src_index[out->idx_len++] = src;
+        return true;
+    }
     size_t scalars = 0;
-    if (out->with_index) {
-        size_t pos = 0;
-        while (pos < len) {
-            uint32_t cp = 0;
-            pos += decode_utf8(data, len, pos, &cp);
-            scalars++;
-        }
-        if (scalars > out->idx_cap - out->idx_len && !out_grow_idx(out, scalars)) {
-            return false;
-        }
+    size_t pos = 0;
+    while (pos < len) {
+        uint32_t cp = 0;
+        pos += decode_utf8(data, len, pos, &cp);
+        scalars++;
+    }
+    if (scalars > out->idx_cap - out->idx_len && !out_grow_idx(out, scalars)) {
+        return false;
     }
     memcpy(out->text + out->len, data, len);
     out->len += len;
-    if (out->with_index) {
-        for (size_t k = 0; k < scalars; k++) {
-            out->src_index[out->idx_len++] = src;
-        }
+    for (size_t k = 0; k < scalars; k++) {
+        out->src_index[out->idx_len++] = src;
     }
     return true;
 }
@@ -492,11 +503,6 @@ bool fold_internal_out_copy(fold_out *out, const char *text, size_t len, const u
         out->idx_len += index_len;
     }
     return true;
-}
-
-bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src) {
-    fold_str_view v = fold_pool_view(t, s);
-    return fold_internal_out_put_bytes(out, v.data, v.len, src);
 }
 
 bool fold_internal_out_put_ascii(fold_out *out, const uint32_t *cps, size_t n, uint32_t src, bool sequential) {

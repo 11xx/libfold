@@ -789,7 +789,10 @@ void fold_internal_out_deinit(fold_out *out);
 bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src);
 bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, uint32_t src);
 bool fold_internal_out_copy(fold_out *out, const char *text, size_t len, const uint32_t *index, size_t index_len);
-bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src);
+static inline bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src) {
+    fold_str_view v = fold_pool_view(t, s);
+    return fold_internal_out_put_bytes(out, v.data, v.len, src);
+}
 size_t fold_internal_out_simple(fold_out *out, const fold_tables *t, const uint32_t *cps, size_t i, size_t n,
                                 uint32_t *mask);
 bool fold_internal_out_put_ascii(fold_out *out, const uint32_t *cps, size_t n, uint32_t src, bool sequential);
@@ -817,9 +820,9 @@ static inline uint32_t fold_internal_nfc_check(const fold_tables *t, uint32_t cp
 }
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,
                              fold_alpha_rule *out);
+uint32_t fold_internal_first_prefix(const fold_tables *t, const fold_section *sec, const char *prefix, size_t len);
 /* The lengths, in letters, of the words in sec that start at letter first of a text, as bits: bit 2 for a word of two.
  * The text's letter i is keys[offsets[i]] up to keys[offsets[i + 1]]. */
-uint32_t fold_internal_first_prefix(const fold_tables *t, const fold_section *sec, const char *prefix, size_t len);
 uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *sec, uint32_t longest, const char *keys,
                                     const size_t *offsets, size_t n, size_t first);
 bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
@@ -917,8 +920,15 @@ bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp
 bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second);
 uint32_t fold_internal_rule_letter(const fold_tables *t, fold_rule_letters letters, uint32_t cp);
 bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_spelling spellings, uint32_t cp, fold_str *out);
-uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_sequence sequences);
-fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequence sequences, uint32_t index);
+static inline uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_sequence sequences) {
+    return fold_read_u32(t->rule_directory.data, (size_t)sequences * 8u + 4u);
+}
+
+static inline fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequence sequences,
+                                                        uint32_t index) {
+    uint32_t first = fold_read_u32(t->rule_directory.data, (size_t)sequences * 8u);
+    return fold_pool_view(t, fold_read_u32(t->rules.data, (size_t)(first + index) * 8u));
+}
 
 /* Standalone UAX #15 NFC helpers (fold_nfc.c). */
 uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp);

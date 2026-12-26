@@ -635,11 +635,31 @@ static bool bsearch_range(const fold_section *sec, uint32_t cp, uint32_t *out_id
     return false;
 }
 
+/* Dictionary comparisons usually differ within the first UTF-8 character. */
+static int compare_prefix(const char *a, const char *b, size_t len) {
+    if (len >= 3) {
+        int first = (unsigned char)a[0] - (unsigned char)b[0];
+        if (first != 0) {
+            return first;
+        }
+        int second = (unsigned char)a[1] - (unsigned char)b[1];
+        if (second != 0) {
+            return second;
+        }
+        int third = (unsigned char)a[2] - (unsigned char)b[2];
+        if (third != 0 || len == 3) {
+            return third;
+        }
+        return memcmp(a + 3, b + 3, len - 3);
+    }
+    return memcmp(a, b, len);
+}
+
 static int compare_pool_bytes(const fold_tables *t, fold_str s, const char *key, size_t key_len) {
     fold_str_view v = fold_pool_view(t, s);
     size_t min_len = v.len < key_len ? v.len : key_len;
     if (min_len > 0) {
-        int cmp = memcmp(v.data, key, min_len);
+        int cmp = compare_prefix(v.data, key, min_len);
         if (cmp != 0) {
             return cmp;
         }
@@ -697,7 +717,7 @@ bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint3
 static int compare_word_prefix(const fold_tables *t, const fold_section *sec, uint32_t index, const char *prefix,
                                size_t len) {
     fold_str_view word = fold_pool_view(t, fold_read_u32(sec->data, (size_t)index * 12u));
-    int order = memcmp(word.data, prefix, word.len < len ? word.len : len);
+    int order = compare_prefix(word.data, prefix, word.len < len ? word.len : len);
     return order == 0 && word.len < len ? -1 : order;
 }
 
@@ -735,7 +755,14 @@ uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *se
         if ((fold_read_u32(sec->data, (size_t)lo * 12u) & 0xFFu) == len) {
             lengths |= UINT64_C(1) << length;
         }
-        hi = search_word_prefix(t, sec, lo, hi, prefix, len, true);
+        if (length == longest || length == n - first) {
+            break;
+        }
+        if (lo + 1u == hi || compare_word_prefix(t, sec, lo + 1u, prefix, len) != 0) {
+            hi = lo + 1u;
+        } else {
+            hi = search_word_prefix(t, sec, lo + 2u, hi, prefix, len, true);
+        }
     }
     return lengths;
 }
@@ -1112,6 +1139,11 @@ static fold_alpha_range rule_range(const fold_tables *t, uint32_t id) {
 static bool rule_record(const fold_tables *t, uint32_t id, uint32_t first, uint32_t second) {
     fold_alpha_range range = rule_range(t, id);
     uint32_t idx = 0;
+    const unsigned char *rows = t->rules.data + (size_t)range.begin * 8u;
+    if (range.count == 0 || first < fold_read_u32(rows, 0) ||
+        first > fold_read_u32(rows, (size_t)(range.count - 1) * 8u)) {
+        return false;
+    }
     return bsearch_pair_key(&t->rules, range.begin, range.count, first, second, &idx);
 }
 
@@ -1124,6 +1156,9 @@ static bool rule_value(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t 
     const unsigned char *rows = t->rules.data + (size_t)range.begin * 8u;
     uint32_t lo = 0;
     uint32_t hi = range.count;
+    if (hi == 0 || cp < fold_read_u32(rows, 0) || cp > fold_read_u32(rows, (size_t)(hi - 1) * 8u)) {
+        return false;
+    }
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2u;
         if (fold_read_u32(rows, (size_t)mid * 8u) < cp) {
@@ -1152,13 +1187,4 @@ uint32_t fold_internal_rule_letter(const fold_tables *t, fold_rule_letters lette
 
 bool fold_internal_rule_spelling(const fold_tables *t, fold_rule_spelling spellings, uint32_t cp, fold_str *out) {
     return rule_value(t, (uint32_t)spellings, cp, out);
-}
-
-uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_sequence sequences) {
-    return rule_range(t, (uint32_t)sequences).count;
-}
-
-fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequence sequences, uint32_t index) {
-    fold_alpha_range range = rule_range(t, (uint32_t)sequences);
-    return fold_pool_view(t, fold_read_u32(t->rules.data, (size_t)(range.begin + index) * 8u));
 }
