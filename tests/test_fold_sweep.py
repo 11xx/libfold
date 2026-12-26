@@ -117,7 +117,9 @@ class SweepTests(unittest.TestCase):
             self.assertEqual(skipped, 2)
 
     def test_prepare_build_switches_base_and_refuses_tracked_edit(self):
-        with tempfile.TemporaryDirectory() as directory:
+        # Git names its own repository in the environment of a hook or a rebase, and that wins over the directory.
+        own = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, own, clear=True):
             root = Path(directory)
             repo, tree, build = root / "repo", root / "base", root / "head-build"
             repo.mkdir()
