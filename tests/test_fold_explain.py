@@ -55,6 +55,17 @@ class Explain(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             cli("--primary", "--sound")
 
+    def test_lao_phrases_are_opt_in(self) -> None:
+        text = "ສີແດງ"
+        self.assertEqual(cli("--conventions", "lao-phrases", text=text), "ສີແດງ\x1fsiidaeng\n")
+        self.assertEqual(cli("--conventions", "lao-phrases", text="ວັງ"), "ວັງ\x1fwang\n")
+        self.assertEqual(cli("--conventions", "lao-phrases", text="ກິນ"), "ກິນ\x1fkin\n")
+        self.assertNotIn("lao-phrases", cli("--graph", text=text))
+        for selection in ("default,lao-phrases", "all"):
+            graph = cli("--graph", "--conventions", selection, text=text)
+            self.assertIn("\tsiidaeng\tlao-phrases\t", graph)
+            self.assertIn("\tsidaeng\tlao-standard\t", graph)
+
     def test_cli_chooses_conventions(self) -> None:
         self.assertEqual(cli("--conventions", "pt", text="Müller"), "muller\x1fmiller\n")
         self.assertEqual(cli("--conventions", "latin-german,ja", "--segments", text="Müller"), "muller\x1fmueller\n")

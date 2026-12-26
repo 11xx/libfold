@@ -508,7 +508,7 @@ static const uint64_t cyrillic_masks[] = {
         .conventions.bits =                                                                                            \
             {                                                                                                          \
                 UINT64_C(0x0fffffffffffffff),                                                                          \
-                UINT64_C(0xffffffffffff77ff),                                                                          \
+                UINT64_C(0xffffffffffff77df),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
             },                                                                                                         \
@@ -549,7 +549,6 @@ static const uint64_t cyrillic_masks[] = {
         .styles[17][2].bits[0] = UINT64_C(0x0000000001000000),                                                         \
         .styles[17][3].bits[0] = UINT64_C(0x0040000000000000),                                                         \
         .styles[17][4].bits[1] = UINT64_C(0x0000000000000010),                                                         \
-        .styles[17][5].bits[1] = UINT64_C(0x0000000000000020),                                                         \
         .styles[18][1].bits[0] = UINT64_C(0x0000000002000000),                                                         \
         .styles[18][2].bits[0] = UINT64_C(0x0000000004000000),                                                         \
         .styles[18][3].bits[0] = UINT64_C(0x0020000000000000),                                                         \
