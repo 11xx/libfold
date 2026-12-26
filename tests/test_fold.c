@@ -535,7 +535,17 @@ static void test_census_and_polyphones(void) {
     const char *tied_simp = "\xE9\x9F\xB3\xE4\xB9\x90\xE8\xA7\x82";
     CHECK(fold_census(NULL, NULL, tied_trad, strlen(tied_trad), &info) == FOLD_OK);
     CHECK(info.product == 2u && info.variants == 2u && !info.capped);
-    check_segments_eq(tied_trad, tied_simp, __LINE__);
+    /* The traditional form also consists entirely of Japanese kanji. */
+    for (int i = 0; i < 2; ++i) {
+        const char *text = i == 0 ? tied_trad : tied_simp;
+        CHECK(fold_all(NULL, NULL, text, strlen(text), NULL, &all) == FOLD_OK);
+        CHECK(all.count == (i == 0 ? 4u : 3u));
+        CHECK(strcmp(all.items[0].text, tied_simp) == 0);
+        CHECK(strcmp(all.items[1].text, "yinleguan") == 0);
+        CHECK(strcmp(all.items[2].text, "yinyueguan") == 0);
+        CHECK(i != 0 || strcmp(all.items[3].text, "ongakukan") == 0);
+        fold_all_free(NULL, &all);
+    }
 
     const char *mixed =
         "\xE7\xA8\xB2\xE5\x9E\xA3\xE8\xB2\xB4\xE7\xB9\x81/\xE8\xAA\xB0\xE3\x81\x9D\xE3\x81\xAE\xE5\xA4\xA2";
@@ -1115,8 +1125,8 @@ static void test_profile_flags(void) {
                              "hai\x1F"
                              "ke"},
             {"\xE9\xAB\x99\xE6\xA9\x8B", "\xE9\xAB\x99\xE6\xA1\xA5\x1F"
-                                         "takahashi\x1F"
-                                         "gaoqiao"},
+                                         "gaoqiao\x1F"
+                                         "takahashi"},
         };
         for (size_t i = 0; i < sizeof full_cases / sizeof full_cases[0]; i++) {
             fold_result r = {0};

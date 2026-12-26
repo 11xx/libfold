@@ -6,6 +6,8 @@ from __future__ import annotations
 import gzip
 import importlib.util
 import pathlib
+import re
+import subprocess
 import sys
 import tempfile
 import unicodedata
@@ -47,6 +49,23 @@ def write_gz_xml(path: pathlib.Path, body: str) -> None:
 
 
 class FoldJaDataTests(unittest.TestCase):
+    def test_kanji_compounds_keep_their_reading_without_a_particle(self) -> None:
+        keys = set()
+        for filename in ("words.tsv", "names.tsv", "kanji.tsv"):
+            for _, _, row in fold_ja_data.iter_tsv_lines(fold_ja_data.DEFAULT_JA_DIR / filename):
+                if re.fullmatch("[一-鿿]+", row[0]):
+                    keys.add(row[0])
+        texts = [key + tail for key in sorted(keys) for tail in ("", "図", "光")]
+        inputs = [item for text in texts for item in (text, text + "を")]
+        output = subprocess.check_output(
+            [ROOT / "build/fold-cli", "--segments", "--conventions", "japanese-wapuro"],
+            text=True, input="\n".join(inputs) + "\n",
+        ).splitlines()
+        for text, alone, marked in zip(texts, output[::2], output[1::2], strict=True):
+            words = {s[:-2] for s in marked.split("\x1f")[1:] if re.fullmatch("[a-z]+wo", s)}
+            if words:
+                self.assertFalse(words.isdisjoint(alone.split("\x1f")[1:]), (text, alone, marked))
+
     def test_valid_tables_offline(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ja_dir = write_ja_dir(

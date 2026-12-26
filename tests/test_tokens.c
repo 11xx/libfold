@@ -213,7 +213,7 @@ static void test_tokens_line_up(void) {
     }
     /* Two ways to divide the letters: only the first has su, and only the second qiang. */
     check_graph("\u4e00\u5bbf\u5c06", readings,
-                "0-1 \u4e00,0-3 yi,0-2 yi,1-4 \u5bbf,2-6 xiu,3-5 su,4-7 \u5c06,5-7 jiang,6-7 jiang,6-7 qiang");
+                "0-5 isshukushou,0-5 isshukusho,0-2 yi,0-1 yi,1-4 xiu,2-3 su,3-5 jiang,4-5 jiang,4-5 qiang");
     /* The suffix r belongs to the whole run, and to each reading of the word before it. */
     check_graph("\u957f\u513f", readings, "0-1 \u957f,0-1 chang,0-1 zhang,0-2 changr,0-2 zhangr,1-2 \u513f,1-2 er");
     /* A reading can begin a word inside a word of the primary fold. */

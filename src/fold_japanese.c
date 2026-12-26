@@ -2182,7 +2182,8 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
         return 0;
     }
     size_t span = 1u;
-    while (j + span < jk->n && ja_is_synth_kanji(t, u, jk, j + span)) {
+    /* Bound the lookahead too, so an unbroken run takes linear time. */
+    while (span < KANA_READING_CAP && j + span < jk->n && ja_is_synth_kanji(t, u, jk, j + span)) {
         if (j + span + 1u < jk->n && is_iteration_mark(t, u[j + span + 1u].cp)) {
             break;
         }
@@ -2213,18 +2214,28 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
             prev_part_len = 0;
             continue;
         }
+        if (plen > KANA_READING_CAP - kana_len) {
+            span = m;
+            break;
+        }
         if (m > 0 && prev_part_len >= 2u && kana_len > 0) {
             uint32_t plast = kbuf[kana_len - 1u].cp;
             uint32_t nfirst = part[0];
-            if (plast == U'つ' && (fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, nfirst) ||
-                                   fold_internal_rule_has(t, FOLD_SET_JA_S_ROW, nfirst) ||
-                                   fold_internal_rule_has(t, FOLD_SET_JA_T_ROW, nfirst) ||
-                                   fold_internal_rule_has(t, FOLD_SET_JA_P_ROW, nfirst) ||
-                                   fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, nfirst))) {
+            if ((plast == U'つ' || plast == U'ち') && (fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, nfirst) ||
+                                                       fold_internal_rule_has(t, FOLD_SET_JA_S_ROW, nfirst) ||
+                                                       fold_internal_rule_has(t, FOLD_SET_JA_T_ROW, nfirst) ||
+                                                       fold_internal_rule_has(t, FOLD_SET_JA_P_ROW, nfirst) ||
+                                                       fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, nfirst))) {
                 kbuf[kana_len - 1u].cp = U'っ';
                 kbuf[kana_len - 1u].entry = fold_internal_entry_for(t, U'っ');
                 if (fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, nfirst)) {
                     part[0] = nfirst + 2u;
+                }
+            } else if (plast == U'ん' && fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, nfirst)) {
+                if (fold_internal_rule_has(t, FOLD_SET_JA_P_AFTER_N, jk->cps[j + m])) {
+                    part[0] = nfirst + 2u;
+                } else if (fold_internal_rule_has(t, FOLD_SET_JA_B_AFTER_N, jk->cps[j + m])) {
+                    part[0] = nfirst + 1u;
                 }
             } else if (plast == U'く' && fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, nfirst)) {
                 kbuf[kana_len - 1u].cp = U'っ';
@@ -2450,6 +2461,21 @@ static bool ja_name_component(const fold_tables *t, const ja_keys *jk, size_t j,
     return false;
 }
 
+/* A component may also be an independent word. Keep its ordinary sound after the two personal readings. */
+static void ja_emit_component(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
+                              fold_word part, fold_str ordinary, int style, size_t start, fold_out *out) {
+    if ((ordinary & 0xFFu) != 0u && ordinary != part.value && ordinary != part.alternate) {
+        if (ctx->graph != NULL) {
+            ja_emit_word(ctx, u, jk, j, len, ordinary, 0, style, start, out);
+        } else {
+            fold_str name = ja_pick_reading(ctx, part.value, part.alternate);
+            part.value = ja_pick_reading(ctx, name, ordinary);
+            part.alternate = 0;
+        }
+    }
+    ja_emit_word(ctx, u, jk, j, len, part.value, part.alternate, style, start, out);
+}
+
 /* Require two complete components. One-character surnames provide too little evidence for Japanese. */
 static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -2464,8 +2490,16 @@ static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_key
         if (ja_may_match(t, jk, 0, split) && ja_name_component(t, jk, 0, split, 'F', &family) &&
             ja_name_component(t, jk, split, n - split, 'G', &given)) {
             size_t start = out->len;
-            ja_emit_word(ctx, u, jk, 0, split, family.value, family.alternate, style, start, out);
-            ja_emit_word(ctx, u, jk, split, n - split, given.value, given.alternate, style, start, out);
+            fold_ja_kanji k;
+            fold_word noun = {0};
+            fold_str single = 0;
+            if (n - split == 1u && ja_lookup_kanji(t, jk->cps[split], &k) &&
+                (k.cp & FOLD_JA_KANJI_STANDALONE_BIT) != 0u) {
+                single = k.reading;
+                (void)ja_find_word_at_len(t, &t->ja_words, jk, 0, split, true, &noun);
+            }
+            ja_emit_component(ctx, u, jk, 0, split, family, noun.value, style, start, out);
+            ja_emit_component(ctx, u, jk, split, n - split, given, single, style, start, out);
             return true;
         }
     }
@@ -2482,13 +2516,64 @@ static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *
         ja_match_piece_exact(t, jk, 0, 1u, false, false, false, &w)) {
         ja_emit_word(ctx, u, jk, 0, 1u, w.value, w.alternate, style, run_start, out);
     } else if (is_han_entry(fold_internal_entry_for(t, jk->cps[0])) && ja_lookup_kanji(t, jk->cps[0], &jkan) &&
-               (jkan.cp & FOLD_JA_KANJI_STANDALONE_BIT) != 0u) {
+               (jkan.reading & 0xFFu) != 0u) {
         ja_emit_word(ctx, u, jk, 0, 1u, jkan.reading, jkan.alternate, style, run_start, out);
     } else {
         fold_out_mark at = fold_internal_out_mark(out);
         emit_surface(t, jk->cps[0], u[0].src, out);
         ja_add_word(ctx, u, jk, 0, 1u, at, out, false);
     }
+}
+
+static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
+                                   fold_out *out);
+
+/* A single unrecognized Han character rules out composing a Japanese reading for the entire run. */
+static bool ja_can_compose(const fold_ctx *ctx, const ja_keys *jk) {
+    for (size_t j = 0; j < jk->n;) {
+        fold_ja_kanji k;
+        fold_word w;
+        size_t len;
+        if (ja_find_longest_entry(ctx, jk, j, false, &w, &len)) {
+            j += len;
+        } else if (ja_lookup_kanji(ctx->tables, jk->cps[j], &k)) {
+            ++j;
+        } else {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* A full dictionary segmentation can hide a longer first word followed by an independent kanji. */
+static void ja_emit_longer_prefix(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t first, int style,
+                                  fold_out_mark mark, fold_out *out) {
+    size_t last = jk->n - 1u;
+    fold_word word;
+    fold_ja_kanji tail;
+    if (first >= last || !ja_match_piece_exact(ctx->tables, jk, 0, last, false, false, false, &word) ||
+        !ja_lookup_kanji(ctx->tables, jk->cps[last], &tail)) {
+        return;
+    }
+    if (ctx->graph == NULL) {
+        if (ctx->pinyin == NULL) {
+            return;
+        }
+        /* Count both branches on every pass so later choices have stable positions. */
+        ctx->pinyin->cursor++;
+        bool longer = fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u;
+        word.value = ja_pick_reading(ctx, word.value, word.alternate);
+        tail.reading = ja_pick_reading(ctx, tail.reading, tail.alternate);
+        word.alternate = tail.alternate = 0;
+        if (!longer) {
+            return;
+        }
+        out->len = mark.text;
+        out->idx_len = mark.index;
+    }
+    size_t start = out->len;
+    ja_emit_word(ctx, u, jk, 0, last, word.value, word.alternate, style, start, out);
+    ja_emit_word(ctx, u, jk, last, 1u, tail.reading, tail.alternate, style, start, out);
 }
 
 static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
@@ -2551,6 +2636,10 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         }
     }
     if (!reachable[0]) {
+        if (ja_can_compose(ctx, jk)) {
+            emit_japanese_run_body(ctx, u, jk, style, out);
+            goto cleanup;
+        }
         fold_out_mark at = fold_internal_out_mark(out);
         for (size_t k = 0; k < n; ++k) {
             emit_surface(t, jk->cps[k], u[k].src, out);
@@ -2558,6 +2647,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         ja_add_word(ctx, u, jk, 0, n, at, out, false);
         goto cleanup;
     }
+    fold_out_mark mark = fold_internal_out_mark(out);
     for (size_t j = 0; j < n; j = next_pos[j]) {
         size_t len = next_pos[j] - j;
         fold_word w = {0};
@@ -2565,6 +2655,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         (void)ja_match_piece_exact(t, jk, j, len, false, pcnt, false, &w);
         ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
     }
+    ja_emit_longer_prefix(ctx, u, jk, next_pos[0], style, mark, out);
 
 cleanup:
     if (reach_bytes > 0) {

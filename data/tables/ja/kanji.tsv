@@ -2,7 +2,7 @@
 # Pure-Unlicense Japanese single-kanji readings (Joyo, Jinmeiyo, JIS X 0208 Level 1, and lexicon closure).
 # Primary reading is the free lexical noun or productive counter/affix reading.
 # Optional alternate is reserved for genuinely dual standalone readings.
-# Standalone=1 marks curated Japanese title, nature, and kokuji single-kanji forms.
+# Standalone=1 also keeps the noun reading when the character forms part of a personal name.
 # Column 5 (on_reading) is the primary Sino-Japanese on'yomi in hiragana (empty only for pure kokuji/kun-only kanji).
 #
 # Curated standalone title, nature, and kokuji kanji

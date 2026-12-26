@@ -89,7 +89,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `JWRD` | 12 (3 x u32) | Japanese words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `JNAM` | 12 (3 x u32) | Japanese names (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `JOKU` | 20 (5 x u32) | Japanese okurigana (`stem`, `okurigana`, `reading`, `alternate`, `verb_class` from 0 raw to 12 v5k-s), sorted by `(stem, okurigana)` UTF-8 |
-| `JKAN` | 16 (4 x u32) | Japanese single-kanji readings (`cp`, `reading`, `alternate`, `on_reading`), sorted by `cp & 0x7FFFFFFF`. Bit 31 of `cp` marks standalone pure-Han matching. |
+| `JKAN` | 16 (4 x u32) | Japanese single-kanji readings (`cp`, `reading`, `alternate`, `on_reading`), sorted by `cp & 0x7FFFFFFF`. Bit 31 of `cp` marks a standalone noun reading to retain in name contexts. All rows allow independent readings and compound synthesis. |
 | `JVAR` | 8 (2 x u32) | Japanese Kyujitai/variant to modern lookup map (`variant_cp`, `modern_cp`), sorted by `variant_cp` |
 | `JCNT` | 12 (3 x u32) | Japanese numeral and counter readings (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `CWRD` | 12 (3 x u32) | Chinese words under simplified UTF-8 keys (`key`, `value`, `alternate`), sorted by UTF-8 `key` |

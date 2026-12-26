@@ -1530,7 +1530,21 @@ static void share_runs(all_folds_ctx *ac) {
     }
 }
 
-static void run_solo_readings(all_folds_ctx *ac) {
+static bool is_han_only(const all_folds_ctx *ac) {
+    if (ac->mask != fold_mask_of(FOLD_SCRIPT_HAN)) {
+        return false;
+    }
+    for (size_t i = 0; i < ac->len; ++i) {
+        uint32_t cp = ac->cps[i];
+        if (fold_script_of(fold_internal_entry_for(ac->t, cp)) != FOLD_SCRIPT_HAN ||
+            fold_internal_rule_has(ac->t, FOLD_SET_JA_EVIDENCE_MARKS, cp)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
     /* Both Japanese styles divide the text alike. An empty plan picks the first reading of each word and
      * counts binary choices as it goes, even when the resulting reading is a duplicate. */
     fold_pinyin_plan japanese = {.kind = FOLD_PLAN_JAPANESE};
@@ -1540,7 +1554,8 @@ static void run_solo_readings(all_folds_ctx *ac) {
         bool seen[FOLD_MAX_SEGMENTS] = {true};
         g->distinct[g->distinct_len++] = 0;
         for (int k = 1; k < g->count && ac->status == FOLD_OK; k++) {
-            if (!fold_internal_group_selected(ac->selection, g->group, k)) {
+            /* The two Japanese styles follow the tied Chinese readings on Han-only input. */
+            if ((han_only && k < FOLD_HAN_PINYIN_STYLE) || !fold_internal_group_selected(ac->selection, g->group, k)) {
                 continue;
             }
             uint8_t alone[FOLD_STYLE_ARRAY_LEN] = {0};
@@ -1834,7 +1849,28 @@ static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
     ac->word_mask = 0;
 }
 
-static void run_japanese_alternates(all_folds_ctx *ac) {
+/* In Han alone, finish every Chinese reading, including tied segmentations, before trying Japanese. */
+static void run_han_japanese(all_folds_ctx *ac) {
+    fold_pinyin_plan plan = {.kind = FOLD_PLAN_JAPANESE};
+    for (int k = 1; k < FOLD_HAN_PINYIN_STYLE && ac->status == FOLD_OK; ++k) {
+        if (fold_internal_group_selected(ac->selection, FOLD_SCRIPT_HAN, k)) {
+            uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
+            size_t variant = 0;
+            fold_internal_assign_style(styles, FOLD_SCRIPT_HAN, k, &variant);
+            fold_result alt = {0};
+            ac->status = fold_reading(ac, styles, &plan, variant, &alt);
+            if (ac->status == FOLD_OK) {
+                ac->japanese_positions = plan.cursor;
+                (void)add_unique_fold(ac, &alt);
+            }
+        }
+    }
+}
+
+static void run_japanese_alternates(all_folds_ctx *ac, bool han_only) {
+    if (han_only) {
+        run_han_japanese(ac);
+    }
     size_t positions = ac->japanese_positions;
     if (positions == 0 || ac->status != FOLD_OK || ac->folds.count >= FOLD_MAX_SEGMENTS) {
         return;
@@ -2057,7 +2093,8 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     if (ac.group_count >= 2 || base_pinyin > 1) {
         share_runs(&ac);
     }
-    run_solo_readings(&ac);
+    bool han_only = is_han_only(&ac);
+    run_solo_readings(&ac, han_only);
     if (ac.status == FOLD_OK && ac.group_count >= 2) {
         int fixed[FOLD_STYLE_ARRAY_LEN];
         for (size_t i = 0; i < FOLD_STYLE_ARRAY_LEN; i++) {
@@ -2080,7 +2117,7 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         run_tied_span_pass(&ac, base_pinyin, out_census != NULL ? &census : NULL);
     }
     if (ac.status == FOLD_OK) {
-        run_japanese_alternates(&ac);
+        run_japanese_alternates(&ac, han_only);
     }
     if (ac.thai_positions > 0 && ac.status == FOLD_OK) {
         run_word_alternates(&ac, 0, true);

@@ -155,52 +155,52 @@ Motörhead	motorhead	motoerhead
 # Japanese seed readings use wapuro and Hepburn, followed by Chinese pinyin.
 # Authored ideographs can also have a second pinyin reading.
 花々	花々	hanabana	huahua
-三線	三线	sanshin	sanxian
+三線	三线	sanxian	sanshin
 東京の夜	东京no夜	toukyounoyoru	tokyonoyoru	dongjingnoye
 傳達給你	传达给你	chuandageini	zhuandajini	zhuandageini	chuandajini
 音乐	音乐	yinyue
 # Reading variants leave the written key intact.
 𠈌	𠈌	yu
-𠮷	𠮷	ji
+𠮷	𠮷	ji	kichi
 𱌶𱌹	𱌶𱌹	zouou	zouyu
 𬶂𱇏鱼	𬶂𱇏鱼	tutuoyu	dutuoyu
-吉	吉	ji
+吉	吉	ji	kichi
 # Regional readings travel together across words and runs.
 說服	说服	shuofu	shuifu
 说话	说话	shuohua
 下颏	下颏	xiake	xiahai
-下巴	下巴	xiaba
+下巴	下巴	xiaba	kaha
 下颏/大厦	下颏/大厦	xiake/dasha	xiahai/daxia
 垃圾桶	垃圾桶	lajitong	lesetong
 垃圾車/大廈	垃圾车/大厦	lajiche/dasha	leseche/daxia
 垃圾车站	垃圾车站	lajichezhan	lesechezhan
-蝸牛	蜗牛	katatsumuri	woniu	guaniu
+蝸牛	蜗牛	woniu	guaniu	katatsumuri
 大廈	大厦	dasha	daxia
-曝光度	曝光度	baoguangdu	puguangdu
-暴露	暴露	baolu	pulu
-暴力	暴力	baoli
-角色	角色	juese	jiaose
-男主角	男主角	nanzhujue	nanzhujiao
-角度	角度	kakudo	jiaodu
-血液	血液	xueye	xieye
-血壓	血压	xueya	xieya
-地殼	地壳	diqiao	dike
-乾酪	乾酪	ganlao	ganluo
-酵素	酵素	jiaosu	xiaosu
+曝光度	曝光度	baoguangdu	puguangdu	bakkoudo	bakkodo
+暴露	暴露	baolu	pulu	bouro	boro
+暴力	暴力	baoli	bouryoku	boryoku
+角色	角色	juese	jiaose	kakushoku
+男主角	男主角	nanzhujue	nanzhujiao	danshukaku
+角度	角度	jiaodu	kakudo
+血液	血液	xueye	xieye	ketsueki
+血壓	血压	xueya	xieya	ketsuatsu
+地殼	地壳	diqiao	dike	chikaku
+乾酪	乾酪	ganlao	ganluo	kanraku
+酵素	酵素	jiaosu	xiaosu	kouso	koso
 骑士	骑士	qishi	jishi
 骑车	骑车	qiche	qiju
-懸崖	悬崖	xuanya	xuanyai
-堤防	堤防	difang	tifang
+懸崖	悬崖	xuanya	xuanyai	kengai
+堤防	堤防	difang	tifang	teibou	teibo
 提攜	提携	tixie	tixi
 我和你	我和你	woheni	wohanni
-角色/酵素/堤防	角色/酵素/堤防	juese/jiaosu/difang	jiaose/xiaosu/tifang
+角色/酵素/堤防	角色/酵素/堤防	kakushoku/kouso/teibou	kakushoku/koso/teibo	juese/jiaosu/difang	jiaose/xiaosu/tifang
 垃圾说服垃圾	垃圾说服垃圾	lajishuofulaji	leseshuifulese
 垃圾/大廈 說服	垃圾/大厦 说服	laji/dasha shuofu	lese/daxia shuifu
 垃圾长	垃圾长	lajichang	lajizhang	lesechang
 垃圾花儿	垃圾花儿	lajihuaer	lajihuar	lesehuaer
 姊姊姊/姊姊姊	姊姊姊/姊姊姊	zizizi/zizizi	zijiejie/zijiejie
-味噌	味噌	miso	weiceng	weizeng
-浅焙	浅焙	qianbei	qianpei
+味噌	味噌	weiceng	weizeng	miso
+浅焙	浅焙	qianbei	qianpei	senhou	senho
 发酵	发酵	fajiao	faxiao
 长城	长城	changcheng
 长发	长发	changfa	zhangfa
@@ -210,38 +210,38 @@ Motörhead	motorhead	motoerhead
 發卡	发卡	faka	faqia
 髮卡	发卡	faqia	faka
 发卡	发卡	faqia	faka
-乾杯	乾杯	ganbei	qianbei
-乾淨	乾净	ganjing	qianjing
-乾坤	乾坤	qiankun
-徵求	徵求	zhengqiu	zhiqiu
-徵声	徵声	zhisheng
-活著	活著	huozhe	huozhu	huozhuo	huozhao
-著作	著作	zhuzuo	zhezuo
-還書	还书	huanshu	haishu
-還是	还是	haishi
+乾杯	乾杯	ganbei	qianbei	kanpai
+乾淨	乾净	ganjing	qianjing	kanjou	kanjo
+乾坤	乾坤	qiankun	kankon
+徵求	徵求	zhengqiu	zhiqiu	choukyuu	chokyu
+徵声	徵声	zhisheng	chousei	chosei
+活著	活著	huozhe	huozhu	huozhuo	huozhao	katcho
+著作	著作	zhuzuo	zhezuo	chosaku
+還書	还书	huanshu	haishu	kansho
+還是	还是	haishi	kanze
 还清	还清	huanqing	haiqing
 还清楚吗	还清楚吗	haiqingchuma	huanqingchuma
 重做	重做	chongzuo	zhongzuo
 注重修养	注重修养	zhuzhongxiuyang	zhuchongxiuyang
 长官	长官	zhangguan	changguan
-樂清	乐清	yueqing	leqing
+樂清	乐清	yueqing	leqing	gakusei
 朝阳区	朝阳区	chaoyangqu	zhaoyangou	zhaoyangqu	chaoyangou
 朝阳	朝阳	zhaoyang	chaoyang
 射雕英雄传	射雕英雄传	shediaoyingxiongzhuan	shediaoyingxiongchuan
 传说	传说	chuanshuo
 屈戌儿	屈戌儿	quxuer	ququr	quxur	ququer
 上海市长宁区	上海市长宁区	shanghaishichangningqu	shanghaishizhangningou	shanghaishizhangningqu	shanghaishichangningou
-西安市長安區	西安市长安区	xianshichanganqu	xianshizhanganou	xianshizhanganqu	xianshichanganou
+西安市長安區	西安市长安区	xianshichanganqu	xianshizhanganou	xianshizhanganqu	xianshichanganou	seianshichouanku	seianshichoanku
 上海市长	上海市长	shanghaishizhang
 台北市长安西路	台北市长安西路	taibeishichanganxilu	taibeishizhanganxilu
-臺北市長安東路	台北市长安东路	taibeishichangandonglu	taibeishizhangandonglu
+臺北市長安東路	台北市长安东路	taibeishichangandonglu	taibeishizhangandonglu	daihokushichouantouro	daihokushichoantoro
 宁波市长春路	宁波市长春路	ningboshichangchunlu	ningboshizhangchunlu
 北京市长城	北京市长城	beijingshichangcheng
 上海市长江路	上海市长江路	shanghaishichangjianglu
 吉林省长春	吉林省长春	jilinshengchangchun	jilinxingzhangchun	jilinxingchangchun	jilinshengzhangchun
-湖南省長沙	湖南省长沙	hunanshengchangsha	hunaxingzhangsha	hunashengchangsha	hunanxingchangsha	hunanshengzhangsha	hunaxingchangsha	hunashengzhangsha	hunanxingzhangsha
+湖南省長沙	湖南省长沙	hunanshengchangsha	hunaxingzhangsha	hunashengchangsha	hunanxingchangsha	hunanshengzhangsha	hunaxingchangsha	hunashengzhangsha	hunanxingzhangsha	konanshouchousa	konanshochosa
 山西省长治	山西省长治	shanxishengchangzhi	shanxixingzhangzhi	shanxixingchangzhi	shanxishengzhangzhi
-上海市長寧	上海市长宁	shanghaishichangning	shanghaishizhangning
+上海市長寧	上海市长宁	shanghaishichangning	shanghaishizhangning	joukaishichounei	jokaishichonei
 烟台市长岛	烟台市长岛	yantaishichangdao	yantaishizhangdao
 市长春运前	市长春运前	shizhangchunyunqian
 市长治理	市长治理	shizhangzhili
@@ -261,11 +261,11 @@ Motörhead	motorhead	motoerhead
 区长跑路	区长跑路	quzhangpaolu
 市长宁愿	市长宁愿	shizhangningyuan
 # Word senses and local cues, with neighboring readings at a different boundary.
-重整	重整	chongzheng
-重心	重心	zhongxin	chongxin
+重整	重整	chongzheng	juusei	jusei
+重心	重心	zhongxin	chongxin	juushin	jushin
 重读一遍	重读一遍	chongduyibian
 重读音节	重读音节	zhongduyinjie	chongdouyinjie	chongduyinjie	zhongdouyinjie
-重拍	重拍	chongpai	zhongpai
+重拍	重拍	chongpai	zhongpai	juuhaku	juhaku
 重孙	重孙	chongsun	zhongsun
 承重孙	承重孙	chengzhongsun	chengchongsun
 乐羊	乐羊	yueyang
@@ -280,74 +280,74 @@ Motörhead	motorhead	motoerhead
 在行动	在行动	zaixingdong
 飞行员	飞行员	feixingyuan	feihangyun	feihangyuan	feihengyuan	feixingyun	feihengyun
 爵士乐	爵士乐	jueshiyue
-我得走	我得走	wodeizou
-我得到了	我得到了	wodedaole	wodedaoliao
-我也得走	我也得走	woyedeizou	woyedezou
-走得快	走得快	zoudekuai	zoudeikuai
+我得走	我得走	wodeizou	gatokusou	gatokuso
+我得到了	我得到了	wodedaole	wodedaoliao	gatokutouryou	gatokutoryo
+我也得走	我也得走	woyedeizou	woyedezou	gayatokusou	gayatokuso
+走得快	走得快	zoudekuai	zoudeikuai	soutokkai	sotokkai
 得靠	得靠	deikao	dekao
-睡不着	睡不着	shuibuzhao
-走不了	走不了	zoubuliao
-走了	走了	zoule	zouliao
-了事	了事	liaoshi	leshi
+睡不着	睡不着	shuibuzhao	suifuchaku
+走不了	走不了	zoubuliao	soufuryou	sofuryo
+走了	走了	zoule	zouliao	souryou	soryo
+了事	了事	liaoshi	leshi	ryouji	ryoji
 做了事	做了事	zuoleshi	zuoliaoshi
 音乐之都	音乐之都	yinyuezhidu
 调校	调校	tiaojiao
 调查	调查	diaocha
 白蛇传	白蛇传	baishezhuan
-彈鋼琴	弹钢琴	tangangqin
+彈鋼琴	弹钢琴	tangangqin	dankoukin	dankokin
 子弹	子弹	zidan
 藏红花	藏红花	zanghonghua
-收藏	收藏	shoucang
-朝花夕拾	朝花夕拾	zhaohuaxishi
-朝代	朝代	chaodai
+收藏	收藏	shoucang	shuuzou	shuzo
+朝花夕拾	朝花夕拾	zhaohuaxishi	choukasekishuu	chokasekishu
+朝代	朝代	chaodai	choudai	chodai
 便宜之计	便宜之计	bianyizhiji
 便宜货	便宜货	pianyihuo	bianyihuo
-鬼使神差	鬼使神差	guishishenchai
-和面机	和面机	huomianji
+鬼使神差	鬼使神差	guishishenchai	kishishinsa
+和面机	和面机	huomianji	wamenki
 露个脸	露个脸	lougelian
-一字不落	一字不落	yizibula
-自省	自省	zixing
-省心	省心	shengxin	xingxin
+一字不落	一字不落	yizibula	ichijifuraku
+自省	自省	zixing	jishou	jisho
+省心	省心	shengxin	xingxin	shoushin	shoshin
 血债血还	血债血还	xuezhaixuehuan
 # Complete names have word readings, including inside a longer sentence.
-單田芳	单田芳	shantianfang
+單田芳	单田芳	shantianfang	tandenhou	tandenho
 解缙	解缙	xiejin
 解晖	解晖	xiehui
-仇和	仇和	qiuhe	chouhe
-區瑞強	区瑞强	ouruiqiang
+仇和	仇和	qiuhe	chouhe	kyuuwa	kyuwa
+區瑞強	区瑞强	ouruiqiang	kuzuikyou	kuzuikyo
 查良錚	查良铮	zhaliangzheng
-曾参	曾参	zengshen
-曾参加	曾参加	cengcanjia
+曾参	曾参	zengshen	sousan	sosan
+曾参加	曾参加	cengcanjia	sosanka
 曾经	曾经	cengjing
-朴智星	朴智星	piaozhixing	puzhixing
+朴智星	朴智星	piaozhixing	puzhixing	bokuchisei
 种师中	种师中	chongshizhong
 乐毅	乐毅	yueyi
-唐三藏	唐三藏	tangsanzang
-張柏芝	张柏芝	zhangbozhi	zhangbaizhi
+唐三藏	唐三藏	tangsanzang	tousanzou	tosanzo
+張柏芝	张柏芝	zhangbozhi	zhangbaizhi	chouhakushi	chohakushi
 单子	单子	danzi	shanzi	chanzi
 解决	解决	jiejue
-仇人	仇人	chouren
-区号	区号	quhao	ouhao
+仇人	仇人	chouren	kyuujin	kyujin
+区号	区号	quhao	ouhao	kugou	kugo
 查明	查明	chaming	zhaming
 单田芳说	单田芳说	shantianfangshuo	shantianfangshui
 长治市长子县	长治市长子县	changzhishizhangzixian	zhangzhishizhangzixian
 某县长安镇	某县长安镇	mouxianchanganzhen	mouxianzhanganzhen
-大地	大地	dadi	dade
+大地	大地	dadi	dade	daichi
 长ティ	长tei	长ti	changtei	zhangtei
-中	中	zhong
+中	中	zhong	naka	chuu	chu
 快乐	快乐	kuaile
 乐清地区	乐清地区	yueqingdiqu	leqingdequ	leqingdiqu	yueqingdequ
-著床	著床	zhuchuang	zhechuang	zhuochuang	zhaochuang
+著床	著床	zhuchuang	zhechuang	zhuochuang	zhaochuang	choshou	chosho
 朝阳地区	朝阳地区	zhaoyangdiqu	chaoyangdequ	chaoyangdiqu	zhaoyangdequ
 都会传奇	都会传奇	douhuichuanqi	duhuichuanqi
 湮没之音	湮没之音	yanmozhiyin
-音樂	音乐	ongaku	yinyue
-宿舍	宿舍	sushe
-女宿舍	女宿舍	nusushe	nuxiushe
+音樂	音乐	yinyue	ongaku
+宿舍	宿舍	sushe	shukusha
+女宿舍	女宿舍	nusushe	nuxiushe	joshukusha
 没入选	没入选	meiruxuan	moruxuan
-太行了	太行了	taixingle
+太行了	太行了	taixingle	taikouryou	taikoryo
 总行程	总行程	zongxingcheng	zonghangcheng
-音樂觀	音乐观	yinleguan	yinyueguan
+音樂觀	音乐观	yinleguan	yinyueguan	ongakukan
 音乐观	音乐观	yinleguan	yinyueguan
 # An unknown kanji keeps its surface.
 阿	阿
@@ -527,23 +527,23 @@ Motörhead	motorhead	motoerhead
 読んだ	读nda	yonda	dunda	dounda
 泳いで	泳ide	oyoide	yongide
 駆けても	驱ketemo	kaketemo	quketemo
-東京事変	东京事变	toukyoujihen	tokyojihen	dongjingshibian
-日本	日本	nihon	riben	nippon
-今日	今日	kyou	kyo	jinri	konnichi
-明日	明日	ashita	mingri	asu
+東京事変	东京事变	dongjingshibian	toukyoujihen	tokyojihen
+日本	日本	riben	nihon	nippon
+今日	今日	jinri	kyou	kyo	konnichi
+明日	明日	mingri	ashita	asu
 宇多田ヒカル	宇多田hikaru	utadahikaru	yuduotianhikaru
-坂本龍一	坂本龙一	sakamotoryuuichi	sakamotoryuichi	banbenlongyi
-久石譲	久石让	hisaishijou	hisaishijo	jiushirang	jiudanrang
-細野晴臣	细野晴臣	hosonoharuomi	xiyeqingchen
-環境音楽	环境音乐	kankyouongaku	kankyoongaku	huanjingyinyue
-交響曲	交响曲	koukyoukyoku	kokyokyoku	jiaoxiangqu
+坂本龍一	坂本龙一	banbenlongyi	sakamotoryuuichi	sakamotoryuichi
+久石譲	久石让	jiushirang	jiudanrang	hisaishijou	hisaishijo
+細野晴臣	细野晴臣	xiyeqingchen	hosonoharuomi
+環境音楽	环境音乐	huanjingyinyue	kankyouongaku	kankyoongaku
+交響曲	交响曲	jiaoxiangqu	koukyoukyoku	kokyokyoku
 世界一のネコ姫さま	世界一noneko姬sama	sekaiichinonekohimesama	shijieyinonekojisama
-桜	樱	sakura	ying
-涙	泪	namida	lei
+桜	樱	ying	sakura
+涙	泪	lei	namida
 # Pure-Han Chinese anti-pollution and residual Chinese word coverage.
-我的世界	我的世界	wodeshijie	wodishijie
-剥皮器	剥皮器	bopiqi	baopiqi
-万柏林	万柏林	wanbailin
+我的世界	我的世界	wodeshijie	wodishijie	gatekisekai
+剥皮器	剥皮器	bopiqi	baopiqi	hakuhiki
+万柏林	万柏林	wanbailin	manhakurin
 浪卡子	浪卡子	langkazi
 乌漆抹黑	乌漆抹黑	wuqimahei	wuqimohei
 绿女红男	绿女红男	lunuhongnan
@@ -623,12 +623,12 @@ Novak Đoković	novak dokovic	novak djokovic
 Đà Lạt	da lat
 Cœur de Pirate	coeur de pirate
 # OU-6, Han completeness, Traditional->Simplified inheritance, and erhua.
-行商	行商	xingshang	hangshang
+行商	行商	xingshang	hangshang	koushou	kosho
 吱吱嘎嘎	吱吱嘎嘎	zhizhigaga	zizigaga
 一下儿	一下儿	yixiaer	yixiar
 孙女儿	孙女儿	sunnuer	sunnur
-外孫女兒	外孙女儿	waisunnuer	waisunnur
-髮小兒	发小儿	faxiaoer	faxiaor
+外孫女兒	外孙女儿	waisunnuer	waisunnur	gaisonjoji
+髮小兒	发小儿	faxiaoer	faxiaor	hasshouji	hasshoji
 打小儿	打小儿	daxiaoer	daxiaor
 起小儿	起小儿	qixiaoer	qixiaor
 小儿科	小儿科	xiaoerke
@@ -636,20 +636,20 @@ Cœur de Pirate	coeur de pirate
 女儿	女儿	nuer
 婴儿	婴儿	yinger
 孤儿	孤儿	guer
-女兒	女儿	nuer
+女兒	女儿	nuer	joji
 执行长	执行长	zhixingzhang
-宏碁	宏棋	hongqi	hongji
+宏碁	宏棋	hongqi	hongji	kougo	kogo
 伯颜	伯颜	bayan
 # Japanese on-reading synthesis, class-coded okurigana, JVAR, JCNT, J1/J2/J4.
 人口の	人口no	jinkouno	jinkono	renkouno
 今回の	今回no	konkaino	jinhuino
 少し	少shi	sukoshi	shaoshi
 明らか	明raka	akiraka	mingraka
-渡邊	渡边	watanabe	dubian
-齋藤	斋藤	saitou	saito	zhaiteng
-櫻井翔	樱井翔	sakuraishou	sakuraisho	yingjingxiang
-廣瀬	广濑	hirose	guanglai
-山﨑	山﨑	yamazaki	shan﨑
+渡邊	渡边	dubian	watanabe
+齋藤	斋藤	zhaiteng	saitou	saito
+櫻井翔	樱井翔	yingjingxiang	sakuraishou	sakuraisho
+廣瀬	广濑	guanglai	hirose
+山﨑	山﨑	shan﨑	yamazaki
 3月	3月	3gatsu	3yue
 百年の	百年no	hyakunenno	bainianno
 一ヶ月	一ke月	ikkagetsu	yikeyue
@@ -657,14 +657,14 @@ Cœur de Pirate	coeur de pirate
 茅ヶ崎	茅ke崎	chigasaki	maokeqi
 霞ヶ関	霞ke关	kasumigaseki	xiakeguan
 関ヶ原	关ke原	sekigahara	guankeyuan
-東京駅前	东京驿前	toukyouekimae	tokyoekimae	dongjingyiqian
+東京駅前	东京驿前	dongjingyiqian	toukyouekimae	tokyoekimae	toukyouekizen	tokyoekizen
 日々	日々	hibi	riri
 時々	时々	tokidoki	shishi
 〆切	〆切	shimekiri	〆qie
 コーヒー	kohi	koohii
 ビール	biru	biiru
 朝阳地区/カナ	朝阳地区/kana	zhaoyangdiqu/kana	chaoyangdequ/kana	chaoyangdiqu/kana	zhaoyangdequ/kana
-我的世界/カナ	我的世界/kana	wodeshijie/kana	wodishijie/kana
+我的世界/カナ	我的世界/kana	gatekisekai/kana	wodeshijie/kana	wodishijie/kana
 美しかった	美shikatta	utsukushikatta	meishikatta
 食べていた	食beteita	tabeteita	shibeteita	sibeteita	yibeteita
 泳いでいる	泳ideiru	oyoideiru	yongideiru
@@ -688,7 +688,7 @@ Cœur de Pirate	coeur de pirate
 𐦠𐦡𐦢	aei
 𗀀𗀁	𗀀𗀁
 # Variation selector dropped during folding.
-漢󠄀字	汉字	hanzi
+漢󠄀字	汉字	kanji	hanzi
 # Attached particles keep their vowel independently of the stem.
 དེའི	དེའི	de'i	dei
 མིའི	མིའི	mi'i	mii
@@ -985,18 +985,18 @@ Cœur de Pirate	coeur de pirate
 បន្ទាយមានជ័យ	បន្ទាយមានជ័យ	bantayomanochay	bantayomanochayo	banteaymeanchey
 សីហនុ	សីហនុ	sihanu	seihanu
 # Japanese counters retain irregular units before ordinal and duration endings.
-三人	三人	sannin	sanren
-二人目	二人目	futarime	errenmu
-二日間	二日间	futsukakan	errijian
-四年	四年	yonen	sinian
-一時間	一时间	ichijikan	yishijian
-一週	一周	isshuu	isshu	yizhou
+三人	三人	sanren	sannin
+二人目	二人目	errenmu	futarime
+二日間	二日间	errijian	futsukakan
+四年	四年	sinian	yonen
+一時間	一时间	yishijian	ichijikan
+一週	一周	yizhou	isshuu	isshu
 一ヵ月	一ka月	ikkagetsu	yikayue
 何ヶ月	何ke月	nankagetsu	hekeyue	nanikagetsu
 数ヶ所	数ke所	suukasho	sukasho	shukesuo	shuokesuo	kazukasho
 数える	数eru	kazoeru	shueru	shuoeru
-長崎市	长崎市	nagasakishi	changqishi	zhangqishi
-京都線	京都线	kyoutosen	kyotosen	jingduxian	jingdouxian
+長崎市	长崎市	changqishi	zhangqishi	nagasakishi
+京都線	京都线	jingduxian	jingdouxian	kyoutosen	kyotosen
 # Inflection, compound boundaries and noun-particle sequences
 安い	安i	yasui	ani
 安らぐ	安ragu	yasuragu	anragu
@@ -1019,13 +1019,13 @@ Cœur de Pirate	coeur de pirate
 常々	常々	tsunezune	changchang
 〆切日	〆切日	shimekiribi	〆qieri
 お母さん	o母san	okaasan	okasan	omusan
-十分	十分	juubun	jubun	shifen	jippun	juppun
-二十分	二十分	nijuppun	ershifen	nijippun
+十分	十分	shifen	juubun	jubun	jippun	juppun
+二十分	二十分	ershifen	nijuppun	nijippun
 # A full name retains both the spelling of each part and the whole reading.
 山崎まさよし	山崎masayoshi	yamazakimasayoshi	shanqimasayoshi
-中島美嘉	中岛美嘉	nakashimamika	zhongdaomeijia
-井上陽水	井上阳水	inoueyousui	inoueyosui	jingshangyangshui
-大塚愛	大冢爱	ootsukaai	otsukaai	dazhongai	daizhongai
+中島美嘉	中岛美嘉	zhongdaomeijia	nakashimamika
+井上陽水	井上阳水	jingshangyangshui	inoueyousui	inoueyosui
+大塚愛	大冢爱	dazhongai	daizhongai	ootsukaai	otsukaai
 郷ひろみ	乡hiromi	gouhiromi	gohiromi	xianghiromi
 # Spoken particles in Hepburn, literal sound in a word, and boundaries between adjacent vowels.
 学校へ行く	学校he行ku	gakkouheiku	gakkoeiku	xuexiaohexingku	xuexiaohehangku	xuexiaohehengku	gakkouheyuku	gakkoeyuku
@@ -1035,38 +1035,38 @@ Cœur de Pirate	coeur de pirate
 はととりんご	hatotoringo
 へや	heya
 君たちはどう生きるか	君tachihadou生kiruka	kimitachihadouikiruka	kimitachiwadoikiruka	juntachihadoushengkiruka
-女王	女王	joou	joo	nuwang
+女王	女王	nuwang	joou	joo
 赤々	赤々	akaaka	chichi
 両思い	两思i	ryouomoi	ryoomoi	liangsii	liangsaii
 # A noun spelling can also be the stem of a longer inflected word.
-支払	支拂	shiharai	zhifu
+支払	支拂	zhifu	shiharai
 支払う	支拂u	shiharau	zhifuu
-容易	容易	youi	yoi	rongyi
+容易	容易	rongyi	youi	yoi
 容易い	容易i	tayasui	rongyii
-組合	组合	kumiai	zuhe	zuge
+組合	组合	zuhe	zuge	kumiai
 組合わせ	组合wase	kumiawase	zuhewase	zugewase
 注意深い	注意深i	chuuibukai	chuibukai	zhuyisheni
-救急車	救急车	kyuukyuusha	kyukyusha	jiujiche	jiujiju
-統一	统一	touitsu	toitsu	tongyi
+救急車	救急车	jiujiche	jiujiju	kyuukyuusha	kyukyusha
+統一	统一	tongyi	touitsu	toitsu
 # Compound counts retain numerical readings when a shorter form has a special sense.
-二人	二人	futari	erren
-二十一人	二十一人	nijuuichinin	nijuichinin	ershiyiren
-二十二日	二十二日	nijuuninichi	nijuninichi	ershierri
-四日	四日	yokka	siri
-十分間	十分间	juppunkan	shifenjian	jippunkan
+二人	二人	erren	futari
+二十一人	二十一人	ershiyiren	nijuuichinin	nijuichinin
+二十二日	二十二日	ershierri	nijuuninichi	nijuninichi
+四日	四日	siri	yokka
+十分間	十分间	shifenjian	juppunkan	jippunkan
 一時間の	一时间no	ichijikanno	yishijianno
 # Both name components must cover the run. A given name alone does not license a Japanese reading.
-山田花子	山田花子	yamadahanako	shantianhuazi
-佐藤健	佐藤健	satouken	satoken	zuotengjian	satoutakeru	satotakeru
-大谷翔平	大谷翔平	ootanishouhei	otanishohei	daguxiangping	daiyuxiangping	daiguxiangping	dayuxiangping
-鈴木一郎	铃木一郎	suzukiichirou	suzukiichiro	lingmuyilang
-田中美咲	田中美咲	tanakamisaki	tianzhongmeixiao
+山田花子	山田花子	shantianhuazi	yamadahanako
+佐藤健	佐藤健	zuotengjian	satouken	satoken	satoutakeru	satotakeru
+大谷翔平	大谷翔平	daguxiangping	daiyuxiangping	daiguxiangping	dayuxiangping	ootanishouhei	otanishohei
+鈴木一郎	铃木一郎	lingmuyilang	suzukiichirou	suzukiichiro
+田中美咲	田中美咲	tianzhongmeixiao	tanakamisaki
 佐々木美咲	佐々木美咲	sasakimisaki	zuozuomumeixiao
-井上健	井上健	inoueken	jingshangjian	inouetakeru
-山田健吾町	山田健吾町	shantianjianwuding	shantianjianwuting
-花子	花子	huazi
-健	健	jian
-林志玲	林志玲	linzhiling
+井上健	井上健	jingshangjian	inoueken	inouetakeru
+山田健吾町	山田健吾町	shantianjianwuding	shantianjianwuting	yamadakengochou	yamadakengocho
+花子	花子	huazi	kashi
+健	健	jian	ken
+林志玲	林志玲	linzhiling	rinshirei
 王菲	王菲	wangfei
 张伟	张伟	zhangwei
 李小龙	李小龙	lixiaolong
@@ -1093,18 +1093,18 @@ Cœur de Pirate	coeur de pirate
 はじめまして	hajimemashite
 # Classical adjective ending, title reading and the lexical readings of 空.
 夜は短し歩けよ乙女	夜ha短shi步keyo乙女	yoruhamijikashiarukeyootome	yoruwamijikashiarukeyootome	yehaduanshibukeyoyinu
-乙女	乙女	otome	yinu
+乙女	乙女	yinu	otome
 短い	短i	mijikai	duani
 短し	短shi	mijikashi	duanshi
-十二国記	十二国记	juunikokuki	junikokuki	shierguoji
-空	空	sora	kong	kuu	ku
-大空	大空	oozora	ozora	dakong	daikong
-空色	空色	sorairo	kongse	kongshai
-空中	空中	kuuchuu	kuchu	kongzhong
-空想	空想	kuusou	kuso	kongxiang
-空手	空手	karate	kongshou
+十二国記	十二国记	shierguoji	juunikokuki	junikokuki
+空	空	kong	sora	kuu	ku
+大空	大空	dakong	daikong	oozora	ozora
+空色	空色	kongse	kongshai	sorairo
+空中	空中	kongzhong	kuuchuu	kuchu
+空想	空想	kongxiang	kuusou	kuso
+空手	空手	kongshou	karate
 空っぽ	空ppo	karappo	kongppo
-空気中	空气中	kuukichuu	kukichu	kongqizhong
+空気中	空气中	kongqizhong	kuukichuu	kukichu
 # Katakana following a topic particle cannot complete a hiragana exception.
 今日はジメジメする	今日hajimejimesuru	kyouhajimejimesuru	kyowajimejimesuru	jinrihajimejimesuru	konnichihajimejimesuru	konnichiwajimejimesuru
 君はシルク	君hashiruku	kimihashiruku	kimiwashiruku	junhashiruku
@@ -1365,6 +1365,19 @@ Cœur de Pirate	coeur de pirate
 လှည်	လှည်	hli	lhany
 မှာ	မှာ	hma	mha
 နှစ်	နှစ်	hnit	nhach
+# Han-only runs keep Chinese readings first, followed by Japanese words and compounds.
+未来予想図	未来予想图	weilaiyuxiangtu	miraiyosouzu	miraiyosozu
+宇多田光	宇多田光	yuduotianguang	utadahikari
+三日月光	三日月光	sanriyueguang	mikkagekkou	mikkagekko	mikazukihikari
+葉	叶	ye	xie	ha
+神	神	shen	kami	shin
+耳	耳	er	mimi
+東京	东京	dongjing	toukyou	tokyo
+学校	学校	xuexiao	gakkou	gakko
+三本	三本	sanben	sanbon
+百科	百科	baike	hyakka
+活発	活发	huofa	kappatsu
+一発	一发	yifa	ippatsu
 Tchaikovsky Chaikovski Schmidt Schmitt Nguyễn Nguyen	tchaikovsky chaikovski schmidt schmitt nguyen nguyen
 Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 김선호 김수현 김선호	gimseonho gimsuhyeon gimseonho	kimsonho kimsuhyon kimsonho	kimsunho kimsoohyun kimsunho	kimseonho kimsoohyun kimsunho	kimsunho kimsuhyun kimsunho	kimseonho kimsuhyun kimsunho	kimsunho kimsoohyeon kimsunho	kimseonho kimsoohyeon kimsunho	kimsunho kimsuhyeon kimsunho	kimseonho kimsuhyeon kimsunho	kimsunho kimsoohyun kimseonho	kimseonho kimsoohyun kimseonho	kimsunho kimsuhyun kimseonho	kimseonho kimsuhyun kimseonho	kimsunho kimsoohyeon kimseonho	kimseonho kimsoohyeon kimseonho	kimsunho kimsuhyeon kimseonho	kimseonho kimsuhyeon kimseonho

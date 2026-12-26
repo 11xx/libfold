@@ -74,12 +74,12 @@ static void test_segments_and_all() {
     check(fold_all(nullptr, nullptr, tokyo.data(), tokyo.size(), nullptr, &all) == FOLD_OK, __LINE__);
     check(all.count == 4, __LINE__);
     check(std::string_view(all.items[0].text, all.items[0].text_len) == "\xE4\xB8\x9C\xE4\xBA\xAC", __LINE__);
-    check(std::string_view(all.items[1].text, all.items[1].text_len) == "toukyou", __LINE__);
-    check(std::string_view(all.items[2].text, all.items[2].text_len) == "tokyo", __LINE__);
-    check(std::string_view(all.items[3].text, all.items[3].text_len) == "dongjing", __LINE__);
-    check(all.items[2].src_index_len == 5, __LINE__);
-    check(all.items[2].src_index[0] == 0 && all.items[2].src_index[1] == 0 && all.items[2].src_index[2] == 1 &&
-              all.items[2].src_index[3] == 1 && all.items[2].src_index[4] == 1,
+    check(std::string_view(all.items[1].text, all.items[1].text_len) == "dongjing", __LINE__);
+    check(std::string_view(all.items[2].text, all.items[2].text_len) == "toukyou", __LINE__);
+    check(std::string_view(all.items[3].text, all.items[3].text_len) == "tokyo", __LINE__);
+    check(all.items[3].src_index_len == 5, __LINE__);
+    check(all.items[3].src_index[0] == 0 && all.items[3].src_index[1] == 0 && all.items[3].src_index[2] == 1 &&
+              all.items[3].src_index[3] == 1 && all.items[3].src_index[4] == 1,
           __LINE__);
     fold_all_free(nullptr, &all);
 }

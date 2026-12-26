@@ -61,6 +61,14 @@ apart, as in `女王:じょ.おう`. Check `ja/okurigana.tsv` for inflected
 words, `ja/counters.tsv` for counters, `ja/kanji.tsv` for a single kanji
 and `ja/variants.tsv` for older forms.
 
+With Han alone, Chinese readings precede Japanese readings. If no
+dictionary path covers the run, each remaining character must have a
+Japanese row or variant. Column two of `kanji.tsv` gives the independent
+reading and column five the compound reading. The fourth column marks
+a noun whose reading can also stand beside a personal name. The
+`p_after_n` and `b_after_n` sets in `ja/rules.json` select the sound of an
+initial h after a moraic n.
+
 ### Korean
 
 In [hangul.json](../data/tables/hangul.json), look up the surname in
