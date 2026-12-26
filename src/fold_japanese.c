@@ -1299,17 +1299,22 @@ static uint64_t ja_word_lengths_in(const fold_tables *t, const ja_keys *jk, cons
            fold_internal_word_lengths(t, &t->ja_counters, t->japanese_counter_longest, keys, offsets, jk->n, j);
 }
 
-/* Whether some dictionary has a word of this length here, under some spelling of it. */
-static bool ja_may_match(const fold_tables *t, const ja_keys *jk, size_t j, size_t len) {
+/* Bit zero marks a cached result even when no dictionary prefix matches. */
+static void ja_cache_lengths(const fold_tables *t, const ja_keys *jk, size_t j) {
     if (jk->lengths[j] == 0u) {
-        if (len == jk->n - j) {
-            return true; /* Often a whole name or title, which one search settles. */
-        }
         jk->lengths[j] = 1u | ja_word_lengths_in(t, jk, jk->keys, jk->offsets, j) |
                          ja_word_lengths_in(t, jk, jk->raw_keys, jk->raw_off, j) |
                          ja_word_lengths_in(t, jk, jk->var_keys, jk->var_off, j) |
                          ja_word_lengths_in(t, jk, jk->raw_var_keys, jk->raw_var_off, j);
     }
+}
+
+/* Whether some dictionary has a word of this length here, under some spelling of it. */
+static bool ja_may_match(const fold_tables *t, const ja_keys *jk, size_t j, size_t len) {
+    if (jk->lengths[j] == 0u && len == jk->n - j) {
+        return true; /* Often a whole name or title, which one search settles. */
+    }
+    ja_cache_lengths(t, jk, j);
     return len <= FOLD_MAX_WORD_LENGTH && ((jk->lengths[j] >> len) & 1u) != 0u;
 }
 
@@ -1358,6 +1363,10 @@ static bool ja_find_longest_entry(const fold_ctx *ctx, const ja_keys *jk, size_t
     size_t max_len = max_dict < avail ? (size_t)max_dict : avail;
     bool num_before = is_numeral_before(ctx, jk->cps, j);
     size_t minimum = num_before ? 1u : 2u;
+    /* In running text a shorter word usually begins here. Share one prefix search across all candidate lengths. */
+    if (max_len > minimum) {
+        ja_cache_lengths(t, jk, j);
+    }
     for (size_t len = max_len; len >= minimum; --len) {
         if (ja_match_piece_exact(t, jk, j, len, num_before, num_before, use_raw, out_word)) {
             *out_len = len;
@@ -2374,9 +2383,25 @@ cleanup:
     }
 }
 
+/* Particle context is written in hiragana. Literal matches keep katakana out of hiragana word endings. */
+static bool ja_particle_affix(const fold_tables *t, const ja_keys *jk, size_t start, size_t end,
+                              fold_rule_sequence rule, bool suffix) {
+    const char *text = jk->keys + jk->offsets[start];
+    size_t bytes = jk->offsets[end] - jk->offsets[start];
+    uint32_t count = fold_internal_rule_count(t, rule);
+    for (uint32_t i = 0; i < count; ++i) {
+        fold_str_view part = fold_internal_rule_sequence(t, rule, i);
+        if (part.len <= bytes && memcmp(text + (suffix ? bytes - part.len : 0), part.data, part.len) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /* A change of script marks a word boundary. Within hiragana a pronoun, noun ending or particle must precede it. */
-static bool ja_particle_context(const fold_tables *t, const fold_unit *u, size_t start, size_t pos, size_t end) {
-    if (pos == 0 || ja_match_kana_rule(t, u, end, pos, FOLD_SEQUENCE_JA_PARTICLE_EXCEPTIONS) > 0) {
+static bool ja_particle_context(const fold_tables *t, const fold_unit *u, const ja_keys *jk, size_t start, size_t pos,
+                                size_t end) {
+    if (pos == 0 || ja_particle_affix(t, jk, pos, end, FOLD_SEQUENCE_JA_PARTICLE_EXCEPTIONS, false)) {
         return false;
     }
     size_t word_end = pos;
@@ -2390,25 +2415,18 @@ static bool ja_particle_context(const fold_tables *t, const fold_unit *u, size_t
     if (start == 0 && ja_match_kana_rule(t, u, pos + 1u, start, FOLD_SEQUENCE_JA_PARTICLE_PHRASES) == pos + 1u) {
         return true;
     }
-    uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_JA_PARTICLE_TAILS);
-    for (uint32_t i = 0; i < count; ++i) {
-        fold_str_view tail = fold_internal_rule_sequence(t, FOLD_SEQUENCE_JA_PARTICLE_TAILS, i);
-        size_t len = tail.len / 3u;
-        if (len > 0 && len <= pos && ja_match_kana(t, u, pos, pos - len, tail) == len) {
-            return true;
-        }
-    }
-    return false;
+    return ja_particle_affix(t, jk, 0, pos, FOLD_SEQUENCE_JA_PARTICLE_TAILS, true);
 }
 
-static void ja_emit_kana_run(const fold_ctx *ctx, const fold_unit *u, size_t j, size_t len, int style, fold_out *out) {
+static void ja_emit_kana_run(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
+                             int style, fold_out *out) {
     size_t begin = j;
     if (style == 2) {
         for (size_t k = j; k < j + len; ++k) {
             fold_str spoken;
             if (u[k].cp < U'ぁ' || u[k].cp > U'ん' ||
                 !fold_internal_rule_spelling(ctx->tables, FOLD_SPELLING_JA_SPOKEN_PARTICLES, u[k].cp, &spoken) ||
-                !ja_particle_context(ctx->tables, u, j, k, j + len)) {
+                !ja_particle_context(ctx->tables, u, jk, j, k, j + len)) {
                 continue;
             }
             fold_internal_kana(ctx, u + begin, k - begin, style, out);
@@ -2479,7 +2497,7 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     fold_out_mark at = fold_internal_out_mark(out);
     space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
     if (kana) {
-        ja_emit_kana_run(ctx, u, j, len, style, out);
+        ja_emit_kana_run(ctx, u, jk, j, len, style, out);
     } else {
         emit_surface(t, jk->cps[j], u[j].src, out);
     }

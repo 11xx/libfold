@@ -842,3 +842,7 @@ Cœur de Pirate	coeur de pirate
 空手	空手	karate	kongshou
 空っぽ	空ppo	karappo	kongppo
 空気中	空气中	kuukichuu	kukichu	kongqizhong
+# Katakana following a topic particle cannot complete a hiragana exception.
+今日はジメジメする	今日hajimejimesuru	kyouhajimejimesuru	kyowajimejimesuru	jinrihajimejimesuru	konnichihajimejimesuru	konnichiwajimejimesuru
+君はシルク	君hashiruku	kimihashiruku	kimiwashiruku	junhashiruku
+私はじめて	私hajimete	watashihajimete	sihajimete	watakushihajimete
