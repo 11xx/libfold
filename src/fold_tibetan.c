@@ -85,8 +85,12 @@ static bool is_valid_silent_prefix(const fold_tables *t, const tibetan_stack *s,
     if (s->subjoined) {
         return false;
     }
+    if (root_stack->subjoined && s->base == TIBETAN_BA &&
+        fold_internal_rule_has(t, FOLD_SET_TIBETAN_SUPERSCRIPTS, root_stack->base)) {
+        return true;
+    }
     if (root_stack->non_medial_subjoined) {
-        return s->base == TIBETAN_BA && fold_internal_rule_has(t, FOLD_SET_TIBETAN_SUPERSCRIPTS, root_stack->base);
+        return false;
     }
     return prefixes_root(t, s->base, root_stack->base);
 }
@@ -124,20 +128,73 @@ static fold_str_view spoken_part(const fold_tables *t, fold_rule_sequence rule, 
     return (fold_str_view){0};
 }
 
-static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fold_out_mark mark, bool after_vowel,
-                           fold_out *out) {
+enum {
+    TIBETAN_SPOKEN = 3,
+    TIBETAN_MAP = 4,
+    TIBETAN_CENTRAL = 5,
+};
+
+static fold_str_view spoken_whole(const fold_tables *t, const tibetan_syllable *syl, int style, unsigned char previous,
+                                  const char *word, size_t n) {
+    if (style == TIBETAN_SPOKEN) {
+        fold_str weak = 0;
+        if (previous != 0 && memchr("aeiou", previous, 5) != NULL && syl->stack_len == 1 && syl->letter_len == 1 &&
+            syl->vowel_len == 0 &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_TIBETAN_AFTER_VOWEL, syl->stacks[0].base, &weak)) {
+            return fold_pool_view(t, weak);
+        }
+        return spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_SYLLABLES, word, n);
+    }
+    if (previous != 0 && fold_internal_rule_has(t, FOLD_SET_TIBETAN_WEAK_AFTER, previous)) {
+        fold_str_view weak = spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_WEAK_SYLLABLES, word, n);
+        if (weak.len > 0) {
+            return weak;
+        }
+    }
+    return spoken_part(t,
+                       style == TIBETAN_MAP ? FOLD_SEQUENCE_TIBETAN_SPOKEN_MAP_SYLLABLES
+                                            : FOLD_SEQUENCE_TIBETAN_SPOKEN_CENTRAL_SYLLABLES,
+                       word, n);
+}
+
+static fold_str_view spoken_onset(const fold_tables *t, int style, bool medial, const char *word, size_t n) {
+    if (style == TIBETAN_MAP && medial) {
+        fold_str_view inner = spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_MAP_MEDIALS, word, n);
+        if (inner.len > 0) {
+            return inner;
+        }
+    }
+    if (style != TIBETAN_SPOKEN) {
+        fold_rule_sequence list = style == TIBETAN_MAP ? FOLD_SEQUENCE_TIBETAN_SPOKEN_MAP_ONSETS
+                                                       : FOLD_SEQUENCE_TIBETAN_SPOKEN_CENTRAL_ONSETS;
+        fold_str_view onset = spoken_part(t, list, word, n);
+        if (onset.len > 0) {
+            return onset;
+        }
+    }
+    return spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_ONSETS, word, n);
+}
+
+static fold_str_view spoken_rhyme(const fold_tables *t, int style, const char *key, size_t n) {
+    if (style != TIBETAN_SPOKEN) {
+        fold_rule_sequence list = style == TIBETAN_MAP ? FOLD_SEQUENCE_TIBETAN_SPOKEN_MAP_RHYMES
+                                                       : FOLD_SEQUENCE_TIBETAN_SPOKEN_CENTRAL_RHYMES;
+        fold_str_view rhyme = spoken_part(t, list, key, n);
+        if (rhyme.len > 0) {
+            return rhyme;
+        }
+    }
+    return spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_RHYMES, key, n);
+}
+
+static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fold_out_mark mark, int style,
+                           unsigned char previous, fold_out *out) {
     if (out->status != FOLD_OK || out->len <= mark.text) {
         return;
     }
     const char *word = out->text + mark.text;
     size_t n = out->len - mark.text;
-    fold_str weak = 0;
-    bool simple = syl->stack_len == 1 && syl->letter_len == 1 && syl->vowel_len == 0;
-    fold_str_view whole =
-        after_vowel && simple &&
-                fold_internal_rule_spelling(t, FOLD_SPELLING_TIBETAN_AFTER_VOWEL, syl->stacks[0].base, &weak)
-            ? fold_pool_view(t, weak)
-            : spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_SYLLABLES, word, n);
+    fold_str_view whole = spoken_whole(t, syl, style, previous, word, n);
     if (whole.len > 0) {
         out->len = mark.text;
         out->idx_len = mark.index;
@@ -151,8 +208,8 @@ static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fo
     if (split == n) {
         return;
     }
-    fold_str_view onset = spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_ONSETS, word, split);
-    fold_str_view rhyme = spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_RHYMES, word + split, n - split);
+    fold_str_view onset = spoken_onset(t, style, previous != 0, word, split);
+    fold_str_view rhyme = spoken_rhyme(t, style, word + split, n - split);
     if (onset.len == 0 && rhyme.len == 0) {
         return;
     }
@@ -216,10 +273,11 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         if (k < root && (k + 1 < root || !is_valid_silent_prefix(t, s, &syl->stacks[root]))) {
             fold_internal_out_put_cp(out, 'a', s->src);
         }
-        if (k != root && k != particle) {
+        /* Loans and words written across a missing tsheg can have more than one explicit vowel. */
+        if (k != root && k != particle && s->vowel_len == 0) {
             continue;
         }
-        if (s->vowel_len == 0) {
+        if (s->vowel_len == 0 || (s->vowel_len == 1 && syl->vowels[s->vowel_off] == 0)) {
             fold_internal_out_put_cp(out, 'a', s->src);
         }
         for (size_t i = 0; i < s->vowel_len; ++i) {
@@ -229,10 +287,10 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
     for (size_t i = 0; i < syl->coda_len; ++i) {
         fold_internal_out_put_str(out, t, syl->coda[i], syl->coda_src);
     }
-    if (style == 3 && syl->coda_len == 0) {
-        bool after_vowel = space_text_pos > run_start && memchr("aeiou", out->text[space_text_pos - 1], 5) != NULL;
-        speak_syllable(t, syl, start, after_vowel, out);
-        if (out->status == FOLD_OK && space_text_pos > run_start && out->len > start.text &&
+    if (style >= TIBETAN_SPOKEN && syl->coda_len == 0) {
+        unsigned char previous = space_text_pos > run_start ? (unsigned char)out->text[space_text_pos - 1] : 0;
+        speak_syllable(t, syl, start, style, previous, out);
+        if (style == TIBETAN_SPOKEN && out->status == FOLD_OK && previous != 0 && out->len > start.text &&
             fold_internal_rule_pair(t, FOLD_PAIRS_TIBETAN_SPOKEN_DOUBLES, (unsigned char)out->text[space_text_pos - 1],
                                     (unsigned char)out->text[start.text])) {
             out->text[space_text_pos - 1] = out->text[start.text];

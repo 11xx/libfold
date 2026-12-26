@@ -474,22 +474,22 @@ Motörhead	motorhead	motoerhead
 𖩀𖩁𖩂	tngy
 𐘀𐘁𐘂	𐘀𐘁𐘂
 # Tibetan keeps its surface; readings are Wylie with syllables joined.
-སྨོན་ལམ་	སྨོན་ལམ་	smonlam	monlam
-བོད་སྐད་	བོད་སྐད་	bodskad	boeke
+སྨོན་ལམ་	སྨོན་ལམ་	smonlam	monlam	moinlam
+བོད་སྐད་	བོད་སྐད་	bodskad	boeke	poigai	boke
 ལྷ་ས་	ལྷ་ས་	lhasa
-རྒྱ་མཚོ་	རྒྱ་མཚོ་	rgyamtsho	gyatso
-བསྒྲུབས་	བསྒྲུབས་	bsgrubs	drup
-ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ	ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ	ommanipadmehum
+རྒྱ་མཚོ་	རྒྱ་མཚོ་	rgyamtsho	gyatso	gyaco
+བསྒྲུབས་	བསྒྲུབས་	bsgrubs	drup	zhub
+ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ	ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ	ommanipadmehum	ommanibadmehum
 # The root follows legal spelling; the silent འ is an apostrophe, then omitted.
-གངས་	གངས་	gangs	gang
+གངས་	གངས་	gangs	gang	kang
 མངས་	མངས་	mangs	mang
 དགའ་	དགའ་	dga'	dga	ga
-བགས་	བགས་	bags	bak
-དམས་	དམས་	dmas	me
-དགས་	དགས་	dgas	ge
-འགས་	འགས་	'gas	gas	ge
-བཀའ་	བཀའ་	bka'	bka	ka
-འོད་	འོད་	'od	od	oe
+བགས་	བགས་	bags	bak	pag
+དམས་	དམས་	dmas	me	mai
+དགས་	དགས་	dgas	ge	gai
+འགས་	འགས་	'gas	gas	ge	kai
+བཀའ་	བཀའ་	bka'	bka	ka	ga
+འོད་	འོད་	'od	od	oe	oi	o
 # Chinese phrases keep their written primary folds.
 著急	著急
 大排长龙	大排长龙
@@ -562,7 +562,7 @@ Motörhead	motorhead	motoerhead
 จันทรา	จันทรา	chanthra	janthra
 สุนทราภรณ์	สุนทราภรณ์	suntharaphon
 # Tibetan Sanskrit loanword stacks.
-བཛྲ་གུ་རུ་	བཛྲ་གུ་རུ་	badzraguru
+བཛྲ་གུ་རུ་	བཛྲ་གུ་རུ་	badzraguru	padzraguru
 མནྟྲ་	མནྟྲ་	mantra
 # Khmer signs and Myanmar multi-part vowel merges.
 ស៊ីន ស៊ីសាមុត	ស៊ីន ស៊ីសាមុត	sin sisamut	sino sisamuta	seen seesamut
@@ -690,27 +690,27 @@ Cœur de Pirate	coeur de pirate
 # Variation selector dropped during folding.
 漢󠄀字	汉字	kanji	hanzi
 # Attached particles keep their vowel independently of the stem.
-དེའི	དེའི	de'i	dei
-མིའི	མིའི	mi'i	mii
-ཆུའི	ཆུའི	chu'i	chui
-དེའོ	དེའོ	de'o	deo
-དེའང	དེའང	de'ang	deang
-དེའམ	དེའམ	de'am	deam
-བཀའི	བཀའི	bka'i	bkai	kai
-མཁའི	མཁའི	mkha'i	mkhai	khai
-མཐའི	མཐའི	mtha'i	mthai	thai
-དགའི	དགའི	dga'i	dgai	gai
-ལྷའི	ལྷའི	lha'i	lhai
-ངའི	ངའི	nga'i	ngai
-དེ	དེ	de
+དེའི	དེའི	de'i	dei	te	de
+མིའི	མིའི	mi'i	mii	mi
+ཆུའི	ཆུའི	chu'i	chui	qu	chu
+དེའོ	དེའོ	de'o	deo	teo
+དེའང	དེའང	de'ang	deang	teang
+དེའམ	དེའམ	de'am	deam	team
+བཀའི	བཀའི	bka'i	bkai	kai	gai	ke
+མཁའི	མཁའི	mkha'i	mkhai	khai	kai	khe
+མཐའི	མཐའི	mtha'i	mthai	thai	tai	te
+དགའི	དགའི	dga'i	dgai	gai	ge
+ལྷའི	ལྷའི	lha'i	lhai	lhe
+ངའི	ངའི	nga'i	ngai	nge
+དེ	དེ	de	te
 # Common Tibetan sound spellings coexist with the written syllables.
-བཀྲ་ཤིས	བཀྲ་ཤིས	bkrashis	tashi
-བསྟན་འཛིན	བསྟན་འཛིན	bstan'dzin	bstandzin	tenzin
-སྒྲོལ་མ	སྒྲོལ་མ	sgrolma	dolma
+བཀྲ་ཤིས	བཀྲ་ཤིས	bkrashis	tashi	zhaxi	trashi
+བསྟན་འཛིན	བསྟན་འཛིན	bstan'dzin	bstandzin	tenzin	dainzin	tendzin
+སྒྲོལ་མ	སྒྲོལ་མ	sgrolma	dolma	zhoima	drolma
 སྙེ་མོ	སྙེ་མོ	snyemo	nyemo
-ཡེ་ཤེས	ཡེ་ཤེས	yeshes	yeshe
+ཡེ་ཤེས	ཡེ་ཤེས	yeshes	yeshe	yexe
 ཟླ་བ	ཟླ་བ	zlaba	dawa
-བ	བ	ba
+བ	བ	ba	pa
 ཉི་མ	ཉི་མ	nyima
 # Thai compounds keep the final of the first word and any pronounced connecting syllable.
 นครปฐม	นครปฐม	nakhonpathom
@@ -1140,23 +1140,23 @@ Cœur de Pirate	coeur de pirate
 박근혜	bakgeunhye	pakkunhye	parkgeunhye	parkkeunhye
 박근혜 राम	bakgeunhye राम	bakgeunhye ram	bakgeunhye rama	pakkunhye राम	parkgeunhye राम	pakkunhye ram	pakkunhye rama	parkgeunhye ram	parkgeunhye rama	parkkeunhye राम	parkkeunhye ram	parkkeunhye rama
 병원	byeongwon	pyongwon
-བྱམས་པ	བྱམས་པ	byamspa	jampa
-དབྱངས་ཅན	དབྱངས་ཅན	dbyangscan	yangchen
-རྒྱ་མཚོ	རྒྱ་མཚོ	rgyamtsho	gyatso
-སྤྲུལ་སྐུ	སྤྲུལ་སྐུ	sprulsku	tulku
-ཤེས་རབ	ཤེས་རབ	shesrab	sherab
-ཕྱག	ཕྱག	phyag	chak
-དེབ	དེབ	deb	dep
-དེབ་བཞི	དེབ་བཞི	debbzhi	depzhi
-ལག་གི	ལག་གི	laggi
-ལག་པ	ལག་པ	lagpa	lakpa
-གཅིག	གཅིག	gcig	chik
-ངག་དབང	ངག་དབང	ngagdbang	ngawang
-ཚེ་རིང	ཚེ་རིང	tshering	tsering
-བྱང་ཆུབ	བྱང་ཆུབ	byangchub	jangchub
-སྨན	སྨན	sman	men
-སྒྲ	སྒྲ	sgra	dra
-རྡོ་རྗེ	རྡོ་རྗེ	rdorje	dorje
+བྱམས་པ	བྱམས་པ	byamspa	jampa	qamba
+དབྱངས་ཅན	དབྱངས་ཅན	dbyangscan	yangchen	yangjain
+རྒྱ་མཚོ	རྒྱ་མཚོ	rgyamtsho	gyatso	gyaco
+སྤྲུལ་སྐུ	སྤྲུལ་སྐུ	sprulsku	tulku	zhugu	trulku
+ཤེས་རབ	ཤེས་རབ	shesrab	sherab	xerab	sherap
+ཕྱག	ཕྱག	phyag	chak	qag
+དེབ	དེབ	deb	dep	teb
+དེབ་བཞི	དེབ་བཞི	debbzhi	depzhi	tebxi
+ལག་གི	ལག་གི	laggi	lakgi
+ལག་པ	ལག་པ	lagpa	lakpa	lagba
+གཅིག	གཅིག	gcig	chik	jig
+ངག་དབང	ངག་དབང	ngagdbang	ngawang	ngagwang	ngakwang
+ཚེ་རིང	ཚེ་རིང	tshering	tsering	cering
+བྱང་ཆུབ	བྱང་ཆུབ	byangchub	jangchub	jangqub	jangchup
+སྨན	སྨན	sman	men	main
+སྒྲ	སྒྲ	sgra	dra	zha
+རྡོ་རྗེ	རྡོ་རྗེ	rdorje	dorje	doje
 ພຣະ	ພຣະ	pha	phra
 ພະ	ພະ	pha
 ຝຣັ່ງ	ຝຣັ່ງ	falang	farang
@@ -1576,3 +1576,21 @@ Straẞe	strasse
 ກິນ	ກິນ	kin
 ມີ	ມີ	mi	mee	my	mii
 ສີແດງ ພອນ	ສີແດງ ພອນ	sidaeng phon	seedaeng phon	sideng phon	sideng phone	siidaeng phon
+གཞིས་ཀ་རྩེ	གཞིས་ཀ་རྩེ	gzhiskartse	zhikatse	xigaze
+ཉིང་ཁྲི	ཉིང་ཁྲི	nyingkhri	nyingtri	nyingchi
+ལྷུན་གྲུབ	ལྷུན་གྲུབ	lhungrub	lhundrup	lhunzhub
+ཆུ་བོ	ཆུ་བོ	chubo	quwo	chuwo
+བོ	བོ	bo	po
+རྒྱལ་པོ	རྒྱལ་པོ	rgyalpo	gyalpo	gyaibo	gyelpo
+ཆོས	ཆོས	chos	choe	qoi	cho
+ལྷ་ས	ལྷ་ས	lhasa
+ཞིང	ཞིང	zhing	xing
+མཚོ	མཚོ	mtsho	tso	co
+གསལ་བ	གསལ་བ	gsalba	selba	saiwa	selwa
+ཆུ་བོ རྒྱལ་པོ	ཆུ་བོ རྒྱལ་པོ	chubo rgyalpo	chubo gyalpo	quwo gyaibo	chuwo gyelpo
+སེངྒེ	སེངྒེ	sengge
+བརླ	བརླ	brla	la
+མ་ཎི	མ་ཎི	mani
+བོད	བོད	bod	boe	poi	bo
+ལོཀེ	ལོཀེ	loke
+ཤཱཀྱ	ཤཱཀྱ	shaky	xaky

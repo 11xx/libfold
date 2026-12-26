@@ -118,7 +118,7 @@ These weaker endings allow a map spelling without assigning a language to neighb
 | Arabic, Persian, Urdu and Hebrew | `words` in `abjad.json`. Check `distinct_words` when original letters distinguish Arabic-script words with the same primary fold. |
 | Yiddish, Syriac and Thaana | The Hebrew, Syriac and Thaana tables in `abjad.json` |
 | Indic and other Brahmic scripts | `brahmic.json`, including `rules.sequences.burmese_rhymes` for Burmese |
-| Tibetan | For a spoken reading, look up the Wylie spelling without apostrophes in `tibetan.json` under `rules.sequences.spoken_syllables`. |
+| Tibetan | For a spoken reading, look up the Wylie spelling without apostrophes in `tibetan.json` under `rules.sequences.spoken_syllables`. The `spoken_map_` and `spoken_central_` lists override whole syllables, onsets and rhymes for those conventions. |
 | Kana, Greek, Armenian, Georgian and Latin | The JSON file named for the script |
 | Other letter mappings | `other.json`, `classical.json` |
 | Punctuation | `punctuation.json` |

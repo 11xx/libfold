@@ -54,6 +54,7 @@
   },
   "rules": {
     "sets": {
+      "weak_after": "aeiourl",
       "native_medials": "ྱྲླྭ",
       "superscripts": "རལས",
       "particle_finals": "ངམ",
@@ -74,7 +75,7 @@
       }
     },
     "sequences": {
-      "_doc": "Spoken readings use apostrophe-free Wylie keys. A whole syllable takes precedence over an onset and a rhyme.",
+      "_doc": "Spoken readings use apostrophe-free Wylie keys. Map and Central Tibetan override parts separately. A whole syllable takes precedence over an onset and a rhyme. Map medials apply after the first syllable. Weak syllables follow a vowel or liquid.",
       "spoken_syllables": {
         "bkra": "ta", "shis": "shi", "bstan": "ten", "dzin": "zin", "bsod": "so", "nams": "nam",
         "rdo": "dor", "rje": "je", "dpal": "pal", "chos": "choe", "blo": "lo", "bzang": "sang",
@@ -127,6 +128,60 @@
         "ug": "uk", "ungs": "ung", "ub": "up", "ubs": "up", "ums": "um", "und": "un", "uld": "ul", "urd": "ur",
         "eg": "ek", "engs": "eng", "eb": "ep", "ebs": "ep", "ems": "em", "end": "en", "eld": "el", "erd": "er",
         "og": "ok", "ob": "op", "obs": "op", "oms": "om", "ond": "on", "old": "ol", "ord": "or"
+      },
+      "spoken_map_syllables": {
+        "bkra": "zha", "shis": "xi", "bstan": "dain", "dzin": "zin", "grong": "zhong", "dga": "ga",
+        "dkar": "gar", "dpal": "bai", "rgyal": "gyai", "rgyas": "gyai", "gzhis": "xi", "rtse": "ze",
+        "lhun": "lhun", "khri": "chi", "byang": "jang", "rgya": "gya", "mtsho": "co", "mtshon": "coin",
+        "gzhi": "xi", "bzhis": "xi", "shig": "xig", "mgo": "go", "tshang": "cang", "rdzong": "zong",
+        "nang": "nang", "dgon": "gon", "bde": "de", "gling": "ling", "bka": "ga", "mdo": "do", "bsam": "sam",
+        "zla": "da", "sgron": "zhoin", "rdo": "do", "rje": "je", "snang": "nang", "thang": "tang",
+        "steng": "deng", "mthong": "tong", "sde": "de", "srid": "si", "rtsa": "za", "nyi": "nyi", "chu": "qu",
+        "chos": "qoi", "dbyangs": "yang", "dbang": "wang", "dbu": "wu", "dbus": "wu", "bya": "ja", "pho": "po",
+        "phu": "pu", "phug": "pug", "sgrol": "zhoi", "dge": "ge", "myang": "nyang", "shan": "xan", "zhi": "xi",
+        "brag": "zhag", "rdza": "za", "gtsang": "zang", "dngos": "ngoi", "dngul": "ngu", "sa": "sa",
+        "gsum": "sum", "bshad": "xai"
+      },
+      "spoken_map_onsets": {
+        "k": "g", "kh": "k", "g": "k", "p": "b", "ph": "p", "b": "p", "t": "d", "th": "t", "d": "t", "sh": "x",
+        "zh": "x", "z": "s", "ts": "z", "tsh": "c", "dz": "c", "c": "j", "ch": "q", "j": "q", "ky": "gy",
+        "khy": "ky", "gy": "ky", "kr": "zh", "khr": "ch", "gr": "ch", "dr": "ch", "pr": "zh", "phr": "ch",
+        "br": "ch", "tr": "zh", "thr": "ch", "py": "j", "phy": "q", "by": "q", "dpy": "j", "bkr": "zh",
+        "dkr": "zh", "gts": "z", "bts": "z", "rts": "z", "mtsh": "c", "rdz": "z", "mdz": "z", "bzh": "x",
+        "gzh": "x", "bsh": "x", "gsh": "x", "bky": "gy", "sky": "gy", "rky": "gy", "dky": "gy", "gny": "ny",
+        "bsk": "g", "sk": "g", "dk": "g", "bk": "g", "mkh": "k", "rt": "d", "st": "d", "lt": "d", "gt": "d",
+        "bt": "d", "bst": "d", "brt": "d", "mth": "t", "bsm": "m", "dp": "b", "sp": "b", "gc": "j", "lc": "j",
+        "bc": "j", "mch": "q", "mkhy": "ky", "sgr": "zh", "spr": "zh", "bsgr": "zh", "brts": "z"
+      },
+      "spoken_map_medials": {
+        "g": "g", "gy": "gy", "b": "b", "d": "d", "dr": "zh", "gr": "zh", "br": "zh", "by": "j", "j": "j",
+        "dz": "z"
+      },
+      "spoken_map_rhymes": {
+        "ad": "ai", "as": "ai", "al": "ai", "an": "ain", "ag": "ag", "ags": "ag", "ab": "ab", "abs": "ab",
+        "ald": "ai", "and": "ain", "ai": "ai", "is": "i", "id": "i", "il": "i", "ig": "ig", "igs": "ig",
+        "ib": "ib", "ibs": "ib", "ii": "i", "es": "e", "ed": "e", "el": "e", "eg": "eg", "egs": "eg",
+        "eb": "eb", "ebs": "eb", "ei": "e", "os": "oi", "od": "oi", "ol": "oi", "on": "oin", "og": "og",
+        "ogs": "og", "ob": "ob", "obs": "ob", "oi": "oi", "us": "u", "ud": "u", "ul": "u", "ug": "ug",
+        "ugs": "ug", "ub": "ub", "ubs": "ub", "ui": "u"
+      },
+      "spoken_central_syllables": {
+        "rdo": "dor", "bkra": "tra", "rje": "je", "mtshan": "tsen", "bzang": "zang", "bka": "ka", "bod": "bo",
+        "dbus": "wu", "dbu": "wu", "ngag": "ngak", "dge": "ge", "brgyad": "gye", "dbyangs": "yang", "zla": "da",
+        "skad": "ke", "bstan": "ten", "sin": "sin", "rgyas": "gye", "bde": "de", "chos": "cho", "shes": "she",
+        "sgrub": "drup", "bsgrubs": "drup", "grub": "drup", "sprul": "trul", "dzin": "dzin", "dpal": "pel",
+        "phun": "pun", "skyabs": "kyap", "gsar": "sar", "tshogs": "tsok", "sras": "se", "bdag": "dak"
+      },
+      "spoken_central_onsets": {
+        "th": "t", "mth": "t", "thw": "t", "ph": "p", "phw": "p", "bkr": "tr", "sbr": "dr", "brj": "j",
+        "db": "w", "smr": "m", "mphr": "tr", "hr": "hr"
+      },
+      "spoken_central_rhymes": {
+        "os": "o", "od": "o", "ai": "e", "ei": "e", "ii": "i", "oi": "o", "ui": "u", "ais": "e", "eis": "e",
+        "iis": "i", "ois": "o", "uis": "u"
+      },
+      "spoken_weak_syllables": {
+        "ba": "wa", "bo": "wo", "bai": "we", "bas": "we", "bar": "war", "bor": "wor", "bos": "wo"
       },
       "root_first": [
         "མངས",

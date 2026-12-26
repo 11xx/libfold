@@ -33,6 +33,8 @@
     {"id": 25, "name": "tibetan-wylie", "script": "Tibetan", "reading": 1, "default": true, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie, letter by letter"},
     {"id": 26, "name": "tibetan-plain", "script": "Tibetan", "reading": 2, "default": true, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie without its apostrophes"},
     {"id": 53, "name": "tibetan-spoken", "script": "Tibetan", "reading": 3, "default": true, "kind": "transliteration", "languages": ["bo"], "summary": "common spoken spellings of Tibetan names and words: tashi, tenzin"},
+    {"id": 70, "name": "tibetan-pinyin", "script": "Tibetan", "reading": 4, "default": true, "kind": "transliteration", "languages": ["bo"], "summary": "Tibetan map spellings without diacritics, as in Xigaze and Nyingchi"},
+    {"id": 71, "name": "tibetan-central", "script": "Tibetan", "reading": 5, "default": true, "kind": "transliteration", "languages": ["bo"], "summary": "Central Tibetan sound spellings without diacritics, as in gyel and cho"},
     {"id": 27, "name": "japanese-wapuro", "script": "Kana", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ja"], "summary": "as typed on a keyboard, long vowels spelled out: toukyou"},
     {"id": 28, "name": "japanese-hepburn", "script": "Kana", "reading": 2, "default": true, "kind": "transliteration", "languages": ["ja"], "summary": "Hepburn without macrons: tokyo"},
     {"id": 29, "name": "chinese-pinyin", "script": "Han", "reading": 3, "default": true, "kind": "transliteration", "languages": ["zh"], "summary": "pinyin without tones, with each reading of an ambiguous character"},
