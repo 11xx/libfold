@@ -446,7 +446,7 @@ Motörhead	motorhead	motoerhead
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
 ලංකාව	ලංකාව	lankava
 မြန်မာ	မြန်မာ	myanma	mranma
-ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho
+ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho	phnumpenh
 # Arabic keeps a normalized surface (no harakat or tatweel, one alef, one
 # yeh); readings: al- with u/i, then the first-syllable a, then el-/ou/ee/ah.
 مُحَمَّد	محمد	muhammad
@@ -1196,3 +1196,55 @@ Cœur de Pirate	coeur de pirate
 射雕英雄传奇	射雕英雄传奇	shediaoyingxiongchuanqi
 水浒传人物	水浒传人物	shuihuzhuanrenwu
 宣传说明	宣传说明	xuanchuanshuoming
+# Khmer geographic vowels, clusters and marked silent endings
+ឥ	ឥ	i	e
+ឦ	ឦ	i	ei
+ឧ	ឧ	u	o
+ឩ	ឩ	u	ou
+ឪ	ឪ	uv	au
+ឫ	ឫ	ri	rue
+ឬ	ឬ	ri	rueu
+ឭ	ឭ	li	lue
+ឮ	ឮ	li	lueu
+ឯ	ឯ	e	ae
+ឰ	ឰ	ai
+ឱ	ឱ	o	ao
+ឲ	ឲ	o	ao
+ឳ	ឳ	au	ov
+ឯក	ឯក	ek	eka	aek
+អក	អក	ak	aka
+ក្តី	ក្តី	kti	kdei
+កន្ត្រៃ	កន្ត្រៃ	kantrai
+កណ្តាល	កណ្តាល	kantal	kantalo	kandal
+កណ្ដាល	កណ្ដាល	kandal	kandalo
+ប្រទេស	ប្រទេស	brotes	brotesa	prates
+ប្រុស	ប្រុស	brus	brusa	pros
+បុរស	បុរស	buros	burosa	boros
+ព្រែក	ព្រែក	praek	praeka	preaek
+ស្រី	ស្រី	sri	srei
+បន្ទាយស្រី	បន្ទាយស្រី	bantayosri	banteaysrei
+ស្ទឹងត្រែង	ស្ទឹងត្រែង	steungotraeng	steungotraengo	stuengtraeng
+ត្បូងឃ្មុំ	ត្បូងឃ្មុំ	tbungokhmum	tboungkhmum
+ដើមដូង	ដើមដូង	doemodung	doemodungo	daeumdoung
+កូន	កូន	kun	kuno	koun
+គូន	គូន	kun	kuno
+តឹង	តឹង	teung	teungo	toeng
+ទឹង	ទឹង	teung	teungo	tueng
+គឿ	គឿ	kya	koea
+កឿ	កឿ	kya	koea
+កើ	កើ	koe	kaeu
+គើ	គើ	koe	keu
+កោ	កោ	ko
+គោ	គោ	ko	kou
+លំ	លំ	lom	lum
+ដំ	ដំ	dam
+មាត់	មាត់	mat	moat
+មាត	មាត	mat	mata	meat
+មាក់	មាក់	mak	meak
+ម័ក	ម័ក	mak	maka	meak
+ម័ត	ម័ត	mat	mata	moat
+បាត់មក	បាត់មក	batmok	batmoka
+ភូមិ៍	ភូមិ៍	phu	phumi
+ភូមិ	ភូមិ	phumi
+ពោធិ៍សាត់	ពោធិ៍សាត់	posat	pothisat	pousat
+រាមកេរ្តិ៍	រាមកេរ្តិ៍	ramoker	ramokerti	reamker

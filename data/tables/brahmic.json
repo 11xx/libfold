@@ -526,7 +526,7 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Weak subscripts inherit the series of their base.",
+    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
     "sets": {
       "place_final": "रढ़ढ़ਰਹরરઢର",
       "tamil_voiced": "மநணன",
@@ -537,7 +537,12 @@
       "khmer_weak_subscript": "ងញណនមយរលវស",
       "khmer_nasal_final": "ង",
       "khmer_series_base": "កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវឝឞសហឡអ",
-      "khmer_nasal_sign": "ា"
+      "khmer_nasal_sign": "ា",
+      "khmer_coeng": "្",
+      "khmer_bantoc": "់",
+      "khmer_short_ea": "កងហ",
+      "khmer_short_sign": "័",
+      "khmer_cluster_onsets": "កខគឃចឆជដតថទធបផពភមលសអ"
     },
     "sequences": {
       "place_endings": [
@@ -593,6 +598,8 @@
       ]
     },
     "pairs": {
+      "khmer_subscript_d": {"ក": "ត", "ណ": "ត", "ន": "ត"},
+      "khmer_wide": {"ែ": "ក"},
       "khmer_short_glide": {"័": "យ"},
       "tamil_nasal": {
         "ம": "ப",
@@ -637,22 +644,39 @@
       "burmese_with_ha": {
         "ရ": "sh"
       },
+      "khmer_independent": {
+        "ឥ": "e", "ឦ": "ei", "ឧ": "o", "ឩ": "ou", "ឪ": "au", "ឫ": "rue", "ឬ": "rueu",
+        "ឭ": "lue", "ឮ": "lueu", "ឯ": "ae", "ឱ": "ao", "ឲ": "ao", "ឳ": "ov"
+      },
+      "khmer_cluster_base": {"ប": "p"},
+      "khmer_subscript": {"ត": "d"},
+      "khmer_short": {"ា": "oa", "័": "oa"},
+      "khmer_wide": {"ែ": "eae"},
+      "khmer_closed_first": {"ូ": "ou"},
+      "khmer_closed_second": {"ូ": "u"},
+      "khmer_ea": {"័": "ea"},
       "khmer_glide": {"័": "e"},
       "khmer_first": {
         "ិ": "e",
         "ី": "ei",
         "ុ": "o",
         "ូ": "o",
+        "ឹ": "oe",
+        "ឿ": "oea",
         "ើ": "aeu",
         "ួ": "uo",
         "ៅ": "au"
       },
       "khmer_second": {
         "ា": "ea",
+        "ឹ": "ue",
+        "ឿ": "oea",
+        "ើ": "eu",
+        "ោ": "ou",
+        "ំ": "u",
         "ៃ": "ey",
         "ែ": "e",
         "ៅ": "ou",
-        "័": "oa",
         "ះ": "ea"
       },
       "khmer_final": {
