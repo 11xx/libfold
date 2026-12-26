@@ -926,6 +926,12 @@ class Generator:
                 sys.exit(f"hangul rules: letters.{letters.removeprefix('hangul_')}: a value is not a modern vowel letter")
         self.conventions = load_conventions(load("conventions"))
         self.cyrillic_languages = cyrillic_languages(self.conventions)
+        rules = self.cyrillic["rules"]
+        for list_name, endings in rules["sequences"].items():
+            if list_name.endswith("_endings"):
+                for end in endings:
+                    if len(end) < 2 or end[-1] not in rules["pairs"]["ending_candidates"].get(end[-2], ""):
+                        sys.exit(f"cyrillic.json: add the last two letters of {end} to ending_candidates")
         codes = set(self.cyrillic["language_words"]) | set(self.cyrillic["rules"]["spellings"]["clues"].values())
         if missing := codes - self.cyrillic_languages.keys():
             sys.exit(f"cyrillic.json: no national convention for {sorted(missing)}")

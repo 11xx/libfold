@@ -1128,6 +1128,39 @@ static void check_chosen(const char *text, const char *names, const char *expect
     fold_result_free(NULL, &r);
 }
 
+static void test_cyrillic_companions(void) {
+    static const struct {
+        const char *text;
+        uint32_t expected;
+    } cases[] = {
+        {"Новгородський", FOLD_ID_CYRILLIC_UKRAINIAN},
+        {"Шырокі", FOLD_ID_CYRILLIC_BELARUSIAN},
+        {"Щука София", FOLD_ID_CYRILLIC_BULGARIAN},
+        {"Жайлау Жолдары", FOLD_ID_CYRILLIC_KAZAKH},
+        {"Хива Боғлари", FOLD_ID_CYRILLIC_UZBEK},
+        {"Охридскиот мост", FOLD_ID_CYRILLIC_MACEDONIAN},
+        {"Трг београдског", FOLD_ID_CYRILLIC_SERBIAN},
+        {"Щука София Київ", FOLD_ID_CYRILLIC_RUSSIAN},
+        {"Велика", 0},
+        {"Книги", 0},
+        {"Љубљана", 0},
+        {"Боғ", 0},
+    };
+    const fold_tables *t = fold_tables_default();
+    fold_allocator alloc;
+    CHECK(fold_internal_resolve_alloc(NULL, &alloc) == FOLD_OK);
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        const char *text = cases[i].text;
+        fold_decoded in = {0};
+        fold_selection selection;
+        CHECK(fold_internal_decode(t, &alloc, text, strlen(text), true, &in) == FOLD_OK);
+        fold_internal_select(t, NULL, &selection);
+        fold_internal_prepare_cyrillic(t, in.cps, in.len, &selection);
+        CHECK_MSG(selection.cyrillic_companion == cases[i].expected, text);
+        fold_internal_decoded_free(&alloc, &in);
+    }
+}
+
 static void test_choosing_conventions(void) {
     check_chosen("Müller", "", "muller");
     check_chosen("Müller", "latin-german", "muller|mueller");
@@ -1213,6 +1246,8 @@ static void test_readings_name_their_conventions(void) {
         "Київ Ђорђе",
         "Гомель",
         "Виктор Цой Київ",
+        "Щука София",
+        "Щука София Київ",
         "Кам’янське",
         "Григорий Олена",
         "Երևան",
@@ -1376,6 +1411,7 @@ int main(void) {
     test_default_view_matches_loader();
     test_tables_reject_bad_rules();
     test_tables_reject_bad_conventions();
+    test_cyrillic_companions();
     test_choosing_conventions();
     test_readings_name_their_conventions();
     test_convention_arguments();

@@ -539,6 +539,7 @@ typedef struct fold_selection {
     uint8_t latin_ids[FOLD_LATIN_CHOICES];
     uint8_t latin_extra;
     uint32_t cyrillic_hint;
+    uint32_t cyrillic_companion;
     bool cyrillic_mixed;
     bool cyrillic_national_only;
 } fold_selection;
