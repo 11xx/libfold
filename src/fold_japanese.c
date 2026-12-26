@@ -2062,6 +2062,91 @@ static bool ja_emit_special_symbol(const fold_ctx *ctx, const fold_unit *u, cons
     return true;
 }
 
+/* A count must end at a counter or one of its licensed extensions. Exact irregular forms take precedence. */
+static size_t ja_count_end(const fold_tables *t, const ja_keys *jk, size_t j) {
+    size_t pos = j;
+    while (pos < jk->n && fold_internal_rule_has(t, FOLD_SET_JA_NUMERALS, jk->cps[pos])) {
+        fold_ja_kanji k;
+        if (!ja_lookup_kanji(t, jk->cps[pos], &k)) {
+            return 0;
+        }
+        ++pos;
+    }
+    if (pos == j || pos == jk->n) {
+        return 0;
+    }
+    size_t left = jk->n - pos;
+    size_t max = t->japanese_counter_longest;
+    for (size_t n = left < max ? left : max; n > 0; --n) {
+        fold_word w;
+        if (ja_find_word_at_len(t, &t->ja_counters, jk, pos, n, false, &w)) {
+            return pos + n;
+        }
+    }
+    return 0;
+}
+
+static size_t ja_emit_count(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
+                            size_t run_start, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    size_t end = ja_count_end(t, jk, j);
+    if (end == 0) {
+        return 0;
+    }
+    fold_str ending = 0;
+    bool extra = end < jk->n && fold_internal_rule_spelling(t, FOLD_SPELLING_JA_COUNT_ENDINGS, jk->cps[end], &ending);
+    if (end + (extra ? 1u : 0u) != jk->n) {
+        return 0;
+    }
+    /* An irregular numeral and unit stay together before an ordinal or duration ending. */
+    fold_word base;
+    if (!extra && end > j + 2u &&
+        fold_internal_rule_spelling(t, FOLD_SPELLING_JA_COUNT_ENDINGS, jk->cps[end - 1u], &ending) &&
+        ja_match_piece_exact(t, jk, j, end - j - 1u, false, false, false, &base)) {
+        ja_emit_word(ctx, u, jk, j, end - j - 1u, base.value, base.alternate, style, run_start, out);
+        ja_emit_word(ctx, u, jk, end - 1u, 1u, ending, 0, style, run_start, out);
+        return end - j;
+    }
+    for (size_t pos = j; pos < end;) {
+        fold_word w;
+        size_t len = end - pos;
+        if (len <= t->japanese_counter_longest && ja_find_word_at_len(t, &t->ja_counters, jk, pos, len, false, &w)) {
+            ja_emit_word(ctx, u, jk, pos, len, w.value, w.alternate, style, run_start, out);
+            break;
+        }
+        fold_ja_kanji k = {0};
+        (void)ja_lookup_kanji(t, jk->cps[pos], &k);
+        fold_str primary;
+        if (fold_internal_rule_spelling(t, FOLD_SPELLING_JA_COUNT_PREFIXES, jk->cps[pos], &primary)) {
+            k.alternate = k.reading;
+            k.reading = primary;
+        }
+        ja_emit_word(ctx, u, jk, pos, 1u, k.reading, k.alternate, style, run_start, out);
+        ++pos;
+    }
+    if (extra) {
+        ja_emit_word(ctx, u, jk, end, 1u, ending, 0, style, run_start, out);
+        ++end;
+    }
+    return end - j;
+}
+
+static bool ja_emit_suffixed(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    size_t base = jk->n - 1u;
+    fold_str suffix;
+    fold_word w;
+    if (base < 2u || base > ja_max_dict_len(t) ||
+        !fold_internal_rule_spelling(t, FOLD_SPELLING_JA_WORD_SUFFIXES, jk->cps[base], &suffix) ||
+        !ja_match_piece_exact(t, jk, 0, base, false, false, false, &w)) {
+        return false;
+    }
+    size_t start = out->len;
+    ja_emit_word(ctx, u, jk, 0, base, w.value, w.alternate, style, start, out);
+    ja_emit_word(ctx, u, jk, base, 1u, suffix, 0, style, start, out);
+    return true;
+}
+
 static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                           fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -2097,6 +2182,9 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         return;
     }
 
+    if (ja_emit_count(ctx, u, jk, 0, style, run_start, out) || ja_emit_suffixed(ctx, u, jk, style, out)) {
+        return;
+    }
     uint32_t max_dict = ja_max_dict_len(t);
     bool reach_stack[HAN_STACK_CAP + 1];
     size_t next_stack[HAN_STACK_CAP + 1];
@@ -2172,6 +2260,14 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     if (ja_find_longest_entry(ctx, jk, j, true, &w, &len)) {
         ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
         return len;
+    }
+    fold_str prefix;
+    if (fold_internal_rule_spelling(t, FOLD_SPELLING_JA_COUNT_PREFIXES, jk->cps[j], &prefix) &&
+        ja_count_end(t, jk, j) != 0) {
+        fold_ja_kanji k = {0};
+        (void)ja_lookup_kanji(t, jk->cps[j], &k);
+        ja_emit_word(ctx, u, jk, j, 1u, prefix, k.reading, style, run_start, out);
+        return 1u;
     }
     ja_oku_match oku;
     if (ja_find_okurigana(t, u, jk, j, &oku)) {

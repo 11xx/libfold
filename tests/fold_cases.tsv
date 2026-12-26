@@ -721,3 +721,16 @@ Cœur de Pirate	coeur de pirate
 ជ័យ	ជ័យ	chay	chayo	chey
 បន្ទាយមានជ័យ	បន្ទាយមានជ័យ	bantayomanochay	bantayomanochayo	banteaymeanchey
 សីហនុ	សីហនុ	sihanu	seihanu
+# Japanese counters retain irregular units before ordinal and duration endings.
+三人	三人	sannin	sanren
+二人目	二人目	futarime	errenmu
+二日間	二日间	futsukakan	errijian
+四年	四年	yonen	sinian
+一時間	一时间	ichijikan	yishijian
+一週	一周	isshuu	isshu	yizhou
+一ヵ月	一ka月	ikkagetsu	yikayue
+何ヶ月	何ke月	nankagetsu	hekeyue	nanikagetsu
+数ヶ所	数ke所	suukasho	sukasho	shukesuo	shuokesuo	kazukasho
+数える	数eru	kazoeru	shueru	shuoeru
+長崎市	长崎市	nagasakishi	changqishi	zhangqishi
+京都線	京都线	kyoutosen	kyotosen	jingduxian	jingdouxian
