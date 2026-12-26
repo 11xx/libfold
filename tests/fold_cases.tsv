@@ -807,3 +807,24 @@ Cœur de Pirate	coeur de pirate
 王菲	王菲	wangfei
 张伟	张伟	zhangwei
 李小龙	李小龙	lixiaolong
+# Topic and direction particles follow a script boundary, a noun or another particle.
+君はロックを聴かない	君harokkuwo听kanai	kimiharokkuwokikanai	kimiwarokkuokikanai	junharokkuwotingkanai
+明日はきっと晴れる	明日hakitto晴reru	ashitahakittohareru	ashitawakittohareru	mingrihakittoqingreru	asuhakittohareru	asuwakittohareru
+僕はここにいる	仆hakokoniiru	bokuhakokoniiru	bokuwakokoniiru	puhakokoniiru
+子供はかわいい	子供hakawaii	kodomohakawaii	kodomowakawaii	zigonghakawaii
+川はよく流れる	川hayoku流reru	kawahayokunagareru	kawawayokunagareru	chuanhayokuliureru
+葉はみどり	叶hamidori	hahamidori	hawamidori	yehamidori	xiehamidori
+今日はありがとう	今日haarigatou	kyouhaarigatou	kyowaarigato	jinrihaarigatou	konnichihaarigatou	konnichiwaarigato
+君の名は	君no名ha	kiminonaha	kiminonawa	junnomingha
+一人は	一人ha	hitoriha	hitoriwa	yirenha
+東京へは行かない	东京heha行kanai	toukyouhehaikanai	tokyoewaikanai	dongjinghehaxingkanai	dongjinghehahangkanai	dongjinghehahengkanai	toukyouhehayukanai	tokyoewayukanai
+コーヒーはおいしい	kohihaoishii	koohiihaoishii	kohiwaoishii
+アメリカへ	amerikahe	amerikae
+わたしはひとりだ	watashihahitorida	watashiwahitorida
+こどもはかわいい	kodomohakawaii	kodomowakawaii
+ここからは	kokokaraha	kokokarawa
+どこへ	dokohe	dokoe
+行くはずだ	行kuhazuda	ikuhazuda	xingkuhazuda	hangkuhazuda	hengkuhazuda	yukuhazuda
+食べはじめる	食behajimeru	tabehajimeru	shibehajimeru	sibehajimeru	yibehajimeru
+私のへや	私noheya	watashinoheya	sinoheya	watakushinoheya
+はじめまして	hajimemashite

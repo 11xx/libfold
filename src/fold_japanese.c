@@ -2379,7 +2379,11 @@ static bool ja_particle_context(const fold_tables *t, const fold_unit *u, size_t
     if (pos == 0 || ja_match_kana_rule(t, u, end, pos, FOLD_SEQUENCE_JA_PARTICLE_EXCEPTIONS) > 0) {
         return false;
     }
-    uint32_t before = u[pos - 1u].cp;
+    size_t word_end = pos;
+    while (word_end > 1u && u[word_end - 1u].cp == U'ー') {
+        --word_end;
+    }
+    uint32_t before = u[word_end - 1u].cp;
     if (is_han_entry(u[pos - 1u].entry) || (before >= U'ァ' && before <= U'ヺ')) {
         return true;
     }
