@@ -85,7 +85,7 @@ bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp) {
     }
     uint32_t entry = fold_internal_entry_for(t, cp);
     fold_script script = fold_script_of(entry);
-    if (script == FOLD_SCRIPT_HAN || script == FOLD_SCRIPT_KANA) {
+    if (script == FOLD_SCRIPT_HAN || script == FOLD_SCRIPT_KANA || script == FOLD_SCRIPT_HANGUL) {
         return true;
     }
     if (fold_kind_of(entry) != FOLD_KIND_EXPAND && fold_kind_of(entry) != FOLD_KIND_POOL) {
@@ -589,13 +589,37 @@ static bool is_unspaced_token(const fold_graph *g, const fold_token *token) {
     return found;
 }
 
-/* A mark without a sound belongs to the word that it is written on. A token for one such mark takes no more. */
+/* A mark without a sound belongs to the word that it is written on. */
 static void take_marks(const fold_graph *g, fold_token *token) {
-    if (token->end == token->begin + 1u && is_unread_mark(g->tables, g->cps[token->begin])) {
-        return;
-    }
     while (token->end < g->len && is_unread_mark(g->tables, g->cps[token->end])) {
         token->end++;
+    }
+}
+
+/* A row of marks without a sound, in the composed text and in the source. */
+typedef struct mark_row {
+    uint32_t begin;
+    uint32_t end;
+    fold_token place;
+} mark_row;
+
+/* Give a token its place in the source. The marks of a row share one place, which is found once for all of them. */
+static void place_token(const fold_graph *g, const fold_decoded *in, uint32_t scalars, mark_row *row,
+                        fold_token *token) {
+    bool is_mark = token->end == token->begin + 1u && is_unread_mark(g->tables, g->cps[token->begin]);
+    if (is_mark && token->begin >= row->begin && token->begin < row->end) {
+        token->begin = row->place.begin;
+        token->end = row->place.end;
+        return;
+    }
+    uint32_t begin = token->begin;
+    take_marks(g, token);
+    uint32_t end = token->end;
+    if (in->map != NULL) {
+        place_in_source(in, scalars, token);
+    }
+    if (is_mark) {
+        *row = (mark_row){.begin = begin, .end = end, .place = *token};
     }
 }
 
@@ -646,6 +670,7 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
         s->starts[s->number[g->edges[i].token.from]] += g->edges[i].token.kind != 0 ? 1u : 0u;
     }
     add_up(s->starts, nodes);
+    mark_row row = {0};
     for (size_t i = 0; i < g->edge_count; i++) {
         fold_token token = g->edges[i].token;
         if (token.kind == 0) {
@@ -653,12 +678,9 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
         }
         token.kind |= g->nodes[token.from].after_break ? FOLD_TOKEN_BREAK : 0u;
         token.kind |= is_unspaced_token(g, &token) ? FOLD_TOKEN_UNSPACED : 0u;
-        take_marks(g, &token);
+        place_token(g, in, (uint32_t)s->scalars, &row, &token);
         token.from = s->number[token.from] - 1u;
         token.to = s->number[token.to] - 1u;
-        if (in->map != NULL) {
-            place_in_source(in, (uint32_t)s->scalars, &token);
-        }
         token.byte_begin = s->offsets[token.begin];
         token.byte_end = s->offsets[token.end];
         result.items[s->starts[token.from]++] = token;

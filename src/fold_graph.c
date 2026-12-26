@@ -372,6 +372,11 @@ static void add_joined(fold_graph *g, const fold_out *out, const joined_words *w
                    &out->conventions);
 }
 
+/* Whether an apostrophe was written between two words, also one that begins a syllable. */
+static bool has_apostrophe(const char *text, const fold_text_word *before, const fold_text_word *word) {
+    return word->begin > before->end && memchr(text + before->end, '\'', word->begin - before->end) != NULL;
+}
+
 /* Add the words written to out since mark, read from source begin up to end, as one way from a node to another. Returns
  * whether there was a word. joined also adds all of them as one token, and those on each side of an apostrophe. */
 bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark mark, uint32_t from, uint32_t to,
@@ -422,7 +427,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
         if (joined && !more) {
             add_joined(g, out, &all, mark.text + word.end, after, word_to);
         }
-        if (joined && (word.elided || (!more && side.count < all.count))) {
+        if (joined && (more ? has_apostrophe(scan.text, &word, &next) : side.count < all.count)) {
             add_joined(g, out, &side, mark.text + word.end, after, word_to);
             side = (joined_words){.first = mark.text + next.begin, .from = after, .begin = next_from, .kind = kind};
         }

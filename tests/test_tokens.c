@@ -235,7 +235,8 @@ static void test_unspaced_scripts_are_marked(void) {
     CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX | FOLD_TOKEN_UNSPACED, NULL, &list) ==
           FOLD_INVALID_ARGUMENT);
     /* A character that stands for letters is marked as they are. */
-    static const char *const signs[] = {"\u328a", "\u3231", "\u320e", "\u32d0", "\u337b", "\u6708", "\uac00"};
+    static const char *const signs[] = {"\u328a", "\u3231", "\u320e", "\u32d0", "\u337b",
+                                        "\u6708", "\uac00", "\u3131", "\u3260"};
     for (size_t s = 0; s < sizeof signs / sizeof signs[0]; s++) {
         CHECK(fold_tokens(NULL, NULL, signs[s], strlen(signs[s]), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
         for (size_t i = 0; i < list.count; i++) {
@@ -509,6 +510,15 @@ static void test_written_breaks(void) {
 
 /* A mark lies in the word it is written on, and a separator before a mark in none. */
 static void test_marks_have_sources(void) {
+    /* The middle character is composed of two marks. Neither is a part of the kana before it. */
+    const char *kana = "\u304b\u0344\u304d";
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, kana, strlen(kana), FOLD_TOKENS_INDEX | FOLD_TOKEN_SILENT, NULL, &list) == FOLD_OK);
+    for (size_t i = 0; i < list.count; i++) {
+        bool is_silent = (list.items[i].kind & FOLD_TOKEN_SILENT) != 0u;
+        CHECK(!is_silent || (list.items[i].begin == 1 && list.items[i].end == 2));
+    }
+    fold_tokens_free(NULL, &list);
     check_place("A \u0301\u0327b", "b", 2, 7, true);
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
         check_place("\u6f22\U000e0100\u5b57", "han", 0, 7, false);
@@ -516,6 +526,10 @@ static void test_marks_have_sources(void) {
         /* The words on each side of an apostrophe can be typed as if they were ones of their own. */
         check_place("\u0f62\u0f44\u0f0b\u0f56\u0f60\u0f72", "rangba", 0, 12, false);
         check_place("\u0f62\u0f44\u0f0b\u0f56\u0f60\u0f72\u0f0b\u0f61\u0f72", "iyi", 12, 27, false);
+        check_place("\u0f56\u0f7c\u0f51\u0f0b\u0f66\u0f90\u0f51\u0f0b\u0f60\u0f51\u0f72\u0f0b\u0f53\u0f72", "bodskad",
+                    0, 21, false);
+        check_place("\u0f56\u0f7c\u0f51\u0f0b\u0f66\u0f90\u0f51\u0f0b\u0f60\u0f51\u0f72\u0f0b\u0f53\u0f72", "dini", 24,
+                    42, false);
     }
 }
 
