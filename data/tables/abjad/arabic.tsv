@@ -1,24 +1,38 @@
 # Public domain, hand-authored Arabic readings. Shared words have one entry.
-# word<TAB>first reading<TAB>second reading[<TAB>exact for a distinct source spelling]
+# For article rows, write the stem readings. The first gets al, the second omits it.
+# word<TAB>first reading<TAB>second reading[<TAB>exact or article]
 آخر	akhir	akher
 آذار	adhar	azar
+آراء	araa	araa
+آسر	asser	asser
+آسفي	safi	safi
 آسيا	asiya	asia
 آل	al	al
+آلاء	alaa	alaa
 آمال	amal	amal
 آمنة	amina	amna
 آية	aya	aya
 أبان	aban	aban
 أبد	abad	abad
+أبدا	abadan	abadan
 أبريل	abril	abril
 أبطال	abtal	abtal
 أبها	abha	abha
 أبو	abu	abu
 أبواب	abwab	abwab
+أبوالخير	abulkhair	abulkhair
+أبوالفضل	abulfadl	abulfadl
+أبوالقاسم	abulqasim	abulqasim
+أبوزيد	abuzaid	abuzaid
+أبوسليم	abusaleem	abusaleem
 أبوظبي	abudhabi	abudhabi
+أبوعمر	abuomar	abuomar
+أبوغزالة	abughazaleh	abughazaleh
 أبي	abi	abi
 أبيض	abyad	abyad
 أثير	atheer	athir
 أثينا	athina	athina
+أجدابيا	ajdabiya	ajdabiya
 أجزاء	ajza	ajza
 أحب	ahib	uhibb
 أحببت	ahbabtu	ahbabtu
@@ -33,33 +47,47 @@
 أختي	ukhti	ukhti
 أخضر	akhdar	akhdar
 أخي	akhi	akhi
+أخيرا	akhiran	akhiran
 أدهم	adham	adham
 أربعة	arbaa	arbaa
 أربيل	arbil	erbil
 أروى	arwa	arwa
 أرى	ara	ara
+أريانة	ariana	ariana
 أريد	urid	ureed
 أزرق	azraq	azraq
 أزهار	azhar	azhar
 أسبوع	usbu	osbou
 أستراليا	ustraliya	australia
+أستطيع	astati	astati
+أسرة	usra	usra
+أسطورة	ustura	ustura
 أسعد	asaad	asad
 أسماء	asma	asma
 أسمع	asma	asma
 أسمهان	asmahan	asmahan
 أسوان	aswan	aswan
 أسود	aswad	aswad
+أسيد	usaid	usaid
 أسيوط	asyut	assiut
+أشعر	ashur	ashur
 أشهر	ashhur	ashhur
 أشياء	ashya	ashya
 أصالة	asala	assala
+أصبح	asbaha	asbaha
+أصبحت	asbahat	asbahat
+أصدقاء	asdiqa	asdiqa
 أصفر	asfar	asfar
 أصل	asl	asl
 أصوات	aswat	aswat
 أصول	usul	usul
 أصيل	asil	aseel
+أضواء	adwaa	adwaa
+أعراس	aaras	aaras
 أعرف	arif	aaraf
 أعوام	awam	awam
+أعود	aud	aud
+أعيش	aish	aish
 أغاني	aghani	aghani
 أغسطس	aghustus	aghostos
 أغنيات	ughniyat	ughniyat
@@ -83,11 +111,15 @@
 أم	umm	om
 أمان	aman	aman
 أماني	amani	amani
+أمبو	ombo	ombo
 أمة	umma	umma
+أمتعة	amtia	amtia
+أمدرمان	ummdurman	omdurman
 أمريكا	amrika	america
 أمس	ams	ams
 أمسية	umsiya	omsia
 أمل	amal	amal
+أمنية	umniya	umniya
 أمي	ummi	ommi
 أمير	amir	amir
 أميرة	amira	amira
@@ -98,35 +130,49 @@
 أناشيد	anashid	anashid
 أنت	anta	enta
 أنتم	antum	entom
+أندية	andiya	andiya
 أنس	anas	anas
 أنشودة	unshuda	unshuda
+أنعام	inaam	inaam
 أنغام	angham	angham
 أنور	anwar	anwar
 أنيسة	anisa	anisa
 أهلا	ahlan	ahlan
 أهلي	ahli	ahli
+أواب	awwab	awwab
 أوراق	awraq	awraq
 أوركسترا	urkistra	orkestra
 أوروبا	uruba	uruba
 أوس	aws	ous
 أول	awwal	awal
+أولا	awwalan	awwalan
+أولى	ula	ula
 أيار	ayyar	ayar
 أيام	ayyam	ayyam
 أيضا	aydan	aydan
 أيلول	aylul	ayloul
 أين	ayna	ein	exact
+أينما	aynama	aynama
 إب	ibb	ibb	exact
+إحنا	ehna	ehna
 إخراج	ikhraj	ikhraj
 إخوة	ikhwa	ikhwa
+إخوتي	ikhwati	ikhwati
+إدفو	edfu	edfu
 إدلب	idlib	idlib
 إذا	idha	iza
 إربد	irbid	irbid
+إزاي	izzay	izzay
 إسبانيا	isbaniya	isbaniya
 إسراء	isra	esraa
 إسلامية	islamiya	islamiya
+إسنا	esna	esna
+إفران	ifrane	ifrane
+إلكتروني	iliktruni	iliktruni
 إلى	ila	ila
 إليسا	elissa	elissa
 إمام	imam	emam
+إنتي	enti	enti
 إنجلترا	ingiltira	ingiltira
 إنجي	inji	engy
 إنسان	insan	ensan
@@ -139,33 +185,59 @@
 إيهاب	ihab	ehab
 ابتسام	ibtisam	ibtisam
 ابتسامة	ibtisama	ibtisama
+ابتهاج	ibtihaj	ibtihaj
 ابتهال	ibtihal	ibtihal
 ابحث	ibhath	ibhath
 ابراهيم	ibrahim	ebrahim
 ابن	ibn	ibn
 ابنة	ibna	ibna
+ابنخلدون	ibnkhaldun	ibnkhaldun
+اتجاه	ittijah	ittijah
+اتجاهات	ittijahat	ittijahat
 اتحاد	ittihad	etihad
+اترك	utruk	utruk
+اتصال	ittisal	ittisal
 اثنان	ithnan	ithnan
+احتفال	ihtifal	ihtifal
+احتفالات	ihtifalat	ihtifalat
 احمد	ahmad	ahmed
 ادريس	idris	edris
 ارض	ard	arz
 اسامة	usama	osameh
+استقبالكم	istiqbalkum	istiqbalkum
 اسحاق	ishaq	eshagh
+اسكندر	iskandar	iskandar
 اسلام	islam	eslam
 اسم	ism	ism
 اسماعيل	ismail	esmail
+اسمعني	ismaani	ismaani
 اسمك	ismak	ismak
 اشتقت	ishtaqt	ishtaqt
+اشتياق	ishtiyaq	ishtiyaq
+اعتدال	itidal	itidal
+اعترافات	itirafat	itirafat
+اعتصام	itisam	itisam
+اعتماد	itimad	itimad
 اعمل	imal	imal
 اغنية	ughniya	oghniyeh
+افتتاحية	iftitahiya	iftitahiya
+افتكار	iftikar	iftikar
 اقتصاد	iqtisad	iqtisad
 اقرأ	iqra	iqra
 اكتب	uktub	uktub
 الآن	alan	alan
+الأبيض	obeid	obeid	article
 الأحد	alahad	alahad
 الأحساء	alahsa	alahsa
+الأحمدي	ahmadi	ahmadi	article
+الأحواز	ahwaz	ahwaz	article
+الأخضر	akhdar	akhdar	article
 الأخير	alakhir	alakhir
 الأربعاء	alarbia	alarbia
+الأشرفية	ashrafieh	ashrafieh	article
+الأطلس	atlas	atlas	article
+الأعظمية	adhamiyah	adhamiyah	article
+الأغواط	laghouat	laghouat	article
 الأقصر	aluqsur	aluqsur
 الأنبار	alanbar	alanbar
 الأنصاري	alansari	alansari
@@ -173,6 +245,7 @@
 الأولى	alula	alula
 الأيام	alayyam	alayyam
 الإثنين	alithnayn	alithnain
+الإدريسي	idrissi	idrissi	article
 الإسماعيلية	alismailiya	ismailia
 الإمارات	alimarat	alimarat
 الإمام	alimam	alimam
@@ -180,120 +253,252 @@
 الاردن	alurdunn	alordon
 الاسكندرية	aliskandariyya	aleskandariyeh
 الباب	albab	albab
+الباجي	beji	beji	article
 الباحة	albaha	albaha
 البارحة	albariha	albariha
+الباطن	batin	batin	article
+البتراء	batra	batra	article
+البترون	batroun	batroun	article
 البحر	albahr	albahr
 البحرين	albahrayn	bahrain
 البرازيل	albrazil	albrazil
+البريمي	buraimi	buraimi	article
 البصرة	albasra	albasreh
 البصري	albasri	albasri
 البغدادي	albaghdadi	albaghdadi
+البقاع	bekaa	bekaa	article
+البلح	balah	balah	article
 البلد	albalad	albalad
 البلقاء	albalqa	albalqa
 البلوشي	albalushi	albalushi
 البليدة	alblida	alblida
+البوكمال	bukamal	bukamal	article
+البويرة	bouira	bouira	article
 البيت	albayt	elbeit
+البيضاء	bayda	bayda	article
+التازي	tazi	tazi	article
 التالية	altaliya	altaliya
+التحرير	tahrir	tahrir	article
+التكريتي	tikriti	tikriti	article
+التميمي	tamimi	tamimi	article
 التونسي	altunisi	altunisi
 التي	allati	allati
 الثلاثاء	althulatha	althulatha
+الجبل	jabal	jabal	article
+الجبوري	jubouri	jubouri	article
 الجبيل	aljubail	aljubail
 الجديد	aljadid	eljadeed
 الجديدة	aljadida	eljadida
 الجزائر	aljazair	aljazayer
 الجزائري	aljazairi	aljazairi
+الجزولي	jazouli	jazouli	article
 الجزيرة	aljazira	aljazeera
+الجعفري	jaafari	jaafari	article
+الجلفة	djelfa	djelfa	article
+الجليل	jalil	jalil	article
+الجمالية	gamaliya	gamaliya	article
 الجمعة	aljumua	algomaa
+الجميرا	jumeirah	jumeirah	article
+الجميل	gemayel	gemayel	article
+الجنينة	geneina	geneina	article
 الجهراء	aljahra	aljahra
+الجهني	juhani	juhani	article
+الجولان	golan	golan	article
 الجيزة	aljiza	giza
 الحاضر	alhadir	alhadir
 الحب	alhubb	elhob
+الحجاز	hijaz	hijaz	article
 الحجة	alhijja	alhijja
 الحداد	alhaddad	alhaddad
 الحديدة	alhudaydah	alhudaydah
 الحربي	alharbi	alharbi
+الحسكة	hasakah	hasakah	article
 الحسن	alhasan	alhassan
+الحسيمة	hoceima	hoceima	article
 الحسين	alhusayn	alhossein
 الحسيني	alhusayni	alhusseini
+الحصن	husn	husn	article
 الحلة	alhilla	alhilla
+الحلمية	helmeya	helmeya	article
 الحليم	alhalim	alhalim
+الحمامات	hammamet	hammamet	article
+الحمرا	hamra	hamra	article
+الحمراء	hamra	hamra	article
 الحياة	alhayat	alhayat
+الخابور	khabur	khabur	article
+الخارجة	kharga	kharga	article
 الخبر	alkhobar	alkhubar
+الخرج	kharj	kharj	article
 الخرطوم	alkhartum	alkhartoum
 الخطيب	alkhatib	alkhatib
+الخفاجي	khafaji	khafaji	article
 الخليل	alkhalil	alkhalil
+الخمس	khoms	khoms	article
+الخميري	khmiri	khmiri	article
 الخميس	alkhamis	alkhamis
+الخميسات	khemisset	khemisset	article
+الخور	khor	khor	article
 الخير	alkhayr	elkheir
 الخيمة	alkhaimah	alkhaimah
+الداخلة	dakhla	dakhla	article
+الدحداح	dahdah	dahdah	article
+الدرعية	diriyah	diriyah	article
 الدقهلية	addaqahliya	addaqahliya
+الدقي	dokki	dokki	article
+الدلتا	delta	delta	article
 الدمام	aldammam	dammam
+الدنيا	dunya	dunya	article
 الدوحة	aldawha	aldoheh
 الدوسري	aldosari	aldosari
 الدين	aldin	eddin
+الديوانية	diwaniyah	diwaniyah	article
 الذي	alladhi	allazi
 الذين	alladhin	allazeen
 الرازي	alrazi	alrazi
 الرباط	alribat	alrobat
+الربيعي	rubaie	rubaie	article
 الرحمن	alrahman	alrahman
 الرحيم	alrahim	alrahim
+الرس	rass	rass	article
+الرستن	rastan	rastan	article
+الرصافة	rusafa	rusafa	article
+الرفاع	riffa	riffa	article
 الرقة	alraqqa	raqqa
 الرمادي	alramadi	ramadi
+الرمثا	ramtha	ramtha	article
+الرمل	raml	raml	article
+الرملة	ramla	ramla	article
 الروح	alruh	alruh
 الرياض	alriyad	alriyaz
 الريان	alrayyan	alrayyan
+الريف	rif	rif	article
+الزاوية	zawiya	zawiya	article
 الزرقاء	alzarqa	alzarqa
+الزعبي	zoubi	zoubi	article
 الزقازيق	azzaqaziq	zagazig
 الزمالك	azzamalik	zamalek
 الزهراني	alzahrani	alzahrani
 الزور	alzawr	ezzor
+الزيات	elzayat	elzayat
 الزيتون	alzaytun	elzeitoun
 الزين	alzain	alzain
+السالمي	salmi	salmi	article
 السالمية	alsalmiya	alsalmiya
+السامرائي	samarrai	samarrai	article
+السباعي	sibai	sibai	article
 السبت	alsabt	essabt
+السبسي	essebsi	essebsi	article
 السبيعي	alsubaie	alsubaie
+السعدون	saadoun	saadoun	article
 السعدي	alsaadi	alsaadi
 السعودية	alsaudiya	alsaudiya
 السلام	alsalam	assalam
+السلاوي	slaoui	slaoui	article
+السلط	salt	salt	article
 السليمانية	sulaymaniyah	sulaymaniyah
+السماوة	samawah	samawah	article
 السنغال	alsinighal	alsinighal
 السودان	alsudan	sudan
 السوري	alsuri	alsuri
+السوسي	soussi	soussi	article
 السويداء	assuwayda	assuwayda
+السويدي	suwaidi	suwaidi	article
 السويس	alsuways	alsuways
+السيب	seeb	seeb	article
 السيد	alsayyid	elsayed
+السيدة	sayyida	sayyida	article
 السيوطي	alsuyuti	alsuyuti
+الشاب	cheb	cheb	article
+الشابة	cheba	cheba	article
+الشابي	chebbi	chebbi	article
+الشاذلي	chadli	chadli	article
 الشارقة	alshariqa	ashshariqah
 الشافعي	alshafii	alshafii
+الشام	sham	sham	article
+الشامسي	shamsi	shamsi	article
 الشامي	alshami	alshami
+الشدياق	shidyaq	shidyaq	article
 الشرق	alsharq	alsharq
 الشريف	alsharif	elsherif
+الشلف	chlef	chlef	article
 الشمال	ashshamal	ashshamal
 الشمري	alshammari	alshammari
 الشمس	alshams	ashshams
+الشهراني	shahrani	shahrani	article
+الشوا	shawa	shawa	article
+الشوف	chouf	chouf	article
+الشونة	shuna	shuna	article
+الشياح	chiyah	chiyah	article
+الشيخ	sheikh	sheikh	article
+الصالح	saleh	saleh	article
+الصالحية	salihiya	salihiya	article
+الصباح	sabah	sabah	article
+الصباغ	sabbagh	sabbagh	article
+الصغير	sghir	sghir	article
 الصومال	alsumal	alsumal
+الصويرة	essaouira	essaouira	article
 الصين	alsin	alsin
+الضاحية	dahiyeh	dahiyeh	article
 الطائف	altaif	taif
+الطائي	taei	taei	article
 الطبري	altabari	altabari
+الطرابلسي	trabelsi	trabelsi	article
+الطفيلة	tafilah	tafilah	article
+الطور	tor	tor	article
 الطيبة	attayiba	attayiba
+الظهران	dhahran	dhahran	article
+العاصي	assi	assi	article
 العالم	alalam	alalam
+العامرية	alamriya	alamriya
+العبادي	abadi	abadi	article
+العباسية	abbasiya	abbasiya	article
 العبدالله	alabdullah	alabdullah
+العتبة	ataba	ataba	article
 العتيبي	alutaybi	alotaibi
+العجمي	agami	agami	article
+العجوزة	agouza	agouza	article
+العرائش	larache	larache	article
 العراق	aliraq	aleragh
 العراقي	aliraqi	aliraqi
 العرب	alarab	alarab
 العربي	alarabi	alarabi
 العربية	alarabiya	alarabiya
+العريش	arish	arish	article
+العزاوي	azzawi	azzawi	article
 العزيز	alaziz	alaziz
+العسيري	asiri	asiri	article
+العظم	azm	azm	article
+العظمة	azma	azma	article
 العقبة	alaqaba	alaqaba
+العلا	ula	ula	article
+العلمي	alami	alami
+العلمين	alamein	alamein
+العلوي	alaoui	alaoui
 العلي	alali	alali
+العمارة	amara	amara	article
 العمر	alumr	alumr
+العمراني	amrani	amrani	article
+العمري	omari	omari	article
+العنزي	anazi	anazi	article
+العنود	alanoud	alanoud
+العوضي	awadhi	awadhi	article
+العياري	ayari	ayari	article
 العيد	aleid	aleid
+العيسى	issa	issa	article
 العين	alayn	alain
+العيون	aluyun	ayoun
 الغامدي	alghamdi	alghamdi
+الغانم	alghanim	ghanem
 الغرب	algharb	algharb
 الغردقة	alghardaqa	hurghada
 الغزالي	alghazali	alghazali
+الغنوشي	ghannouchi	ghannouchi	article
+الغوطة	ghouta	ghouta	article
+الفاسي	fassi	fassi	article
+الفاشر	fasher	fasher	article
 الفجيرة	alfujairah	alfujairah
+الفرات	furat	furat	article
+الفروانية	farwaniya	farwaniya	article
 الفلوجة	alfalluja	alfalluja
 الفن	alfann	alfann
 الفيوم	alfayyum	fayoum
@@ -301,85 +506,164 @@
 القادم	alqadim	alqadim
 القاسم	alqasim	alqasim
 القاضي	alqadi	elkady
+القامشلي	qamishli	qamishli	article
 القاهرة	alqahira	alqahereh
+القباج	kabbaj	kabbaj	article
 القحطاني	alqahtani	alqahtani
 القدس	alquds	alghods
 القديمة	alqadima	alqadima
 القرشي	alqurashi	alqurashi
 القرطبي	alqurtubi	alqurtubi
+القرني	qarni	qarni	article
+القروي	karoui	karoui	article
+القريات	qurayyat	qurayyat	article
+القصبة	casbah	casbah	article
+القصر	ksar	ksar	article
+القصرين	kasserine	kasserine	article
+القصير	quseir	quseir	article
 القصيم	alqassim	alqassim
 القطيف	alqatif	alqatif
 القعدة	alqada	alqada
+القلمون	qalamoun	qalamoun	article
 القمر	alqamar	alqamar
+القمني	alqimni	alqimni
+القنفذة	qunfudhah	qunfudhah	article
 القنيطرة	alqunaytira	alqunaytira
 القيروان	alqayrawan	kairouan
+القيوين	quwain	quwain	article
+الكاظمي	kadhimi	kadhimi	article
+الكاظمية	kadhimiya	kadhimiya	article
+الكاف	kef	kef	article
+الكرادة	karrada	karrada	article
+الكرخ	karkh	karkh	article
+الكرخي	karkhi	karkhi	article
+الكرك	karak	karak	article
 الكريم	alkarim	alkarim
 الكعبي	alkaabi	alkaabi
 الكندري	alkandari	alkandari
 الكوت	alkut	kut
+الكورة	koura	koura	article
+الكوفة	kufa	kufa	article
 الكوفي	alkufi	alkufi
 الكويت	alkuwayt	alkuweit
 اللاذقية	alladhiqiya	alladhiqiya
 اللبناني	allubnani	allubnani
+اللد	ludd	ludd	article
 اللطيف	allatif	allatif
 اللغة	allugha	allugha
 الليل	allayl	elleil
 الماضي	almadi	almadi
+الماطري	materi	materi	article
+المالكي	malki	malki	article
+المتن	metn	metn	article
 المثنى	almuthanna	almuthanna
 المحرق	almuharraq	almuharraq
+المحلة	elmahalla	elmahalla
+المحمدية	mohammedia	mohammedia	article
 المدني	almadani	almadani
+المدية	medea	medea	article
 المدينة	almadina	almadineh
+المراكشي	marrakchi	marrakchi	article
+المري	marri	marri	article
+المريني	merini	merini	article
+المزة	mezzeh	mezzeh	article
+المزروعي	mazrouei	mazrouei	article
+المسعودي	massaoudi	massaoudi	article
+المسيلة	msila	msila	article
 المصري	almasri	almasry
 المطيري	almutairi	almutairi
 المعادي	almaadi	almaadi
+المعشر	muasher	muasher	article
+المعمورة	maamoura	maamoura	article
+المغادرون	mughadirun	mughadirun	article
 المغرب	almaghrib	almaghreb
 المغربي	almaghribi	almaghrabi
+المفرق	mafraq	mafraq	article
+المقطم	moqattam	moqattam	article
+المكرمة	mukarramah	mukarramah	article
 المكسيك	almaksik	almaksik
 المكلا	almukalla	almukalla
 المكي	almakki	almakki
 الملك	almalik	almalek
+المنارة	manara	manara	article
 المنامة	almanama	almanameh
+المنتزه	montaza	montaza	article
 المنستير	monastir	monastir
+المنصور	mansour	mansour	article
 المنصورة	almansura	elmansoura
+المنصوري	mansouri	mansouri	article
+المنوبة	manouba	manouba	article
+المنورة	munawwarah	munawwarah	article
 المنوفية	alminufiya	alminufiya
 المنيا	alminya	alminya
+المنيل	manial	manial	article
+المهدية	mahdia	mahdia	article
 المهندسين	almuhandisin	mohandessin
+الموسوي	mousawi	mousawi	article
 الموصل	almawsil	almosel
+الميادين	mayadin	mayadin	article
+الميدان	midan	midan	article
 النابلسي	alnabulsi	alnabulsi
 الناصرة	alnasira	alnasira
 الناصرية	annasiriya	annasiriya
+الناظور	nador	nador	article
+النبطية	nabatieh	nabatieh	article
 النجار	alnajjar	alnajjar
 النجدي	alnajdi	alnajdi
 النجف	alnajaf	najaf
+النجفي	najafi	najafi	article
+النعيمي	nuaimi	nuaimi	article
+النقب	naqab	naqab	article
 النمسا	alnimsa	alnimsa
 النهار	alnahar	alnahar
 النوبة	annuba	annuba
 النور	alnur	elnour
 النيل	alnil	alnil
+النيلين	nilain	nilain	article
 الهاشم	alhashem	alhashem
 الهاشمي	alhashimi	alhashimi
+الهرم	haram	haram	article
+الهرمل	hermel	hermel	article
+الهفوف	hofuf	hofuf	article
 الهند	alhind	alhind
+الواحات	wahat	wahat	article
+الوجه	wajh	wajh	article
+الوزاني	ouazzani	ouazzani	article
+الوصول	wusul	wusul	article
 الوطن	alwatan	alwatan
 الوكرة	alwakrah	alwakrah
 الوهاب	alwahhab	alwahab
 اليابان	alyaban	alyaban
 الياس	ilyas	elyas
+اليرموك	yarmouk	yarmouk	article
 اليمن	alyaman	alyaman
 اليوم	alyawm	elyom
+امبارح	embareh	embareh
+امتثال	imtithal	imtithal
+انتصار	intisar	intisar
 انظر	unzur	unzur
 ايران	iran	iran
 ايوب	ayyub	ayyoub
 بئر	bir	beer
 باب	bab	bab
 باتنة	batna	batna
+باجة	beja	beja
 باسل	basil	basel
 باسم	basim	bassem
 باقر	baqir	bagher
 باكستان	bakistan	pakistan
+بالك	balak	balak
 بان	ban	ban
+بانياس	banias	banias
 باهر	bahir	baher
+بتول	batoul	batoul
+بثينة	buthayna	buthaina
+بجانب	bijanib	bijanib
 بجاية	bejaia	bejaia
+بحب	baheb	baheb
+بحبك	bahebak	bahebak
 بحر	bahr	bahr
+بحري	bahary	bahary
 بحرية	bahriya	bahriya
 بحيرة	buhayra	buhayra
 بخارى	bukhara	bokhara
@@ -387,84 +671,183 @@
 بداية	bidaya	bidaya
 بدر	badr	badr
 بدرية	badriya	badriya
+بدلا	badalan	badalan
 بدور	budur	bodour
+بدوي	badawi	badawi
+بدي	baddi	baddi
+بدير	bdeir	bdeir
 بديع	badi	badi
 براء	bara	bara
+برادة	berrada	berrada
+برج	bordj	bordj
+بردى	barada	barada
+برزة	barzeh	barzeh
 بركات	barakat	barakat
+بركان	barkan	berkane
 برهان	burhan	borhan
+بري	barri	barri
 بريدة	buraydah	buraydah
 بريطانيا	britaniya	britaniya
 بسام	bassam	bassam
 بستان	bustan	bostan
+بسكرة	biskra	biskra
 بسمة	basma	basma
 بشار	bashar	bashar
+بشتاوي	bishtawi	bishtawi
+بشر	bashar	bishr
 بشرى	bushra	bushra
 بشير	bashir	basheer
+بصرى	bosra	bosra
+بطرس	boutros	boutros
 بطل	batal	batal
+بطولات	butulat	butulat
 بطولة	butula	boutoula
+بعبدا	baabda	baabda
 بعد	bad	baad
 بعض	bad	bad
 بعلبك	baalbek	baalbek
 بعيد	baid	baid
+بعيني	baaini	baaini
 بغداد	baghdad	baghdad
+بفضل	bifadl	bifadl
 بكر	bakr	bakr
+بكرة	bukra	bukra
 بلاد	bilad	bilad
 بلال	bilal	belal
+بلبيس	belbeis	belbeis
 بلجيكا	baljika	baljika
+بلحاج	belhadj	belhadj
+بلخير	belkheir	belkheir
 بلد	balad	balad
+بلدات	baldat	baldat
+بلعباس	belabbes	belabbes
+بلقاسم	belkacem	belkacem
 بلقيس	bilqis	balqees
+بلماضي	belmadi	belmadi
 بن	bin	ben
+بنات	banat	banat
 بنان	banan	banan
+بناني	bennani	bennani
 بنت	bint	bint
+بنجلون	benjelloun	benjelloun
 بنزرت	bizerte	bizerte
+بنزرتي	benzarti	benzarti
+بنزيمة	benzema	benzema
+بنسعيد	bensaid	bensaid
+بنشريف	benchrif	benchrif
+بنصالح	bensalah	bensalah
+بنعمر	benomar	benomar
+بنعيسى	benaissa	benaissa
 بنغازي	benghazi	benghazi
+بنفسج	banafsaj	banafsaj
 بنها	banha	banha
 بني	bani	bunni
 بهاء	bahaa	bahaa
 بهجت	bahjat	behgat
 بهية	bahiya	bahiya
+بوتفليقة	bouteflika	bouteflika
+بورتسودان	portsudan	portsudan
 بورسعيد	bursaid	bursaid
+بورفؤاد	portfouad	portfouad
+بورقيبة	bourguiba	bourguiba
+بوزيان	bouziane	bouziane
+بوزيد	bouzid	bouzid
+بوسعيد	bousaid	bousaid
+بوشارب	bouchareb	bouchareb
+بوشعيب	bouchaib	bouchaib
+بوشناق	bouchnak	bouchnak
+بوشوشة	bouchoucha	bouchoucha
+بوضياف	boudiaf	boudiaf
+بوعبيد	bouabid	bouabid
+بوعريريج	bouarreridj	bouarreridj
+بوعزة	bouazza	bouazza
+بوعزيز	bouaziz	bouaziz
+بوعلام	boualem	boualem
+بوعمر	bouomar	bouomar
+بوغصن	boughosn	boughosn
+بوفلجة	boufeldja	boufeldja
+بوقرة	bougherra	bougherra
+بولا	paula	paula
+بولس	boulos	boulos
+بومدين	boumediene	boumediene
+بومرداس	boumerdes	boumerdes
+بونجاح	bounedjah	bounedjah
 بياتي	bayati	bayati
+بيار	pierre	pierre
 بيان	bayan	bayan
 بيت	bayt	beit
+بيتر	peter	peter
 بيروت	bayrut	beirut
+بيسان	beisan	beisan
 بين	bayn	bein
+بينما	baynama	baynama
+بيومي	bayoumi	bayoumi
+تأخذ	takhudh	takhudh
 تأليف	talif	talif
+تأهل	taahul	taahul
 تاريخ	tarikh	tarikh
 تامر	tamir	tamer
+تانية	tanya	tanya
 تايلاند	tayland	thailand
+تبسة	tebessa	tebessa
 تبوك	tabuk	tabuk
+تحب	tuhibb	tuhibb
 تحت	taht	taht
 تدمر	tadmur	tadmur
+تذاكر	tadhakir	tadhakir
+تذكرة	tadhkira	tadhkira
 ترجمة	tarjama	tarjama
 تركيا	turkiya	turkiya
+تريد	turid	turid
+تستطيع	tastati	tastati
 تسجيلات	tasjilat	tasjilat
 تسعة	tisa	tisa
 تسنيم	tasnim	tasneem
 تشرين	tishrin	tishreen
 تشيلي	tshili	tshili
 تصوف	tasawwuf	tasawwuf
+تطاوين	tataouine	tataouine
 تطوان	tetouan	tetouan
+تعادل	taadul	taadul
 تعال	taal	taal
+تعرف	taarif	taarif
 تعز	taiz	taiz
+تعليق	taaliq	taaliq
+تعليقات	taaliqat	taaliqat
 تعليم	talim	talim
 تغريد	taghrid	taghreed
+تفاح	tuffah	tuffah
+تفاصيلها	tafasiluha	tafasiluha
 تقاسيم	taqasim	taghasim
+تقدم	taqaddum	taqaddum
 تقى	tuqa	tuqa
+تكريت	tikrit	tikrit
 تكون	takun	takun
 تلمسان	tlemcen	tlemcen
 تلميذ	tilmidh	tilmidh
+تمارة	temara	temara
+تماما	tamaman	tamaman
+تمنراست	tamanrasset	tamanrasset
 تموز	tammuz	tammouz
 تميم	tamim	tamim
+تندوف	tindouf	tindouf
 تهاني	tahani	tahani
+تواصل	tawassul	tawassul
 توحيد	tawhid	tawhid
+توزر	tozeur	tozeur
 توزيع	tawzi	tawzi
 توفيق	tawfiq	toufik
 تونس	tunis	tunes
+تيارت	tiaret	tiaret
+تيبازة	tipaza	tipaza
 تيسير	taysir	taysir
 تيم	taym	taim
+تيماء	taima	taima
+ثائر	thaer	thaer
 ثابت	thabit	thabet
+ثالثا	thalithan	thalithan
 ثامر	thamer	thamer
+ثانيا	thaniyan	thaniyan
 ثانية	thaniya	thaniya
 ثروت	tharwat	sarvat
 ثريا	thurayya	soraya
@@ -474,39 +857,83 @@
 ثوار	thuwwar	thuwwar
 ثورة	thawra	thawra
 جاء	jaa	jaa
+جاءت	jaat	jaat
 جابر	jabir	jaber
 جازان	jazan	jazan
 جاسم	jasim	jassim
+جاكلين	jacqueline	jacqueline
 جامع	jami	jami
 جامعة	jamia	jamea
 جبال	jibal	gibal
+جباليا	jabalia	jabalia
+جبران	jubran	gibran
+جبريل	jibril	jibril
 جبل	jabal	jabal
+جبلة	jableh	jableh
+جبور	jabbour	jabbour
+جبيل	jbeil	jbeil
 جدا	jiddan	gedan
+جداول	jadawil	jadawil
 جدة	jidda	jeddah
 جدول	jadwal	jadwal
 جديد	jadid	jadeed
+جربة	djerba	djerba
+جرجا	girga	girga
+جرجس	girgis	girgis
+جرجورة	jarjoura	jarjoura
+جرجي	jurji	jurji
+جرش	jerash	jerash
+جريج	greige	greige
 جزء	juz	juz
 جزر	juzur	juzur
 جزيرة	jazira	jazeera
+جزين	jezzine	jezzine
+جسار	jassar	jassar
+جساس	jassas	jassas
+جسر	jisr	jisr
 جعفر	jafar	jafar
 جلال	jalal	jalal
+جلول	djelloul	djelloul
 جمادى	jumada	jumada
 جمال	jamal	jamal
+جمانة	jumana	jumana
+جمهور	jumhur	jumhur
 جميل	jamil	jameel
 جميلة	jamila	gamila
 جنة	janna	ganna
+جندوبة	jendouba	jendouba
+جندي	jundi	jundi
 جنوب	junub	janub
+جنوبية	janubiya	janubiya
 جنى	jana	jana
 جنين	jenin	jenin
+جنيه	gineh	gineh
 جهاد	jihad	jehad
+جواز	jawaz	jawaz
+جوازات	jawazat	jawazat
 جود	jud	joud
 جودي	judy	joudi
+جورج	george	george
+جورجينا	georgina	georgina
+جوزيف	joseph	joseph
+جوليا	julia	julia
+جونية	jounieh	jounieh
 جوهر	jawhar	jawhar
+جوي	jawwi	jawwi
+جويل	joelle	joelle
+جياد	jiyad	jiyad
 جيبوتي	jibuti	jibuti
+جيجل	jijel	jijel
+جيسي	jessie	jessie
 جيهان	jihan	gehan
 حائل	hail	hail
 حاتم	hatim	hatem
+حار	harr	harr
 حازم	hazim	hazem
+حاصبيا	hasbaya	hasbaya
+حافلات	hafilat	hafilat
+حالا	halan	halan
+حاليا	haliyan	haliyan
 حامد	hamid	hamed
 حب	hubb	hobb
 حبك	hubbuk	hobbak
@@ -515,9 +942,14 @@
 حبيبة	habiba	habiba
 حبيبتي	habibati	habibti
 حبيبي	habibi	habeebi
+حبيقة	hobeika	hobeika
 حتى	hatta	hatta
 حجاز	hijaz	hejaz
+حجازي	hijazi	hegazy
+حدائق	hadaiq	hadaiq
+حداد	hidad	haddad
 حديث	hadith	hadith
+حذيفة	huthaifa	huthaifa
 حرام	haram	haram
 حرب	harb	harb
 حركة	haraka	haraka
@@ -528,16 +960,22 @@
 حسان	hassan	hassan
 حسن	hasan	hassan
 حسناء	hasna	hasna
+حسنة	hasana	hasana
+حسني	hosni	hosni
+حسنية	hasniya	hasniya
 حسنين	hasanayn	hassanein
 حسيب	hasib	hasib
 حسين	husayn	hossein
+حصة	hessa	hessa
 حضرموت	hadramaut	hadramaut
 حفصة	hafsa	hafsa
 حفل	hafl	hafl
 حفلات	hafalat	hafalat
 حفلة	hafla	hafla
+حقا	haqqan	haqqan
 حكايات	hikayat	hekayat
 حكاية	hikaya	hikaya
+حكايتنا	hikayetna	hikayetna
 حكمت	hikmat	hekmat
 حكومة	hukuma	hokoumat
 حكيم	hakim	hakeem
@@ -549,153 +987,243 @@
 حلم	hulm	helm
 حلو	hilw	helw
 حلوان	helwan	helwan
+حلوة	helwa	helwa
 حليم	halim	haleem
 حليمة	halima	halima
 حماة	hama	hama
 حمام	hamam	hamam
+حمامي	hammami	hammami
 حمد	hamad	hamad
 حمدان	hamdan	hamdan
+حمداوي	hamdaoui	hamdaoui
+حمدون	hamdoun	hamdoun
 حمدي	hamdi	hamdi
+حمدية	hamdiyya	hamdiya
 حمزة	hamza	hamzeh
 حمص	hims	homs
 حمود	hammud	hammoud
+حمودة	hammouda	hammouda
+حموي	hamawi	hamawi
 حميد	hamid	hameed
 حنان	hanan	hanan
+حناوي	hinnawi	hinnawi
+حنفي	hanafi	hanafi
 حنين	hanin	haneen
+حوار	hiwar	hiwar
 حور	hur	hoor
 حورية	huriya	houria
 حول	hawl	hawl
 حولي	hawalli	hawalli
 حي	hayy	hay
 حياة	hayat	hayat
+حياتي	hayati	hayati
 حيفا	hayfa	haifa
+حينما	hinama	hinama
+خازن	khazen	khazen
+خاصة	khassa	khassa
 خالد	khalid	khaled
 خالدة	khalida	khaledeh
 خبر	khabar	khabar
 خبرة	khibra	khibra
+خبز	khubz	khubz
 خد	khud	khud
+خدمات	khadamat	khadamat
 خديجة	khadija	khadijeh
 خذ	khudh	khudh
+خرافة	khurafa	khurafa
+خريبكة	khouribga	khouribga
 خريف	kharif	kharif
 خضر	khidr	khader
+خلود	kholoud	kholoud
+خليك	khallik	khallik
 خليل	khalil	khalil
+خلينا	khallina	khallina
+خليني	khallini	khallini
 خمسة	khamsa	khamsa
 خميس	khamis	khamis
+خنشلة	khenchela	khenchela
+خنيفرة	khenifra	khenifra
+خوري	khoury	khoury
 خولة	khawla	khawla
+خياط	khayat	khayat
 خيال	khayal	khayal
 خير	khayr	kheir
+خيرت	khairat	khairat
 خيري	khayri	kheiry
+خيرية	khairiya	khairiya
 دائما	daiman	daiman
 دار	dar	dar
+داريا	darayya	darayya
+دافئ	dafi	dafi
 داليا	dalia	dalia
 دانا	dana	dana
+داني	dany	dany
 داود	dawud	davood
 دبكة	dabka	dabke
 دبي	dubai	dubai
 دراما	drama	drama
+دربال	derbal	derbal
+درة	dorra	dorra
 درس	dars	dars
 درعا	daraa	daraa
 درمان	darman	durman
+درنة	derna	derna
+درهم	dirham	dirham
 درويش	darwish	darwish
+دريد	duraid	duraid
+دسوق	desouk	desouk
+دسوقي	desouki	desouki
 دعاء	dua	doaa
 دف	daff	daf
 دقيقة	daqiqa	daqiqa
 دلال	dalal	dalal
+دلوقتي	delwaqti	delwaqti
 دمشق	dimashq	dameshgh
 دمعة	dama	dama
 دمنهور	damanhur	damanhur
 دموع	dumu	dumu
 دمياط	dimyat	dimyat
+دنقلا	dongola	dongola
 دنيا	dunya	donya
 دهوك	duhok	duhok
+دواء	dawa	dawa
 دوري	dawri	dori
 دول	duwal	duwal
+دولار	dollar	dollar
 دولة	dawla	dawlah
 دون	dun	doon
+دويكات	dweikat	dweikat
+دياب	diab	diab
 ديالى	diyala	diyala
 ديانا	diana	diana
 دير	dayr	deir
+ديرة	deira	deira
 ديسمبر	disambir	december
 دينا	dina	dina
 ديوان	diwan	divan
+ذاكر	dhakir	zakir
 ذكرى	dhikra	zekra
 ذكريات	dhikrayat	zekrayat
 ذلك	dhalik	zalik
 ذهب	dhahaba	zahab
+ذهبي	dhahabi	dhahabi
+ذهبية	dhahabiya	dhahabiya
 ذو	dhu	zou
+ذوقان	thouqan	thouqan
 ذي	dhi	dhi
+ذياب	dhiab	dhiab
 رأس	ras	ras
+رأفت	raafat	raafat
 رأى	raa	raa
 رأيت	raaytu	raaytu
+رؤوف	raouf	raouf
 رؤى	rua	roaa
 رئيس	rais	raees
 رائد	raid	raed
 راحت	rahat	rahat
 راست	rast	rast
 راشد	rashid	rashed
+راضي	rady	rady
 راغب	raghib	ragheb
 رام	ram	ram
 رامي	rami	ramy
 رانيا	rania	rania
 رباب	rabab	robab
+ربعي	ribai	ribai
 ربما	rubbama	rubbama
+ربى	ruba	ruba
 ربيع	rabi	rabi
 رجاء	raja	raja
 رجب	rajab	rajab
 رحاب	rihab	rehab
+رحلات	rihlat	rihlat
 رحمن	rahman	rahman
 رحيل	rahil	raheel
 رحيم	rahim	raheem
+رزق	rizk	rizk
+رزوق	razzouk	razzouk
 رسائل	rasail	rasail
 رسالة	risala	resala
 رسلان	raslan	raslan
 رشا	rasha	rasha
+رشدي	rushdi	rushdi
 رشيد	rashid	rashid
 رضا	rida	reza
 رضوان	ridwan	rezvan
 رغد	raghad	raghad
+رفاعي	refai	refai
 رفح	rafah	rafah
 رفعت	rifat	refat
 رفيق	rafiq	rafique
 رقص	raqs	raqs
 رقصة	raqsa	raqsa
 رقية	ruqayya	roghayyeh
+رم	rum	rum
+رمان	rumman	rumman
 رمزي	ramzi	ramzy
+رمسيس	ramses	ramses
 رمضان	ramadan	ramazan
 رنا	rana	rana
 رند	rand	rand
 روان	rawan	rawan
+روايات	riwayat	riwayat
 رواية	riwaya	riwaya
 روح	ruh	rooh
+روحي	rouhi	rouhi
 روس	roos	rus
 روسيا	rusiya	rusiya
+روضة	rawda	rawda
+روعة	rawaa	rawaa
 رولا	rula	roula
+رويدا	ruwaida	ruwaida
 رياح	riyah	riyah
+رياشي	riachi	riachi
 رياض	riyad	riyadh
+ريال	riyal	riyal
 ريان	rayyan	rayan
 ريتا	rita	rita
+ريتشارد	richard	richard
 ريح	rih	rih
 ريم	rim	reem
 ريما	rima	reema
 ريهام	riham	reeham
+زاخو	zakho	zakho
 زاهر	zahir	zaher
 زحلة	zahle	zahle
+زروال	zeroual	zeroual
+زريق	zureiq	zureiq
+زعاترة	zaatara	zaatara
+زعبي	zoubi	zoubi
+زعتر	zatar	zaatar
+زغرتا	zgharta	zgharta
+زغوان	zaghouan	zaghouan
 زكريا	zakariya	zakaria
 زكية	zakiyya	zakiyeh
+زلفى	zulfa	zulfa
+زليتن	zliten	zliten
+زليخة	zuleikha	zuleikha
 زمان	zaman	zaman
+زمرد	zumurrud	zumurrud
+زنجبار	zanzibar	zanzibar
 زهراء	zahra	zahra
 زهرة	zahra	zahra	exact
 زهره	zahra	zohreh
 زهير	zuhayr	zouhair
 زياد	ziyad	ziad
+زيتون	zaytoun	zaytoun
 زيد	zayd	zaid
+زيدان	zaydan	zeidan
 زين	zayn	zain
+زينات	zeinat	zeinat
 زينب	zaynab	zeynab
 زينة	zaina	zeina
+سألت	saalt	saalt
+سائد	saed	saed
 ساجدة	sajida	sajedeh
 سارة	sara	sarah
 ساعة	saa	saa
 سالم	salim	salem
+سالي	sally	sally
 سامح	samih	sameh
 سامر	samir	samer
 سامراء	samarra	samarra
@@ -705,19 +1233,31 @@
 سبع	saba	saba
 سبعة	saba	saba
 سبها	sabha	sabha
+سبو	sabu	sebou
 ستة	sitta	setta
 سجود	sujud	sujud
 سحاب	sahab	sahab
 سحر	sahar	sehar
 سر	sirr	sar
+سرت	sirte	sirte
+سطات	settat	settat
+سطام	sattam	sattam
 سطيف	setif	setif
 سعاد	suad	souad
 سعادة	saada	saada
 سعد	saad	sad
+سعر	sir	sir
 سعود	saud	saud
 سعيد	said	saeed
+سفاجا	safaga	safaga
+سفيان	sofiane	sofiane
+سقطرى	socotra	socotra
+سكة	sikka	sikka
 سلا	sale	sale
+سلاف	sulaf	sulaf
+سلافة	sulafa	sulafa
 سلام	salam	salam
+سلسبيل	salsabil	salsabil
 سلطان	sultan	soltan
 سلمان	salman	salman
 سلمى	salma	salma
@@ -727,33 +1267,56 @@
 سماء	sama	sama
 سمر	samar	samar
 سمرقند	samarqand	samarghand
+سمعان	semaan	semaan
 سمفونية	simfuniya	simfuniya
+سموحة	smouha	smouha
 سمية	sumayya	somayyeh
 سمير	samir	sameer
 سميرة	samira	samira
 سنا	sana	sana
 سناء	sana	sana
+سنار	sennar	sennar
 سنة	sana	sana
 سنتور	santur	santour
+سنجار	sinjar	sinjar
 سندس	sondos	sondos
 سنوات	sanawat	sanawat
+سنين	sinin	sinin
+سهاد	suhad	suhad
 سهام	siham	seham
+سهرات	saharat	saharat
 سهرة	sahra	sahra
 سهى	suha	soha
+سهير	soheir	soheir
 سهيل	suhayl	suhail
+سواحل	sawahil	sawahil
+سوار	siwar	siwar
+سوداء	sawda	sawda
 سوريا	suriya	souriya
 سورية	suriya	souriya
+سوس	souss	souss
 سوسة	susa	sousse
 سوسن	sawsan	sawsan
+سوسو	soso	soso
 سوق	suq	souk
+سوهاج	sohag	sohag
 سويسرا	swisra	swisra
+سويف	suef	suef
+سيئون	seiyun	seiyun
+سيارات	sayyarat	sayyarat
+سيارة	sayyara	sayyara
 سياسة	siyasa	siyasa
+سير	siyar	siyar
 سيف	sayf	saif
+سيكون	sayakun	sayakun
+سيمون	simon	simon
 سيناء	sina	sina
 سينما	sinama	cinema
+شاب	cheb	cheb
 شادي	shadi	shadi
 شارع	shari	shari
 شاطئ	shati	shati
+شافعي	shafei	shafei
 شاكر	shakir	shaker
 شامل	shamil	shamel
 شاهدة	shahida	shaheda
@@ -761,48 +1324,84 @@
 شباب	shabab	shabab
 شباط	shubat	shbat
 شبرا	shubra	shubra
+شبل	shibl	shibl
+شبوة	shabwa	shabwa
 شبين	shibin	shibin
 شتاء	shita	sheta
 شجرة	shajara	shagara
+شحاتة	shehata	shehata
+شحادة	shehadeh	shehadeh
+شذا	shatha	shatha
+شذى	shatha	shatha
+شراع	shiraa	shiraa
+شربل	charbel	charbel
+شرطة	shurta	shurta
+شرقاوي	sharkawy	sharkawy
 شركات	sharikat	sharikat
 شركة	sharika	sherka
 شرم	sharm	sharm
+شرورة	sharurah	sharurah
 شروق	shuruq	shorouk
 شريف	sharif	sherif
+شط	shatt	shatt
 شعب	shab	shab
 شعبان	shaban	shaban
 شعبية	shabiya	shabiya
 شعر	shir	sher
+شعراوي	shaarawi	shaarawi
+شعلان	shaalan	shaalan
 شغل	shughl	shoghl
+شفت	shuft	shuft
+شفشاون	chefchaouen	chefchaouen
 شكرا	shukran	shokran
+شكري	shukri	shukri
+شماس	chammas	chammas
 شمال	shumal	shumal
+شمالية	shamaliya	shamaliya
 شمس	shams	shams
+شمعة	shamaa	shamaa
+شمعون	shamun	chamoun
+شموع	shumou	shumou
+شندي	shendi	shendi
 شهد	shahd	shahd
 شهداء	shuhada	shuhada
 شهيد	shahid	shahid
 شوارع	shawari	shawari
+شواطئ	shawati	shawati
 شوال	shawwal	shawwal
 شوق	shawq	shouq
 شوقي	shawqi	shawky
 شوكت	shawkat	shaukat
+شوملي	shomali	shomali
+شوي	shway	shway
 شيء	shay	shai
 شيرين	shirin	sherine
 شيماء	shayma	shaimaa
 صابر	sabir	saber
+صابرين	sabreen	sabreen
 صاحبي	sahibi	sahibi
 صادق	sadiq	sadegh
 صالح	salih	saleh
+صايغ	sayegh	sayegh
 صبا	saba	saba
 صباح	sabah	sabah
+صباغ	sabbagh	sabbagh
+صبحي	subhi	sobhi
 صبر	sabr	sabr
+صبراتة	sabratha	sabratha
 صبري	sabri	sabri
 صحار	sohar	sohar
 صحراء	sahra	sahra
+صحف	suhuf	suhuf
+صحفي	sahafi	sahafi
+صحناوي	sehnaoui	sehnaoui
 صحيح	sahih	sahih
 صحيفة	sahifa	sahifa
 صدام	saddam	saddam
 صدى	sada	sada
 صديق	sadiq	siddiq
+صراف	sarraf	sarraf
+صعدة	sada	saada
 صغير	saghir	saghir
 صغيرة	saghira	saghira
 صفاء	safa	safaa
@@ -811,26 +1410,48 @@
 صفحة	safha	safha
 صفد	safad	safad
 صفر	safar	safar
+صفرو	sefrou	sefrou
 صفوان	safwan	safvan
+صفوت	safwat	safwat
 صفية	safiyya	safiyeh
+صقر	sakr	sakr
 صلاح	salah	salah
 صلالة	salalah	salalah
 صنعاء	sana	sana
+صهيب	suhaib	suhaib
+صوالحة	sawalha	sawalha
 صوت	sawt	sout
 صوتي	sawti	sawti
 صور	sur	sour
 صورة	sura	soura
+صوفر	sofar	sofar
+صوفيا	sofia	sofia
 صيدا	sayda	saida
+صيدلية	saydaliya	saydaliya
 صيف	sayf	seyf
+ضاحي	dhahi	dhahi
+ضباء	duba	duba
+ضحى	doha	doha
+ضد	did	did
+ضرائب	daraib	daraib
+ضروري	daruri	daruri
+ضرورية	daruriya	daruriya
 ضوء	daw	dou
 ضياء	diya	diaa
+ضيوف	duyuf	duyuf
 طائر	tair	tair
 طارق	tariq	tareq
 طالب	talib	taleb
 طاهر	tahir	taher
+طباع	tabbaa	tabbaa
+طبرق	tobruk	tobruk
+طبريا	tabariya	tabariya
 طبعة	taba	taba
 طبلة	tabla	tabla
+طبية	tibbiya	tibbiya
+طبيعي	tabii	tabii
 طرابلس	tarabulus	tarablos
+طراونة	tarawneh	tarawneh
 طرب	tarab	tarab
 طرق	turuq	turuq
 طريق	tariq	tareeq
@@ -841,30 +1462,45 @@
 طنبور	tanbur	tanbour
 طنجة	tanja	tantja
 طنطا	tanta	tanta
+طنوس	tannous	tannous
 طه	taha	taha
+طوارئ	tawari	tawari
+طوخ	toukh	toukh
 طولكرم	tulkarm	tulkarm
+طوني	tony	tony
 طويل	tawil	tawil
 طويلا	tawilan	tawilan
 طويلة	tawila	tawila
 طيب	tayyib	tayeb
 طيور	tuyur	toyour
+ظافر	dafer	dafer
 ظاهر	zahir	zaher
 ظبي	dhabi	dhabi
+ظبية	dhabiya	dhabiya
+ظفار	dhofar	dhofar
 ظهيرة	zahira	zahira
 عائشة	aisha	ayesheh
+عائض	ayed	ayed
+عائلات	ailat	ailat
+عائلة	aila	aila
 عابدة	abida	abedeh
 عابدين	abidin	abdeen
+عاجل	ajil	agel
 عاد	ada	ada
 عادل	adil	adel
 عازف	azif	azif
 عاصم	asim	asim
 عاصمة	asima	asima
+عاصي	assi	assi
 عاطف	atif	atef
 عالم	alam	alim
 عالمية	alamiya	alamiya
 عام	am	am
 عامر	amir	amer
 عامل	amil	amil
+عاوز	awez	awez
+عايدة	aida	aida
+عايز	ayez	ayez
 عباس	abbas	abbas
 عبد	abd	abd
 عبدالحليم	abdulhalim	abdelhalim
@@ -879,8 +1515,13 @@
 عبدالله	abdullah	abdallah
 عبدالمجيد	abdulmajid	abdelmagid
 عبدالملك	abdulmalik	abdelmalek
+عبدالمنعم	abdelmonem	abdelmonem
 عبدالوهاب	abdulwahhab	abdelwahab
+عبدربه	abdrabbo	abdrabbo
+عبده	abdu	abdu
+عبدو	abdo	abdo
 عبيد	ubayd	obaid
+عبيدات	obeidat	obeidat
 عبير	abir	abeer
 عثمان	uthman	osman
 عجلون	ajloun	ajloun
@@ -889,31 +1530,50 @@
 عدالة	adala	adala
 عدن	adan	adan
 عدنان	adnan	adnan
+عدوية	adaweya	adaweya
 عذاب	adhab	azab
+عرابي	orabi	orabi
+عربة	araba	araba
 عربي	arabi	arabi
 عربية	arabiya	arabiya
+عرس	urs	urs
 عرفات	arafat	arafat
 عرفان	irfan	erfan
 عز	izz	ezz
+عزام	azzam	azzam
 عزة	azza	azza
+عزت	izzat	izzat
 عزيز	aziz	aziz
 عزيزة	aziza	aziza
+عسقلان	asqalan	asqalan
 عشاء	isha	isha
 عشرة	ashara	ashara
 عشق	ishq	eshgh
+عشقتك	ashaqtak	ashaqtak
 عصام	isam	essam
 عصفور	usfur	asfour
+عصمت	ismat	esmat
+عطاء	ataa	ataa
+عطاالله	atallah	atallah
+عطار	attar	attar
+عطبرة	atbara	atbara
 عطر	itr	eter
 عفاف	afaf	afaf
 عفوا	afwan	afwan
+عقاد	akkad	akkad
 عقل	aql	aql
 عقول	uqul	uqul
+عقيقي	akiki	akiki
 عقيل	aqil	aqeel
 عكا	akka	akka
+عكار	akkar	akkar
+عكاشة	okasha	okasha
+عكرمة	ikrima	ikrima
 علا	ula	ola
 علاء	alaa	alaa
 على	ala	ala	exact
 علي	ali	ali
+عليا	alayya	alayya
 علياء	alya	alya
 عماد	imad	emad
 عمار	ammar	ammar
@@ -927,12 +1587,24 @@
 عن	an	an
 عنابة	annaba	annaba
 عنان	anan	anan
+عنب	inab	inab
 عند	inda	inda
+عندئذ	indaidh	indaidh
 عندما	indama	indama
+عنوان	unwan	unwan
+عنيزة	unaizah	unaizah
+عهود	ohoud	ohoud
+عواد	awwad	awwad
+عواصف	awasif	awasif
+عواطف	awatif	awatif
 عوالم	awalim	awalim
 عود	ud	oud
 عودة	awda	awda
 عوض	awad	awad
+عون	awn	oun
+عويس	oueis	oueis
+عياد	ayyad	ayyad
+عياش	ayyash	ayyash
 عيد	eid	id
 عيسى	isa	isa
 عين	ayn	ain
@@ -944,99 +1616,179 @@
 غازي	ghazi	ghazi
 غدا	ghadan	ghada
 غرام	gharam	ghram
+غرداية	ghardaia	ghardaia
+غرف	ghuraf	ghuraf
 غريب	gharib	ghareeb
 غزال	ghazal	ghazal
+غزاوي	ghazzawi	ghazzawi
 غزة	ghazza	gaza
 غزل	ghazal	ghazal
+غزلان	ghizlane	ghizlane
 غسان	ghassan	ghassan
+غصن	ghosn	ghosn
+غصون	ghusoon	ghusoon
+غليزان	relizane	relizane
+غليون	ghalioun	ghalioun
 غناء	ghina	ghena
+غنية	ghaniyya	ghania
+غنيم	ghoneim	ghoneim
+غياب	ghiyab	ghiyab
+غيث	ghaith	ghaith
 غير	ghayr	gheir
 غيم	ghaym	ghaym
+غيمة	ghayma	ghayma
+غيوم	ghuyum	ghuyum
 فؤاد	fuad	fouad	exact
+فائدة	faida	faida
+فائزة	faiza	faiza
 فاتن	fatin	faten
+فاخوري	fakhoury	fakhoury
 فادي	fadi	fadi
 فارس	faris	fares
 فاس	fas	fas
 فاضل	fadil	fazel
 فاطمة	fatima	fatemeh
 فايز	fayiz	fayez
+فايق	fayek	fayek
 فبراير	fibrayir	febrayir
 فتحي	fathi	fathi
+فتحية	fathia	fathia
 فجر	fajr	fager
 فحمة	fahma	fahmah
+فدوى	fadwa	fadwa
+فرات	furat	furat
 فراس	firas	firas
 فراشة	farasha	farasha
 فراق	firaq	firaq
 فرانس	france	frans
+فرج	farag	farag
 فرح	farah	farh
 فرحة	farha	farha
+فرزدق	farazdaq	farazdaq
 فرسان	fursan	fursan
 فرقة	firqa	firqa
+فرنجية	frangieh	frangieh
 فرنسا	faransa	faransa
+فريج	freij	freij
+فريحات	freihat	freihat
 فريد	farid	fareed
 فريق	fariq	fareeq
+فزان	fezzan	fezzan
 فصل	fasl	fasl
 فصول	fusul	fusul
+فضة	fidda	fidda
+فضيل	faudel	faudel
+فطوم	fatoum	fatoum
+فعلا	filan	filan
+فغالي	feghali	feghali
+فكري	fikry	fikry
+فل	full	full
+فلاح	falah	fallah
 فلسطين	filastin	felestin
+فنادق	fanadiq	fanadiq
+فندق	funduq	funduq
 فهد	fahd	fahad
+فهمي	fahmy	fahmy
 فواد	fuad	fawad
+فواز	fawaz	fawaz
+فودة	fouda	fouda
+فوزان	fawzan	fawzan
 فوزي	fawzi	fawzi
 فوق	fawq	fouq
+فوه	fuwa	fuwa
 في	fi	fi
 فيصل	faysal	faisal
 فيلم	film	filim
+فين	fein	fein
+قائمة	qaima	qaima
 قابس	gabes	gabes
 قادر	qadir	ghader
 قار	qar	qar
 قاسم	qasim	kasim
 قال	qal	qala
 قالت	qalat	qalat
+قالمة	qalima	guelma
+قالوا	qalu	qalu
 قانون	qanun	ghanun
+قباني	qabbani	qabbani
 قبل	qabl	qabl
 قتيبة	qutayba	ghotaybeh
 قدم	qadam	qadam
 قديم	qadim	qadim
 قرآن	quran	qoran
+قرداحي	kordahi	kordahi
+قرى	qura	qura
 قريب	qarib	qarib
+قريبا	qariban	qariban
 قرية	qarya	qarya
+قسام	qassam	qassam
 قسط	qist	qist
+قسطندي	qustandi	qustandi
 قسنطينة	qusantina	qusantina
 قصائد	qasaid	qasaid
 قصة	qissa	qissa	exact
 قصص	qisas	qisas
 قصه	qissa	ghesseh
+قصي	qusai	qusai
 قصيدة	qasida	ghasideh
 قضية	qadiya	qadiya
+قطارات	qitarat	qitarat
+قطب	qutb	qutb
 قطر	qatar	qatar
+قفصة	gafsa	gafsa
+قلاع	qilaa	qilaa
 قلب	qalb	qalb
 قلبك	qalbuk	albak
 قلبي	qalbi	qalbi
+قلت	qult	qult
+قلقيلية	qalqilya	qalqilya
 قلوب	qulub	quloub
+قليلا	qalilan	qalilan
+قليوب	qalyub	qalyub
 قمر	qamar	ghamar
+قنا	qena	qena
+قنديل	kandil	kandil
+قنصلية	qunsuliya	qunsuliya
+قنطار	kuntar	kuntar
+قوي	qawi	qawi
+قوية	qawiya	qawiya
 قيس	qays	qais
+قيسي	qaisi	qaisi
 كأس	kas	kas
+كؤوس	kuus	kuus
 كاتب	katib	kateb
+كارول	carole	carole
 كاظم	kazim	kazem
+كاف	kafi	kafi
 كامل	kamil	kamel
+كاميليا	kamilia	kamilia
 كان	kana	kan
 كانت	kanat	kanat
+كانوا	kanu	kanu
 كانون	kanun	kanoun
 كبير	kabir	kabeer
 كتاب	kitab	kitab
 كتابات	kitabat	kitabat
 كتب	kutub	kataba
 كثير	kathir	kteer
+كثيرا	kathiran	kathiran
+كدا	kida	kida
+كده	keda	keda
 كربلاء	karbala	karbala
 كرة	kura	kora
 كرد	kurd	kord
+كردفان	kordofan	kordofan
 كركوك	kirkuk	kirkuk
 كريم	karim	kareem
+كسبار	kaspar	kaspar
 كسلا	kassala	kassala
 كل	kull	kol
 كلام	kalam	kalam
 كلثوم	kulthum	kalthoum
+كلما	kullama	kullama
 كلمات	kalimat	kalimat
 كلمة	kalima	kalima
+كلميم	guelmim	guelmim
 كله	kulluh	kollo
 كلية	kulliya	kulliya
 كم	kam	kam
@@ -1045,16 +1797,26 @@
 كمان	kaman	kaman
 كن	kun	kun
 كندا	kanada	canada
+كنعان	kanaan	kanaan
+كنفاني	kanafani	kanafani
 كوثر	kawthar	kawtar
+كوم	kom	kom
 كيف	kayf	keef
 لأن	lianna	lianna
+لؤلؤ	lulu	lulu
+لؤلؤة	lulua	lulua
 لؤي	luay	louay
 لا	la	la
+لبلبة	lubluba	lubluba
 لبنان	lubnan	lobnan
 لبنى	lubna	lobna
+لجين	lujain	lujain
+لحظات	lahazat	lahazat
 لحظة	lahza	lahza
 لحم	lahm	lahm
 لحن	lahn	lahn
+لسه	lissa	lissa
+لطفي	lotfi	lotfi
 لغات	lughat	lughat
 لغة	lugha	lugha
 لقاء	liqa	liqa
@@ -1064,64 +1826,124 @@
 لكي	likay	likay
 لماذا	limadha	lemaza
 لمى	lama	lama
+لمياء	lamia	lamia
 لنا	lana	lana
 له	lahu	loh
 لها	laha	laha
+لورا	laura	laura
+لورين	lorraine	lorraine
+لوسي	lucy	lucy
+لوسيل	lusail	lusail
+لويز	louise	louise
+ليال	layal	layal
 ليالي	layali	layali
+ليان	layan	layan
 ليبيا	libya	libya
+ليث	layth	laith
 ليس	laysa	leis
+ليست	laysat	laysat
+ليش	leish	leish
 ليل	layl	leyl
 ليلة	layla	leila
 ليلى	layla	leyla
+ليمون	laymoun	laymoun
 لين	lin	leen
 لينا	lina	lina
+ليه	leih	leih
 مأدبا	madaba	madaba
+مأرب	marib	marib
+مؤسسات	muassasat	muassasat
+مؤسسة	muassasa	muassasa
 مؤلف	muallif	muallif
 مؤمن	mumin	moamen
+مؤيد	moayad	moayad
+مئات	miat	miat
 مئة	mia	mia
 ماء	ma	ma
+مائة	mia	mia
 ماجد	majid	majed
 ماجدة	majida	majedeh
+مادلين	madeleine	madeleine
 ماذا	madha	maza
+مارتن	martin	martin
 مارس	maris	mares
+ماري	mary	mary
+ماريا	maria	maria
+ماسة	massa	massa
 مال	mal	mal
 مالك	malik	malek
 ماليزيا	maliziya	maliziya
 ماهر	mahir	maher
 مايو	mayu	mayo
 مباراة	mubara	mubara
+مباريات	mubarayat	mubarayat
 مباشر	mubashir	mobasher
+مباشرة	mubasharatan	mubasharatan
+متابعة	mutabaa	mutabaa
+متاح	mutah	mutah
+متري	mitri	mitri
+متعب	meteb	meteb
+متعة	mutaa	mutaa
+متولي	metwally	metwally
 متى	mata	mata
+مجانا	majjanan	majjanan
+مجاني	majjani	majjani
 مجتبى	mujtaba	mojtaba
+مجدي	magdy	magdy
 مجلة	majalla	majalla
 مجلس	majlis	magles
+مجموعات	majmuat	majmuat
 مجيد	majid	majid
+محاسن	mahasin	mahasin
+محافظات	muhafazat	muhafazat
+محافظة	muhafaza	muhafaza
 محبة	mahabba	mahabba
+محرز	mahrez	mahrez
 محرم	muharram	moharram
+محطات	mahattat	mahattat
+محطة	mahatta	mahatta
 محفوظ	mahfuz	mahfouz
 محمد	muhammad	mohammad
 محمود	mahmud	mahmoud
+مخارج	makharij	makharij
+مخازن	makhazin	makhazin
+مختارات	mukhtarat	mukhtarat
+مختلف	mukhtalif	mukhtalif
+مختلفة	mukhtalifa	mukhtalifa
 مخرج	mukhrij	mukhrij
 مدارس	madaris	madaris
+مدبولي	madbouly	madbouly
 مدحت	midhat	medhat
+مدرب	mudarrib	mudarrib
 مدرسة	madrasa	madrasah
 مدن	mudun	mudun
+مدني	madani	madani
+مدنين	medenine	medenine
 مدير	mudir	mudeer
+مديرية	mudiriyya	mudiriyya
 مدينة	madina	medina
+مذكرات	mudhakkirat	mudhakkirat
 مرات	marrat	marrat
 مراد	murad	mourad
+مراكب	marakib	marakib
 مراكز	marakiz	marakiz
 مراكش	marrakush	marrakesh
 مرة	marra	marra
 مرتضى	murtada	morteza
+مرتفعات	murtafaat	murtafaat
+مرجعيون	marjayoun	marjayoun
 مرحبا	marhaba	marhaba
 مرسى	marsa	marsa
 مركز	markaz	markaz
 مروان	marwan	marwan
 مروة	marwa	marwa
+مروج	murooj	murooj
 مريم	maryam	maryam
 مساء	masa	masa
 مساجد	masajid	masajid
+مستشفى	mustashfa	mustashfa
+مستشفيات	mustashfayat	mustashfayat
+مستغانم	mostaganem	mostaganem
 مستقبل	mustaqbal	mustaqbil
 مسجد	masjid	masjed
 مسرح	masrah	masrah
@@ -1129,15 +1951,29 @@
 مسقط	masqat	masghat
 مسلسل	musalsal	mosalsal
 مسلسلات	musalsalat	musalsalat
+مسندم	musandam	musandam
+مش	mish	mish
+مشاة	mushah	mushah
+مشاركة	musharaka	musharaka
 مشاهد	mashahid	mashahid
+مشاهدات	mushahadat	mushahadat
 مشرق	mashriq	mashriq
 مشروع	mashru	mashru
+مشعل	mishal	mishal
+مشيط	mushait	mushait
+مصادر	masadir	masadir
 مصر	misr	mesr
 مصراتة	misrata	misrata
+مصري	masri	masri
 مصطفى	mustafa	mostafa
+مصفح	mussafah	mussafah
+مصلح	muslih	musleh
 مصنع	masna	masna
 مصير	masir	masir
+مضر	mudar	mudar
+مطاعم	mataim	mataim
 مطر	matar	matar
+مطران	mutran	mutran
 مطرب	mutrib	mutrib
 مطربة	mutriba	mutriba
 مطرح	mutrah	mutrah
@@ -1146,77 +1982,157 @@
 معاذ	muadh	moaz
 معاك	maak	maak
 معان	maan	maan
+معانا	maana	maana
+معايا	maaya	maaya
+معايطة	maaytah	maaytah
 معتز	mutaz	moataz
+معتصم	mutasim	mutasim
 معجم	mujam	mujam
 معرفة	marifa	marifa
 معركة	maraka	maraka
+معسكر	mascara	mascara
+معظم	muazam	muazam
 معك	maak	maak
 معلم	muallim	muallim
+معلوف	maluf	maalouf
+معمار	memar	memar
+معمر	muammar	muammar
+معوض	moawad	moawad
+مغادرة	mughadara	mughadara
+مغامرات	mughamarat	mughamarat
+مغامرة	mughamara	mughamara
 مغرب	maghrib	maghrib
+مغلق	mughlaq	mughlaq
 مغني	mughanni	moghany
 مغنية	mughanniya	mughanniya
+مفاجأة	mufajaa	mufajaa
+مقاعد	maqaid	maqaid
 مقام	maqam	magham
 مقامات	maqamat	maqamat
+مقدسي	maqdisi	maqdisi
+مقدمة	muqaddima	muqaddima
+مقديشو	muqdisho	muqdisho
 مكان	makan	makan
 مكة	makka	makkeh
+مكتبات	maktabat	maktabat
 مكتبة	maktaba	maktabah
 مكناس	meknes	meknes
+ملال	mellal	mellal
+ملح	milh	milh
+ملحم	melhem	melhem
 ملحن	mulahhin	mulahhin
 ملعب	malab	malab
 ملك	malik	malak
+ملهم	molham	molham
+ملوي	mallawi	mallawi
+مليار	milyar	milyar
 مليون	milyun	million
 ممثل	mumaththil	mumaththil
 ممكن	mumkin	momken
 من	min	man
+منازل	manazil	manazil
+مناسبات	munasabat	munasabat
+مناسبة	munasaba	munasaba
+مناطق	manatiq	manatiq
+مناع	mannaa	mannaa
+منافسات	munafasat	munafasat
+منافسة	munafasa	munafasa
 منال	manal	manal
+منبج	manbij	manbij
+منة	menna	menna
+منتخب	muntakhab	muntakhab
+منخفض	munkhafad	munkhafad
 منذ	mundhu	monzo
+منذر	mundhir	munther
+منصف	moncef	moncef
 منصور	mansur	mansour
+منطقة	mintaqa	mintaqa
+منفلوط	manfalut	manfalut
+منوف	menouf	menouf
 منى	muna	mona
 منير	munir	mounir
+منيرة	munira	munira
 مها	maha	maha
 مهدي	mahdi	mehdi
 مهرجان	mahrajan	mahragan
 مهرجانات	maharajanat	maharajanat
 مهند	muhannad	mohannad
+مواعيد	mawaeid	mawaeid
+مواقع	mawaqi	mawaqi
+مواقف	mawaqif	mawaqif
 موال	mawwal	mavval
+مواليد	mawalid	mawalid
+موانئ	mawani	mawani
 مواويل	mawawil	mawawil
+موجة	mawja	mawja
+موروني	moroni	moroni
 موريتانيا	muritaniya	muritaniya
 موسى	musa	mousa
 موسيقا	musiqa	musica
 موسيقى	musiqa	musighi
 موسيقية	musiqiya	musiqiya
 موعد	mawid	mawid
+موقع	mawqi	mawqi
+موقف	mawqif	mawqif
+مولد	mawlid	mawlid
 مي	may	mai
 ميادة	mayada	mayada
 مياه	miyah	miyah
+ميخائيل	mikhail	mikhail
+ميدالية	midaliya	midaliya
 ميدان	maydan	midan
 ميرا	mira	mira
 ميساء	maysa	maysa
+ميسون	maysoun	maysoun
+ميشيل	michel	michel
+نابل	nabeul	nabeul
 نابلس	nablus	nablus
+ناحية	nahiya	nahiya
 نادر	nadir	nader
 نادي	nadi	nady
 نادين	nadin	nadine
 ناس	nas	nas
 ناصر	nasir	nasser
+ناصيف	nassif	nassif
+نافع	nafeh	nafeh
+نانسي	nancy	nancy
 ناهد	nahid	nahid
 ناي	nay	ney
 نايف	nayif	nayef
+نبع	nabaa	nabaa
 نبيل	nabil	nabil
 نبيلة	nabila	nabila
+نتائج	nataij	nataij
+نجاة	nagat	nagat
+نجاتي	nejati	nejati
+نجار	najjar	najjar
+نجع	nag	nag
+نجلاء	naglaa	naglaa
 نجم	najm	najm
 نجمة	najma	negma
+نجود	nujood	nujood
 نجوم	nujum	nogoum
 نجوى	najwa	najva
 نجيب	najib	naguib
+نجيم	najem	najem
+نحاس	nahhas	nahhas
 نحن	nahnu	nahnu
 نخيل	nakhil	nakhil
 ندى	nada	nada
 نديم	nadim	nadim
+نذير	nadir	nadir
+نرجس	narjis	narjis
+نريد	nurid	nurid
 نزوى	nizwa	nizwa
 نسخة	nuskha	nuskha
 نسرين	nisrin	nesreen
+نسمات	nasamat	nasamat
+نسمة	nesma	nesma
 نسيت	nasit	neseet
+نسيتك	nasitak	nasitak
 نشيد	nashid	nasheed
+نص	nass	nass
+نصار	nassar	nassar
 نصر	nasr	nasr
 نصرت	nusrat	nosrat
 نصري	nasri	nasri
@@ -1224,19 +2140,34 @@
 نعم	naam	naam
 نعمان	numan	noman
 نفس	nafs	nafs
+نقطة	nuqta	nuqta
+نلتقي	naltaqi	naltaqi
+نمر	nimr	nimr
+نها	noha	noha
+نهائي	nihai	nihai
+نهائيات	nihaiyat	nihaiyat
 نهار	nahar	nahar
 نهال	nihal	nihal
 نهاوند	nahawand	nahavand
 نهاية	nihaya	nihaya
 نهر	nahr	nahr
 نهى	nuha	noha
+نواحي	nawahi	nawahi
+نواذيبو	nouadhibou	nouadhibou
+نواف	nawaf	nawaf
+نواكشوط	nouakchott	nouakchott
 نوال	nawal	nawal
 نوح	nuh	nouh
 نور	nur	nour
 نورا	nura	noura
+نوف	nouf	nouf
 نوفمبر	nufambir	november
+نويبع	nuweiba	nuweiba
 نيجيريا	nijiriya	nijiriya
 نيسان	nisan	nisan
+نيللي	nelly	nelly
+نيلي	nelly	nelly
+نينوى	nineveh	nineveh
 هاجر	hajar	hager
 هادي	hadi	hadi
 هارون	harun	haroun
@@ -1244,62 +2175,119 @@
 هالة	hala	hala
 هاني	hani	hany
 هبة	hiba	heba
+هتون	hatoon	hatoon
 هدوء	hudu	hodou
 هدى	huda	hoda
 هذا	hadha	hadha
 هذه	hadhihi	hadhihi
+هرجيسا	hargeisa	hargeisa
 هشام	hisham	hesham
 هل	hal	hal
+همام	hammam	hammam
 هنا	huna	hena
 هناء	hana	hanaa
 هناك	hunak	honak
 هند	hind	hend
 هو	huwa	howa
 هواء	hawa	hawa
+هواك	hawak	hawak
 هولندا	holanda	holanda
 هي	hiya	hiya
+هيا	haya	haya
 هيثم	haytham	haitham
 هيفاء	hayfa	haifa
+هيكل	heikal	heikal
+وئام	wiam	wiam
 وائل	wail	wael
 واحد	wahid	wahid
 واسط	wasit	wasit
+واضح	wadih	wadih
+واقع	waqi	waqi
+واكد	waked	waked
+والدين	walidayn	walidayn
 وتد	watad	watad
+وثائق	wathaiq	wathaiq
+وثيقة	wathiqa	wathiqa
 وجدة	oujda	oujda
+وجدي	wagdy	wagdy
+وجع	waja	waja
+وجيه	wagih	wagih
+وحدك	wahdak	wahdak
 وحدي	wahdi	wahdi
+وحشتني	wahashtini	wahashtini
 وحيد	wahid	vahid
+ود	wad	wad
 وداع	wada	wada
+وديان	widyan	widyan
 وديع	wadi	wadih
+وراء	wara	wara
 ورد	ward	vard
 وردة	warda	warda
 وردي	wardi	wardi
+ورزازات	ouarzazate	ouarzazate
 ورق	waraq	waraq
+ورقلة	ouargla	ouargla
 ورود	wurud	woroud
+وزارات	wizarat	wizarat
 وزارة	wizarah	wizara
+وزان	ouezzane	ouezzane
+وزراء	wuzara	wuzara
+وزو	ouzou	ouzou
 وسام	wisam	wissam
+وسن	wasan	wasan
 وسيم	wasim	waseem
+وضاح	waddah	waddah
 وطن	watan	watan
 وفاء	wafa	wafa
+وفيق	wafiq	wafiq
 وقت	waqt	wakt
 ولا	wala	wala
 ولاء	wala	walaa
 ولكن	walakin	walaken
 وليد	walid	valid
 وهران	wahran	vahran
+وياك	wayak	wayak
+وين	wein	wein
+يأخذ	yakhudh	yakhudh
 ياسر	yasir	yasser
 ياسمين	yasmin	yasmine
 ياسين	yasin	yassine
 يافا	yaffa	yaffa
+يجب	yajib	yajib
+يجعل	yajal	yajal
+يحب	yuhibb	yuhibb
+يحتاج	yahtaj	yahtaj
+يحدث	yahduth	yahduth
 يحيى	yahya	yahya
+يرى	yara	yara
 يريد	yurid	yureed
 يزن	yazan	yazan
+يزيد	yazid	yazid
+يسار	yasar	yasar
+يستطيع	yastati	yastati
+يسر	yusr	yusr
+يسرا	yousra	yousra
+يسرى	yusra	yusra
+يصبح	yusbih	yusbih
+يطا	yatta	yatta
+يعرف	yarif	yarif
 يعقوب	yaqub	yaghoub
+يعمل	yamal	yamal
 يعني	yani	yani
+يعيش	yaish	yaish
 يقول	yaqul	yaqul
+يكتب	yaktub	yaktub
 يكون	yakun	yakun
+يلا	yalla	yalla
+يمامة	yamama	yamama
+يمان	yaman	yaman
 يمكن	yumkin	yumkin
 يمنى	yumna	yumna
+يمين	yamin	yamin
 يناير	yanayir	yanayer
 ينبع	yanbu	yanbu
+ينبغي	yanbaghi	yanbaghi
+ينبوع	yanbu	yanbu
 يوسف	yusuf	yousef
 يوليو	yulyu	yulio
 يوم	yawm	youm

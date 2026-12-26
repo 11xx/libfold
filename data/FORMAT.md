@@ -173,7 +173,8 @@ share the Hong Kong word data with the customary Cantonese convention.
   give an unlisted two-kanji compound a second reading in one span.
 - **Arabic script, Hebrew and Syriac (`ABJW`).** The key is the primary fold
   unless an `exact` row in `abjad/*.tsv` preserves the original spelling. Reading 2
-  uses `value` in all three scripts. The generator also emits a key retaining
+  uses `value` in all three scripts. An Arabic `article` row prefixes al
+  to `value` and keeps the bare spelling in `alternate`. The generator also emits a key retaining
   a final `word_letters` character, so a folded he cannot supply the reading
   of a ta marbuta. Arabic-script reading 3 and Hebrew reading 4 use `alternate`
   when present and fall back to `value`. Arabic-script reading 4 and

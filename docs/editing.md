@@ -238,6 +238,12 @@ separated by tabs. Repeat a single reading. Put shared spellings in
 one file only. Add a fourth field `exact` when original letters
 distinguish a word from an existing entry with the same primary fold.
 
+For Arabic names commonly written with or without the article in Latin
+letters, enter the full native name, the two stem readings and the flag
+`article`. The generator adds al to the first spelling and leaves the
+second alone. For example, `المنيل` with `manial` twice yields `almanial`
+and `manial`.
+
 In `abjad.json`, an unpointed word can match a shape in a language’s
 `*_patterns` list after word lookup. In `["CاCC", "1a3i4", "1a3e4"]`,
 each C matches a consonant and the digits copy letters by position,

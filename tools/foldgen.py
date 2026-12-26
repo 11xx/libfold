@@ -199,9 +199,14 @@ def load_abjad_words(directory: pathlib.Path) -> list[tuple[str, list[str], bool
             if not fields[0] or fields[0] <= previous:
                 sys.exit(f"{label}: expected a nonempty word in strictly increasing order")
             previous = fields[0]
-            if len(fields) == 4 and fields[3] != "exact":
-                sys.exit(f"{label}: fourth field must be exact")
-            exact = len(fields) == 4
+            flag = fields[3] if len(fields) == 4 else ""
+            if flag == "article":
+                if language != "arabic" or not fields[0].startswith("ال") or not fields[1]:
+                    sys.exit(f"{label}: expected an Arabic name beginning with ال")
+                fields[1] = "al" + fields[1]
+            elif flag and flag != "exact":
+                sys.exit(f"{label}: fourth field must be exact or article")
+            exact = flag == "exact"
             (distinct if exact else words).append((label, fields[:3], exact))
     return words + distinct
 
