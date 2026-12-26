@@ -54,10 +54,41 @@ Motörhead	motorhead	motoerhead
 # Cyrillic: primary, common (with the string's language), Slavic Latin.
 Їхав Івась на коні	yikhav ivas na koni	jihav ivas na koni
 Хрущёв	khrushchev	hruschyov	hruscev
-Чайковский	chaikovskii	chaykovskiy	cajkovskij
+Чайковский	chaikovskii	chaykovskiy	cajkovskij	chaykovsky
 Ђорђе Балашевић	djordje balashevic	djordje balasevic	dorde balasevic
-Беларусь Ў	belarus u	bielarus w
+Беларусь Ў	belarus u	bielarus w	bielarus u
 Қазақстан	qazaqstan
+# National readings use word-local evidence. Explicit language choices also work on unmarked words.
+Київ	kiyiv	kyiv	kijiv
+Житомир	zhitomir	zitomir	zhytomyr
+Щедрик	shchedrik	schedrik	scedrik	shchedryk
+Суми	sumi	sumy
+Кам’янське	kam'yanske	kam'janske	kamianske
+Слов'янськ	slov'yansk	slov'jansk	sloviansk
+Купʼянськ	kup'yansk	kup'jansk	kupiansk
+Згурівка	zgurivka	zhurivka	zghurivka
+Жук	zhuk	zuk
+Григорий Київ	grigorii kiyiv	grigoriy kyiv	grigorij kijiv	grigory kyiv
+Виктор Цой Київ	viktor tsoi kiyiv	viktor tsoy kyiv	viktor coj kijiv
+Київ Ђорђе	kiyiv djordje	kyiv djordje	kijiv dorde	kyiv dorde
+Екатеринбург	ekaterinburg	yekaterinburg
+Егорьевск	egorevsk	yegoryevsk
+Грозный	groznyi	groznyy	groznyj	grozny
+Сергей	sergei	sergey	sergej
+София	sofiya	sofija	sofia
+Пещера	peshchera	peschera	pescera	peshtera
+Гьоврен	govren	gyovren
+Гомель	gomel	homyel	homiel
+Гродна	grodna	hrodna
+Магілёў	magileu	mahiliow	mahiliou
+Буковиќ	bukovikj	bukovik
+Воѓани	vogjani	vogani
+Охрид	okhrid	ohrid
+Қордай	qordai	korday	qordaj	qorday
+Байқоңыр	baiqongyr	baykongyr	bajqongyr	bayqongyr
+Ўзбекистон	uzbekiston	ozbekiston
+Қўқон	quqon	kukon	qoqon
+Тошкент	toshkent	toskent
 # Armenian: letter by letter, then Eastern and Western as read.
 Երևան	erevan	yerevan
 Հայաստան	hayastan	hayasdan
@@ -352,7 +383,7 @@ Motörhead	motorhead	motoerhead
 محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mohammadreza shajryan
 قوالی	قوالي	qwali	qawwali
 # Bulgarian hard-sign vowel, Kazakh Cyrillic, and Latin half-rings/U-bar.
-България	blgariya	balgariya	balgarija
+България	blgariya	balgariya	balgarija	balgaria
 Търново	trnovo	tarnovo
 Подъезд	podezd
 Qurʾān	quran

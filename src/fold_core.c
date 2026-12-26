@@ -4,7 +4,7 @@ static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_NONE] = 1,         [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
-    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 4,       [FOLD_SCRIPT_CYRILLIC] = 3,
+    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 4,       [FOLD_SCRIPT_CYRILLIC] = 4,
     [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
     [FOLD_SCRIPT_ARMENIAN] = 4,     [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
     [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
@@ -261,12 +261,14 @@ static bool continues_run(const fold_tables *t, const uint32_t *cps, size_t n, s
 }
 
 static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, size_t i, fold_script family,
-                          bool coalesce_ja, bool reading, int64_t src_override, uint32_t *mask, unit_vec *units) {
+                          bool coalesce_ja, int style, int64_t src_override, uint32_t *mask, unit_vec *units) {
     size_t begin = i;
     while (i < n) {
         uint32_t cp = cps[i];
-        if (!continues_run(t, cps, n, i, family, coalesce_ja)) {
-            if (!reading || family != FOLD_SCRIPT_HEBREW || units->len == 0) {
+        bool inside = continues_run(t, cps, n, i, family, coalesce_ja) ||
+                      (family == FOLD_SCRIPT_CYRILLIC && style == 3 && fold_internal_cyrillic_join(t, cps, n, i));
+        if (!inside) {
+            if (style <= 0 || family != FOLD_SCRIPT_HEBREW || units->len == 0) {
                 break;
             }
             cp = fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cp);
@@ -379,7 +381,7 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
         return;
     }
     int style = (int)styles[family];
-    if (family != FOLD_SCRIPT_LATIN_ALT) {
+    if (family != FOLD_SCRIPT_LATIN_ALT && !(family == FOLD_SCRIPT_CYRILLIC && style == 3)) {
         credit_style(ctx, family, style, out);
     }
     const fold_unit *u = units->data;
@@ -680,7 +682,7 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
             (ctx.mask & (fold_mask_of(FOLD_SCRIPT_LATIN_VI) | fold_mask_of(FOLD_SCRIPT_LATIN_VI_ALT))) != 0u) {
             ctx.mask = latin_word_mask(p->t, cps, n, i, word);
         }
-        end = collect_run(p->t, cps, n, i, family, japanese, key.style > 0, src_override, mask, &units);
+        end = collect_run(p->t, cps, n, i, family, japanese, key.style, src_override, mask, &units);
         end = end > i ? end : i + 1;
         if (units.status != FOLD_OK) {
             out->status = units.status;
@@ -1961,64 +1963,9 @@ static fold_status build_han_plan(all_folds_ctx *ac) {
     return prepare_choices(&ac->plan);
 }
 
-void fold_internal_detect_ukrainian(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t *mask) {
-    uint32_t lang_bits = fold_mask_of(FOLD_SCRIPT_CYRILLIC_UK) | fold_mask_of(FOLD_SCRIPT_CYRILLIC_BE) |
-                         fold_mask_of(FOLD_SCRIPT_CYRILLIC_SR);
-    if (t->cyrillic_words.count == 0u || (*mask & fold_mask_of(FOLD_SCRIPT_CYRILLIC)) == 0u ||
-        (*mask & lang_bits) != 0u) {
-        return;
-    }
-    size_t i = 0;
-    while (i < len) {
-        uint32_t e = fold_internal_entry_for(t, cps[i]);
-        if (fold_family_of(fold_script_of(e)) != FOLD_SCRIPT_CYRILLIC) {
-            i++;
-            continue;
-        }
-        char buf[128];
-        size_t wlen = 0;
-        bool overflow = false;
-        while (i < len) {
-            uint32_t cur = cps[i];
-            uint32_t ce = fold_internal_entry_for(t, cur);
-            fold_script s = fold_script_of(ce);
-            if (s == FOLD_SCRIPT_INHERITED) {
-                i++;
-                continue;
-            }
-            if (fold_family_of(s) != FOLD_SCRIPT_CYRILLIC) {
-                break;
-            }
-            if (!overflow) {
-                if (fold_has_decomp(ce)) {
-                    fold_str_view v = fold_internal_decomp_of(t, cur);
-                    if (v.len <= sizeof buf - wlen) {
-                        if (v.len > 0) {
-                            memcpy(buf + wlen, v.data, v.len);
-                            wlen += v.len;
-                        }
-                    } else {
-                        overflow = true;
-                    }
-                } else {
-                    char enc[4];
-                    size_t enc_len = fold_internal_encode_utf8(cur, enc);
-                    if (enc_len <= sizeof buf - wlen) {
-                        memcpy(buf + wlen, enc, enc_len);
-                        wlen += enc_len;
-                    } else {
-                        overflow = true;
-                    }
-                }
-            }
-            i++;
-        }
-        fold_word match = {0};
-        if (!overflow && wlen > 0 && fold_internal_find_word(t, &t->cyrillic_words, buf, wlen, &match)) {
-            *mask |= fold_mask_of(FOLD_SCRIPT_CYRILLIC_UK);
-            return;
-        }
-    }
+bool fold_internal_cyrillic_join(const fold_tables *t, const uint32_t *cps, size_t len, size_t i) {
+    return i + 1 < len && fold_internal_rule_has(t, FOLD_SET_CYRILLIC_APOSTROPHES, cps[i]) &&
+           fold_family_of(fold_script_of(fold_internal_entry_for(t, cps[i + 1]))) == FOLD_SCRIPT_CYRILLIC;
 }
 
 size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t len, size_t begin) {
@@ -2134,7 +2081,6 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     if (ac.status != FOLD_OK) {
         goto cleanup;
     }
-    fold_internal_detect_ukrainian(t, cps, len, &ac.mask);
     fold_internal_prepare_alphabets(t, cps, len, ac.mask, selection);
     (void)add_unique_fold(&ac, &primary);
     if (ac.status != FOLD_OK) {

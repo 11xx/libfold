@@ -9,7 +9,7 @@
     {"id": 4, "name": "latin-u-as-i", "script": "LatinAlt", "reading": 2, "kind": "expansion", "languages": ["en", "pt"], "summary": "ü heard as i: Müller, miller"},
     {"id": 5, "name": "greek-elot", "script": "Greek", "reading": 1, "kind": "transliteration", "languages": ["el"], "summary": "ELOT 743, the spelling on passports and signs"},
     {"id": 6, "name": "greek-phonetic", "script": "Greek", "reading": 2, "kind": "transliteration", "languages": ["el"], "summary": "by modern sound: οι and ει as i"},
-    {"id": 7, "name": "cyrillic-common", "script": "Cyrillic", "reading": 1, "kind": "transliteration", "languages": ["be", "bg", "mk", "ru", "sr", "uk"], "summary": "customary spelling of names: й as y, ё as yo, and Ukrainian, Belarusian and Serbian letters as in those languages"},
+    {"id": 7, "name": "cyrillic-common", "script": "Cyrillic", "reading": 1, "kind": "transliteration", "languages": ["be", "bg", "kk", "mk", "ru", "sr", "uk"], "summary": "customary spelling of names: й as y, ё as yo, and Ukrainian, Belarusian and Serbian letters as in those languages"},
     {"id": 8, "name": "cyrillic-scholarly", "script": "Cyrillic", "reading": 2, "kind": "transliteration", "languages": ["be", "bg", "mk", "ru", "sr", "uk"], "summary": "Slavist transliteration without its diacritics: ч as c, й as j"},
     {"id": 9, "name": "armenian-eastern", "script": "Armenian", "reading": 1, "kind": "transliteration", "languages": ["hy"], "summary": "Eastern Armenian, with ye and vo at the start of a word"},
     {"id": 10, "name": "armenian-western", "script": "Armenian", "reading": 2, "kind": "transliteration", "languages": ["hyw"], "summary": "Western Armenian, where voiced and voiceless stops swap: Hakob, Hagop"},
@@ -39,6 +39,14 @@
     {"id": 32, "name": "korean-names", "script": "Hangul", "reading": 3, "kind": "transliteration", "languages": ["ko"], "summary": "customary spelling of family and given names: lee, park"},
     {"id": 33, "name": "greek-customary", "script": "Greek", "reading": 3, "kind": "transliteration", "languages": ["el"], "summary": "modern names with initial ντ as d and γκ as g"},
     {"id": 34, "name": "greek-ancient", "script": "Greek", "reading": 3, "kind": "transliteration", "languages": ["grc"], "summary": "letter by letter with h for marked rough breathing"},
-    {"id": 35, "name": "armenian-formal", "script": "Armenian", "reading": 3, "kind": "transliteration", "languages": ["hy"], "summary": "Eastern Armenian with rr for ռ and ye after vowels"}
+    {"id": 35, "name": "armenian-formal", "script": "Armenian", "reading": 3, "kind": "transliteration", "languages": ["hy"], "summary": "Eastern Armenian with rr for ռ and ye after vowels"},
+    {"id": 36, "name": "cyrillic-ukrainian", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["uk"], "summary": "Ukrainian national spelling, including зг as zgh and medial я as ia"},
+    {"id": 37, "name": "cyrillic-belarusian", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["be"], "summary": "Belarusian geographical names, UN 2012 without diacritics"},
+    {"id": 38, "name": "cyrillic-bulgarian", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["bg"], "summary": "Bulgarian spelling with щ as sht and final ия as ia"},
+    {"id": 39, "name": "cyrillic-macedonian", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["mk"], "summary": "Macedonian 2013 spelling without diacritics, ѓ as g and ќ as k"},
+    {"id": 40, "name": "cyrillic-kazakh", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["kk"], "summary": "Kazakh BGN spelling without marks, қ as q and й as y"},
+    {"id": 41, "name": "cyrillic-uzbek", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["uz"], "summary": "Uzbek Latin spelling without marks, ў as o and х as x"},
+    {"id": 42, "name": "cyrillic-russian", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["ru"], "summary": "familiar Russian names with initial ye, kh and a final y for ий and ый"},
+    {"id": 43, "name": "cyrillic-serbian", "script": "Cyrillic", "reading": 3, "kind": "transliteration", "languages": ["sr"], "summary": "Serbian Latin without diacritics"}
   ]
 }

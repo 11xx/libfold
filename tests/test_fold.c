@@ -1160,6 +1160,22 @@ static void test_choosing_conventions(void) {
     check_chosen("東京", "de", "东京");
     check_chosen("重庆", "chinese-pinyin", "重庆|chongqing");
     check_chosen("Чайковский", "cyrillic-common", "chaikovskii|chaykovskiy");
+    check_chosen("Щедрик", "cyrillic-ukrainian", "shchedrik|shchedryk");
+    check_chosen("Київ", "uk", "kiyiv|kyiv|kijiv");
+    check_chosen("Суми", "ru", "sumi");
+    check_chosen("Волга", "uk", "volga|volha");
+    check_chosen("Волга", "ru", "volga");
+    check_chosen("Волга", "cyrillic-ukrainian", "volga|volha");
+    check_chosen("Житомир", "ru", "zhitomir|zitomir");
+    check_chosen("Гомель", "be", "gomel|homyel|homiel");
+    check_chosen("Гомель", "cyrillic-belarusian", "gomel|homiel");
+    check_chosen("София", "bg", "sofiya|sofija|sofia");
+    check_chosen("София", "cyrillic-bulgarian", "sofiya|sofia");
+    check_chosen("Ѓорѓи", "mk", "gjorgji|gorgi");
+    check_chosen("Ђорђе", "cyrillic-serbian", "djordje|dorde");
+    check_chosen("Қордай", "cyrillic-kazakh", "qordai|qorday");
+    check_chosen("Хива", "uz", "khiva|xiva");
+    check_chosen("Сергей", "cyrillic-russian", "sergei|sergey");
 
     static const char thai[] = "สวัสดี";
     fold_convention_set japanese = named("ja");
@@ -1193,6 +1209,12 @@ static void test_readings_name_their_conventions(void) {
         "Győr Müller Århus Đuro",
         "Γιώργος",
         "Чайковский",
+        "София Григорий Київ",
+        "Київ Ђорђе",
+        "Гомель",
+        "Виктор Цой Київ",
+        "Кам’янське",
+        "Григорий Олена",
         "Երևան",
         "שלום",
         "محمد",

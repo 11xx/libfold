@@ -453,7 +453,6 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
     if ((kinds & FOLD_TOKEN_READING) != 0u) {
         fold_selection selection;
         fold_internal_select(g->tables, options, &selection);
-        fold_internal_detect_ukrainian(g->tables, in->cps, in->len, &mask);
         fold_internal_prepare_alphabets(g->tables, in->cps, in->len, mask, &selection);
         g->kind = FOLD_TOKEN_READING;
         for (size_t i = 0; i < parts.count && g->status == FOLD_OK && out->status == FOLD_OK; i++) {

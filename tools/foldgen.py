@@ -78,7 +78,7 @@ MAX_CONVENTIONS = 256
 MAX_WORD_LENGTH = 63
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
-    "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2}, "Armenian": {1, 2, 3}, "Hebrew": {1, 2},
+    "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2, 3}, "Armenian": {1, 2, 3}, "Hebrew": {1, 2},
     "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
     "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }
@@ -459,7 +459,7 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
         if not all(isinstance(code, str) and re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
             sys.exit(f"{label}: languages are ISO 639 codes")
-        shared = row["script"] == "LatinAlt" or (row["script"] == "Greek" and row["reading"] == 3)
+        shared = row["script"] == "LatinAlt" or (row["script"] in ("Greek", "Cyrillic") and row["reading"] == 3)
         if not shared and sum(
                 (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:
             sys.exit(f"{label}: only Latin conventions can share a reading outside the designated shared styles")
@@ -1974,11 +1974,17 @@ class Generator:
             r_be = alpha_range(langs.get("be", {}))
             r_sr = alpha_range(langs.get("sr", {}))
             cyr_style_records.append((*r_map, *r_uk, *r_be, *r_sr))
-        cyr_uk_words = sorted(
-            {ucd.lower(ucd.normalize("NFC", w)) for w in self.cyrillic.get("uk_words", []) if w},
-            key=lambda w: w.encode("utf-8"),
-        )
-        cyr_word_records = [(ps(w), 0, 0) for w in cyr_uk_words]
+        clues = {ucd.lower(ucd.normalize("NFC", w)): "uk" for w in self.cyrillic.get("uk_words", []) if w}
+        common_clues = set(clues)
+        for language, words in self.cyrillic["language_words"].items():
+            for word in words:
+                key = ucd.lower(ucd.normalize("NFC", word))
+                if key in clues:
+                    sys.exit(f"cyrillic.json: repeated language clue {key!r}")
+                clues[key] = language
+        # A lexical hint for the national column need not change the ordinary spelling of a shared name.
+        cyr_word_records = [(ps(w), ps(clues[w]), 0) if w in common_clues or clues[w] != "uk"
+                            else (ps(w), 0, ps(clues[w])) for w in sorted(clues)]
         armenian_eastern = alpha_range({**self.armenian["letters"], **self.armenian["pairs"]})
         armenian_western = alpha_range(self.armenian["western"])
         latin_ranges = []

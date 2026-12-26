@@ -72,13 +72,15 @@ bool fold_internal_valid_options(const fold_options *options) {
 
 void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out) {
     *out = (fold_selection){.conventions = fold_conventions_all()};
-    if (options != NULL && options->conventions != NULL) {
+    bool all = options == NULL || options->conventions == NULL;
+    if (!all) {
         out->conventions = *options->conventions;
     }
     for (uint32_t i = 0; i < t->conventions.count; i++) {
-        convention_record r = convention_record_at(t, i);
-        if (fold_conventions_has(&out->conventions, r.id)) {
-            fold_conventions_add(&out->styles[r.script][r.style], r.id);
+        const unsigned char *row = t->conventions.data + (size_t)i * CONVENTION_RECORD_SIZE;
+        uint32_t id = fold_read_u32(row, 0);
+        if (all || fold_conventions_has(&out->conventions, id)) {
+            fold_conventions_add(&out->styles[fold_read_u32(row, 4)][fold_read_u32(row, 8)], id);
         }
     }
 }

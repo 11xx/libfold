@@ -538,6 +538,9 @@ typedef struct fold_selection {
     fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_MAX_STYLES];
     uint8_t latin_ids[FOLD_LATIN_CHOICES];
     uint8_t latin_extra;
+    uint32_t cyrillic_hint;
+    bool cyrillic_mixed;
+    bool cyrillic_national_only;
 } fold_selection;
 
 /* Which choices a plan offers. Runs read under one kind are not shared with another. */
@@ -848,7 +851,7 @@ bool fold_internal_group_selected(const fold_selection *selection, fold_script g
 /* Ukrainian without a letter of its own is known by its words. */
 void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
                                      fold_selection *selection);
-void fold_internal_detect_ukrainian(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t *mask);
+bool fold_internal_cyrillic_join(const fold_tables *t, const uint32_t *cps, size_t len, size_t i);
 void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out);
 int fold_internal_style_count(fold_script family);
 void fold_internal_plan_position(fold_pinyin_plan *plan, uint32_t radix, uint32_t src, uint32_t primary_radix);
