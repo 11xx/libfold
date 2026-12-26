@@ -213,7 +213,7 @@ The following groups of sequences use a different order.
   spelling with the slash. The stored string for `서울/역` is `울역서울/역`.
 - Lao vowels use sound, French, geographic and phrase spellings in Thai vowel table order.
 - Tibetan spoken forms sort by key and store `key=reading`.
-- Brahmic word spellings store one NFC key per `word=reading` record,
+- Brahmic Indic and Khmer word spellings store one NFC key per `word=reading` record,
   sorted by the first two characters, then longest first, then by key.
 - Burmese rhymes sort by the first two characters and keep source order
   within each group.

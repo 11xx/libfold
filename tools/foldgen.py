@@ -807,12 +807,15 @@ class Rules:
                         isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
                     sys.exit(f"{label}: {name} needs sound, French, geographic and phrase spellings")
             return [(v, 0) for name in THAI_VOWELS for v in rows[name]]
-        if label == "brahmic rules: sequences.indic_words":
+        alphabets = {"indic_words": "ऀ-෿", "khmer_words": "ក-៓"}
+        name = label.removeprefix("brahmic rules: sequences.")
+        if name in alphabets:
+            letters = "[" + alphabets[name] + "]{2,}"
             if not isinstance(value, list):
                 sys.exit(f"{label}: expected a list of word spellings")
             words = {}
             for row in value:
-                if not isinstance(row, str) or not re.fullmatch(r"[\u0900-\u0dff]{2,}(?: [\u0900-\u0dff]{2,})*=[a-z]+", row):
+                if not isinstance(row, str) or not re.fullmatch(letters + "(?: " + letters + ")*=[a-z]+", row):
                     sys.exit(f"{label}: expected word=reading, got {row!r}")
                 keys, reading = row.split("=")
                 for key in keys.split():
