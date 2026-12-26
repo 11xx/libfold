@@ -524,5 +524,25 @@
   },
   "tirhuta": {
     "roles": {"𑓅": "Anusvara"}
+  },
+  "rules": {
+    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals.",
+    "sets": {
+      "place_final": "रढ़ढ़ਰਹরરઢର",
+      "tamil_voiced": "மநணன",
+      "glide_ending": "पगপપગਪਗପ"
+    },
+    "sequences": {
+      "place_endings": [
+        "नगर", "पुर", "गढ़", "गढ", "गढ़", "নগর", "পুর", "નગર", "પુર", "ગઢ", "ਨਗਰ", "ਪੁਰ", "ਗੜ੍ਹ", "ନଗର", "ପୁର"
+      ]
+    },
+    "pairs": {
+      "tamil_nasal": {"ம": "ப", "ங": "க", "ஞ": "ச", "ந": "த", "ண": "ட", "ன": "ப"}
+    },
+    "spellings": {
+      "place_glide": {"य": "i", "ય": "i", "ਯ": "i", "য": "i", "ୟ": "i"},
+      "tamil_nasal": {"ம": "mb", "ங": "nk", "ஞ": "nch", "ந": "nd", "ண": "nd", "ன": "nb"}
+    }
   }
 }
