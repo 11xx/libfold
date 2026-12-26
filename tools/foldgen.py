@@ -628,12 +628,18 @@ class Rules:
             return [(f"{key}={rows[key]}", 0) for key in sorted(rows)]
         if not isinstance(value, list):
             sys.exit(f"{label}: expected a list of strings, not {value!r}")
+        rhymes = label == "brahmic rules: sequences.burmese_rhymes"
         for index, text in enumerate(value):
             if not isinstance(text, str) or not text:
                 sys.exit(f"{label}: {text!r} is not a string of letters")
+            if rhymes and not re.fullmatch(r"[\u1000-\u109f]{2,}=[a-z]{1,16}", text):
+                sys.exit(f"{label}: expected Burmese spelling=reading, got {text!r}")
             for earlier in value[:index]:
-                if text.startswith(earlier):
+                if text.startswith(earlier.partition("=")[0] if rhymes else earlier):
                     sys.exit(f"{label}: {text!r} can never match, because {earlier!r} comes first")
+        if rhymes:
+            # The reader searches by the first two letters, keeping priority within each prefix.
+            value = sorted(value, key=lambda text: text[:2])
         return [(text, 0) for text in value]
 
     @classmethod

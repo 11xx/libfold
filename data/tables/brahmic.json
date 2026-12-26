@@ -526,23 +526,111 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals.",
+    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones.",
     "sets": {
       "place_final": "रढ़ढ़ਰਹরરઢର",
       "tamil_voiced": "மநணன",
-      "glide_ending": "पगপપગਪਗପ"
+      "glide_ending": "पगপપગਪਗପ",
+      "burmese_base": "ကခဂဃငစဆဇဈညဉဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအ",
+      "burmese_ha": "ှ"
     },
     "sequences": {
       "place_endings": [
-        "नगर", "पुर", "गढ़", "गढ", "गढ़", "নগর", "পুর", "નગર", "પુર", "ગઢ", "ਨਗਰ", "ਪੁਰ", "ਗੜ੍ਹ", "ନଗର", "ପୁର"
+        "नगर",
+        "पुर",
+        "गढ़",
+        "गढ",
+        "गढ़",
+        "নগর",
+        "পুর",
+        "નગર",
+        "પુર",
+        "ગઢ",
+        "ਨਗਰ",
+        "ਪੁਰ",
+        "ਗੜ੍ਹ",
+        "ନଗର",
+        "ପୁର"
+      ],
+      "burmese_rhymes": [
+        "ောင်=aung",
+        "ေါင်=aung",
+        "ောက်=auk",
+        "ေါက်=auk",
+        "ော်=aw",
+        "ေါ်=aw",
+        "ော=aw",
+        "ေါ=aw",
+        "ိုက်=aik",
+        "ိုင်=aing",
+        "ိုး=oe",
+        "ိတ်=eik",
+        "ိပ်=eik",
+        "ိန်=ein",
+        "ိမ်=ein",
+        "ိံ=ein",
+        "ုံ=on",
+        "ုန်=on",
+        "ုမ်=on",
+        "ုတ်=ok",
+        "ုပ်=ok",
+        "ေး=ay",
+        "က်=et",
+        "င်=in",
+        "စ်=it",
+        "ည်=i",
+        "ဉ်=in",
+        "တ်=at",
+        "ပ်=at",
+        "န်=an",
+        "မ်=an",
+        "ယ်=e"
       ]
     },
     "pairs": {
-      "tamil_nasal": {"ம": "ப", "ங": "க", "ஞ": "ச", "ந": "த", "ண": "ட", "ன": "ப"}
+      "tamil_nasal": {
+        "ம": "ப",
+        "ங": "க",
+        "ஞ": "ச",
+        "ந": "த",
+        "ண": "ட",
+        "ன": "ப"
+      }
     },
     "spellings": {
-      "place_glide": {"य": "i", "ય": "i", "ਯ": "i", "য": "i", "ୟ": "i"},
-      "tamil_nasal": {"ம": "mb", "ங": "nk", "ஞ": "nch", "ந": "nd", "ண": "nd", "ன": "nb"}
+      "place_glide": {
+        "य": "i",
+        "ય": "i",
+        "ਯ": "i",
+        "য": "i",
+        "ୟ": "i"
+      },
+      "tamil_nasal": {
+        "ம": "mb",
+        "ங": "nk",
+        "ஞ": "nch",
+        "ந": "nd",
+        "ண": "nd",
+        "ன": "nb"
+      },
+      "burmese_onset": {
+        "စ": "s",
+        "ဆ": "s",
+        "ဇ": "z",
+        "ဈ": "z",
+        "သ": "th",
+        "ရ": "y",
+        "ဘ": "b",
+        "ဖ": "p"
+      },
+      "burmese_voiced": {
+        "က": "g",
+        "တ": "d",
+        "ပ": "b"
+      },
+      "burmese_with_ha": {
+        "ရ": "sh"
+      }
     }
   }
 }
