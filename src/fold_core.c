@@ -604,9 +604,37 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     g->at_source = src_end;
 }
 
+typedef struct latin_word {
+    size_t end;
+    uint32_t mask;
+} latin_word;
+
+static bool latin_member(fold_script s) {
+    return s == FOLD_SCRIPT_LATIN || s == FOLD_SCRIPT_LATIN_ALT || s == FOLD_SCRIPT_INHERITED;
+}
+
+/* ASCII and accented letters can occupy separate runs of the same word. Scan each such word at most once. */
+static uint32_t latin_word_mask(const fold_tables *t, const uint32_t *cps, size_t n, size_t i, latin_word *word) {
+    if (i >= word->end) {
+        while (i > 0 && latin_member(fold_family_of(fold_script_of(fold_internal_entry_for(t, cps[i - 1]))))) {
+            i--;
+        }
+        word->mask = 0;
+        for (; i < n; i++) {
+            fold_script s = fold_script_of(fold_internal_entry_for(t, cps[i]));
+            if (!latin_member(fold_family_of(s))) {
+                break;
+            }
+            word->mask |= fold_mask_of(s);
+        }
+        word->end = i;
+    }
+    return word->mask;
+}
+
 /* Read the run of one script that starts at i, or copy it from an earlier reading. Returns the position after it. */
 static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t i, int64_t src_override,
-                       uint32_t *mask, bool *prev_spaced, fold_out *out) {
+                       uint32_t *mask, bool *prev_spaced, latin_word *word, fold_out *out) {
     fold_script family = fold_family_of(fold_script_of(fold_internal_entry_for(p->t, cps[i])));
     bool japanese = is_japanese_pass(p->styles) && (family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA);
     bool spaced = japanese || is_token_spaced_family(family);
@@ -648,6 +676,10 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
             .selection = p->selection,
             .graph = to_graph ? p->graph : NULL,
         };
+        if (family == FOLD_SCRIPT_LATIN_ALT &&
+            (ctx.mask & (fold_mask_of(FOLD_SCRIPT_LATIN_VI) | fold_mask_of(FOLD_SCRIPT_LATIN_VI_ALT))) != 0u) {
+            ctx.mask = latin_word_mask(p->t, cps, n, i, word);
+        }
         end = collect_run(p->t, cps, n, i, family, japanese, key.style > 0, src_override, mask, &units);
         end = end > i ? end : i + 1;
         if (units.status != FOLD_OK) {
@@ -685,6 +717,7 @@ static bool run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size
     bool token_spaces = p->token_spaces;
     bool ja_pass = is_japanese_pass(styles);
     bool prev_spaced = false;
+    latin_word word = {0};
     size_t i = begin;
     while (i < n && out->status == FOLD_OK && (pinyin == NULL || pinyin->status == FOLD_OK)) {
         if (cps[i] < 0x80u) {
@@ -708,7 +741,7 @@ static bool run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size
         bool coalesce_ja = ja_pass && (family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA);
         bool spaced_run = coalesce_ja || is_token_spaced_family(family);
         if (fold_kind_of(e) == FOLD_KIND_SCRIPT || styles[family] > 0u || coalesce_ja || (token_spaces && spaced_run)) {
-            i = read_run(p, cps, n, i, src_override, mask, &prev_spaced, out);
+            i = read_run(p, cps, n, i, src_override, mask, &prev_spaced, &word, out);
             if (out->status != FOLD_OK) {
                 return prev_spaced;
             }
@@ -1291,7 +1324,10 @@ void fold_internal_assign_style(uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_scrip
         *variant = (size_t)(option - 3);
     }
     int style = group == FOLD_SCRIPT_HAN ? (option < 3 ? option : 3) : option;
-    styles[group] = (uint8_t)(group == FOLD_SCRIPT_HAN || style < fold_internal_style_count(group) ? style : 0);
+    styles[group] =
+        (uint8_t)(group == FOLD_SCRIPT_HAN || group == FOLD_SCRIPT_LATIN_ALT || style < fold_internal_style_count(group)
+                      ? style
+                      : 0);
     if (group == FOLD_SCRIPT_HAN) {
         styles[FOLD_SCRIPT_KANA] = (uint8_t)(option < fold_internal_style_count(FOLD_SCRIPT_KANA) ? option : 0);
     }
@@ -1424,6 +1460,9 @@ bool fold_internal_group_selected(const fold_selection *selection, fold_script g
                    ? fold_internal_selected(selection, FOLD_SCRIPT_KANA, option)
                    : fold_internal_selected(selection, FOLD_SCRIPT_HAN, FOLD_HAN_PINYIN_STYLE);
     }
+    if (group == FOLD_SCRIPT_LATIN_ALT && option >= 3) {
+        return option < 3 + selection->latin_extra;
+    }
     return fold_internal_selected(selection, group, option);
 }
 
@@ -1469,6 +1508,9 @@ static void collect_reading_groups(all_folds_ctx *ac, int han_count) {
         int kana_cnt = fold_internal_style_count(FOLD_SCRIPT_KANA);
         int count =
             grp == FOLD_SCRIPT_HAN ? (han_count > kana_cnt ? han_count : kana_cnt) : fold_internal_style_count(grp);
+        if (grp == FOLD_SCRIPT_LATIN_ALT) {
+            count += ac->selection->latin_extra;
+        }
         if (count < 2) {
             continue;
         }
@@ -1482,7 +1524,8 @@ static void collect_reading_groups(all_folds_ctx *ac, int han_count) {
         if (exists) {
             continue;
         }
-        int est = grp == FOLD_SCRIPT_HAN ? 3 : count - (grp == FOLD_SCRIPT_HANGUL ? 1 : 0);
+        int est =
+            grp == FOLD_SCRIPT_HAN || grp == FOLD_SCRIPT_LATIN_ALT ? 3 : count - (grp == FOLD_SCRIPT_HANGUL ? 1 : 0);
         ac->groups[ac->group_count++] = (script_group){
             .group = grp,
             .count = count,

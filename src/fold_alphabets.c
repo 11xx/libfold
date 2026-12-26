@@ -115,9 +115,73 @@ static bool armenian_needs_formal(const fold_tables *t, const uint32_t *cps, siz
     return false;
 }
 
+/* Only distinct letters governed by different conventions can make a subset differ from the combined reading. */
+static void latin_subsets(const fold_tables *t, const uint32_t *cps, size_t len, fold_selection *selection) {
+    fold_alpha_range range = t->latin_styles[0];
+    size_t first_non_ascii = 0;
+    while (first_non_ascii < len && cps[first_non_ascii] < 0x80u) {
+        first_non_ascii++;
+    }
+    size_t second = first_non_ascii + 1;
+    while (second < len && (cps[second] < 0x80u || cps[second] == cps[first_non_ascii])) {
+        second++;
+    }
+    if (second >= len) {
+        return;
+    }
+    uint32_t first = 0;
+    unsigned count = 0;
+    bool mixed = false;
+    for (size_t k = first_non_ascii; k < len; k++) {
+        uint32_t cp = cps[k];
+        if (cp < 0x80u || cp == first) {
+            continue;
+        }
+        uint32_t entry = fold_internal_entry_for(t, cp);
+        if (fold_family_of(fold_script_of(entry)) != FOLD_SCRIPT_LATIN_ALT) {
+            continue;
+        }
+        if (fold_has_decomp(entry)) {
+            fold_str_view form = fold_internal_decomp_of(t, cp);
+            if (form.len == 0) {
+                continue;
+            }
+            (void)fold_internal_decode_utf8(form.data, form.len, 0, &cp);
+        }
+        for (uint32_t i = 0; i < range.count; i++) {
+            const unsigned char *row = t->alpha_rules.data + (size_t)(range.begin + i) * 16u;
+            if (fold_read_u32(row, 0) != cp) {
+                continue;
+            }
+            uint32_t id = fold_read_u32(row, 4);
+            if (!fold_conventions_has(&selection->conventions, id)) {
+                continue;
+            }
+            if (first == 0) {
+                first = cp;
+            }
+            mixed |= first != cp;
+            unsigned j = 0;
+            while (j < count && selection->latin_ids[j] != id) {
+                j++;
+            }
+            if (j == count && count < FOLD_LATIN_CHOICES) {
+                selection->latin_ids[count++] = (uint8_t)id;
+            }
+        }
+    }
+    if (mixed && count > 1) {
+        selection->latin_extra = (uint8_t)((1u << count) - 2u);
+    }
+}
+
 /* A pass that repeats another selected reading on every word can be skipped for the whole text. */
 void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
                                      fold_selection *selection) {
+    if ((mask & (fold_mask_of(FOLD_SCRIPT_LATIN_ALT) | fold_mask_of(FOLD_SCRIPT_LATIN_VI_ALT))) != 0u &&
+        fold_internal_selected(selection, FOLD_SCRIPT_LATIN_ALT, 1)) {
+        latin_subsets(t, cps, len, selection);
+    }
     if ((mask & fold_mask_of(FOLD_SCRIPT_ARMENIAN)) != 0u &&
         fold_internal_selected(selection, FOLD_SCRIPT_ARMENIAN, 1) && !armenian_needs_formal(t, cps, len)) {
         fold_conventions_remove(&selection->styles[FOLD_SCRIPT_ARMENIAN][3], FOLD_ID_ARMENIAN_FORMAL);
@@ -342,13 +406,24 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
 }
 
 /* Conventions that share a style agree on a letter, so every selected one that spells it is credited. */
-static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uint32_t cp, fold_str *out,
+static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uint32_t cp, int style, fold_str *out,
                                 fold_convention_set *used) {
     bool found = false;
     for (uint32_t i = 0; i < table.count; ++i) {
         const unsigned char *rule = ctx->tables->alpha_rules.data + (size_t)(table.begin + i) * 16u;
         uint32_t convention = fold_read_u32(rule, 4);
         if (fold_read_u32(rule, 0) == cp && fold_conventions_has(&ctx->selection->conventions, convention)) {
+            if (style >= 3) {
+                unsigned subset = (unsigned)style - 2u;
+                unsigned j = 0;
+                while (subset != 0 && ((subset & 1u) == 0u || ctx->selection->latin_ids[j] != convention)) {
+                    subset >>= 1;
+                    j++;
+                }
+                if (subset == 0) {
+                    continue;
+                }
+            }
             *out = fold_read_u32(rule, 12);
             fold_conventions_add(used, convention);
             found = true;
@@ -359,13 +434,13 @@ static bool find_latin_spelling(const fold_ctx *ctx, fold_alpha_range table, uin
 
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
-    fold_alpha_range table = t->latin_styles[style - 1];
+    fold_alpha_range table = t->latin_styles[style == 2 ? 1 : 0];
     uint32_t vietnamese_letters = fold_mask_of(FOLD_SCRIPT_LATIN_VI) | fold_mask_of(FOLD_SCRIPT_LATIN_VI_ALT);
     bool vietnamese = (ctx->mask & vietnamese_letters) != 0u;
     for (size_t k = 0; k < n; ++k) {
         bool suppress_dj = vietnamese && (u[k].cp == LATIN_SMALL_D_STROKE || u[k].cp == LATIN_CAPITAL_D_STROKE);
         fold_str spelling = 0;
-        if (!suppress_dj && find_latin_spelling(ctx, table, u[k].cp, &spelling, &out->conventions)) {
+        if (!suppress_dj && find_latin_spelling(ctx, table, u[k].cp, style, &spelling, &out->conventions)) {
             fold_internal_out_put_str(out, t, spelling, u[k].src);
         } else {
             fold_internal_emit_primary(t, &u[k], out);

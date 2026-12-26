@@ -1135,7 +1135,13 @@ static void test_choosing_conventions(void) {
     check_chosen("Müller", "pt", "muller|miller");
     check_chosen("Müller", "de en", "muller|mueller|miller");
     check_chosen("Müller", "hu", "muller");
+    check_chosen("Ålesund", "no", "alesund|aalesund");
+    check_chosen("Đuro", "cnr", "duro|djuro");
     check_chosen("Đorđe", "sr", "dorde|djordje");
+    check_chosen("Beyoncé Đorđe", "sr", "beyonce dorde|beyonce djordje");
+    check_chosen("Đà Nẵng", "sr", "da nang");
+    check_chosen("Västerås", "de", "vasteras|vaesteras");
+    check_chosen("Västerås", "de sv", "vasteras|vaesteraas|vaesteras");
     check_chosen("Γκούρα", "greek-elot", "gkoyra|gkoura");
     check_chosen("Γκούρα", "greek-customary", "gkoyra|goura");
     check_chosen("Γιώργος Νταλάρας", "greek-customary", "giorgos ntalaras|giorgos dalaras");
@@ -1184,6 +1190,7 @@ static void check_reading_provenance(const char *text) {
 static void test_readings_name_their_conventions(void) {
     static const char *const texts[] = {
         "Müller Ørsted Đorđe",
+        "Győr Müller Århus Đuro",
         "Γιώργος",
         "Чайковский",
         "Երևան",

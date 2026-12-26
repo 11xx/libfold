@@ -3,9 +3,9 @@
   "retired": [],
   "conventions": [
     {"id": 0, "name": "latin-german", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["de"], "summary": "umlauts written with an added e: Müller, mueller"},
-    {"id": 1, "name": "latin-nordic", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["da", "nb", "nn", "sv"], "summary": "å as aa, ø and ö as oe, ä as ae"},
-    {"id": 2, "name": "latin-hungarian", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["hu"], "summary": "ő as oe, ű as ue"},
-    {"id": 3, "name": "latin-serbo-croatian", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["bs", "hr", "sr"], "summary": "đ as dj: Đorđe, djordje"},
+    {"id": 1, "name": "latin-nordic", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["da", "nb", "nn", "no", "sv"], "summary": "å as aa, ø and ö as oe, ä as ae"},
+    {"id": 2, "name": "latin-hungarian", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["hu"], "summary": "telegram spelling of ő as oe and ű as ue"},
+    {"id": 3, "name": "latin-serbo-croatian", "script": "LatinAlt", "reading": 1, "kind": "transliteration", "languages": ["bs", "cnr", "hr", "sr"], "summary": "đ as dj: Đorđe, djordje"},
     {"id": 4, "name": "latin-u-as-i", "script": "LatinAlt", "reading": 2, "kind": "expansion", "languages": ["en", "pt"], "summary": "ü heard as i: Müller, miller"},
     {"id": 5, "name": "greek-elot", "script": "Greek", "reading": 1, "kind": "transliteration", "languages": ["el"], "summary": "ELOT 743, the spelling on passports and signs"},
     {"id": 6, "name": "greek-phonetic", "script": "Greek", "reading": 2, "kind": "transliteration", "languages": ["el"], "summary": "by modern sound: οι and ει as i"},

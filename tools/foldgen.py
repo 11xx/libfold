@@ -1473,6 +1473,8 @@ class Generator:
         if set(table) != set(by_name):
             sys.exit(f"latin.json: alternates and the Latin conventions differ: {sorted(set(table) ^ set(by_name))}")
         alternates: dict[int, dict[tuple[str, int], str]] = {1: {}, 2: {}}
+        if sum(row["reading"] == 1 for row in by_name.values()) > 6:
+            sys.exit("latin.json: at most six conventions can combine in a token style")
         for convention, letters in table.items():
             row = by_name[convention]
             for letter, spelling in letters.items():

@@ -208,7 +208,7 @@ bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_te
 
 typedef struct style_choice {
     fold_script group;
-    uint8_t styles[FOLD_MAX_STYLES];
+    uint8_t styles[FOLD_LATIN_OPTIONS];
     size_t count;
     size_t at;
 } style_choice;
@@ -230,6 +230,9 @@ static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_S
         }
         style_choice choice = {.group = group, .count = 1};
         int styles = group == FOLD_SCRIPT_HAN ? FOLD_HAN_PINYIN_STYLE + 1 : fold_internal_style_count(group);
+        if (group == FOLD_SCRIPT_LATIN_ALT) {
+            styles += part->selection->latin_extra;
+        }
         for (int style = 1; style < styles; style++) {
             if (style == FOLD_HAN_PINYIN_STYLE && group == FOLD_SCRIPT_HAN &&
                 (part->mask & fold_mask_of(FOLD_SCRIPT_HAN)) == 0u) {
@@ -259,7 +262,17 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
         if ((mask >> s & 1u) != 0u) {
             fold_script group = fold_internal_style_group(fold_family_of((fold_script)s));
             if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
-                limit_style(g->styles, group, styles[group]);
+                if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= 3u) {
+                    /* The Latin letter classes have no readings of their own. Their three fields hold six
+                     * convention choices on paths through a proper subset of the combined Latin spelling. */
+                    unsigned subset = styles[group] - 2u;
+                    limit_style(g->styles, group, 3u);
+                    limit_style(g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
+                    limit_style(g->styles, FOLD_SCRIPT_LATIN_VI, (subset >> 2) & 3u);
+                    limit_style(g->styles, FOLD_SCRIPT_LATIN_VI_ALT, (subset >> 4) & 3u);
+                } else {
+                    limit_style(g->styles, group, styles[group]);
+                }
             }
         }
     }

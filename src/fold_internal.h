@@ -34,6 +34,8 @@ enum {
 /* Readings per script handler, and the one that spells Han by pinyin. */
 enum {
     FOLD_MAX_STYLES = 4,
+    FOLD_LATIN_CHOICES = 6,
+    FOLD_LATIN_OPTIONS = (1 << FOLD_LATIN_CHOICES) + 1,
     FOLD_MAX_WORD_LENGTH = 63, /* Letters in a dictionary word, so that a set of lengths fits 64 bits. */
     FOLD_HAN_PINYIN_STYLE = 3,
     FOLD_CONVENTION_EXPANSION = 2,
@@ -534,6 +536,8 @@ typedef struct fold_out {
 typedef struct fold_selection {
     fold_convention_set conventions;
     fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_MAX_STYLES];
+    uint8_t latin_ids[FOLD_LATIN_CHOICES];
+    uint8_t latin_extra;
 } fold_selection;
 
 /* Which choices a plan offers. Runs read under one kind are not shared with another. */
