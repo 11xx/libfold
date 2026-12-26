@@ -773,6 +773,7 @@ static void primary_pass(const pass_spec *p, const uint32_t *cps, size_t len, ui
 void fold_internal_begin_readings(fold_selection *selection, fold_readings *readings, size_t length) {
     readings->length = length;
     readings->name.count = 0;
+    readings->plain.length = 0;
     readings->thai = NULL;
     readings->units = readings->local;
     readings->end = 0;

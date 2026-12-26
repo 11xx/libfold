@@ -29,6 +29,7 @@ typedef struct tibetan_syllable {
     fold_str *coda;
     size_t coda_len;
     uint32_t coda_src;
+    fold_plain_run *save;
 } tibetan_syllable;
 
 static bool prefixes_root(const fold_tables *t, uint32_t prefix, uint32_t root) {
@@ -115,7 +116,11 @@ static fold_str_view spoken_part(const fold_tables *t, fold_rule_sequence rule, 
         uint32_t mid = lo + (hi - lo) / 2u;
         fold_str_view entry = fold_internal_rule_sequence(t, rule, mid);
         /* The separator sorts before every lower-case letter, including in a key with a longer prefix. */
-        int cmp = memcmp(key, entry.data, len < entry.len ? len : entry.len);
+        size_t common = len < entry.len ? len : entry.len;
+        int cmp = 0;
+        for (size_t i = 0; i < common && cmp == 0; i++) {
+            cmp = (unsigned char)key[i] - (unsigned char)entry.data[i];
+        }
         if (cmp == 0 && len < entry.len && entry.data[len] == '=') {
             return (fold_str_view){.data = entry.data + len + 1, .len = entry.len - len - 1};
         }
@@ -134,13 +139,12 @@ enum {
     TIBETAN_CENTRAL = 5,
 };
 
-static fold_str_view spoken_whole(const fold_tables *t, const tibetan_syllable *syl, int style, unsigned char previous,
-                                  const char *word, size_t n) {
+static fold_str_view spoken_whole(const fold_tables *t, const fold_plain_syllable *syl, int style,
+                                  unsigned char previous, const char *word, size_t n) {
     if (style == TIBETAN_SPOKEN) {
         fold_str weak = 0;
-        if (previous != 0 && memchr("aeiou", previous, 5) != NULL && syl->stack_len == 1 && syl->letter_len == 1 &&
-            syl->vowel_len == 0 &&
-            fold_internal_rule_spelling(t, FOLD_SPELLING_TIBETAN_AFTER_VOWEL, syl->stacks[0].base, &weak)) {
+        if (previous != 0 && memchr("aeiou", previous, 5) != NULL && syl->single != 0 &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_TIBETAN_AFTER_VOWEL, syl->single, &weak)) {
             return fold_pool_view(t, weak);
         }
         return spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_SYLLABLES, word, n);
@@ -187,7 +191,7 @@ static fold_str_view spoken_rhyme(const fold_tables *t, int style, const char *k
     return spoken_part(t, FOLD_SEQUENCE_TIBETAN_SPOKEN_RHYMES, key, n);
 }
 
-static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fold_out_mark mark, int style,
+static void speak_syllable(const fold_tables *t, const fold_plain_syllable *syl, fold_out_mark mark, int style,
                            unsigned char previous, fold_out *out) {
     if (out->status != FOLD_OK || out->len <= mark.text) {
         return;
@@ -198,7 +202,7 @@ static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fo
     if (whole.len > 0) {
         out->len = mark.text;
         out->idx_len = mark.index;
-        fold_internal_out_put_bytes(out, whole.data, whole.len, syl->stacks[0].src);
+        fold_internal_out_put_bytes(out, whole.data, whole.len, syl->src);
         return;
     }
     size_t split = 0;
@@ -218,7 +222,7 @@ static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fo
         return;
     }
     if (onset.len > 0) {
-        uint32_t src = syl->stacks[0].src;
+        uint32_t src = syl->src;
         if (onset.len > split && !fold_internal_out_put_bytes(out, onset.data, onset.len - split, src)) {
             return;
         }
@@ -240,8 +244,53 @@ static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fo
         if (out->with_index) {
             out->idx_len -= n - split;
         }
-        uint32_t src = out->with_index ? out->src_index[out->idx_len] : syl->stacks[0].src;
+        uint32_t src = out->with_index ? out->src_index[out->idx_len] : syl->src;
         fold_internal_out_put_bytes(out, rhyme.data, rhyme.len, src);
+    }
+}
+
+static void finish_syllable(const fold_tables *t, const fold_plain_syllable *syl, int style, size_t run_start,
+                            fold_out_mark before, fold_out_mark start, fold_out *out) {
+    bool added_space = start.text != before.text;
+    size_t space_text_pos = before.text;
+    size_t space_idx_pos = before.index;
+    if (style >= TIBETAN_SPOKEN && !syl->coda) {
+        unsigned char previous = space_text_pos > run_start ? (unsigned char)out->text[space_text_pos - 1] : 0;
+        speak_syllable(t, syl, start, style, previous, out);
+        if (style == TIBETAN_SPOKEN && out->status == FOLD_OK && previous != 0 && out->len > start.text &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_TIBETAN_SPOKEN_DOUBLES, (unsigned char)out->text[space_text_pos - 1],
+                                    (unsigned char)out->text[start.text])) {
+            out->text[space_text_pos - 1] = out->text[start.text];
+        }
+    }
+    if (added_space && out->len == space_text_pos + 1) {
+        out->len = space_text_pos;
+        if (out->with_index) {
+            out->idx_len = space_idx_pos;
+        }
+    }
+}
+
+/* With an index, each saved byte needs its own source entry. */
+static void save_plain(fold_plain_run *run, fold_plain_syllable part, fold_out_mark mark, const fold_out *out) {
+    if (run->length == 0) {
+        return;
+    }
+    size_t len = out->len - mark.text;
+    size_t begin = run->count == 0 ? 0 : run->syllables[run->count - 1].end;
+    if (run->count == sizeof run->syllables / sizeof *run->syllables || len > sizeof run->text - begin ||
+        (out->with_index && out->idx_len - mark.index != len)) {
+        run->length = 0;
+        return;
+    }
+    part.begin = (uint8_t)begin;
+    part.end = (uint8_t)(begin + len);
+    run->syllables[run->count++] = part;
+    if (len != 0) {
+        memcpy(run->text + begin, out->text + mark.text, len);
+        if (out->with_index) {
+            memcpy(run->index + begin, out->src_index + mark.index, len * sizeof(uint32_t));
+        }
     }
 }
 
@@ -250,11 +299,8 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
     if (syl->stack_len == 0) {
         return;
     }
-    bool added_space = false;
-    size_t space_text_pos = out->len;
-    size_t space_idx_pos = out->idx_len;
+    fold_out_mark before = fold_internal_out_mark(out);
     if (token_spaces && out->len > run_start && out->text[out->len - 1] != ' ') {
-        added_space = true;
         fold_internal_out_put_cp(out, ' ', syl->stacks[0].src);
     }
     fold_out_mark start = fold_internal_out_mark(out);
@@ -265,8 +311,13 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         for (size_t i = 0; i < s->letter_len; ++i) {
             fold_str letter = syl->letters[s->letter_off + i];
             fold_str_view lv = fold_pool_view(t, letter);
-            if (style >= 2 && lv.len == 1 && lv.data[0] == '\'') {
-                continue;
+            if (lv.len == 1 && lv.data[0] == '\'') {
+                if (style >= 2) {
+                    continue;
+                }
+                if (syl->save != NULL) {
+                    syl->save->length = 0;
+                }
             }
             fold_internal_out_put_str(out, t, letter, s->src);
         }
@@ -288,20 +339,16 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
     for (size_t i = 0; i < syl->coda_len; ++i) {
         fold_internal_out_put_str(out, t, syl->coda[i], syl->coda_src);
     }
-    if (style >= TIBETAN_SPOKEN && syl->coda_len == 0) {
-        unsigned char previous = space_text_pos > run_start ? (unsigned char)out->text[space_text_pos - 1] : 0;
-        speak_syllable(t, syl, start, style, previous, out);
-        if (style == TIBETAN_SPOKEN && out->status == FOLD_OK && previous != 0 && out->len > start.text &&
-            fold_internal_rule_pair(t, FOLD_PAIRS_TIBETAN_SPOKEN_DOUBLES, (unsigned char)out->text[space_text_pos - 1],
-                                    (unsigned char)out->text[start.text])) {
-            out->text[space_text_pos - 1] = out->text[start.text];
-        }
+    fold_plain_syllable part = {
+        .src = syl->stacks[0].src,
+        .single = syl->stack_len == 1 && syl->letter_len == 1 && syl->vowel_len == 0 ? syl->stacks[0].base : 0,
+        .coda = syl->coda_len > 0,
+    };
+    if (syl->save != NULL && out->status == FOLD_OK) {
+        save_plain(syl->save, part, start, out);
     }
-    if (added_space && out->len == space_text_pos + 1) {
-        out->len = space_text_pos;
-        if (out->with_index) {
-            out->idx_len = space_idx_pos;
-        }
+    if (out->status == FOLD_OK) {
+        finish_syllable(t, &part, style, run_start, before, start, out);
     }
     syl->stack_len = 0;
     syl->letter_len = 0;
@@ -366,6 +413,24 @@ static void tibetan_process(const fold_ctx *ctx, const fold_unit *u, size_t n, i
     fold_syllable(t, syl, style, ctx->token_spaces, run_start, out);
 }
 
+static void read_plain(const fold_ctx *ctx, const fold_plain_run *run, int style, fold_out *out) {
+    size_t run_start = out->len;
+    for (size_t k = 0; k < run->count && out->status == FOLD_OK; k++) {
+        const fold_plain_syllable *part = &run->syllables[k];
+        fold_out_mark before = fold_internal_out_mark(out);
+        if (ctx->token_spaces && out->len > run_start && out->text[out->len - 1] != ' ') {
+            fold_internal_out_put_cp(out, ' ', part->src);
+        }
+        fold_out_mark start = fold_internal_out_mark(out);
+        size_t len = part->end - part->begin;
+        if (len > 0 && !fold_internal_out_copy(out, run->text + part->begin, len, run->index + part->begin,
+                                               out->with_index ? len : 0)) {
+            return;
+        }
+        finish_syllable(ctx->tables, part, style, run_start, before, start, out);
+    }
+}
+
 void fold_internal_tibetan(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     tibetan_stack stack_stacks[TIBETAN_STACK_CAP];
     fold_str stack_letters[TIBETAN_STACK_CAP];
@@ -379,6 +444,18 @@ void fold_internal_tibetan(const fold_ctx *ctx, const fold_unit *u, size_t n, in
         .coda = stack_coda,
     };
 
+    /* Runs produced by an expansion share a source position and cannot identify each other. */
+    if (n > 1 && u[0].src != u[n - 1].src && ctx->selection != NULL && ctx->selection->readings != NULL) {
+        fold_plain_run *run = &ctx->selection->readings->plain;
+        if (style >= 2 && run->length == n && run->src == u[0].src) {
+            read_plain(ctx, run, style, out);
+            return;
+        }
+        run->length = n;
+        run->src = u[0].src;
+        run->count = 0;
+        syl.save = run;
+    }
     size_t stacks_bytes = 0;
     size_t strs_bytes = 0;
     if (n > TIBETAN_STACK_CAP) {

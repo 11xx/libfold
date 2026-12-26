@@ -569,6 +569,24 @@ typedef struct fold_name {
     size_t count;
 } fold_name;
 
+/* The plain spelling of a Tibetan syllable is the input to each spoken style. */
+typedef struct fold_plain_syllable {
+    uint32_t src;
+    uint32_t single; /* Base of an unmarked single letter, or zero. */
+    uint8_t begin;
+    uint8_t end;
+    bool coda;
+} fold_plain_syllable;
+
+typedef struct fold_plain_run {
+    uint32_t src;
+    size_t length;
+    size_t count;
+    fold_plain_syllable syllables[16];
+    char text[96];
+    uint32_t index[96];
+} fold_plain_run;
+
 /* One call owns the input positions and the tables that give the cached spellings their meaning. */
 typedef struct fold_readings {
     fold_name name;
@@ -580,6 +598,7 @@ typedef struct fold_readings {
     size_t end;
     fold_script family;
     fold_unit local[32];
+    fold_plain_run plain;
 } fold_readings;
 
 /* The caller's conventions, and which of them each script style stands for. */
