@@ -315,11 +315,11 @@
 会面	huì miàn
 伛偻	yǔ lǚ
 传主	zhuàn zhǔ
+传书	chuán shū
+传奇	chuán qí
+传承	chuán chéng
 传播	chuán bō
 传染	chuán rǎn
-传奇	chuán qí
-传书	chuán shū
-传承	chuán chéng
 传略	zhuàn lüè
 传统	chuán tǒng
 传记	zhuàn jì
@@ -1917,7 +1917,6 @@
 晓得	xiǎo de
 晨昏定省	chén hūn dìng xǐng
 景色	jǐng sè
-暂且	zàn qiě
 暖和	nuǎn huo	nuǎn hé
 暴利	bào lì
 暴力	bào lì
@@ -4166,7 +4165,6 @@
 露宿	lù sù
 露富	lòu fù
 露底	lòu dǐ
-露怯	lòu qiè
 露水	lù shuǐ
 露点	lù diǎn	lòu diǎn
 露白	lòu bái
@@ -4323,31 +4321,74 @@
 𬶂𱇏鱼	tǔ tuō yú	dù tuō yú
 𱌶𱌹	zōu óu	zōu yú
 # [taiwan]
+一帧	yī zhēn	yī zhèng
+一张一弛	yī zhāng yī chí	yī zhāng yī shǐ
+一骑	yī qí	yī jì
 一骑当千	yī qí dāng qiān	yī jì dāng qiān
 一骑绝尘	yī qí jué chén	yī jì jué chén
+万壑	wàn hè	wàn huò
 下颏	xià kē	xià hái
+不吝赐教	bù lìn cì jiào	bù lìn sì jiào
+丘壑	qiū hè	qiū huò
 中焙	zhōng bèi	zhōng péi
+临崖	lín yá	lín yái
+主从	zhǔ cóng	zhǔ zòng
 主角	zhǔ jué	zhǔ jiǎo
 乳癌	rǔ ái	rǔ yán
+乳腺癌	rǔ xiàn ái	rǔ xiàn yán
 乳酪	rǔ lào	rǔ luò
 乾酪	gān lào	gān luò
+从侄	cóng zhí	zòng zhí
+从兄	cóng xiōng	zòng xiōng
+从吏	cóng lì	zòng lì
+从女	cóng nǚ	zòng nǚ
+从妹	cóng mèi	zòng mèi
+从姐	cóng jiě	zòng jiě
+从子	cóng zǐ	zòng zǐ
+从孙	cóng sūn	zòng sūn
+从官	cóng guān	zòng guān
+从弟	cóng dì	zòng dì
+从母	cóng mǔ	zòng mǔ
+从父	cóng fù	zòng fù
+从犯	cóng fàn	zòng fàn
+从者	cóng zhě	zòng zhě
 他和她	tā hé tā	tā hàn tā
+他和我	tā hé wǒ	tā hàn wǒ
+以邻为壑	yǐ lín wéi hè	yǐ lín wéi huò
 似的	shì de	sì de
 伽马	gā mǎ	jiā mǎ
 伽马射线	gā mǎ shè xiàn	jiā mǎ shè xiàn
 你和他	nǐ hé tā	nǐ hàn tā
 你和她	nǐ hé tā	nǐ hàn tā
 你和我	nǐ hé wǒ	nǐ hàn wǒ
+侍从	shì cóng	shì zòng
 侧柏	cè bǎi	cè bó
 便携	biàn xié	biàn xī
 关卡	guān qiǎ	guān kǎ
+冬蛰	dōng zhé	dōng zhí
 决堤	jué dī	jué tí
+凿壁	záo bì	zuò bì
+凿壁借光	záo bì jiè guāng	zuò bì jiè guāng
+凿壁偷光	záo bì tōu guāng	zuò bì tōu guāng
+凿山	záo shān	zuò shān
+凿开	záo kāi	zuò kāi
+凿洞	záo dòng	zuò dòng
+凿空	záo kōng	zuò kōng
+凿穿	záo chuān	zuò chuān
+刽子手	guì zi shǒu	kuài zi shǒu
+前辙	qián zhé	qián chè
 剥皮	bāo pí	bō pí
+千山万壑	qiān shān wàn hè	qiān shān wàn huò
 单骑	dān qí	dān jì
+南辕北辙	nán yuán běi zhé	nán yuán běi chè
+危崖	wēi yá	wēi yái
 发酵	fā jiào	fā xiào
 口吃	kǒu chī	kǒu jí
+口腔癌	kǒu qiāng ái	kǒu qiāng yán
 味噌	wèi cēng	wèi zēng
 哑然失笑	yǎ rán shī xiào	è rán shī xiào
+嘲谑	cháo xuè	cháo nüè
+圆凿方枘	yuán záo fāng ruì	yuán zuò fāng ruì
 圆柏	yuán bǎi	yuán bó
 地壳	dì qiào	dì ké
 坐骑	zuò qí	zuò jì
@@ -4358,6 +4399,7 @@
 堤岸	dī àn	tí àn
 堤道	dī dào	tí dào
 堤防	dī fáng	tí fáng
+壑谷	hè gǔ	huò gǔ
 大厦	dà shà	dà xià
 大堤	dà dī	dà tí
 天秤	tiān chèng	tiān píng
@@ -4365,17 +4407,54 @@
 女配角	nǚ pèi jué	nǚ pèi jiǎo
 奶酪	nǎi lào	nǎi luò
 她和他	tā hé tā	tā hàn tā
+她和我	tā hé wǒ	tā hàn wǒ
+如出一辙	rú chū yī zhé	rú chū yī chè
 姊姊	zǐ zi	jiě jie
+威慑	wēi shè	wēi zhé
+威慑力	wēi shè lì	wēi zhé lì
+子宫癌	zǐ gōng ái	zǐ gōng yán
 子宫颈癌	zǐ gōng jǐng ái	zǐ gōng jǐng yán
+山壑	shān hè	shān huò
 山崖	shān yá	shān yái
 岩崖	yán yá	yán yái
+峭崖	qiào yá	qiào yái
+崖上	yá shàng	yái shàng
+崖下	yá xià	yái xià
 崖壁	yá bì	yái bì
 崖岸	yá àn	yái àn
+崖畔	yá pàn	yái pàn
 崖边	yá biān	yái biān
+崖顶	yá dǐng	yái dǐng
+帧数	zhēn shù	zhèng shù
+帧率	zhēn lǜ	zhèng lǜ
 干酪	gān lào	gān luò
+废弛	fèi chí	fèi shǐ
+开凿	kāi záo	kāi zuò
+弛废	chí fèi	shǐ fèi
+弛张	chí zhāng	shǐ zhāng
+弛禁	chí jìn	shǐ jìn
+弛缓	chí huǎn	shǐ huǎn
+张弛	zhāng chí	zhāng shǐ
+心怯	xīn qiè	xīn què
+急骤	jí zhòu	jí zòu
 怫然	fú rán	fèi rán
+怯场	qiè chǎng	què chǎng
+怯声怯气	qiè shēng qiè qì	què shēng què qì
+怯弱	qiè ruò	què ruò
+怯怯	qiè qiè	què què
+怯意	qiè yì	què yì
+怯懦	qiè nuò	què nuò
+怯步	qiè bù	què bù
+怯生	qiè shēng	què shēng
+怯生生	qiè shēng shēng	què shēng shēng
+恩赐	ēn cì	ēn sì
 悬崖	xuán yá	xuán yái
 悬崖勒马	xuán yá lè mǎ	xuán yái lè mǎ
+惠赐	huì cì	huì sì
+慑于	shè yú	zhé yú
+慑人	shè rén	zhé rén
+慑服	shè fú	zhé fú
+戏谑	xì xuè	xì nüè
 成熟	chéng shú	chéng shóu
 我和他	wǒ hé tā	wǒ hàn tā
 我和你	wǒ hé nǐ	wǒ hàn nǐ
@@ -4383,102 +4462,251 @@
 执拗	zhí niù	zhí ào
 扶老携幼	fú lǎo xié yòu	fú lǎo xī yòu
 抗癌	kàng ái	kàng yán
+掌掴	zhǎng guāi	zhǎng guó
+掴耳光	guāi ěr guāng	guó ěr guāng
 提携	tí xié	tí xī
 提溜	dī liu	tí liu
 提防	dī fáng	tí fáng
+插帧	chā zhēn	chā zhèng
 携伴	xié bàn	xī bàn
 携子	xié zǐ	xī zǐ
+携家	xié jiā	xī jiā
 携家带口	xié jiā dài kǒu	xī jiā dài kǒu
+携家带眷	xié jiā dài juàn	xī jiā dài juàn
 携带	xié dài	xī dài
 携手	xié shǒu	xī shǒu
+携枪	xié qiāng	xī qiāng
 携款	xié kuǎn	xī kuǎn
 携眷	xié juàn	xī juàn
+携老	xié lǎo	xī lǎo
 携老扶幼	xié lǎo fú yòu	xī lǎo fú yòu
+摇曳	yáo yè	yáo yì
 摩崖	mó yá	mó yái
+改弦易辙	gǎi xián yì zhé	gǎi xián yì chè
+故辙	gù zhé	gù chè
+文诌诌	wén zhōu zhōu	wén zōu zōu
 断崖	duàn yá	duàn yái
+方枘圆凿	fāng ruì yuán záo	fāng ruì yuán zuò
+易辙	yì zhé	yì chè
+暂不	zàn bù	zhàn bù
+暂且	zàn qiě	zhàn qiě
+暂付	zàn fù	zhàn fù
+暂代	zàn dài	zhàn dài
+暂住	zàn zhù	zhàn zhù
+暂借	zàn jiè	zhàn jiè
+暂停	zàn tíng	zhàn tíng
+暂免	zàn miǎn	zhàn miǎn
+暂别	zàn bié	zhàn bié
+暂告	zàn gào	zhàn gào
+暂存	zàn cún	zhàn cún
+暂定	zàn dìng	zhàn dìng
+暂居	zàn jū	zhàn jū
+暂扣	zàn kòu	zhàn kòu
+暂无	zàn wú	zhàn wú
+暂时	zàn shí	zhàn shí
+暂歇	zàn xiē	zhàn xiē
+暂用	zàn yòng	zhàn yòng
+暂留	zàn liú	zhàn liú
+暂缓	zàn huǎn	zhàn huǎn
+暂缺	zàn quē	zhàn quē
+暂行	zàn xíng	zhàn xíng
+暂退	zàn tuì	zhàn tuì
+暂避	zàn bì	zhàn bì
 暴露	bào lù	pù lù
+暴风骤雨	bào fēng zhòu yǔ	bào fēng zòu yǔ
 曝光	bào guāng	pù guāng
 曝光台	bào guāng tái	pù guāng tái
 曝光度	bào guāng dù	pù guāng dù
 曝光率	bào guāng lǜ	pù guāng lǜ
 曝光表	bào guāng biǎo	pù guāng biǎo
 曝光量	bào guāng liàng	pù guāng liàng
+曳光弹	yè guāng dàn	yì guāng dàn
+曳引机	yè yǐn jī	yì yǐn jī
+松弛	sōng chí	sōng shǐ
+松弛剂	sōng chí jì	sōng shǐ jì
 松柏	sōng bǎi	sōng bó
 柏木	bǎi mù	bó mù
 柏树	bǎi shù	bó shù
 柏油	bǎi yóu	bó yóu
+栉比	zhì bǐ	jié bǐ
+栉水母	zhì shuǐ mǔ	jié shuǐ mǔ
 栉瓜	zhì guā	jié guā
+栉风沐雨	zhì fēng mù yǔ	jié fēng mù yǔ
+栉齿	zhì chǐ	jié chǐ
+桡动脉	ráo dòng mài	náo dòng mài
+桡骨	ráo gǔ	náo gǔ
+梳栉	shū zhì	shū jié
+欲壑难填	yù hè nán tián	yù huò nán tián
+步骤	bù zhòu	bù zòu
+沐雨栉风	mù yǔ zhì fēng	mù yǔ jié fēng
+沟壑	gōu hè	gōu huò
 河堤	hé dī	hé tí
 浅焙	qiǎn bèi	qiǎn péi
 海堤	hǎi dī	hǎi tí
+海崖	hǎi yá	hǎi yái
+涧壑	jiàn hè	jiàn huò
+涸辙	hé zhé	hé chè
+淆乱	xiáo luàn	yáo luàn
+淆惑	xiáo huò	yáo huò
+淆杂	xiáo zá	yáo zá
 深焙	shēn bèi	shēn péi
+混淆	hùn xiáo	hùn yáo
+混淆是非	hùn xiáo shì fēi	hùn yáo shì fēi
+混淆视听	hùn xiáo shì tīng	hùn yáo shì tīng
+溪壑	xī hè	xī huò
 燥子	zào zi	sào zi
+牦牛	máo niú	lí niú
+狂风骤雨	kuáng fēng zhòu yǔ	kuáng fēng zòu yǔ
+玩谑	wán xuè	wán nüè
 玳瑁	dài mào	dài mèi
 甲壳	jiǎ qiào	jiǎ ké
 甲壳类	jiǎ qiào lèi	jiǎ ké lèi
+甲状腺癌	jiǎ zhuàng xiàn ái	jiǎ zhuàng xiàn yán
 男主角	nán zhǔ jué	nán zhǔ jiǎo
 男配角	nán pèi jué	nán pèi jiǎo
+畏怯	wèi qiè	wèi què
+癌变	ái biàn	yán biàn
+癌患	ái huàn	yán huàn
 癌症	ái zhèng	yán zhèng
 癌细胞	ái xì bāo	yán xì bāo
+皮肤癌	pí fū ái	pí fū yán
+瞎诌	xiā zhōu	xiā zōu
+短暂	duǎn zàn	duǎn zhàn
 石崖	shí yá	shí yái
+确凿	què záo	què zuò
 碌碡	liù zhou	lù dú
+穿凿	chuān záo	chuān zuò
+穿凿附会	chuān záo fù huì	chuān zuò fù huì
 筑堤	zhù dī	zhù tí
 粘贴	zhān tiē	nián tiē
+纲纪废弛	gāng jì fèi chí	gāng jì fèi shǐ
+羞怯	xiū qiè	xiū què
 翠柏	cuì bǎi	cuì bó
+耳掴子	ěr guāi zi	ěr guó zi
 耳蜗	ěr wō	ěr guā
 肉燥	ròu zào	ròu sào
 肝癌	gān ái	gān yán
 肠癌	cháng ái	cháng yán
+肥硕	féi shuò	féi shí
 肺癌	fèi ái	fèi yán
+胁从	xié cóng	xié zòng
 胃癌	wèi ái	wèi yán
+胆怯	dǎn qiè	dǎn què
+胡诌	hú zhōu	hú zōu
+胰脏癌	yí zàng ái	yí zàng yán
+胰腺癌	yí xiàn ái	yí xiàn yán
 腌臜	ā zā	āng zāng
 致癌	zhì ái	zhì yán
 薄片	báo piàn	bó piàn
 薄脆	báo cuì	bó cuì
 薄饼	báo bǐng	bó bǐng
 藤蔓	téng wàn	téng màn
+蛰伏	zhé fú	zhí fú
+蛰居	zhé jū	zhí jū
+蛰虫	zhé chóng	zhí chóng
+蜕变	tuì biàn	shuì biàn
 蜗壳	wō ké	guā ké
 蜗居	wō jū	guā jū
+蜗庐	wō lú	guā lú
 蜗杆	wō gǎn	guā gǎn
 蜗牛	wō niú	guā niú
+蜗舍	wō shè	guā shè
+蜗行	wō xíng	guā xíng
 蜗行牛步	wō xíng niú bù	guā xíng niú bù
+蜗角	wō jiǎo	guā jiǎo
 蜗轮	wō lún	guā lún
+蠕动	rú dòng	ruǎn dòng
+蠕变	rú biàn	ruǎn biàn
+蠕形动物	rú xíng dòng wù	ruǎn xíng dòng wù
+蠕虫	rú chóng	ruǎn chóng
+蠕行	rú xíng	ruǎn xíng
 血压	xuè yā	xiě yā
 血型	xuè xíng	xiě xíng
 血泊	xuè pō	xiě bó
 血液	xuè yè	xiě yè
 血管	xuè guǎn	xiě guǎn
 血脉	xuè mài	xiě mài
+装帧	zhuāng zhēn	zhuāng zhèng
+覆辙	fù zhé	fù chè
 角力	jué lì	jiǎo lì
 角斗	jué dòu	jiǎo dòu
 角色	jué sè	jiǎo sè
 角逐	jué zhú	jiǎo zhú
 解数	xiè shù	jiě shù
+言之凿凿	yán zhī záo záo	yán zhī zuò zuò
 说服	shuō fú	shuì fú
+谐谑	xié xuè	xié nüè
+谐谑曲	xié xuè qǔ	xié nüè qǔ
+谑而不虐	xuè ér bù nüè	nüè ér bù nüè
+赏赐	shǎng cì	shǎng sì
+赐下	cì xià	sì xià
+赐予	cì yǔ	sì yǔ
+赐名	cì míng	sì míng
+赐复	cì fù	sì fù
+赐姓	cì xìng	sì xìng
+赐婚	cì hūn	sì hūn
+赐宴	cì yàn	sì yàn
+赐座	cì zuò	sì zuò
+赐教	cì jiào	sì jiào
+赐死	cì sǐ	sì sǐ
+赐爵	cì jué	sì jué
+赐示	cì shì	sì shì
+赐福	cì fú	sì fú
+赐给	cì gěi	sì gěi
+赐赠	cì zèng	sì zèng
+赐顾	cì gù	sì gù
 趔趄	liè qie	liè jū
 躯壳	qū qiào	qū ké
+车辙	chē zhé	chē chè
+转辙器	zhuǎn zhé qì	zhuǎn chè qì
+轮辙	lún zhé	lún chè
+轻骑	qīng qí	qīng jì
+辙迹	zhé jì	chè jì
 迫击炮	pǎi jī pào	pò jī pào
 道行	dào heng	dào hang
 配角	pèi jué	pèi jiǎo
 酪乳	lào rǔ	luò rǔ
 酪农	lào nóng	luò nóng
+酪制品	lào zhì pǐn	luò zhì pǐn
 酪梨	lào lí	luò lí
+酪氨酸	lào ān suān	luò ān suān
+酪浆	lào jiāng	luò jiāng
+酪蛋白	lào dàn bái	luò dàn bái
+酪酸	lào suān	luò suān
 酵母	jiào mǔ	xiào mǔ
 酵素	jiào sù	xiào sù
 酵菌	jiào jūn	xiào jùn
 酵解	jiào jiě	xiào jiě
 金蝉脱壳	jīn chán tuō qiào	jīn chán tuō ké
+钦赐	qīn cì	qīn sì
 铁骑	tiě qí	tiě jì
 长堤	cháng dī	cháng tí
 防波堤	fáng bō dī	fáng bō tí
 防癌	fáng ái	fáng yán
 阿胶	ē jiāo	ā jiāo
+随从	suí cóng	suí zòng
+震慑	zhèn shè	zhèn zhé
 露头	lòu tóu	lù tóu
+露怯	lòu qiè	lòu què
 靓丽	liàng lì	jìng lì
+风云骤变	fēng yún zhòu biàn	fēng yún zòu biàn
+飘曳	piāo yè	piāo yì
 馄饨	hún tun	hún dun
 骑士	qí shì	jì shì
+骤停	zhòu tíng	zòu tíng
+骤减	zhòu jiǎn	zòu jiǎn
+骤升	zhòu shēng	zòu shēng
+骤变	zhòu biàn	zòu biàn
+骤增	zhòu zēng	zòu zēng
+骤然	zhòu rán	zòu rán
+骤起	zhòu qǐ	zòu qǐ
+骤降	zhòu jiàng	zòu jiàng
+骤雨	zhòu yǔ	zòu yǔ
 骨殖	gǔ shi	gǔ zhí
+骨癌	gǔ ái	gǔ yán
 鲜血	xiān xuè	xiān xiě
+鳞次栉比	lín cì zhì bǐ	lín cì jié bǐ
+鼻咽癌	bí yān ái	bí yān yán
 # [places]
 长城	cháng chéng
 长宁	cháng níng	zhǎng níng
