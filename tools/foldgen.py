@@ -1021,10 +1021,11 @@ class Generator:
         self.cyrillic_languages = cyrillic_languages(self.conventions)
         rules = self.cyrillic["rules"]
         for list_name, endings in rules["sequences"].items():
-            if list_name.endswith("_endings"):
+            if list_name.endswith(("_endings", "_local")):
+                gate = list_name if list_name.endswith("_local") else "ending_candidates"
                 for end in endings:
-                    if len(end) < 2 or end[-1] not in rules["pairs"]["ending_candidates"].get(end[-2], ""):
-                        sys.exit(f"cyrillic.json: add the last two letters of {end} to ending_candidates")
+                    if len(end) < 2 or end[-1] not in rules["pairs"][gate].get(end[-2], ""):
+                        sys.exit(f"cyrillic.json: add the last two letters of {end} to {gate}")
         codes = set(self.cyrillic["language_words"]) | set(self.cyrillic["rules"]["spellings"]["clues"].values())
         if missing := codes - self.cyrillic_languages.keys():
             sys.exit(f"cyrillic.json: no national convention for {sorted(missing)}")

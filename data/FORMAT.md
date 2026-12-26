@@ -153,6 +153,8 @@ generator checks that a reading fits the field and its script handler.
 - **Cyrillic (`CYRW`).** The key is a lower-case word in NFC. The language
   code goes in `value`. A Ukrainian clue that applies only to the national
   reading has an empty `value` and the code `uk` in `alternate`.
+  The `uk_local` and `be_local` sequences and their same-named final pairs
+  enable map readings without providing a language vote.
 
 ## Rule Lists (`RDIR`, `RULE`)
 

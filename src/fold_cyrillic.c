@@ -112,6 +112,20 @@ static void cyrillic_record(const fold_tables *t, cyrillic_word *w, uint32_t cp,
     }
 }
 
+static bool has_ending(const fold_tables *t, const cyrillic_word *w, fold_rule_sequence list) {
+    if (w->len >= sizeof w->key) {
+        return false;
+    }
+    uint32_t count = fold_internal_rule_count(t, list);
+    for (uint32_t j = 0; j < count; j++) {
+        fold_str_view end = fold_internal_rule_sequence(t, list, j);
+        if (end.len < w->len && memcmp(w->key + w->len - end.len, end.data, end.len) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static uint32_t cyrillic_ending(const fold_tables *t, const cyrillic_word *w) {
     static const struct {
         fold_rule_sequence endings;
@@ -127,12 +141,8 @@ static uint32_t cyrillic_ending(const fold_tables *t, const cyrillic_word *w) {
         {FOLD_SEQUENCE_CYRILLIC_SR_ENDINGS, FOLD_ID_CYRILLIC_SERBIAN},
     };
     for (size_t i = 0; i < sizeof patterns / sizeof patterns[0]; i++) {
-        uint32_t count = fold_internal_rule_count(t, patterns[i].endings);
-        for (uint32_t j = 0; j < count; j++) {
-            fold_str_view end = fold_internal_rule_sequence(t, patterns[i].endings, j);
-            if (end.len < w->len && memcmp(w->key + w->len - end.len, end.data, end.len) == 0) {
-                return patterns[i].id;
-            }
+        if (has_ending(t, w, patterns[i].endings)) {
+            return patterns[i].id;
         }
     }
     return 0;
@@ -253,6 +263,15 @@ void fold_internal_prepare_cyrillic(const fold_tables *t, const uint32_t *cps, s
         bulgarian |= word.bulgarian && (word.letters & letter_bit(CYRILLIC_HARD_SIGN));
         letters |= word.letters;
         glide |= word.map_glide;
+        if (!hint && word.len >= 6) {
+            if ((word.letters & rule_keys(t, FOLD_SPELLING_CYRILLIC_UK_MAP)) &&
+                fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_UK_LOCAL, word.prev, word.last)) {
+                ukrainian |= has_ending(t, &word, FOLD_SEQUENCE_CYRILLIC_UK_LOCAL);
+            }
+            if (fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_BE_LOCAL, word.prev, word.last)) {
+                belarusian |= has_ending(t, &word, FOLD_SEQUENCE_CYRILLIC_BE_LOCAL);
+            }
+        }
         ukrainian |= hint == FOLD_ID_CYRILLIC_UKRAINIAN;
         belarusian |= hint == FOLD_ID_CYRILLIC_BELARUSIAN;
         if (words++ == 0) {

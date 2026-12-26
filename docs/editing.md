@@ -107,6 +107,8 @@ Ukrainian for both words and gives `hodynnyk sofyia`.
 If many words share the same problem, check `rules.spellings.clues` for
 letters and `rules.sequences` for endings. The reader checks the last
 two letters against `rules.pairs.ending_candidates` before trying an ending.
+The Ukrainian and Belarusian `_local` lists have their own matching pair gates.
+These weaker endings allow a map spelling without assigning a language to neighbouring words.
 
 ### Other scripts
 
