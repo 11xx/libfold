@@ -526,7 +526,7 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese consonants apply in words containing an Assamese ra or wa. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
+    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese consonants apply in words containing an Assamese ra or wa. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes use spelling=reading. A tone mark before asat leaves the rhyme unchanged. Palatal onsets replace the base and first medial together. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
     "sets": {
       "bengali_base": "অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়ৰৱ",
       "bengali_sibilant": "শষ",
@@ -536,7 +536,7 @@
       "place_final": "रढ़ढ़ਰਹরરઢର",
       "tamil_voiced": "மநணன",
       "glide_ending": "पगপપગਪਗପ",
-      "burmese_base": "ကခဂဃငစဆဇဈညဉဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအ",
+      "burmese_base": "ကခဂဃငစဆဇဈညဉဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအဿ",
       "burmese_ha": "ှ",
       "khmer_internal_finals": "កងចញតនបមយរលវ",
       "khmer_weak_subscript": "ងញណនមយរលវស",
@@ -608,6 +608,8 @@
       "bengali_initial_glide": {"স": "ব"},
       "bengali_double": {"ত": "য", "দ": "য", "ন": "য", "ল": "য", "স": "য", "শ": "যব"},
       "bengali_initial": {"ক": "ষ"},
+      "burmese_tone_asat": {"့": "်"},
+      "burmese_palatal": {"ခ": "ျြ"},
       "khmer_subscript_d": {"ក": "ត", "ណ": "ត", "ន": "ត"},
       "khmer_wide": {"ែ": "ក"},
       "khmer_short_glide": {"័": "យ"},
@@ -643,7 +645,12 @@
         "ண": "nd",
         "ன": "nb"
       },
+      "burmese_palatal": {"ခ": "ch"},
+      "burmese_sign": {"ဲ": "e"},
       "burmese_onset": {
+        "ဌ": "ht",
+        "ထ": "ht",
+        "ဿ": "th",
         "စ": "s",
         "ဆ": "s",
         "ဇ": "z",

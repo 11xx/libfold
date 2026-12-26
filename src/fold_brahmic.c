@@ -347,6 +347,14 @@ static bool ends_in_nasal(const brahmic_syllable *s) {
            (len > 1 && part[len - 2] == 'n' && part[len - 1] == 'g');
 }
 
+/* Canonical mark order puts the low tone between a coda consonant and its killer. */
+static size_t burmese_skip_tone(const fold_tables *t, const fold_unit *u, size_t n, size_t at) {
+    if (at + 1 < n && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BURMESE_TONE_ASAT, u[at].cp, u[at + 1].cp)) {
+        return at + 1;
+    }
+    return at;
+}
+
 /* A closed rhyme includes its final consonant and killer. Match before merging vowel signs. */
 static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, size_t k, brahmic_syllable *s) {
     if (n - k < 3) {
@@ -354,7 +362,8 @@ static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, 
     }
     char prefix[8];
     size_t width = fold_internal_encode_utf8(u[k + 1].cp, prefix);
-    width += fold_internal_encode_utf8(u[k + 2].cp, prefix + width);
+    size_t second = burmese_skip_tone(t, u, n, k + 2);
+    width += fold_internal_encode_utf8(u[second].cp, prefix + width);
     uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES);
     uint32_t lo = 0;
     uint32_t hi = count;
@@ -373,14 +382,15 @@ static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, 
             break;
         }
         size_t pos = width;
-        size_t end = k + 2;
+        size_t end = second;
         while (end + 1 < n && pos < pair.len && pair.data[pos] != '=') {
             uint32_t cp = 0;
             size_t len = fold_internal_decode_utf8(pair.data, pair.len, pos, &cp);
-            if (u[end + 1].cp != cp) {
+            size_t at = burmese_skip_tone(t, u, n, end + 1);
+            if (u[at].cp != cp) {
                 break;
             }
-            ++end;
+            end = at;
             pos += len;
         }
         if (end > k && pos < pair.len && pair.data[pos] == '=') {
@@ -393,35 +403,36 @@ static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, 
     return k;
 }
 
-static void burmese_onset(const fold_tables *t, uint32_t base, uint32_t medial, const brahmic_syllable *prev,
-                          brahmic_syllable *s, fold_str_view sound) {
+static void burmese_onset(const fold_tables *t, uint32_t base, uint32_t first, uint32_t medial,
+                          const brahmic_syllable *prev, brahmic_syllable *s, fold_str_view sound) {
     fold_str spelling = 0;
     bool has_ha = medial != 0 && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_HA, medial);
-    if (has_ha && fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_WITH_HA, base, &spelling)) {
-        s->consonant_len = 0;
-        append_view(s->consonant, &s->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, spelling));
+    bool palatal = first != 0 && !has_ha &&
+                   fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BURMESE_PALATAL, base, first) &&
+                   fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_PALATAL, base, &spelling);
+    bool sh = has_ha && fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_WITH_HA, base, &spelling);
+    bool voiced = !has_ha && prev != NULL && ends_in_nasal(prev);
+    if (!palatal && !sh &&
+        !(voiced && fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_VOICED, base, &spelling)) &&
+        !fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_ONSET, base, &spelling) && !has_ha) {
         return;
     }
-    bool voiced = !has_ha && prev != NULL && ends_in_nasal(prev);
-    if ((voiced && fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_VOICED, base, &spelling)) ||
-        fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_ONSET, base, &spelling) || has_ha) {
-        char onset[BRAHMIC_CONS_CAP];
-        size_t len = 0;
-        if (has_ha && s->consonant_len > sound.len) {
+    /* Both contractions consume one medial. A second one, as in shw, survives. */
+    char onset[BRAHMIC_CONS_CAP];
+    size_t len = 0;
+    if (has_ha && s->consonant_len > sound.len) {
+        if (!sh) {
             append_chars(onset, &len, sizeof onset, "h", 1);
-            --s->consonant_len;
         }
-        if (spelling != 0) {
-            append_view(onset, &len, sizeof onset, fold_pool_view(t, spelling));
-        } else {
-            append_view(onset, &len, sizeof onset, sound);
-        }
-        if (s->consonant_len > sound.len) {
-            append_chars(onset, &len, sizeof onset, s->consonant + sound.len, s->consonant_len - sound.len);
-        }
-        memcpy(s->consonant, onset, len);
-        s->consonant_len = len;
+        --s->consonant_len;
     }
+    append_view(onset, &len, sizeof onset, spelling != 0 ? fold_pool_view(t, spelling) : sound);
+    size_t skip = sound.len + (palatal ? 1u : 0u);
+    if (s->consonant_len > skip) {
+        append_chars(onset, &len, sizeof onset, s->consonant + skip, s->consonant_len - skip);
+    }
+    memcpy(s->consonant, onset, len);
+    s->consonant_len = len;
 }
 
 /* A weak subscript borrows the series from its base. A shifter on the cluster has the final say. */
@@ -525,6 +536,29 @@ static void shift_series(uint32_t shifter_cp, uint32_t base_cp, uint32_t *inhere
     }
 }
 
+static fold_str_view joined_sound(const fold_tables *t, const fold_unit *u, size_t k, int style, brahmic_syllable *prev,
+                                  fold_str_view sound) {
+    for (size_t back = k; back-- > 0;) {
+        fold_brahmic_char c;
+        if (!fold_internal_brahmic_char(t, u[back].cp, &c, NULL)) {
+            break;
+        }
+        if (c.role == FOLD_BRAHMIC_CONSONANT) {
+            fold_str cluster;
+            if (cluster_spelling(t, u[back].cp, u[k].cp, style, &cluster)) {
+                prev->consonant_len = 0;
+                append_view(prev->consonant, &prev->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, cluster));
+                return (fold_str_view){.data = "", .len = 0};
+            }
+            break;
+        }
+        if (c.role != FOLD_BRAHMIC_VIRAMA) {
+            break;
+        }
+    }
+    return sound;
+}
+
 static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
                               int style, fold_brahmic_reading reading, bool *geminate_next, brahmic_pre_sign *pre,
                               brahmic_syllable *word, size_t *word_len) {
@@ -539,6 +573,11 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
     fold_str_view sound = fold_pool_view(t, style == 3 ? c->alt : c->roman);
     fold_brahmic_char next;
     bool has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    if (has_next && next.role == FOLD_BRAHMIC_NONE && reading == FOLD_BRAHMIC_PLAIN &&
+        burmese_skip_tone(t, u, n, k + 1) != k + 1) {
+        ++k;
+        has_next = fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    }
     if (has_next && next.role == FOLD_BRAHMIC_NUKTA) {
         s.nukta = true;
         sound = fold_pool_view(t, c->nukta);
@@ -546,23 +585,7 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
     }
     if (*word_len > 0 && word[*word_len - 1].kind == BRAHMIC_VOWEL_NONE && word[*word_len - 1].has_consonant && k > 0) {
-        for (size_t back = k; back-- > 0;) {
-            fold_brahmic_char prev;
-            bool has_prev = fold_internal_brahmic_char(t, u[back].cp, &prev, NULL);
-            if (has_prev && prev.role == FOLD_BRAHMIC_CONSONANT) {
-                fold_str cluster_roman;
-                if (cluster_spelling(t, u[back].cp, u[k].cp, style, &cluster_roman)) {
-                    word[*word_len - 1].consonant_len = 0;
-                    append_view(word[*word_len - 1].consonant, &word[*word_len - 1].consonant_len, BRAHMIC_CONS_CAP,
-                                fold_pool_view(t, cluster_roman));
-                    sound = (fold_str_view){.data = "", .len = 0};
-                }
-                break;
-            }
-            if (has_prev && prev.role != FOLD_BRAHMIC_VIRAMA) {
-                break;
-            }
-        }
+        sound = joined_sound(t, u, k, style, &word[*word_len - 1], sound);
     }
     if (*geminate_next && sound.len > 0) {
         append_chars(s.consonant, &s.consonant_len, BRAHMIC_CONS_CAP, sound.data, 1);
@@ -584,7 +607,13 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_BASE, base_cp) &&
         !(has_next && next.role == FOLD_BRAHMIC_VIRAMA)) {
         const brahmic_syllable *prev = *word_len > 0 ? &word[*word_len - 1] : NULL;
-        burmese_onset(t, base_cp, k > start ? u[k].cp : 0, prev, &s, sound);
+        burmese_onset(t, base_cp, k > start ? u[start + 1].cp : 0, k > start ? u[k].cp : 0, prev, &s, sound);
+        if (has_next && next.role == FOLD_BRAHMIC_SIGN) {
+            fold_str vowel;
+            if (fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_SIGN, u[k + 1].cp, &vowel)) {
+                next.roman = vowel;
+            }
+        }
         size_t end = burmese_rhyme(t, u, n, k, &s);
         if (end != k) {
             word[(*word_len)++] = s;

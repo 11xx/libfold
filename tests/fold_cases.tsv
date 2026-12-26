@@ -945,7 +945,7 @@ Cœur de Pirate	coeur de pirate
 မှ	မှ	hma	mha
 ရှ	ရှ	sha	rha
 လှ	လှ	hla	lha
-သီချင်း	သီချင်း	thikhyin	sikhyang	seekhyang
+သီချင်း	သီချင်း	thichin	sikhyang	seekhyang
 # Khmer series, subscript inheritance, shifters and syllable endings.
 កា	កា	ka
 គា	គា	ka	kea
@@ -1312,3 +1312,51 @@ Cœur de Pirate	coeur de pirate
 জৰী	জৰী	jari	zori
 বতৰ	বতৰ	batar	batara	botor
 বছৰ	বছৰ	bachhar	bachhara	bosor
+# Burmese medial clusters, aspirated initials and tone before asat
+ချို	ချို	cho	khyo
+ချောင်း	ချောင်း	chaung	khyaung
+ချစ်	ချစ်	chit	khyach
+ခြံ	ခြံ	chan	khran	khyan
+ခေါင်	ခေါင်	khaung
+ကြာ	ကြာ	kya	kra
+ကျောင်း	ကျောင်း	kyaung
+အချိန်	အချိန်	achein	akhyin
+ရွှေ	ရွှေ	shwe	rwhe
+ရှေ	ရှေ	she	rhe
+ရွာ	ရွာ	ywa	rwa
+ဂျာ	ဂျာ	gya
+ဂျူ	ဂျူ	gyu	gyoo
+ဂါ	ဂါ	ga
+ဂြိုဟ်	ဂြိုဟ်	gyoh	groh
+ခွာ	ခွာ	khwa
+ချွေး	ချွေး	chway	khywe
+ရဲ	ရဲ	ye	rai
+အဲ	အဲ	e	ai
+ကွဲ	ကွဲ	kwe	kwai
+သင်္ဘော	သင်္ဘော	thinbaw	sangbhau
+ထ	ထ	hta	tha
+ထက်	ထက်	htet	thak
+ထိန်	ထိန်	htein	thin
+တိတ်	တိတ်	teik	tit
+ထိတ်	ထိတ်	hteik	thit
+ဌေး	ဌေး	htay	the
+သီ	သီ	thi	si	see
+ဿ	ဿ	tha	ssa
+စာ	စာ	sa	cha
+စက်	စက်	set	chak
+တင့်	တင့်	tin	tang
+တင်	တင်	tin	tang
+ကန့်	ကန့်	kan
+ကန့်	ကန့်	kan
+ကန်	ကန်	kan
+ပွင့်	ပွင့်	pwin	pwang
+ပွင်	ပွင်	pwin	pwang
+အောင့်	အောင့်	aung
+အောင်	အောင်	aung
+လွှင့်	လွှင့်	hlwin	lwhang
+လွှင်	လွှင်	hlwin	lwhang
+မောင့်	မောင့်	maung
+လှည့်	လှည့်	hli	lhany
+လှည်	လှည်	hli	lhany
+မှာ	မှာ	hma	mha
+နှစ်	နှစ်	hnit	nhach
