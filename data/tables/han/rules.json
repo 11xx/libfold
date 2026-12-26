@@ -8,7 +8,7 @@
   },
   "pairs": {
     "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word. Words beginning with taiwan_prefixes share a single regional choice, given by the third field of words.tsv.",
-    "original_word_alternate": {"發": "卡"},
+    "original_word_alternate": {"發": "卡", "下": "頦"},
     "place_word_alternate": {"朝": "阳"},
     "prefer_second_before": {
       "乾": "杯净燥旱粮草冰洗爽脆果粉柴枯涸", "徵": "求收税信询文选兵聘稿才得象",
@@ -18,7 +18,7 @@
     "prefer_second_at_end": {"还": "本清"},
     "prefer_second_after": {"著": "活站坐看等笑哭听拿抱跟走"},
     "taiwan_prefixes": {
-      "说": "服", "大": "厦", "关": "卡", "曝": "光", "角": "力", "提": "防溜", "伽": "马",
+      "下": "颏", "说": "服", "大": "厦", "关": "卡", "曝": "光", "角": "力", "提": "防溜", "伽": "马",
       "解": "数", "执": "拗", "成": "熟", "似": "的", "柏": "树", "粘": "贴", "薄": "片",
       "藤": "蔓", "道": "行", "迫": "击", "趔": "趄", "骨": "殖", "怫": "然", "碌": "碡",
       "腌": "臜", "垃": "圾", "天": "秤", "蜗": "牛", "酪": "梨", "馄": "饨", "口": "吃",

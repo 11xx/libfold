@@ -606,7 +606,9 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
 
 static bool regional_word(const fold_tables *t, const zh_run *run, const zh_segment *seg) {
     const uint32_t *key = run->simp_cps + seg->first;
-    return seg->length >= 2 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TAIWAN_PREFIXES, key[0], key[1]);
+    /* A spelling that already prefers the regional form keeps its ordinary alternative independent. */
+    return seg->length >= 2 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TAIWAN_PREFIXES, key[0], key[1]) &&
+           !prefer_word_alternate(t, run, seg);
 }
 
 /* Alternate parses enumerate independent choices only. The main parse supplies the regional reading. */
