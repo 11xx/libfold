@@ -449,3 +449,37 @@ Cœur de Pirate	coeur de pirate
 ཟླ་བ	ཟླ་བ	zlaba	dawa
 བ	བ	ba
 ཉི་མ	ཉི་མ	nyima
+# Thai compounds keep the final of the first word and any pronounced connecting syllable.
+นครปฐม	นครปฐม	nakhonpathom
+นครสวรรค์	นครสวรรค์	nakhonsawan
+ราชบุรี	ราชบุรี	ratchaburi	ratchaburee
+ราช	ราช	rat
+เพชรบุรี	เพชรบุรี	phetchaburi	phetburi
+เพชร	เพชร	phet
+สารคาม	สารคาม	sarakham
+สาร	สาร	san
+สวรรค์	สวรรค์	sawan
+สวน	สวน	suan
+สุวรรณ	สุวรรณ	suwan
+วัฒนา	วัฒนา	watthana
+แก้ว	แก้ว	kaeo
+แคว	แคว	khwae
+วิทยา	วิทยา	witthaya
+# The repetition mark takes the preceding dictionary word, even across a space.
+สบายๆ	สบายๆ	sabaisabai
+สนุก ๆ	สนุก ๆ	sanuk sanuk
+อร่อยๆ	อร่อยๆ	aroiaroi
+น่ารักๆ	น่ารักๆ	naraknarak
+ระวังๆ	ระวังๆ	rawangrawang
+คนสบายๆ	คนสบายๆ	khonsabaisabai
+# A final after a silenced letter still closes its syllable.
+ฟิล์ม	ฟิล์ม	fim
+การ์ด	การ์ด	kat	kad
+ชอล์ก	ชอล์ก	chok
+กอล์ฟ	กอล์ฟ	kop	kof
+คอนเสิร์ต	คอนเสิร์ต	khonsoet
+เบียร์	เบียร์	bia
+ขนมๆ	ขนมๆ	khanomkhanom
+ถนนๆ	ถนนๆ	thanonthanon
+ตลอดๆ	ตลอดๆ	talottalot	talodtalod
+การ์ดใบนี้	การ์ดใบนี้	katbaini	kadbainee

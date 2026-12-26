@@ -52,6 +52,7 @@ typedef struct thai_parser {
     size_t syllable_len;
     char last[THAI_SYL_CAP];
     size_t last_len;
+    bool joins_next;
     char *keys;
     size_t keys_cap;
     size_t *offsets;
@@ -622,6 +623,14 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
     fold_str_view spelled = vowel_view(p, vm.vowel);
     thai_put(p, spelled, vm.src);
 
+    /* A silent medial can stand between the vowel and the pronounced final of a loanword. */
+    if (!vm.open && role_at(p, i) == FOLD_THAI_CONSONANT && p->letters[i].cp < 0x0E80u &&
+        role_at(p, i + 1) == FOLD_THAI_SILENCER && role_at(p, i + 2) == FOLD_THAI_CONSONANT &&
+        (i + 3 == p->count || role_at(p, i + 3) == FOLD_THAI_PRE || role_at(p, i + 3) == FOLD_THAI_REPEAT ||
+         role_at(p, i + 3) == FOLD_THAI_SPACE)) {
+        i += 2;
+    }
+
     if (!vm.open && (vm.need_final || (can_take_final(p, i, vm.vowel) && !starts_word(p, i))) &&
         role_at(p, i) == FOLD_THAI_CONSONANT) {
         size_t f = i++;
@@ -644,6 +653,9 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
     while (role_at(p, i) == FOLD_THAI_SILENCER || role_at(p, i) == FOLD_THAI_TONE) {
         ++i;
     }
+    /* An unwritten short a introduces the following syllable of the same word. */
+    p->joins_next = vm.vowel == FOLD_THAI_VOWEL_IMPLICIT_A && p->letters[onset].cp < 0x0E80u &&
+                    role_at(p, i) == FOLD_THAI_CONSONANT && !starts_word(p, i) && silenced_len(p, i) == 0;
     end_token(p, mark);
     return i;
 }
@@ -688,8 +700,11 @@ static void thai_run(thai_parser *p) {
             thai_commit(p);
             continue;
         }
+        p->joins_next = false;
         i = emit_syllable(p, i);
-        thai_commit(p);
+        if (!p->joins_next || p->syllable_len >= sizeof p->syllable / 2) {
+            thai_commit(p);
+        }
     }
 }
 
