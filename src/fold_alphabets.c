@@ -90,9 +90,38 @@ static bool greek_has_breathing(const fold_tables *t, const uint32_t *cps, size_
     return false;
 }
 
-/* The fourth Greek pass is classical on marked polytonic text and customary on modern names. */
+static bool armenian_needs_formal(const fold_tables *t, const uint32_t *cps, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        uint32_t cp = cps[i];
+        if (cp >= 0x0531u && cp <= 0x0556u) {
+            cp += 0x30u;
+        }
+        fold_str spelling;
+        if (fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_FORMAL, cp, &spelling)) {
+            return true;
+        }
+        if (i > 0 && fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_AFTER_VOWEL, cp, &spelling)) {
+            uint32_t previous = cps[i - 1];
+            if (previous >= 0x0531u && previous <= 0x0556u) {
+                previous += 0x30u;
+            }
+            if (fold_internal_rule_has(t, FOLD_SET_ARMENIAN_VOWELS, previous) ||
+                fold_internal_rule_has(t, FOLD_SET_ARMENIAN_PAIR_ENDS, previous) ||
+                fold_script_of(fold_internal_entry_for(t, previous)) == FOLD_SCRIPT_INHERITED) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/* A pass that repeats another selected reading on every word can be skipped for the whole text. */
 void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
                                      fold_selection *selection) {
+    if ((mask & fold_mask_of(FOLD_SCRIPT_ARMENIAN)) != 0u &&
+        fold_internal_selected(selection, FOLD_SCRIPT_ARMENIAN, 1) && !armenian_needs_formal(t, cps, len)) {
+        fold_conventions_remove(&selection->styles[FOLD_SCRIPT_ARMENIAN][3], FOLD_ID_ARMENIAN_FORMAL);
+    }
     if ((mask & fold_mask_of(FOLD_SCRIPT_GREEK)) != 0u) {
         fold_convention_set *extra = &selection->styles[FOLD_SCRIPT_GREEK][3];
         if (fold_conventions_has(extra, FOLD_ID_GREEK_ANCIENT) && greek_has_breathing(t, cps, len)) {
@@ -269,17 +298,30 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
 
 void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
-    bool at_start = style != 0;
+    bool after_vowel = false;
+    bool at_start =
+        style != 0 && !(n == 2 && fold_internal_rule_pair(t, FOLD_PAIRS_ARMENIAN_PLAIN_INITIAL, u[0].cp, u[1].cp));
     for (size_t k = 0; k < n; ++k) {
         if (fold_script_of(u[k].entry) == FOLD_SCRIPT_INHERITED) {
             continue;
         }
         uint32_t cp = u[k].cp;
         fold_alpha_rule rule;
-        bool found = style != 0 && k + 1 < n && fold_internal_find_rule(t, t->armenian_eastern, cp, u[k + 1].cp, &rule);
+        bool found = style != 0 && k + 1 < n && fold_internal_rule_has(t, FOLD_SET_ARMENIAN_PAIR_STARTS, cp) &&
+                     fold_internal_find_rule(t, t->armenian_eastern, cp, u[k + 1].cp, &rule);
         if (found) {
             fold_internal_out_put_str(out, t, at_start ? rule.initial : rule.medial, u[k].src);
             ++k;
+            at_start = false;
+            after_vowel = true;
+            continue;
+        }
+        fold_str formal;
+        if (style == 3 &&
+            (fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_FORMAL, cp, &formal) ||
+             (after_vowel && fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_AFTER_VOWEL, cp, &formal)))) {
+            fold_internal_out_put_str(out, t, formal, u[k].src);
+            after_vowel = fold_internal_rule_has(t, FOLD_SET_ARMENIAN_VOWELS, cp);
             at_start = false;
             continue;
         }
@@ -295,6 +337,7 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             fold_internal_emit_primary(t, &u[k], out);
         }
         at_start = false;
+        after_vowel = style == 3 && fold_internal_rule_has(t, FOLD_SET_ARMENIAN_VOWELS, cp);
     }
 }
 

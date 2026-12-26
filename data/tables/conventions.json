@@ -38,6 +38,7 @@
     {"id": 31, "name": "korean-mccune", "script": "Hangul", "reading": 2, "kind": "transliteration", "languages": ["ko"], "summary": "McCune-Reischauer without its marks: tongnip"},
     {"id": 32, "name": "korean-names", "script": "Hangul", "reading": 3, "kind": "transliteration", "languages": ["ko"], "summary": "customary spelling of family and given names: lee, park"},
     {"id": 33, "name": "greek-customary", "script": "Greek", "reading": 3, "kind": "transliteration", "languages": ["el"], "summary": "modern names with initial ντ as d and γκ as g"},
-    {"id": 34, "name": "greek-ancient", "script": "Greek", "reading": 3, "kind": "transliteration", "languages": ["grc"], "summary": "letter by letter with h for marked rough breathing"}
+    {"id": 34, "name": "greek-ancient", "script": "Greek", "reading": 3, "kind": "transliteration", "languages": ["grc"], "summary": "letter by letter with h for marked rough breathing"},
+    {"id": 35, "name": "armenian-formal", "script": "Armenian", "reading": 3, "kind": "transliteration", "languages": ["hy"], "summary": "Eastern Armenian with rr for ռ and ye after vowels"}
   ]
 }

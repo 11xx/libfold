@@ -1,5 +1,5 @@
 {
-  "_doc": "Armenian. `letters` is Eastern Armenian, the primary reading; [initial, medial] depends on the letter starting a word (ե is ye at the start, e inside). `pairs` read two letters as one sound (ու is u). The `western` style overrides letters for Western Armenian, where the voiced and voiceless stops swap (Hakob / Hagop). `punctuation` maps Armenian marks onto ASCII.",
+  "_doc": "Armenian. `letters` gives the letter-by-letter primary and the Eastern reading; [initial, medial] depends on the letter starting a word (ե is ye at the start, e inside). `pairs` read two letters as one sound (ու is u). The initial letter of a word in `plain_initial` uses its medial spelling. The formal reading distinguishes ռ and uses initial forms after vowels. The `western` style overrides letters for Western Armenian, where the voiced and voiceless stops swap (Hakob / Hagop). `punctuation` maps Armenian marks onto ASCII.",
   "letters": {
     "ա": "a", "բ": "b", "գ": "g", "դ": "d", "ե": ["ye", "e"], "զ": "z", "է": "e", "ը": "y", "թ": "t",
     "ժ": "zh", "ի": "i", "լ": "l", "խ": "kh", "ծ": "ts", "կ": "k", "հ": "h", "ձ": "dz", "ղ": "gh",
@@ -9,7 +9,13 @@
   },
   "pairs": {"ու": "u"},
   "western": {
-    "բ": "p", "գ": "k", "դ": "t", "ջ": "ch", "ճ": "j", "ծ": "dz", "ձ": "ts", "կ": "g", "պ": "b", "տ": "d"
+    "բ": "p", "գ": "k", "դ": "t", "ջ": "ch", "ճ": "j", "ծ": "dz", "ձ": "ts", "կ": "g", "պ": "b", "տ": "d",
+    "յ": ["h", "y"]
+  },
+  "rules": {
+    "sets": {"vowels": "աեէըիոօ", "pair_starts": "ո", "pair_ends": "ւ"},
+    "pairs": {"plain_initial": {"ո": "վ"}},
+    "spellings": {"formal": {"ռ": "rr"}, "after_vowel": {"ե": "ye", "և": "yev"}}
   },
   "punctuation": {"՚": "'", "՛": "", "՜": "!", "՝": ",", "՞": "?", "՟": "", "։": ".", "֊": "-"}
 }

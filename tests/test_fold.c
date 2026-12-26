@@ -1143,6 +1143,11 @@ static void test_choosing_conventions(void) {
     check_chosen("κλαμπ", "greek-elot", "klamp|klab");
     check_chosen("Ὅμηρος", "grc", "omeros|homeros");
     check_chosen("Ὅμηρος", "el", "omeros|omiros");
+    check_chosen("Ով", "hy", "ov");
+    check_chosen("Ով", "hyw", "ov");
+    check_chosen("Գավառ", "armenian-formal", "gavar|gavarr");
+    check_chosen("Գավառ", "armenian-eastern", "gavar");
+    check_chosen("Յակոբ", "hyw", "yakob|hagop");
     check_chosen("東京", "japanese-hepburn", "东京|tokyo");
     check_chosen("東京", "ja", "东京|toukyou|tokyo");
     check_chosen("東京", "zh", "东京|dongjing");
