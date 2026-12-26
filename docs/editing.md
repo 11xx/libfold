@@ -1,50 +1,184 @@
 # Editing the language data
 
-Work from the repository root. Edit the UTF-8 files under `data/tables/`.
-The library reads compiled tables, so editing a source file alone won't
-change the output of the command-line tool.
+## Find your word
 
-Regeneration needs Python 3. The full check also uses GNU Make, GCC and
-Clang with C++26 support, the Clang WebAssembly toolchain, Node.js and
-pkg-config. Use Python with SQLite FTS5 support to run the search tests.
-
-## Change a rule
-
-Take two examples, one that should change and one that should stay the same.
-In Greek, the pair ευ reads `ef` before χ in ευχή and `ev` before γ in
-ευγενής. To see what controls that choice, try removing χ from the rule
-in a clean copy, then put it back.
-
-### Find the rule
+Work from the repository root. Build the command-line tool, then ask how
+it reads your word. This example checks the Japanese reading of 三線.
 
 ```sh
 make
-tools/explain.py ευχή
-printf '%s\n' ευχή ευγενής | build/fold-cli --explain
+tools/explain.py 三線
 ```
 
-The readings come from the built library. The Python tool also looks for
-matching keys in the source tables. Treat those rows as leads. A matching
-key can belong to a different reading, and the tool can miss a rule that
-depends on a nearby letter.
+The tool shows the readings from the built library, then looks up matching
+keys in the source files. The row for 三線 in [ja/words.tsv](../data/tables/ja/words.tsv)
+gives `さんしん` (`sanshin`). Edit that row to correct this word. Changing
+三 alone could affect many other words.
 
-In [greek.json](../data/tables/greek.json), the `u_diphthongs` entry for ευ
-gives the choices `["ev", "ef"]`. The file's `_doc` explains when each applies.
-The following letter matters, so look for the list of voiceless letters.
+Look for your word in [tests/fold_cases.tsv](../tests/fold_cases.tsv) too.
+Pick a second example that should keep its reading. After editing the
+UTF-8 source under `data/tables/`, [rebuild and test both](#check-a-correction).
+The library reads compiled tables, so a source edit alone won't change
+the readings you see.
+
+### Chinese
+
+Look up the whole word in [han/words.tsv](../data/tables/han/words.tsv).
+Try the simplified spelling from the primary fold. Each row gives the
+word, its reading in tone-marked pinyin and an optional second reading.
+Use one syllable per character. Separate fields with tabs and syllables
+with spaces.
+
+Check the nearest section heading above the row. Put ordinary words
+under `# [words]`, where each word can take its second reading independently.
+Under `# [taiwan]`, the second readings go together across the text.
+For example, in 一骑当千 下颏, `yijidangqian` goes with `xiahai`.
+
+Use `# [places]` for place names that can overlap a title. In 宁波市长春路,
+长 starts 长春 after 市. In 市长春运前, 长 ends the title 市长. Check
+[han/rules.json](../data/tables/han/rules.json) if the surrounding
+letters change which word wins.
+
+For a single character, find its row in `han/`. Both profiles use
+`gb2312.tsv`, `big5.tsv`, `jis.tsv` and `ksx.tsv`. If the reading comes
+from [Unihan](#unicode-and-unihan-data), add a row in `han/` and
+regenerate the Unihan files before running `make tables`.
+
+### Japanese
+
+Look for a word in `ja/words.tsv` or a full name in
+[ja/names.tsv](../data/tables/ja/names.tsv). The columns are the spelling,
+hiragana reading, optional alternate and optional role or reading parts.
+Leave the third field empty if you only need the fourth.
+
+For a name like 佐藤太郎, look up both parts. The fourth field marks 佐藤
+as `family` and 太郎 as `given`. A family name can stand alone. A given
+name marked this way needs a family name before it.
+
+A full entry can show where to split the reading. The fourth field for
+坂本龍一 is `坂本:さかもと|龍一:りゅういち`. A dot keeps adjacent vowels
+apart, as in `女王:じょ.おう`. Check `ja/okurigana.tsv` for inflected
+words, `ja/counters.tsv` for counters, `ja/kanji.tsv` for a single kanji
+and `ja/variants.tsv` for older forms.
+
+### Korean
+
+In [hangul.json](../data/tables/hangul.json), look up the surname in
+`names.surnames` and the given-name syllables in `names.given`.
+To keep the written spelling first and add a second spelling, use
+`rules.spellings.name_variants`. This applies to a two-syllable given
+name after a recognized surname. For 박근혜, 근 gives `parkgeunhye`
+and then `parkkeunhye`.
+
+For a compound, search with a slash at the join. The rule for 서울역
+is listed as `서울/역` under `rules.sequences.n_compounds`, so searching
+for the unbroken word can miss it. Check `neutral_compounds` for changes
+to a final consonant before a vowel, `nasal_liquid` for a following ㄹ
+read as ㄴ and `mr_tense` for McCune-Reischauer spellings.
+
+### Cyrillic
+
+If one word gets the wrong language, search [cyrillic.json](../data/tables/cyrillic.json)
+for its lower-case spelling under `language_words`. The language code
+tells the reader which national spelling to use.
+For Ukrainian, `language_words.uk` keeps the common spelling available.
+Use `uk_words` when the clue should also affect the common spelling.
+
+Try the word alone and beside a word from another language. Then select
+one national convention to override the language clues.
 
 ```sh
+printf '%s\n' годинник 'годинник София' | build/fold-cli --explain
+printf '%s\n' 'годинник София' | build/fold-cli --conventions cyrillic-ukrainian --explain
+```
+
+The first command gives `hodynnyk sofia` for the pair. The second uses
+Ukrainian for both words and gives `hodynnyk sofyia`.
+
+If many words share the same problem, check `rules.spellings.clues` for
+letters and `rules.sequences` for endings. The reader checks the last
+two letters against `rules.pairs.ending_candidates` before trying an ending.
+
+### Other scripts
+
+| Text | Where to look under `data/tables/` |
+| --- | --- |
+| Thai and Lao | `words` and `lao.words` in `thai.json`. The generator derives word prefixes from these lists. |
+| Arabic, Persian, Urdu and Hebrew | `words` in `abjad.json`. Check `distinct_words` when original letters distinguish Arabic-script words with the same primary fold. |
+| Yiddish, Syriac and Thaana | The Hebrew, Syriac and Thaana tables in `abjad.json` |
+| Indic and other Brahmic scripts | `brahmic.json`, including `rules.sequences.burmese_rhymes` for Burmese |
+| Tibetan | For a spoken reading, look up the Wylie spelling without apostrophes in `tibetan.json` under `rules.sequences.spoken_syllables`. |
+| Kana, Greek, Armenian, Georgian and Latin | The JSON file named for the script |
+| Other letter mappings | `other.json`, `classical.json` |
+| Punctuation | `punctuation.json` |
+
+Some spellings come from Unicode character names. If there is no explicit
+entry, see `syllable_by_name` in [foldgen.py](../tools/foldgen.py) for
+scripts such as Cherokee and Ethiopic.
+
+## Check a correction
+
+In [tests/fold_cases.tsv](../tests/fold_cases.tsv), add missing cases
+or correct the expected readings. The first field is the input. The second
+tests the primary fold. To check alternates, list all distinct readings
+after the input, primary first, in output order. Use a literal tab between
+fields. The row for 三線 includes both the Japanese and Chinese readings.
+
+```text
+三線	三线	sanshin	sanxian
+```
+
+Regeneration needs Python 3.10 or later. The full check also uses Git,
+GNU Make, GCC and Clang with C++26 support, the Clang WebAssembly toolchain,
+Node.js and pkg-config. Use Python with SQLite FTS5 support for the search tests.
+
+```sh
+make tables
+make
+tools/explain.py 三線
+make -j4 check
+```
+
+Substitute your word and check your second example too. Compare the
+readings with what you expect before accepting changes to existing cases.
+The suite regenerates both data profiles and compares them with the files
+in `src/`. Commit the source, tests and changed generated files together.
+Leave `src/fold_tables_*.inc` and `src/fold_rule_names.h` to the generator.
+
+## When the reading depends on nearby letters
+
+A key found by `tools/explain.py` can belong to another reading. A rule
+can also depend on a letter outside that key. Look under `rules` in the
+script's JSON file. For Chinese and Japanese the lists are at the top
+level of `han/rules.json` and `ja/rules.json`.
+
+- `sets` list letters. `pairs` map a first letter to possible followers.
+- `letters` replace one letter with another. `spellings` map a letter to text.
+- Ordinary `sequences` are tried in order. Put longer strings before their
+  prefixes. Korean compounds, Lao vowels, Tibetan spoken forms and Burmese
+  rhymes have [their own ordering](../data/FORMAT.md#rule-lists-rdir-rule).
+
+The C reader decides when to use a list. To find the reader, look up the
+list in [fold_rule_names.h](../src/fold_rule_names.h) and search the C
+files for its generated name. Adding a list or changing its kind needs a
+matching reader. The [rule tests](../tests/test_fold_rules.py) check that
+the name appears in the C sources.
+
+### Try a Greek rule
+
+In a clean copy, compare ευχή and ευγενής. The pair ευ reads `ef` before
+χ and `ev` before γ. In [greek.json](../data/tables/greek.json), the
+`u_diphthongs` entry gives both choices. Find the letters that select
+the voiceless form and the code that checks them.
+
+```sh
+make
+printf '%s\n' ευχή ευγενής | build/fold-cli --explain
 grep -n 'voiceless' data/tables/greek.json
 grep -n 'FOLD_SET_GREEK_VOICELESS' src/*.c
 ```
 
-The first command finds `rules.sets.voiceless`. The second finds the code
-that consults it. For another rule, look up its generated name in
-[src/fold_rule_names.h](../src/fold_rule_names.h).
-
-### Check the effect
-
-Remove χ from the `voiceless` string, leaving the letters on either side
-in place. Rebuild the tables, then the library and tool.
+Remove χ from `rules.sets.voiceless`, then rebuild.
 
 ```sh
 make tables
@@ -54,82 +188,21 @@ printf '%s\n' ευχή ευγενής | build/fold-cli --explain
 
 The alternate readings of ευχή should change from `efchi` and `efhi` to
 `evchi` and `evhi`. The primary fold `eyche` and the readings of ευγενής
-should stay the same. Restore χ between φ and ψ before continuing.
-
-### Test the intended readings
-
-Look for existing cases in [tests/fold_cases.tsv](../tests/fold_cases.tsv).
-Add missing examples, using a literal tab between fields.
+should stay the same. Restore χ between φ and ψ, run `make tables` and
+`make` again, and check the original readings against these test rows.
 
 ```text
 ευχή	eyche	efchi	efhi
 ευγενής	eygenes	evgenis	evyenis
 ```
 
-The first field is the input. The second tests the primary fold. If you
-include any alternates, list the full set of distinct readings after the
-input, primary first, in output order. Check the expected spellings against
-the rule before accepting changes to existing cases.
-
-```sh
-make tables
-make
-printf '%s\n' ευχή ευγενής | build/fold-cli --explain
-make -j4 check
-```
-
-Check that the output agrees with the test rows. The suite regenerates
-both data profiles and compares them with the files in `src/`. If the
-comparison fails, rerun `make tables` and inspect the differences.
-
-For the exercise, remove the test rows you added. For a real fix, commit
-the source, tests and changed generated files together. The generator writes
-`src/fold_tables_*.inc` and `src/fold_rule_names.h`. Leave those files to it.
-
-## Find the right table
-
-For a single word, start with `tools/explain.py 三線`. The row for 三線 in
-`ja/words.tsv` supplies the Japanese reading `さんしん` (`sanshin`). A change
-to the row for 三 alone could affect other words. Use the same test and
-rebuild steps as for a rule.
-
-| Text | File under `data/tables/` |
-| --- | --- |
-| Japanese words and names | `ja/words.tsv`, `ja/names.tsv` |
-| Single kanji and older forms | `ja/kanji.tsv`, `ja/variants.tsv` |
-| Inflected Japanese words and counters | `ja/okurigana.tsv`, `ja/counters.tsv` |
-| Chinese words | `han/words.tsv` (simplified keys, tone-marked pinyin) |
-| Chinese characters | The table in `han/` that lists the character, or the Unihan data below |
-| Thai and Lao | `thai.json` |
-| Arabic, Persian, Urdu, Hebrew, Yiddish, Syriac and Thaana | `abjad.json` |
-| Indic and other Brahmic scripts | `brahmic.json` |
-| Hangul, kana, Tibetan, Greek, Cyrillic, Armenian, Georgian and Latin | The JSON file named for the script |
-| Other letter mappings | `other.json`, `classical.json` |
-| Punctuation | `punctuation.json` |
-
-Some spellings come from Unicode character names. If there is no explicit
-entry, see `syllable_by_name` in [foldgen.py](../tools/foldgen.py) for
-scripts such as Cherokee and Ethiopic.
-
-## Rule lists
-
-Look under `rules` in the script's JSON file. Chinese and Japanese have
-separate files, `han/rules.json` and `ja/rules.json`.
-
-- `sets` list letters. `pairs` map a first letter to possible followers.
-- `letters` replace one letter with another. `spellings` map a letter to text.
-- `sequences` are tried in order. Put a longer sequence before its prefix
-  or the generator will reject it.
-
-The C reader decides when to use a list. Adding a list or changing its kind
-requires a matching reader. The [rule tests](../tests/test_fold_rules.py)
-check for the generated name in the C sources.
-
 ## Add or change a convention
 
-[conventions.json](../data/tables/conventions.json) gives alternate spellings
-names callers can select. Keep existing IDs stable. Give a new convention an
-unused ID and put removed IDs in `retired` so saved settings keep their meaning.
+[conventions.json](../data/tables/conventions.json) names the spellings
+callers can select. If another language uses the same spelling, add its
+code to `languages`. For a new convention, choose an unused ID from 0 to
+255. Keep existing IDs stable and put removed IDs in `retired` so saved
+settings keep their meaning.
 
 - `name` is the selection key. `languages` lists lower-case ISO 639 codes.
   Describe the spelling in `summary`.
@@ -138,13 +211,20 @@ unused ID and put removed IDs in `retired` so saved settings keep their meaning.
 - Use `transliteration` for a conventional spelling and `expansion` for an
   extra search spelling, such as `miller` for Müller.
 
-Latin conventions can share a reading. Add a matching key under `alternates`
-in [latin.json](../data/tables/latin.json) for each `LatinAlt` convention.
-Map lower-case letters to spellings. Conventions sharing a reading must
-agree on any letter they have in common.
+For a Latin spelling, add a matching key under `alternates` in
+[latin.json](../data/tables/latin.json) and map lower-case letters to
+spellings. Latin conventions can share a reading. Greek and Cyrillic
+each use reading 3 for several conventions. A new spelling rule needs
+a reader that implements it.
 
-Rebuild and test as above. Check `build/fold-cli --list-conventions` and
-try the example with `--conventions` by name and by language.
+Rebuild and test as above. Run `build/fold-cli --list-conventions` and
+try the convention by name and by language. Both commands below should
+give `mueller` alongside `muller`.
+
+```sh
+printf '%s\n' Müller | build/fold-cli --conventions latin-german --explain
+printf '%s\n' Müller | build/fold-cli --conventions de --explain
+```
 
 ## Unicode and Unihan data
 

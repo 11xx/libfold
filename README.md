@@ -77,10 +77,14 @@ Save as `example.c` and compile with
 `cc -std=c11 -Iinclude example.c build/libfold.a -o example`.
 `./example` prints 坂本龍一 once, even though several readings match.
 
+Only `FOLD_OK` means the call succeeded. A successful call can still leave
+out readings. Before saving an index, check the result's `complete` flag.
+
 ## Reference
 
 See [fold.h](include/fold.h) for the C API and `build/fold-cli --help` for CLI options.
-Before 1.0, a minor release can change the C interface.
+The 1.x releases preserve the C interface and the binary layout of the
+public structs defined in 1.0.
 
 Read [Indexing text](docs/search.md) for phrase search and highlighting, or
 [Editing the language data](docs/editing.md) to change a reading.
