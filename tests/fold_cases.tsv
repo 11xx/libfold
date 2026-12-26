@@ -56,36 +56,36 @@ Motörhead	motorhead	motoerhead
 Хрущёв	khrushchev	hruschyov	hruscev
 Чайковский	chaikovskii	chaykovskiy	cajkovskij	chaykovsky
 Ђорђе Балашевић	djordje balashevic	djordje balasevic	dorde balasevic
-Беларусь Ў	belarus u	bielarus w	bielarus u
+Беларусь Ў	belarus u	bielarus w	bielarus u	byelarus w
 Қазақстан	qazaqstan
 # National readings use word-local evidence. Explicit language choices also work on unmarked words.
-Київ	kiyiv	kyiv	kijiv
+Київ	kiyiv	kyiv	kijiv	kyyiv
 Житомир	zhitomir	zitomir	zhytomyr
 Щедрик	shchedrik	schedrik	scedrik	shchedryk
 Суми	sumi	sumy
-Кам’янське	kam'yanske	kam'janske	kamianske
-Слов'янськ	slov'yansk	slov'jansk	sloviansk
-Купʼянськ	kup'yansk	kup'jansk	kupiansk
+Кам’янське	kam'yanske	kam'janske	kamianske	kamyanske
+Слов'янськ	slov'yansk	slov'jansk	sloviansk	slovyansk
+Купʼянськ	kup'yansk	kup'jansk	kupiansk	kupyansk
 Згурівка	zgurivka	zhurivka	zghurivka
 Жук	zhuk	zuk
-Григорий Київ	grigorii kiyiv	grigoriy kyiv	grigorij kijiv	grigory kyiv
-Виктор Цой Київ	viktor tsoi kiyiv	viktor tsoy kyiv	viktor coj kijiv	vyktor tsoi kyiv
-Щастие София	shchastie sofiya	schastie sofiya	scastie sofija	shtastie sofia
+Григорий Київ	grigorii kiyiv	grigoriy kyiv	grigorij kijiv	grigory kyiv	grigoriy kiyiv
+Виктор Цой Київ	viktor tsoi kiyiv	viktor tsoy kyiv	viktor coj kijiv	vyktor tsoi kyiv	viktor tsoy kiyiv	vyktor tsoy kyyiv
+Щастие София	shchastie sofiya	schastie sofiya	scastie sofija	shtastie sofia	shchastiye sofiya
 Щука София	shchuka sofiya	schuka sofiya	scuka sofija	shtuka sofia
 София Щука	sofiya shchuka	sofiya schuka	sofija scuka	sofia shtuka
 Щука София Київ	shchuka sofiya kiyiv	schuka sofiya kyiv	scuka sofija kijiv	shchuka sofia kyiv
-Волга Григорий Київ	volga grigorii kiyiv	volga grigoriy kyiv	volga grigorij kijiv	volga grigory kyiv
-Київ Волга Григорий	kiyiv volga grigorii	kyiv volga grigoriy	kijiv volga grigorij	kyiv volga grigory
-Новгородський	novgorodskii	novgorodskiy	novgorodskij	novhorodskyi
+Волга Григорий Київ	volga grigorii kiyiv	volga grigoriy kyiv	volga grigorij kijiv	volga grigory kyiv	volga grigoriy kiyiv
+Київ Волга Григорий	kiyiv volga grigorii	kyiv volga grigoriy	kijiv volga grigorij	kyiv volga grigory	kiyiv volga grigoriy
+Новгородський	novgorodskii	novgorodskiy	novgorodskij	novhorodskyi	novhorodskyy
 Новгородский	novgorodskii	novgorodskiy	novgorodskij	novgorodsky
-Великий Львів	velikii lviv	velikiy lviv	velikij lviv	velykyi lviv
+Великий Львів	velikii lviv	velikiy lviv	velikij lviv	velykyi lviv	velykyy lviv
 Кино и музыка	kino i muzyka
 Шырокі Горад	shyroki gorad	shyroki horad	syroki gorad	syroki horad
 Широкий	shirokii	shirokiy	sirokij	shiroky
 Восень	vosen	vosyen	vosien
-Пясъчник	pyaschnik	pyasachnik	pjasacnik
+Пясъчник	pyaschnik	pyasachnik	pjasacnik	pyasuchnik
 Объект	obekt
-Брегът	bregt	bregat
+Брегът	bregt	bregat	bregut
 Брег	breg
 Трг београдског	trg beogradskog
 Нови Сад	novi sad
@@ -97,7 +97,7 @@ Motörhead	motorhead	motoerhead
 Ўқувчи	uquvchi	ukuvchi	uquvci	oquvchi
 Фарғонанинг	farghonaning	fargonaning
 Боғ	bogh	bog
-Етимоғ	etimogh	etimog	yetimog
+Етимоғ	etimogh	etimog	yetimog	yetimogh
 Велика	velika
 Книги	knigi
 Київ Ђорђе	kiyiv djordje	kyiv djordje	kijiv dorde	kyiv dorde
@@ -110,7 +110,7 @@ Motörhead	motorhead	motoerhead
 Гьоврен	govren	gyovren
 Гомель	gomel	homyel	homiel
 Гродна	grodna	hrodna
-Магілёў	magileu	mahiliow	mahiliou
+Магілёў	magileu	mahiliow	mahiliou	mahilyow
 Буковиќ	bukovikj	bukovik
 Воѓани	vogjani	vogani
 Охрид	okhrid	ohrid
@@ -582,15 +582,15 @@ Motörhead	motorhead	motoerhead
 محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mohammadreza shajryan
 قوالی	قوالي	qwali	qawwali
 # Bulgarian hard-sign vowel, Kazakh Cyrillic, and Latin half-rings/U-bar.
-България	blgariya	balgariya	balgarija	balgaria
-Търново	trnovo	tarnovo
+България	blgariya	balgariya	balgarija	balgaria	bulgariya
+Търново	trnovo	tarnovo	turnovo
 Подъезд	podezd
 Qurʾān	quran
 ʿAlī Farka Touré	ali farka toure
 Ʉʉ	uu
 # OU-1 Ukrainian marker words and Russian non-pollution.
-Океан Ельзи	okean elzi	okean elzy
-Його серце	iogo sertse	yoho sertse	jogo serce
+Океан Ельзи	okean elzi	okean elzy	okean yelzi
+Його серце	iogo sertse	yoho sertse	jogo serce	yogo sertse
 Володимир	volodimir	volodymyr
 Сергей и Москва	sergei i moskva	sergey i moskva	sergej i moskva
 # OU-2 Arabic, Persian, and Urdu lockstep name table.
@@ -1410,3 +1410,21 @@ Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 彷徨	彷徨	panghuang	houkou	hoko
 Tchaikovsky Chaikovski Schmidt Schmitt Nguyễn Nguyen	tchaikovsky chaikovski schmidt schmitt nguyen nguyen
 Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
+Николаевск	nikolaevsk	nikolayevsk
+Алексеевка	alekseevka	alekseyevka
+Достоевский	dostoevskii	dostoevskiy	dostoevskij	dostoyevsky	dostoyevskiy
+Григорьевка	grigorevka	grigoryevka
+Малые Соли	malye soli	malyye soli
+Саперное	sapernoe	sapernoye
+Евдокимовский	evdokimovskii	evdokimovskiy	evdokimovskij	yevdokimovsky	yevdokimovskiy
+Белый	belyi	belyy	belyj	bely
+Зелёный	zelenyi	zelyonyy	zelenyj	zelyony	zelenyy
+Лесной	lesnoi	lesnoy	lesnoj
+Камень	kamen
+Миколаїв	mikolayiv	mykolaiv	mikolajiv	mykolayiv
+Заслаўе	zaslaue	zaslawie	zaslauje	zaslawye
+Кіраўскае	kirauskae	kirawskaie	kirauskaje	kirauskaye	kirawskaye
+Вялікія Гарадзяцічы	vyalikiya garadzyatsichy	vialikiia haradziatsichy	vjalikija garadzjacicy	vialikija haradziacicy	vyalikiya haradzyatsichy
+Пестуніца	pestunitsa	pestunica	pyestunitsa
+Дъковци	dkovtsi	dakovtsi	dakovci	dukovtsi
+Съезд	sezd	syezd

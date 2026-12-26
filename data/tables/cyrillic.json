@@ -222,6 +222,9 @@
     "sets": {
       "iotated": "еёюя",
       "ru_initials": "е",
+      "map_glides": "её",
+      "be_possible": "іэ",
+      "uk_possible": "іїєґ",
       "pair_starts": "зьжшч",
       "shared_south": "јљњџ",
       "be_vowels": "аеёіоуыэюя",
@@ -269,6 +272,10 @@
       "uz_initial": {"е": "ye"},
       "uz": {"ў": "o", "ғ": "g", "ж": "j", "х": "x", "й": "y", "ё": "yo", "ц": "ts"},
       "ru": {"й": "y", "ё": "yo"},
+      "ru_map": {"й": "y"},
+      "ru_map_initial": {"е": "ye", "ё": "yo"},
+      "uk_map": {"г": "h", "и": "y", "й": "y"},
+      "bg_legacy": {"ъ": "u", "ь": "y", "щ": "sht", "й": "y"},
       "ru_initial": {"е": "ye"},
       "ru_final": {"й": "y"}
     }

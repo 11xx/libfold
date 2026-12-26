@@ -4,7 +4,7 @@ static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_NONE] = 1,         [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
-    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 4,       [FOLD_SCRIPT_CYRILLIC] = 4,
+    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 4,       [FOLD_SCRIPT_CYRILLIC] = 8,
     [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
     [FOLD_SCRIPT_ARMENIAN] = 4,     [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
     [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
@@ -234,7 +234,8 @@ static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, s
         uint32_t cp = cps[i];
         uint32_t e = fold_internal_entry_for(t, cp);
         bool inside = continues_run(e, cps, n, i, family, coalesce_ja) ||
-                      (family == FOLD_SCRIPT_CYRILLIC && style == 3 && fold_internal_cyrillic_join(t, cps, n, i));
+                      (family == FOLD_SCRIPT_CYRILLIC && (style == 3 || style == 5 || style == 6) &&
+                       fold_internal_cyrillic_join(t, cps, n, i));
         if (!inside) {
             if (style <= 0 || family != FOLD_SCRIPT_HEBREW || units->len == 0) {
                 break;

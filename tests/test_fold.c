@@ -1240,7 +1240,13 @@ static void test_choosing_conventions(void) {
     check_chosen("重庆", "chinese-pinyin", "重庆|chongqing");
     check_chosen("Чайковский", "cyrillic-common", "chaikovskii|chaykovskiy");
     check_chosen("Щедрик", "cyrillic-ukrainian", "shchedrik|shchedryk");
-    check_chosen("Київ", "uk", "kiyiv|kyiv|kijiv");
+    check_chosen("Київ", "uk", "kiyiv|kyiv|kijiv|kyyiv");
+    check_chosen("Достоевский", "cyrillic-russian-map", "dostoevskii|dostoyevskiy");
+    check_chosen("Достоевский", "cyrillic-russian", "dostoevskii|dostoyevsky");
+    check_chosen("Миколаїв", "cyrillic-ukrainian-map", "mikolayiv|mykolayiv");
+    check_chosen("Домниця", "cyrillic-ukrainian-map", "domnitsya|domnytsya");
+    check_chosen("Гомель", "cyrillic-belarusian-map", "gomel|homyel");
+    check_chosen("Дъковци", "cyrillic-bulgarian-legacy", "dkovtsi|dukovtsi");
     check_chosen("Суми", "ru", "sumi");
     check_chosen("Волга", "uk", "volga|volha");
     check_chosen("Волга", "ru", "volga");

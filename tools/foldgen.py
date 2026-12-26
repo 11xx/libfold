@@ -81,7 +81,7 @@ MAX_WORD_LENGTH = 63
 MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
-    "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2, 3}, "Armenian": {1, 2, 3}, "Hebrew": {1, 2},
+    "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3}, "Hebrew": {1, 2},
     "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
     "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }

@@ -47,6 +47,10 @@
     {"id": 40, "name": "cyrillic-kazakh", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["kk"], "summary": "Kazakh BGN spelling without marks, қ as q and й as y"},
     {"id": 41, "name": "cyrillic-uzbek", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["uz"], "summary": "Uzbek Latin spelling without marks, ў as o and х as x"},
     {"id": 42, "name": "cyrillic-russian", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["ru"], "summary": "familiar Russian names with initial ye, kh and a final y for ий and ый"},
-    {"id": 43, "name": "cyrillic-serbian", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["sr"], "summary": "Serbian Latin without diacritics"}
+    {"id": 43, "name": "cyrillic-serbian", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["sr"], "summary": "Serbian Latin without diacritics"},
+    {"id": 56, "name": "cyrillic-russian-map", "script": "Cyrillic", "reading": 4, "default": true, "kind": "transliteration", "languages": ["ru"], "summary": "Russian map spelling with ye after vowels and signs, retaining iy and yy"},
+    {"id": 57, "name": "cyrillic-ukrainian-map", "script": "Cyrillic", "reading": 5, "default": true, "kind": "transliteration", "languages": ["uk"], "summary": "Ukrainian place names with h, y, yi, ya and yu throughout"},
+    {"id": 58, "name": "cyrillic-belarusian-map", "script": "Cyrillic", "reading": 6, "default": true, "kind": "transliteration", "languages": ["be"], "summary": "Belarusian BGN spelling, with ye, w and h"},
+    {"id": 59, "name": "cyrillic-bulgarian-legacy", "script": "Cyrillic", "reading": 7, "default": true, "kind": "transliteration", "languages": ["bg"], "summary": "older Bulgarian geographical spelling with u for hard sign"}
   ]
 }
