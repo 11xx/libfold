@@ -1,5 +1,5 @@
 {
-  "_doc": "`rr` and `mr` spell the results of Korean syllable arithmetic and inter-syllable sound changes (liaison, nasalization, lateralization, aspiration, palatalization). `rr` is Revised Romanization; `mr` is McCune-Reischauer with breves and apostrophes dropped and plain stops voiced between voiced sounds. `names.surnames` maps one- or two-syllable family names to one conventional spelling per syllable; two-syllable entries take precedence at the start of each Hangul word. `names.given` maps common given-name syllables. Unmapped name syllables use Revised Romanization as written.",
+  "_doc": "`rr` and `mr` spell the results of Korean syllable arithmetic and inter-syllable sound changes (liaison, nasalization, lateralization, aspiration, palatalization). `rr` is Revised Romanization; `mr` is McCune-Reischauer with breves and apostrophes dropped and plain stops voiced between voiced sounds. `names.surnames` maps one- or two-syllable family names to one conventional spelling per syllable; two-syllable entries take precedence at the start of each Hangul word. `names.given` maps common given-name syllables. `rules.spellings.name_variants` applies only to a two-syllable given name after a recognized surname. Unmapped name syllables use Revised Romanization as written.",
   "rr": {
     "initials": ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"],
     "vowels": ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"],
@@ -198,17 +198,53 @@
     },
     "pairs": {
       "_doc": "Compound joins, keyed by the syllable on each side. Neutralization precedes liaison. MR retains some written h and uses voiceless stops in tense compounds.",
-      "insert_n": {"알": "약", "맨": "입", "막": "일"},
-      "neutralize": {"값": "어", "맛": "없", "헛": "웃"},
-      "mr_keep_h": {"속": "히", "못": "하", "곱": "하", "낙": "하"},
-      "mr_voiceless": {"태": "권", "손": "등", "한": "자"}
+      "insert_n": {
+        "알": "약", "맨": "입", "막": "일", "큰": "일", "뒷": "일", "웬": "일", "낮": "일", "밤": "일", "볼": "일", "담": "요",
+        "물": "엿", "십": "육", "집": "일", "밭": "일", "들": "일", "옛": "일", "논": "일", "헛": "일", "앞": "일", "삯": "일",
+        "품": "일", "콩": "엿", "팥": "엿", "쌀": "엿", "솜": "요"
+      },
+      "neutralize": {
+        "값": "어없", "맛": "없", "헛": "웃애", "겉": "옷", "멋": "없", "뜻": "없있", "옷": "안", "꽃": "위안앞", "밭": "안",
+        "끝": "없", "첫": "애", "덧": "옷없", "넋": "없", "빛": "없", "빚": "없"
+      },
+      "mr_keep_h": {
+        "속": "히", "못": "하", "곱": "하", "낙": "하"
+      },
+      "mr_voiceless": {
+        "태": "권", "손": "등길", "한": "자", "인": "기", "문": "법자과", "일": "단정등종", "발": "전달길등병단", "결": "정단점제재별집",
+        "물": "가결개질", "실": "제적장질점종", "살": "집결", "갈": "등대증", "눈": "길곱빛병가짓발", "사": "건", "성": "격과", "장": "점",
+        "정": "권가", "여": "권", "신": "다", "산": "길골불", "불": "빛길", "기": "법", "고": "가", "안": "방다", "창": "가",
+        "초": "점", "효": "과", "조": "건", "감": "다", "담": "다", "참": "다", "넘": "다", "남": "다", "숨": "다", "품": "다",
+        "심": "다", "판": "권", "용": "돈법", "비": "법", "수": "법", "강": "가", "주": "가권", "절": "대단정도", "철": "도길제",
+        "열": "정등중대", "월": "동", "달": "빛밤", "길": "가", "술": "집병잔값", "출": "장", "필": "자", "팔": "자도", "활": "동자",
+        "별": "도장빛"
+      }
     },
     "sequences": {
-      "_doc": "Three-syllable compounds in which the last onset is nasal, and the marked joins with an intervening n or an unreleased final.",
-      "nasal_liquid": ["신문로", "의견란", "생산량", "이원론", "공권력", "결단력", "입원료", "구근류", "상견례", "동원령"],
-      "neutral_compounds": ["웃어른"],
-      "n_compounds": ["한여름", "학여울", "색연필", "솜이불"],
-      "mr_tense": ["물방울"]
+      "_doc": "A slash marks the affected join inside each longer compound. The generator sorts by the syllables on either side of the slash.",
+      "nasal_liquid": [
+        "의견/란", "생산/량", "생산/력", "유신/론", "무신/론", "이원/론", "다신/론", "동원/령", "상견/례", "등산/로", "질문/란", "토론/란", "답변/란",
+        "수분/량", "발전/량", "수신/량", "송신/량", "출산/량", "계산/량", "운반/량", "출판/량", "공권/력", "결단/력", "판단/력", "표현/력", "추진/력",
+        "실천/력", "복원/력", "보존/력", "동원/력", "정신/력", "계산/력", "자본/력", "견인/력", "입원/료", "진단/료", "수신/료", "통신/료", "보관/료",
+        "운반/료", "출연/료", "원인/론", "일원/론", "다원/론", "실존/론", "기원/론", "일반/론", "실천/론", "주관/론", "객관/론", "사면/령", "해산/령",
+        "금연/령", "결혼/례", "혼인/례", "성년/례", "신년/례", "순환/로", "신문/로", "간선/로", "해안/로", "이면/로", "접근/로", "구근/류", "구인/란",
+        "신인/류", "구인/류"
+      ],
+      "neutral_compounds": [
+        "웃/어른", "바깥/옷", "부엌/안", "무릎/아래", "꽃/아래", "밭/아래", "첫/아들", "첫/아기", "첫/아침", "첫/아이", "첫/얼음", "헛/울음",
+        "옛/애인", "옛/어른", "옛/음악", "앞/어금니", "꽃/얼굴", "젖/어머니"
+      ],
+      "n_compounds": [
+        "옛/이야기", "한/여름", "홑/이불", "수학/여행", "신혼/여행", "색/연필", "서울/역", "부산/역", "대전/역", "신촌/역", "강남/역", "종각/역",
+        "신도림/역", "수원/역", "인천/역", "광명/역", "용산/역", "시청/역", "신림/역", "삼성/역", "천안/역", "울산/역", "동대문/역", "광화문/역",
+        "부엌/일", "바깥/일", "솜/이불", "눈/요기", "신/여성", "늑막/염", "졸업/여행", "독립/유공자", "내복/약", "호박/엿", "밤/이슬", "눈/여겨",
+        "짓/이기", "짓/이겨", "산/열매", "산/이름", "학/여울", "뒷/이야기", "꽃/이름", "옛/이름"
+      ],
+      "mr_tense": [
+        "일/자리", "일/주일", "일/거리", "발/자국", "발/걸음", "발/가락", "발/바닥", "물/고기", "물/방울", "말/동무", "손/가락", "손/바닥", "손/가방",
+        "눈/동자", "산/봉우리", "산/줄기", "길/거리", "길/동무", "술/자리", "활/주로", "문/고리", "문/단속", "물/장사", "살/가죽", "말/장난",
+        "말/버릇", "손/재주", "장/바구니", "산/짐승", "산/기슭", "산/비탈", "산/바람", "산/자락", "불/기운", "길/바닥", "길/잡이", "술/버릇"
+      ]
     },
     "letters": {
       "modern_vowels": {
@@ -220,6 +256,11 @@
       }
     },
     "spellings": {
+      "name_variants": {
+        "병": "byung", "헌": "hun", "후": "hoo", "웅": "woong", "균": "kyun", "신": "shin",
+        "석": "suk", "아": "ah", "검": "gum", "건": "gun",
+        "근": "keun", "설": "sul", "안": "ahn", "열": "yul", "령": "ryung"
+      },
       "mr_s_before_vowel": {"ᅱ": "sh"},
       "archaic_initials": {
         "ᄓ": "ng",

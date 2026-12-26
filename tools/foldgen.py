@@ -660,6 +660,20 @@ class Rules:
 
     @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
+        if label.startswith("hangul rules: sequences.") and label.rsplit(".", 1)[-1] in (
+                "n_compounds", "neutral_compounds", "nasal_liquid", "mr_tense"):
+            if not isinstance(value, list):
+                sys.exit(f"{label}: expected a list of compounds")
+            keys = set()
+            for word in value:
+                if not isinstance(word, str) or len(word) < 4 or not re.fullmatch("[가-힣]+/[가-힣]+", word):
+                    sys.exit(f"{label}: mark the join between Hangul syllables with a slash in {word!r}")
+                left, right = word.split("/")
+                key = left[-1] + right[0] + word
+                if key in keys or len(key.encode()) > 255:
+                    sys.exit(f"{label}: duplicate or overlong compound {word!r}")
+                keys.add(key)
+            return [(key, 0) for key in sorted(keys)]
         if label == "thai rules: sequences.lao_vowels":
             rows = Rules._object(label, value)
             if set(rows) != set(THAI_VOWELS):
