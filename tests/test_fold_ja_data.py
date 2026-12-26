@@ -84,6 +84,20 @@ class FoldJaDataTests(unittest.TestCase):
             rc = fold_ja_data.main(["check", "--ja-dir", str(ja_dir), "--offline"])
             self.assertEqual(rc, 0)
 
+    def test_name_parts_spell_both_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for parts in ("山崎:やまざき|まさよし:まさよし", "山:やまざき|まさよし:まさよし", "山崎:やまさき|まさよし:まさよし"):
+                with self.subTest(parts=parts):
+                    names = f"山崎まさよし\tやまざきまさよし\t\t{parts}\n"
+                    ja_dir = write_ja_dir(pathlib.Path(tmp), names=names)
+                    findings, _, _ = fold_ja_data.check_tables(ja_dir, offline=True)
+                    if parts.startswith("山崎:やまざき"):
+                        self.assertEqual(findings, [])
+                    else:
+                        self.assertIn("name-parts", {item[3] for item in findings})
+                        with self.assertRaises(SystemExit):
+                            fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")
+
     def test_missing_files_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             empty_dir = pathlib.Path(tmp) / "empty"

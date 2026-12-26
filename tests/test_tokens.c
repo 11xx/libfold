@@ -276,6 +276,33 @@ static void test_silent_letters_have_sources(void) {
     }
 }
 
+static void test_name_sources(void) {
+    /* The surname and personal name cover disjoint spans, and the uninterrupted name covers both. */
+    const char *name = "山崎まさよし";
+    fold_token_list names = {0};
+    CHECK(fold_tokens(NULL, NULL, name, strlen(name), FOLD_TOKENS_INDEX, NULL, &names) == FOLD_OK);
+    const fold_token *family = NULL;
+    const fold_token *given = NULL;
+    const fold_token *whole = NULL;
+    for (size_t i = 0; i < names.count; ++i) {
+        const fold_token *token = &names.items[i];
+        const char *letters = names.text + token->text;
+        if (token->text_len == 8 && memcmp(letters, "yamazaki", 8) == 0) {
+            family = token;
+        } else if (token->text_len == 9 && memcmp(letters, "masayoshi", 9) == 0 &&
+                   (token->kind & FOLD_TOKEN_READING) != 0u) {
+            given = token;
+        } else if (token->text_len == 17 && memcmp(letters, "yamazakimasayoshi", 17) == 0) {
+            whole = token;
+        }
+    }
+    CHECK(family != NULL && given != NULL && whole != NULL);
+    CHECK(family->begin == 0 && family->end == 2 && given->begin == 2 && given->end == 6);
+    CHECK(family->from == whole->from && family->to == given->from && given->to == whole->to);
+    CHECK(whole->begin == 0 && whole->end == 6);
+    fold_tokens_free(NULL, &names);
+}
+
 static void test_tokens_have_sources(void) {
     /* One scalar that normalizes to two, each a token's end and beginning. */
     fold_token_list split = {0};
@@ -626,6 +653,7 @@ void test_tokens(void) {
     test_tokens_queries_find_their_text();
     test_tokens_line_up();
     test_tokens_have_sources();
+    test_name_sources();
     test_silent_letters_have_sources();
     test_unspaced_scripts_are_marked();
     test_ways_are_readings();
