@@ -247,6 +247,29 @@ static void pass_end_space(fold_out *out, pass_space_mark mark) {
     }
 }
 
+bool fold_internal_is_typed_geresh(const fold_tables *t, uint32_t cp) {
+    return fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cp) != 0u;
+}
+
+bool fold_internal_takes_geresh(const fold_tables *t, uint32_t letter, uint32_t mark) {
+    fold_abjad_char c;
+    return fold_internal_is_typed_geresh(t, mark) && fold_internal_abjad_char(t, letter, &c) &&
+           (c.geresh & 0xFFu) != 0u;
+}
+
+bool fold_internal_after_quote(const fold_tables *t, const uint32_t *cps, size_t at) {
+    while (at > 0) {
+        fold_script script = fold_script_of(fold_internal_entry_for(t, cps[at - 1u]));
+        bool inside = script == FOLD_SCRIPT_INHERITED || fold_family_of(script) == FOLD_SCRIPT_HEBREW ||
+                      (at > 1 && fold_internal_takes_geresh(t, cps[at - 2u], cps[at - 1u]));
+        if (!inside) {
+            return fold_internal_is_typed_geresh(t, cps[at - 1u]);
+        }
+        --at;
+    }
+    return false;
+}
+
 /* Whether the character at i belongs to the run of a script before it. */
 static bool continues_run(const fold_tables *t, const uint32_t *cps, size_t n, size_t i, fold_script family,
                           bool coalesce_ja) {
@@ -271,16 +294,12 @@ static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, s
             if (style <= 0 || family != FOLD_SCRIPT_HEBREW || units->len == 0) {
                 break;
             }
-            cp = fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cp);
             bool medial = i + 1 < n && continues_run(t, cps, n, i + 1, family, false);
-            if (!medial && begin > 0 && fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cps[begin - 1])) {
+            if (!fold_internal_takes_geresh(t, units->data[units->len - 1].cp, cp) ||
+                (!medial && begin > 0 && fold_internal_is_typed_geresh(t, cps[begin - 1]))) {
                 break;
             }
-            fold_abjad_char prev;
-            if (cp == 0 || !fold_internal_abjad_char(t, units->data[units->len - 1].cp, &prev) ||
-                (prev.geresh & 0xFFu) == 0u) {
-                break;
-            }
+            cp = fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cp);
         }
         uint32_t e = fold_internal_entry_for(t, cp);
         *mask |= fold_mask_of(fold_script_of(e));

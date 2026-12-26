@@ -334,18 +334,14 @@ static bool has_break(const fold_graph *g, const fold_out *out, fold_out_mark ma
            !fold_internal_is_unspaced_letter(g->tables, g->cps[source[word->index_begin]]);
 }
 
-static bool is_typed_geresh(const fold_graph *g, uint32_t at) {
-    return fold_internal_rule_letter(g->tables, FOLD_LETTERS_ABJAD_TYPED_GERESH, g->cps[at]) != 0u;
-}
-
-/* Whether the mark after the letter at last is a typed geresh that this spelling reads, as ג' does for j. After an
- * opening mark it is a closing quote. */
-static bool ends_in_geresh(const fold_graph *g, const char *text, size_t len, uint32_t begin, uint32_t last) {
+/* Whether the mark after the letter at last is a typed geresh that this spelling reads, as ג' does for j. */
+static bool ends_in_geresh(const fold_graph *g, const char *text, size_t len, uint32_t last) {
     fold_abjad_char letter;
-    if (!is_typed_geresh(g, last + 1u) || (begin > 0 && is_typed_geresh(g, begin - 1u)) ||
-        !fold_internal_abjad_char(g->tables, g->cps[last], &letter) || (letter.geresh & 0xFFu) == 0u) {
+    if (!fold_internal_takes_geresh(g->tables, g->cps[last], g->cps[last + 1u]) ||
+        fold_internal_after_quote(g->tables, g->cps, last)) {
         return false;
     }
+    (void)fold_internal_abjad_char(g->tables, g->cps[last], &letter);
     fold_str_view sound = fold_pool_view(g->tables, letter.geresh);
     return sound.len <= len && memcmp(text + len - sound.len, sound.data, sound.len) == 0;
 }
@@ -359,7 +355,7 @@ static uint32_t word_end(const fold_graph *g, const fold_out *out, fold_out_mark
         last = source[i] > last ? source[i] : last;
     }
     const char *text = out->text + mark.text + word->begin;
-    if (last + 1u < limit && ends_in_geresh(g, text, word->end - word->begin, begin, last)) {
+    if (last + 1u < limit && ends_in_geresh(g, text, word->end - word->begin, last)) {
         ++last;
     }
     uint32_t end = limit;

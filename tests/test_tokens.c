@@ -558,6 +558,7 @@ static void test_marks_have_sources(void) {
     check_place("\u05d2'\u05d5\u05e8\u05d2'", "jorj", 0, 10, false);
     check_place("'\u05d2'", "g", 1, 3, false);
     check_place("'\u05e8\u05d5\u05ea'", "ruth", 1, 7, false);
+    check_place("'1\u05d2'", "1j", 1, 5, false);
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
         check_place("\u6f22\U000e0100\u5b57", "han", 0, 7, false);
         check_place("\u6f22\U000e0100\u5b57", "zi", 7, 10, false);
