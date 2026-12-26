@@ -526,6 +526,13 @@ static void test_ways_are_readings(void) {
         }
     }
     fclose(cases);
+    /* Reuse is valid only for the same scalars. Iteration, variant forms and simplified keys can differ. */
+    check_ways_are_readings("\u677e\u4e95\u667a\u5b5d \u5317\u4eac\u5927\u5b66 \u677e\u4e95\u667a\u5b5d");
+    check_ways_are_readings("\u6771\u4eac \u9ad9\u6a4b \u6771\u4eac");
+    check_ways_are_readings("\u5c71\u4e0a\u306e\u6b4c \u5c71\u4e0a");
+    check_ways_are_readings("\u53f0\u6e7e \u81fa\u7063 \u53f0\u6e7e");
+    check_ways_are_readings("\u4eba\u4eba \u4eba\u3005 \u4eba\u4eba");
+    check_ways_are_readings("\u4e00\u4eba \u4e8c\u4eba \u4e00\u4eba");
     /* An unspaced character divides the words around it even if it is not heard or stands for several, and the suffix
      * r can be all that tells two ways to divide a text apart. */
     static const char *const divided[] = {"A\u30fcB",         "\u3063b",  "\u3300a",           "\u3314A",

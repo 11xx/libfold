@@ -662,6 +662,7 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
             .variant = key.variant,
             .token_spaces = p->token_spaces,
             .selection = p->selection,
+            .han = to_graph && (japanese || family == FOLD_SCRIPT_HAN) ? &p->graph->space->han : NULL,
             .graph = to_graph ? p->graph : NULL,
         };
         if (family == FOLD_SCRIPT_LATIN_ALT &&

@@ -625,12 +625,26 @@ typedef struct fold_graph_edge {
     fold_edge_styles styles;
 } fold_graph_edge;
 
+/* Per-graph scratch for one short run. Only input-dependent facts can be shared by the spelling passes. */
+enum { FOLD_HAN_CACHE_CAP = 16 };
+typedef struct fold_han_cache {
+    size_t n;
+    uint32_t cps[FOLD_HAN_CACHE_CAP];
+    char keys[4 * FOLD_HAN_CACHE_CAP];
+    size_t offsets[FOLD_HAN_CACHE_CAP + 1];
+    uint64_t lengths[FOLD_HAN_CACHE_CAP];
+    uint32_t tags[FOLD_HAN_CACHE_CAP];
+    fold_word words[FOLD_HAN_CACHE_CAP];
+    bool japanese;
+} fold_han_cache;
+
 /* First storage for a graph, so that a short text needs no allocation for it. */
 typedef struct fold_graph_space {
     uint32_t cuts[48];
     fold_graph_node nodes[32];
     fold_graph_edge edges[32];
     char text[256];
+    fold_han_cache han;
 } fold_graph_space;
 
 /* Sets of one size, each stored once and numbered from one (fold_sets.c). */
@@ -686,6 +700,7 @@ typedef struct fold_ctx {
     size_t variant;
     bool token_spaces;
     const fold_selection *selection;
+    fold_han_cache *han; /* Shared by the spaced and joined readings of a run. */
     fold_graph *graph; /* Where to add words with all their choices, or NULL to write one reading. */
 } fold_ctx;
 

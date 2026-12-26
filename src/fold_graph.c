@@ -59,6 +59,7 @@ static bool grow_edges(fold_graph *g, size_t more) {
 
 void fold_internal_graph_init(fold_graph *g, fold_graph_space *space, const fold_tables *t, const fold_allocator *alloc,
                               const uint32_t *cps, size_t len) {
+    space->han.n = 0;
     *g = (fold_graph){
         .space = space,
         .tables = t,

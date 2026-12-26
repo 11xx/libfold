@@ -1289,6 +1289,29 @@ static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_seg
     }
 }
 
+static void han_encode_keys(const uint32_t *cps, size_t n, char *buf, size_t *off) {
+    size_t len = 0;
+    for (size_t k = 0; k < n; ++k) {
+        off[k] = len;
+        len += fold_internal_encode_utf8(cps[k], buf + len);
+    }
+    off[n] = len;
+}
+
+/* Simplify the run and find its keys. The Japanese keys serve when simplification changes nothing. */
+static void chinese_keys(const fold_ctx *ctx, const uint32_t *cps, size_t n, uint32_t *simp, char **keys,
+                         size_t **offsets) {
+    for (size_t k = 0; k < n; ++k) {
+        simp[k] = simplified_han(ctx->tables, cps[k]);
+    }
+    if (ctx->han != NULL && ctx->han->n == n && n > 0 && memcmp(ctx->han->cps, simp, n * sizeof *cps) == 0) {
+        *keys = ctx->han->keys;
+        *offsets = ctx->han->offsets;
+    } else {
+        han_encode_keys(simp, n, *keys, *offsets);
+    }
+}
+
 static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, const uint32_t *cps, size_t run_start,
                              bool wade, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -1332,13 +1355,8 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
         bwd = fwd + n;
     }
 
-    size_t key_len = 0;
-    for (size_t k = 0; k < n; ++k) {
-        offsets[k] = key_len;
-        simp_cps[k] = simplified_han(t, cps[k]);
-        key_len += fold_internal_encode_utf8(simp_cps[k], keys + key_len);
-    }
-    offsets[n] = key_len;
+    chinese_keys(ctx, cps, n, simp_cps, &keys, &offsets);
+    size_t key_len = offsets[n];
 
     bool both = false;
     size_t fwd_len = 1, bwd_len = 1;
@@ -1573,6 +1591,7 @@ void fold_internal_han(const fold_ctx *ctx, const fold_unit *u, size_t n, int st
 }
 
 typedef struct ja_keys {
+    fold_han_cache *cache;
     const uint32_t *cps;
     const uint32_t *var_cps;
     const char *keys;
@@ -1680,6 +1699,28 @@ static void emit_kana_reading(const fold_ctx *ctx, fold_str reading_str, const f
     emit_kana_cps(ctx, cps, count, u, start_idx, span_len, style, out);
 }
 
+/* A tag identifies the dictionary and the exact scalar interval. A zero key records a failed lookup. */
+static bool ja_cached_find(const fold_tables *t, const fold_section *sec, const ja_keys *jk, size_t j, size_t len,
+                           unsigned role, const char *key, size_t bytes, fold_word *out) {
+    fold_han_cache *cache = jk->cache;
+    if (cache == NULL) {
+        return fold_internal_find_word(t, sec, key, bytes, out);
+    }
+    uint32_t tag = (uint32_t)((role * FOLD_HAN_CACHE_CAP + j) * (FOLD_HAN_CACHE_CAP + 1u) + len);
+    size_t slot = (role + 5u * j + 3u * len) % FOLD_HAN_CACHE_CAP;
+    if (cache->tags[slot] != tag) {
+        cache->tags[slot] = tag;
+        if (!fold_internal_find_word(t, sec, key, bytes, &cache->words[slot])) {
+            cache->words[slot].key = 0;
+        }
+    }
+    if (cache->words[slot].key == 0) {
+        return false;
+    }
+    *out = cache->words[slot];
+    return true;
+}
+
 static bool ja_find_word_at_len(const fold_tables *t, const fold_section *sec, const ja_keys *jk, size_t j, size_t len,
                                 bool use_raw, fold_word *out_word) {
     if (sec->count == 0u) {
@@ -1694,7 +1735,8 @@ static bool ja_find_word_at_len(const fold_tables *t, const fold_section *sec, c
     }
     size_t s = jk->offsets[j];
     size_t e = jk->offsets[j + len];
-    if (fold_internal_find_word(t, sec, jk->keys + s, e - s, out_word)) {
+    unsigned role = sec == &t->ja_words ? 1u : sec == &t->ja_names ? 2u : 3u;
+    if (ja_cached_find(t, sec, jk, j, len, role, jk->keys + s, e - s, out_word)) {
         return true;
     }
     if (use_raw && jk->raw_var_keys != NULL) {
@@ -2713,7 +2755,7 @@ static bool ja_name_component(const fold_tables *t, const ja_keys *jk, size_t j,
             size_t bytes = offsets[i][j + len] - start;
             if (bytes < sizeof key) {
                 memcpy(key + 1, forms[i] + start, bytes);
-                if (fold_internal_find_word(t, &t->ja_names, key, bytes + 1u, word)) {
+                if (ja_cached_find(t, &t->ja_names, jk, j, len, (unsigned)role, key, bytes + 1u, word)) {
                     return true;
                 }
             }
@@ -3273,18 +3315,32 @@ static void ja_join_han(const fold_ctx *ctx, const ja_keys *jk) {
     }
 }
 
-static void ja_encode_keys(const uint32_t *cps, size_t n, char *buf, size_t *off) {
-    size_t len = 0;
-    for (size_t k = 0; k < n; ++k) {
-        off[k] = len;
-        len += fold_internal_encode_utf8(cps[k], buf + len);
+static bool ja_reuse_keys(fold_han_cache *cache, const fold_unit *u, size_t n, uint32_t *nodes, ja_keys *jk) {
+    if (cache == NULL || n == 0 || cache->n != n) {
+        return false;
     }
-    off[n] = len;
+    for (size_t i = 0; i < n; ++i) {
+        if (cache->cps[i] != u[i].cp) {
+            return false;
+        }
+    }
+    *jk = (ja_keys){.cache = cache,
+                    .cps = cache->cps,
+                    .keys = cache->keys,
+                    .offsets = cache->offsets,
+                    .lengths = cache->lengths,
+                    .nodes = nodes,
+                    .n = n};
+    return true;
 }
 
 static bool ja_build_keys(const fold_ctx *ctx, const fold_unit *u, size_t n, uint32_t *cps, uint32_t *raw_cps,
                           uint32_t *var_cps, char *keys, size_t *offsets, size_t stride_k, size_t stride_o,
                           uint64_t *lengths, uint32_t *nodes, ja_keys *out_jk) {
+    fold_han_cache *cache = ctx->han;
+    if (ja_reuse_keys(cache, u, n, nodes, out_jk)) {
+        return cache->japanese;
+    }
     const fold_tables *t = ctx->tables;
     char *raw_keys = keys + stride_k;
     char *var_keys = keys + stride_k * 2u;
@@ -3313,26 +3369,40 @@ static bool ja_build_keys(const fold_ctx *ctx, const fold_unit *u, size_t n, uin
         cps[k] = cp;
         raw_cps[k] = raw_cp;
     }
-    ja_encode_keys(cps, n, keys, offsets);
+    han_encode_keys(cps, n, keys, offsets);
     if (has_iter) {
-        ja_encode_keys(raw_cps, n, raw_keys, raw_off);
+        han_encode_keys(raw_cps, n, raw_keys, raw_off);
     }
 
     bool has_var = ja_normalize_variants(t, cps, n, var_cps);
     bool has_raw_var = false;
     if (has_var) {
-        ja_encode_keys(var_cps, n, var_keys, var_off);
+        han_encode_keys(var_cps, n, var_keys, var_off);
         if (has_iter) {
             for (size_t k = 0; k < n; ++k) {
                 uint32_t mapped = fold_internal_ja_variant(t, raw_cps[k]);
                 raw_cps[k] = (mapped != 0u) ? mapped : raw_cps[k];
             }
-            ja_encode_keys(raw_cps, n, raw_var_keys, raw_var_off);
+            han_encode_keys(raw_cps, n, raw_var_keys, raw_var_off);
             has_raw_var = true;
         }
     }
 
+    /* Iteration can depend on the preceding run. Variant lookups have more than one key per interval. */
+    if (cache != NULL && n <= FOLD_HAN_CACHE_CAP && !has_iter && !has_var) {
+        memcpy(cache->cps, cps, n * sizeof *cps);
+        memcpy(cache->offsets, offsets, (n + 1u) * sizeof *offsets);
+        memcpy(cache->keys, keys, offsets[n]);
+        memset(cache->tags, 0, sizeof cache->tags);
+        cache->n = n;
+        cache->japanese = has_ja_evidence;
+        lengths = cache->lengths;
+    } else {
+        cache = NULL;
+    }
+    memset(lengths, 0, n * sizeof *lengths);
     *out_jk = (ja_keys){
+        .cache = cache,
         .cps = cps,
         .var_cps = has_var ? var_cps : NULL,
         .keys = keys,
@@ -3397,7 +3467,6 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
 
     size_t stride_k = n > HAN_STACK_CAP ? n * 4u : (size_t)(HAN_STACK_CAP * 4);
     size_t stride_o = n > HAN_STACK_CAP ? n + 1u : (size_t)(HAN_STACK_CAP + 1);
-    memset(lengths, 0, length_bytes);
     ja_keys jk;
     bool has_ja_evidence = ja_build_keys(ctx, u, n, cps, raw_cps, var_cps, keys, offsets, stride_k, stride_o, lengths,
                                          ctx->graph != NULL ? nodes : NULL, &jk);
