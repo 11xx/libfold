@@ -2122,6 +2122,9 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_selection *selection, fold_all_result *out,
                                           fold_census_info *out_census) {
+    fold_name name;
+    name.count = 0;
+    selection->hangul_name = &name;
     all_folds_ctx ac = {
         .t = t,
         .alloc = alloc,
@@ -2135,7 +2138,6 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     };
     plan_init(&ac.plan, FOLD_PLAN_CHINESE, alloc);
     fold_internal_runs_init(&ac.shared_runs, alloc, len);
-
     fold_result primary = {0};
     pass_spec spec = {.t = t, .alloc = alloc, .styles = k_primary_styles, .token_spaces = token_spaces};
     ac.status = fold_pass(&spec, cps, len, src_map, with_index, &ac.mask, &primary);
@@ -2174,7 +2176,6 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
             enumerate_additional(&ac, 0, false, fixed);
         }
     }
-
     fold_census_info census = {
         .positions = (uint32_t)ac.plan.radices_len,
         .product = ac.plan.product,
@@ -2208,8 +2209,8 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         out->complete = !ac.capped && !ac.plan.capped && ac.folds.count < FOLD_MAX_SEGMENTS;
         ac.folds = (fold_all_result){0};
     }
-
 cleanup:
+    selection->hangul_name = NULL;
     fold_internal_runs_deinit(&ac.shared_runs);
     plan_deinit(&ac.plan, true);
     fold_all_free(alloc, &ac.folds);

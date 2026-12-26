@@ -930,23 +930,6 @@ void fold_internal_kana_info(const fold_tables *t, uint32_t id, fold_kana_info *
     };
 }
 
-void fold_internal_hangul_style(const fold_tables *t, uint32_t idx, fold_hangul_style *out) {
-    const unsigned char *p = t->hangul.data + (size_t)(idx < t->hangul.count ? idx : 0u) * 268u;
-    for (size_t i = 0; i < 19; i++) {
-        out->initial[i] = fold_read_u32(p, i * 4u);
-    }
-    for (size_t i = 0; i < 19; i++) {
-        out->voiced_initial[i] = fold_read_u32(p, (19u + i) * 4u);
-    }
-    for (size_t i = 0; i < 21; i++) {
-        out->vowel[i] = fold_read_u32(p, (38u + i) * 4u);
-    }
-    for (size_t i = 0; i < 7; i++) {
-        out->coda[i] = fold_read_u32(p, (59u + i) * 4u);
-    }
-    out->lateral = fold_read_u32(p, 66u * 4u);
-}
-
 bool fold_internal_hangul_surname(const fold_tables *t, const char *key, size_t key_len, fold_hangul_surname *out) {
     fold_word w = {0};
     if (!fold_internal_find_word(t, &t->hangul_surnames, key, key_len, &w)) {

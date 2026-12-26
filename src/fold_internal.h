@@ -338,14 +338,6 @@ typedef struct fold_kana_info {
     uint32_t hira;
 } fold_kana_info;
 
-typedef struct fold_hangul_style {
-    fold_str initial[19];
-    fold_str voiced_initial[19];
-    fold_str vowel[21];
-    fold_str coda[7];
-    fold_str lateral;
-} fold_hangul_style;
-
 typedef struct fold_hangul_surname {
     fold_str key;
     fold_str syllables[2];
@@ -562,6 +554,21 @@ typedef struct fold_out {
     fold_status status;
 } fold_out;
 
+/* Spellings of a short name that stay fixed while the choice bits change. */
+typedef struct fold_name_part {
+    uint32_t cp;
+    fold_str customary;
+    fold_str other;
+    bool mix;
+    bool varies;
+    bool has_other;
+} fold_name_part;
+
+typedef struct fold_name {
+    fold_name_part parts[4];
+    size_t count;
+} fold_name;
+
 /* The caller's conventions, and which of them each script style stands for. */
 typedef struct fold_selection {
     fold_convention_set conventions;
@@ -569,6 +576,7 @@ typedef struct fold_selection {
     uint16_t han_extra[FOLD_HAN_EXTRA_COUNT]; /* One convention ID plus one per additional Han spelling. */
     uint8_t latin_ids[FOLD_LATIN_CHOICES];
     uint8_t latin_extra;
+    fold_name *hangul_name;
     uint32_t cyrillic_hint;
     uint32_t cyrillic_companion;
     bool cyrillic_mixed;
@@ -818,7 +826,6 @@ bool fold_internal_ja_okurigana_range(const fold_tables *t, const char *stem, si
                                       uint32_t *out_end);
 void fold_internal_ja_okurigana_at(const fold_tables *t, uint32_t idx, fold_ja_okurigana *out);
 void fold_internal_kana_info(const fold_tables *t, uint32_t id, fold_kana_info *out);
-void fold_internal_hangul_style(const fold_tables *t, uint32_t idx, fold_hangul_style *out);
 bool fold_internal_hangul_surname(const fold_tables *t, const char *key, size_t key_len, fold_hangul_surname *out);
 void fold_internal_greek_style(const fold_tables *t, uint32_t idx, fold_greek_style *out);
 void fold_internal_greek_pair(const fold_tables *t, uint32_t idx, fold_greek_pair *out);

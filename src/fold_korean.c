@@ -196,13 +196,22 @@ static hangul_boundary spoken_boundary(int final_jamo, int initial, int vowel) {
     return (hangul_boundary){.coda = c, .onset = initial};
 }
 
-static void put_initial(const fold_tables *t, const fold_hangul_style *st, int onset, bool voiced, uint32_t src,
-                        fold_out *out) {
-    if (onset == INIT_LATERAL) {
-        fold_internal_out_put_str(out, t, st->lateral, src);
-        return;
-    }
-    fold_internal_out_put_str(out, t, voiced ? st->voiced_initial[onset] : st->initial[onset], src);
+/* A style stores 19 plain and 19 voiced onsets, 21 vowels, seven codas and the lateral. */
+static const unsigned char *hangul_style(const fold_tables *t, int style) {
+    return t->hangul.data + (style == 2 && t->hangul.count > 1 ? 268u : 0u);
+}
+
+static fold_str initial(const unsigned char *style, int onset, bool voiced) {
+    size_t at = onset == INIT_LATERAL ? 66u : (voiced ? 19u : 0u) + (size_t)onset;
+    return fold_read_u32(style, at * 4u);
+}
+
+static fold_str vowel(const unsigned char *style, int index) {
+    return fold_read_u32(style, (38u + (size_t)index) * 4u);
+}
+
+static fold_str coda(const unsigned char *style, hangul_coda index) {
+    return fold_read_u32(style, (59u + (size_t)index) * 4u);
 }
 
 static uint32_t syllable_cp(const hangul_syllable *s) {
@@ -315,77 +324,117 @@ static bool given_pair(const fold_tables *t, const hangul_syllable *pair) {
            fold_internal_rule_pair(t, FOLD_PAIRS_HANGUL_GIVEN_NAMES, syllable_cp(pair), syllable_cp(pair + 1));
 }
 
-/* Consume the same choices on every pass, including one that takes a third spelling. */
-static void given_syllable(const fold_ctx *ctx, const hangul_syllable *s, bool mix, fold_str first, fold_out *out) {
-    const fold_tables *t = ctx->tables;
-    char key[4];
+static fold_name_part given_part(const fold_tables *t, const hangul_syllable *s, bool mix, fold_str first) {
     uint32_t cp = syllable_cp(s);
-    size_t len = fold_internal_encode_utf8(cp, key);
-    fold_word given;
-    fold_str customary = first;
-    bool varies = first == 0 && mix && !s->archaic &&
-                  fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_NAME_VARIANTS, cp, &customary);
-    if (customary == 0 && !s->archaic && fold_internal_find_word(t, &t->hangul_given, key, len, &given)) {
-        customary = given.value;
+    fold_name_part part = {.cp = cp, .mix = mix, .customary = first};
+    if (first == 0 && mix && !s->archaic) {
+        part.varies = fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_NAME_VARIANTS, cp, &part.customary);
     }
-    if (customary == 0) {
-        fold_hangul_word(ctx, s, 1, 0, out);
-        return;
+    if (part.customary == 0 && !s->archaic) {
+        char key[4];
+        size_t len = fold_internal_encode_utf8(cp, key);
+        fold_word given;
+        if (fold_internal_find_word(t, &t->hangul_given, key, len, &given)) {
+            part.customary = given.value;
+        }
     }
-    if (mix) {
+    if (mix && part.customary != 0) {
+        part.has_other = fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_OTHER_GIVEN, cp, &part.other);
+    }
+    part.mix = mix || part.customary == 0;
+    return part;
+}
+
+/* Consume the same choices on every pass, including one that takes a third spelling. */
+static void emit_part(const fold_ctx *ctx, const hangul_syllable *s, const fold_name_part *part, fold_out *out) {
+    fold_str customary = part->customary;
+    if (part->mix) {
         fold_out_mark mark = fold_internal_out_mark(out);
         fold_hangul_word(ctx, s, 1, 0, out);
-        if (out->status != FOLD_OK) {
+        if (customary == 0 || out->status != FOLD_OK) {
             return;
         }
-        fold_str_view text = fold_pool_view(t, customary);
+        fold_str_view text = fold_pool_view(ctx->tables, customary);
         bool same = out->len - mark.text == text.len &&
                     (text.len == 0 || memcmp(out->text + mark.text, text.data, text.len) == 0);
-        bool written = same || fold_internal_word_alternate(ctx) != varies;
-        fold_str other = 0;
-        if (fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_OTHER_GIVEN, cp, &other) &&
-            fold_internal_word_alternate(ctx)) {
-            customary = other;
+        bool written = same || fold_internal_word_alternate(ctx) != part->varies;
+        if (part->has_other && fold_internal_word_alternate(ctx)) {
+            customary = part->other;
         } else if (written) {
             return;
         }
         out->len = mark.text;
         out->idx_len = mark.index;
+    } else if (part->has_other && fold_internal_word_alternate(ctx)) {
+        customary = part->other;
     }
-    fold_internal_out_put_str(out, t, customary, s->src);
+    fold_internal_out_put_str(out, ctx->tables, customary, s->src);
+}
+
+static bool same_name(const fold_name *name, const hangul_syllable *syl, size_t n) {
+    if (name->count != n) {
+        return false;
+    }
+    for (size_t i = 0; i < n; i++) {
+        if (syl[i].archaic || name->parts[i].cp != syllable_cp(syl + i)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, size_t n, fold_out *out) {
     const fold_tables *t = ctx->tables;
+    bool choices = ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE;
+    fold_name *name = choices && ctx->selection != NULL ? ctx->selection->hangul_name : NULL;
+    if (name != NULL && n <= sizeof name->parts / sizeof name->parts[0]) {
+        if (same_name(name, syl, n)) {
+            for (size_t i = 0; i < n; ++i) {
+                emit_part(ctx, syl + i, &name->parts[i], out);
+            }
+            return;
+        }
+        for (size_t i = 0; i < n; i++) {
+            if (syl[i].archaic) {
+                name = NULL;
+                break;
+            }
+        }
+    } else {
+        name = NULL;
+    }
     char key[8];
     size_t len1 = fold_internal_encode_utf8(syllable_cp(&syl[0]), key);
     size_t len2 = n > 1 ? len1 + fold_internal_encode_utf8(syllable_cp(&syl[1]), key + len1) : len1;
-    bool choices = ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE;
     bool alone = choices && n == 2 && given_pair(t, syl);
     fold_hangul_surname surname;
-    size_t next = 0;
+    size_t family = 0;
     if (n > 1 && !syl[0].archaic && !syl[1].archaic && fold_internal_hangul_surname(t, key, len2, &surname)) {
-        fold_internal_out_put_str(out, t, surname.syllables[0], syl[0].src);
-        fold_internal_out_put_str(out, t, surname.syllables[1], syl[1].src);
-        next = 2;
+        family = 2;
     } else if (!syl[0].archaic && fold_internal_hangul_surname(t, key, len1, &surname)) {
-        fold_str family = surname.syllables[0];
-        fold_str variant = 0;
-        if (choices && n == 3 && given_pair(t, syl + 1) &&
-            fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_FAMILY_VARIANTS, syllable_cp(syl), &variant) &&
-            fold_internal_word_alternate(ctx)) {
-            family = variant;
-        }
-        if (alone) {
-            given_syllable(ctx, syl, true, family, out);
-        } else {
-            fold_internal_out_put_str(out, t, family, syl[0].src);
-        }
-        next = 1;
+        family = 1;
     }
-    bool mix = alone || (choices && next > 0 && n - next == 2);
-    for (; next < n; ++next) {
-        given_syllable(ctx, &syl[next], mix, 0, out);
+    bool mix = alone || (choices && family > 0 && n - family == 2);
+    for (size_t i = 0; i < n; ++i) {
+        fold_name_part part;
+        if (i >= family) {
+            part = given_part(t, syl + i, mix, 0);
+        } else if (alone && family == 1) {
+            part = given_part(t, syl, true, surname.syllables[0]);
+        } else {
+            part = (fold_name_part){.cp = syllable_cp(syl + i), .customary = surname.syllables[i]};
+            if (choices && n == 3 && family == 1 && given_pair(t, syl + 1)) {
+                part.has_other =
+                    fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_FAMILY_VARIANTS, part.cp, &part.other);
+            }
+        }
+        if (name != NULL) {
+            name->parts[i] = part;
+        }
+        emit_part(ctx, syl + i, &part, out);
+    }
+    if (name != NULL) {
+        name->count = n;
     }
 }
 
@@ -395,8 +444,7 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
         return;
     }
     const fold_tables *t = ctx->tables;
-    fold_hangul_style st;
-    fold_internal_hangul_style(t, style == 2 ? 1u : 0u, &st);
+    const unsigned char *st = hangul_style(t, style);
 
     int onset = syl[0].initial;
     bool voiced = false;
@@ -409,9 +457,9 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
             !fold_internal_word_alternate(ctx)) {
             fold_internal_out_put_str(out, t, fricative, s->src);
         } else {
-            put_initial(t, &st, onset, voiced, s->src, out);
+            fold_internal_out_put_str(out, t, initial(st, onset, voiced), s->src);
         }
-        fold_internal_out_put_str(out, t, st.vowel[s->vowel], s->src);
+        fold_internal_out_put_str(out, t, vowel(st, s->vowel), s->src);
         hangul_boundary b = {
             .coda = FINAL_CODA[s->final_jamo],
             .onset = 0,
@@ -424,11 +472,11 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
                 is_voiced_coda(b.coda) && !(style == 2 && mr_tense(t, syl, k, n) && !fold_internal_word_alternate(ctx));
         }
         if (style == 2 && b.coda == CODA_L && b.onset == INIT_H && !fold_internal_word_alternate(ctx)) {
-            fold_internal_out_put_str(out, t, st.initial[INIT_R], s->src);
+            fold_internal_out_put_str(out, t, initial(st, INIT_R, false), s->src);
         } else if (style == 2 && b.coda == CODA_T && b.onset == INIT_S && !fold_internal_word_alternate(ctx)) {
-            fold_internal_out_put_str(out, t, st.initial[INIT_S], s->src);
+            fold_internal_out_put_str(out, t, initial(st, INIT_S, false), s->src);
         } else if (b.coda != CODA_NONE) {
-            fold_internal_out_put_str(out, t, st.coda[b.coda], s->src);
+            fold_internal_out_put_str(out, t, coda(st, b.coda), s->src);
         }
     }
 }
@@ -464,13 +512,12 @@ static int modern_vowel_for(const fold_tables *t, const fold_unit *u, int style)
 
 static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, size_t n, size_t k, int style,
                                     fold_out *out) {
-    fold_hangul_style st;
-    fold_internal_hangul_style(t, style == 2 ? 1u : 0u, &st);
+    const unsigned char *st = hangul_style(t, style);
     fold_str archaic = 0;
     if (fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_INITIALS, u[k].cp, &archaic)) {
         fold_internal_out_put_str(out, t, archaic, u[k].src);
     } else {
-        fold_internal_out_put_str(out, t, st.initial[jamo_index(&u[k])], u[k].src);
+        fold_internal_out_put_str(out, t, initial(st, jamo_index(&u[k]), false), u[k].src);
     }
     bool spelled = k + 1 < n && archaic_vowel(t, u[k + 1].cp, style, &archaic);
     if (k + 1 < n && (spelled || jamo_kind(&u[k + 1]) == 1)) {
@@ -478,7 +525,7 @@ static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, si
         if (spelled) {
             fold_internal_out_put_str(out, t, archaic, u[k].src);
         } else {
-            fold_internal_out_put_str(out, t, st.vowel[jamo_index(&u[k])], u[k].src);
+            fold_internal_out_put_str(out, t, vowel(st, jamo_index(&u[k])), u[k].src);
         }
         spelled =
             k + 1 < n && fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_ARCHAIC_FINALS, u[k + 1].cp, &archaic);
@@ -487,7 +534,7 @@ static size_t emit_archaic_syllable(const fold_tables *t, const fold_unit *u, si
             if (spelled) {
                 fold_internal_out_put_str(out, t, archaic, u[k].src);
             } else {
-                fold_internal_out_put_str(out, t, st.coda[FINAL_CODA[jamo_index(&u[k])]], u[k].src);
+                fold_internal_out_put_str(out, t, coda(st, FINAL_CODA[jamo_index(&u[k])]), u[k].src);
             }
         }
     }
@@ -502,23 +549,22 @@ static void fold_lone_jamo(const fold_tables *t, const fold_unit *u, int style, 
         fold_internal_out_put_str(out, t, archaic, u->src);
         return;
     }
-    fold_hangul_style st;
-    fold_internal_hangul_style(t, 0u, &st);
+    const unsigned char *st = hangul_style(t, 0);
     switch (jamo_kind(u)) {
     case 0: {
         int idx = jamo_index(u);
         if (idx == INIT_NULL) {
             fold_internal_out_put_bytes(out, "ng", 2, u->src);
         } else {
-            fold_internal_out_put_str(out, t, st.initial[idx], u->src);
+            fold_internal_out_put_str(out, t, initial(st, idx, false), u->src);
         }
         return;
     }
     case 1:
-        fold_internal_out_put_str(out, t, st.vowel[jamo_index(u)], u->src);
+        fold_internal_out_put_str(out, t, vowel(st, jamo_index(u)), u->src);
         return;
     case 2:
-        fold_internal_out_put_str(out, t, st.coda[FINAL_CODA[jamo_index(u)]], u->src);
+        fold_internal_out_put_str(out, t, coda(st, FINAL_CODA[jamo_index(u)]), u->src);
         return;
     default:
         fold_internal_emit_primary(t, u, out);
