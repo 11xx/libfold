@@ -1,5 +1,5 @@
 {
-  "_doc": "Letter lists the Chinese reader consults. `function_words` break ties between two word segmentations of the same text.",
+  "_doc": "prefer_second lists give a character its second reading before or after a neighbor. At the start or end of a run, the first character of the pair takes that reading. Dictionary words take precedence.",
   "sets": {
     "function_words": "的了着著地得都也和就在是不很还又才把被给让从向对与跟为以而并或吗呢吧啊么过",
     "erhua_suffixes": "儿兒",
@@ -8,6 +8,15 @@
   },
   "pairs": {
     "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word. Words beginning with taiwan_prefixes share a single regional choice, given by the third field of words.tsv.",
+    "original_word_alternate": {"發": "卡"},
+    "place_word_alternate": {"朝": "阳"},
+    "prefer_second_before": {
+      "乾": "杯净燥旱粮草冰洗爽脆果粉柴枯涸", "徵": "求收税信询文选兵聘稿才得象",
+      "还": "书钱债账款贷", "长": "官", "乐": "清", "尉": "犁", "藏": "区"
+    },
+    "prefer_second_at_start": {"重": "做修建塑开设启见"},
+    "prefer_second_at_end": {"还": "本清"},
+    "prefer_second_after": {"著": "活站坐看等笑哭听拿抱跟走"},
     "taiwan_prefixes": {
       "说": "服", "大": "厦", "关": "卡", "曝": "光", "角": "力", "提": "防溜", "伽": "马",
       "解": "数", "执": "拗", "成": "熟", "似": "的", "柏": "树", "粘": "贴", "薄": "片",

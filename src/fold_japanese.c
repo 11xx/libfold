@@ -520,12 +520,40 @@ static bool same_segment(const zh_segment *a, const zh_segment *b) {
     return a->first == b->first && a->length == b->length;
 }
 
+static bool prefer_word_alternate(const fold_tables *t, const zh_run *run, const zh_segment *seg) {
+    if (seg->length != 2 || (seg->word.alternate & 0xFFu) == 0u) {
+        return false;
+    }
+    size_t i = seg->first;
+    return fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ORIGINAL_WORD_ALTERNATE, run->cps[i], run->cps[i + 1]) ||
+           (i + 2 < run->n &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PLACE_WORD_ALTERNATE, run->simp_cps[i], run->simp_cps[i + 1]) &&
+            fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_SUFFIXES, run->simp_cps[i + 2]));
+}
+
+static uint32_t preferred_character(const fold_tables *t, const zh_run *run, size_t i) {
+    if (i == 0 && run->surname_choice != 0u) {
+        return run->surname_choice;
+    }
+    const uint32_t *cp = run->simp_cps;
+    if (i + 1 < run->n) {
+        uint32_t next = cp[i + 1];
+        if (fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_BEFORE, cp[i], next) ||
+            (i == 0 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_AT_START, cp[i], next)) ||
+            (i + 2 == run->n && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_AT_END, cp[i], next))) {
+            return 1u;
+        }
+    }
+    return i > 0 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_AFTER, cp[i], cp[i - 1]) ? 1u : 0u;
+}
+
 static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const zh_segment *seg, uint8_t choice,
                                  bool is_erhua, fold_out *out) {
     const fold_tables *t = ctx->tables;
     if (seg->has_word) {
         size_t m = 0;
-        fold_str_view reading = fold_pool_view(t, choice != 0u ? seg->word.alternate : seg->word.value);
+        bool alternate = (choice != 0u) != prefer_word_alternate(t, run, seg);
+        fold_str_view reading = fold_pool_view(t, alternate ? seg->word.alternate : seg->word.value);
         size_t pos = 0;
         for (;;) {
             const char *space = pos < reading.len ? memchr(reading.data + pos, ' ', reading.len - pos) : NULL;
@@ -556,10 +584,11 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
     uint16_t pinyin_id = 0;
     if (readings.count > 0u) {
         uint32_t pick = (uint32_t)choice < readings.count ? (uint32_t)choice : 0u;
-        if (j == 0 && run->surname_choice != 0u) {
+        if (readings.count > 1u) {
+            uint32_t preferred = preferred_character(t, run, j);
             if (pick == 0u) {
-                pick = run->surname_choice;
-            } else if (pick == run->surname_choice) {
+                pick = preferred;
+            } else if (pick == preferred) {
                 pick = 0u;
             }
         }

@@ -185,6 +185,30 @@ Motörhead	motorhead	motoerhead
 长发	长发	changfa	zhangfa
 与你同行	与你同行	yunitongxing	yunitonghang
 重庆	重庆	chongqing
+# The written form can resolve a reading even when both forms share the same key.
+發卡	发卡	faka	faqia
+髮卡	发卡	faqia	faka
+发卡	发卡	faqia	faka
+乾杯	乾杯	ganbei	qianbei
+乾淨	乾净	ganjing	qianjing
+乾坤	乾坤	qiankun
+徵求	徵求	zhengqiu	zhiqiu
+徵声	徵声	zhisheng
+活著	活著	huozhe	huozhu	huozhuo	huozhao
+著作	著作	zhuzuo	zhezuo
+還書	还书	huanshu	haishu
+還是	还是	haishi
+还清	还清	huanqing	haiqing
+还清楚吗	还清楚吗	haiqingchuma	huanqingchuma
+重做	重做	chongzuo	zhongzuo
+注重修养	注重修养	zhuzhongxiuyang	zhuchongxiuyang
+长官	长官	zhangguan	changguan
+樂清	乐清	yueqing	leqing
+朝阳区	朝阳区	chaoyangqu	zhaoyangou	zhaoyangqu	chaoyangou
+朝阳	朝阳	zhaoyang	chaoyang
+射雕英雄传	射雕英雄传	shediaoyingxiongzhuan	shediaoyingxiongchuan
+传说	传说	chuanshuo
+屈戌儿	屈戌儿	quxuer	ququr	quxur	ququer
 上海市长宁区	上海市长宁区	shanghaishichangningqu	shanghaishizhangningou	shanghaishizhangningqu	shanghaishichangningou
 西安市長安區	西安市长安区	xianshichanganqu	xianshizhanganou	xianshizhanganqu	xianshichanganou
 上海市长	上海市长	shanghaishizhang
@@ -208,7 +232,7 @@ Motörhead	motorhead	motoerhead
 长ティ	长tei	长ti	changtei	zhangtei
 中	中	zhong
 快乐	快乐	kuaile
-乐清地区	乐清地区	leqingdiqu	yueqingdequ	yueqingdiqu	leqingdequ
+乐清地区	乐清地区	yueqingdiqu	leqingdequ	leqingdiqu	yueqingdequ
 著床	著床	zhuchuang	zhechuang	zhuochuang	zhaochuang
 朝阳地区	朝阳地区	zhaoyangdiqu	chaoyangdequ	chaoyangdiqu	zhaoyangdequ
 都会传奇	都会传奇	douhuichuanqi	duhuizhuanji	duhuichuanqi	douhuizhuanqi	douhuichuanji	duhuizhuanqi	duhuichuanji	douhuizhuanji
