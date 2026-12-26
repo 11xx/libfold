@@ -33,6 +33,18 @@ class Explain(unittest.TestCase):
                 for _, path, number, line in rows:
                     self.assertEqual(path.read_text(encoding="utf-8").splitlines()[number - 1].strip(), line)
 
+    def test_wade_giles(self) -> None:
+        for text, spelling in (("蕭", "hsiao"), ("張", "chang"), ("蔡", "tsai"),
+                               ("新竹", "hsinchu"), ("高雄", "kaohsiung"), ("重庆", "chungching")):
+            with self.subTest(text=text):
+                result = cli("--conventions", "chinese-wade-giles", text=text).strip().split("\x1f")
+                self.assertEqual(result[1:], [spelling])
+                self.assertIn(spelling, cli("--graph", "--conventions", "chinese-wade-giles", text=text))
+                self.assertNotIn(spelling, cli("--conventions", "chinese-pinyin", text=text))
+        self.assertIn("hsiao", cli("--conventions", "default,chinese-wade-giles", text="蕭"))
+        self.assertNotIn("hsiao", cli(text="蕭"))
+        self.assertIn("kao", cli("--explain", "--conventions", "chinese-wade-giles", text="高雄"))
+
     def test_verb_rows_need_a_kana_ending(self) -> None:
         self.assertNotIn("okurigana.tsv", [path.name for _, path, _, _ in explain.table_rows(explain.pieces("重慶"))])
 

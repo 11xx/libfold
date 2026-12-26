@@ -132,6 +132,10 @@ Every row in `conventions.json` requires a boolean `default`. The only
 valid `CONV` kinds are 1 and 2 for defaults and 5 and 6 for opt-in rows.
 A token style field holds eight bits, including the primary fold. The
 generator checks that a reading fits the field and its script handler.
+Han readings from 4 onward share one bit in the script field. A second
+byte selects the additional spelling, independently of the Taiwan choice.
+Han spelling sequences in `RULE` use UTF-8 byte order on `key=value` strings.
+The Wade-Giles keys and values are unmarked Latin syllables.
 
 ## Word encodings
 

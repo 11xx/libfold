@@ -475,6 +475,16 @@ static void check_ways_are_readings(const char *text) {
     check_selected_ways(text, NULL);
 }
 
+static void test_han_spellings(void) {
+    fold_convention_set all = fold_conventions_all();
+    fold_options options = {.conventions = &all};
+    check_selected_ways("新竹 高雄", &options);
+    check_selected_ways("音樂/垃圾", &options);
+    check_selected_ways("蕭と蔡", &options);
+    check_selected_ways("Müller 重慶", &options);
+    check_selected_ways("蕭/東京/新竹", &options);
+}
+
 static void test_ways_are_readings(void) {
     fold_convention_set all = fold_conventions_all();
     fold_options options = {.conventions = &all};
@@ -886,6 +896,7 @@ void test_tokens(void) {
     test_silent_letters_have_sources();
     test_unspaced_scripts_are_marked();
     test_ways_are_readings();
+    test_han_spellings();
     test_written_breaks();
     test_marks_have_sources();
     test_joined_words_keep_their_styles();

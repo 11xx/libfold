@@ -335,6 +335,10 @@ static int japanese_style(const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
 
 static void credit_style(const fold_ctx *ctx, fold_script script, int style, fold_out *out) {
     if (style > 0 && ctx->selection != NULL) {
+        if (script == FOLD_SCRIPT_HAN && style > FOLD_HAN_PINYIN_STYLE) {
+            fold_conventions_add(&out->conventions, ctx->selection->han_extra[style - FOLD_HAN_WADE_GILES_STYLE] - 1u);
+            return;
+        }
         const fold_convention_set *used = &ctx->selection->styles[script][style];
         fold_internal_conventions_join(&out->conventions, used);
     }
@@ -557,7 +561,8 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     g->is_literal = false;
     fold_out_mark mark = fold_internal_out_mark(out);
     bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
-    bool syllables = joins && joins_syllables(family, units);
+    bool extra_han = family == FOLD_SCRIPT_HAN && p->styles[family] > FOLD_HAN_PINYIN_STYLE;
+    bool syllables = joins && (extra_han || joins_syllables(family, units));
     bool variable = has_word_choices(family, p->styles[family]);
     if (variable) {
         read_variable_words(p, units, ctx, family, src, src_end, syllables, out);
@@ -567,7 +572,7 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     if (p->shared_wylie) {
         credit_style(ctx, FOLD_SCRIPT_TIBETAN, 2, out);
     }
-    if (!variable && !japanese && family != FOLD_SCRIPT_HAN &&
+    if (!variable && !japanese && (family != FOLD_SCRIPT_HAN || extra_han) &&
         !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
     }
@@ -1355,6 +1360,11 @@ fold_script fold_internal_style_group(fold_script family) {
 }
 
 void fold_internal_assign_style(uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_script group, int option, size_t *variant) {
+    if (group == FOLD_SCRIPT_HAN && option >= FOLD_HAN_EXTRA_OPTION) {
+        styles[group] = (uint8_t)(FOLD_HAN_WADE_GILES_STYLE + option - FOLD_HAN_EXTRA_OPTION);
+        styles[FOLD_SCRIPT_KANA] = 0;
+        return;
+    }
     if (group == FOLD_SCRIPT_HAN && option >= 3) {
         *variant = (size_t)(option - 3);
     }
@@ -1372,7 +1382,7 @@ typedef struct script_group {
     fold_script group;
     int count;
     int established_count;
-    int distinct[FOLD_LATIN_OPTIONS > FOLD_MAX_PINYIN_VARIANTS + 4 ? FOLD_LATIN_OPTIONS : FOLD_MAX_PINYIN_VARIANTS + 4];
+    int distinct[FOLD_LATIN_OPTIONS > FOLD_HAN_OPTIONS ? FOLD_LATIN_OPTIONS : FOLD_HAN_OPTIONS];
     size_t distinct_len;
     size_t established_size;
 } script_group;
@@ -1439,6 +1449,9 @@ static fold_status count_choices(const all_folds_ctx *ac, const uint8_t styles[F
 
 bool fold_internal_group_selected(const fold_selection *selection, fold_script group, int option) {
     if (group == FOLD_SCRIPT_HAN) {
+        if (option >= FOLD_HAN_EXTRA_OPTION) {
+            return selection->han_extra[option - FOLD_HAN_EXTRA_OPTION] != 0;
+        }
         return option < FOLD_HAN_PINYIN_STYLE
                    ? fold_internal_selected(selection, FOLD_SCRIPT_KANA, option)
                    : fold_internal_selected(selection, FOLD_SCRIPT_HAN, FOLD_HAN_PINYIN_STYLE);
@@ -1566,7 +1579,11 @@ static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
         script_group *g = &ac->groups[gi];
         bool seen[FOLD_MAX_SEGMENTS] = {true};
         g->distinct[g->distinct_len++] = 0;
-        for (int k = 1; k < g->count && ac->status == FOLD_OK; k++) {
+        /* Additional Han spellings follow the pinyin variants, whose number depends on the text. */
+        int extra =
+            g->group == FOLD_SCRIPT_HAN && (ac->mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u ? FOLD_HAN_EXTRA_COUNT : 0;
+        for (int at = 1; at < g->count + extra && ac->status == FOLD_OK; at++) {
+            int k = at < g->count ? at : FOLD_HAN_EXTRA_OPTION + at - g->count;
             /* The two Japanese styles follow the tied Chinese readings on Han-only input. */
             if ((han_only && k < FOLD_HAN_PINYIN_STYLE) || !fold_internal_group_selected(ac->selection, g->group, k)) {
                 continue;

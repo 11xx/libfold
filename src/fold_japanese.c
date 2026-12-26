@@ -320,6 +320,7 @@ typedef struct zh_run {
     const uint32_t *simp_cps;
     size_t n;
     size_t run_start;
+    bool wade;
     bool erhua_mode;
     bool both; /* Two ways to divide the run are both likely enough to keep. */
 } zh_run;
@@ -619,6 +620,41 @@ static bool prefer_second_character(const fold_tables *t, const zh_run *run, siz
     return i > 0 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_AFTER, cp[i], cp[i - 1]);
 }
 
+/* The table is sorted by key followed by '='. Compare the separator too, so a short key cannot match a prefix. */
+static fold_str_view han_spelling(const fold_tables *t, fold_rule_sequence table, const char *key, size_t len) {
+    uint32_t lo = 0;
+    uint32_t hi = fold_internal_rule_count(t, table);
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2;
+        fold_str_view row = fold_internal_rule_sequence(t, table, mid);
+        int cmp = memcmp(row.data, key, row.len < len ? row.len : len);
+        if (cmp == 0) {
+            cmp = row.len <= len ? -1 : (int)(unsigned char)row.data[len] - '=';
+        }
+        if (cmp == 0) {
+            return (fold_str_view){.data = row.data + len + 1, .len = row.len - len - 1};
+        }
+        if (cmp < 0) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return (fold_str_view){0};
+}
+
+static void chinese_syllable(const fold_ctx *ctx, const zh_run *run, const char *text, size_t len, uint32_t src,
+                             fold_out *out) {
+    if (run->wade) {
+        fold_str_view spelling = han_spelling(ctx->tables, FOLD_SEQUENCE_ZH_WADE_GILES, text, len);
+        if (spelling.len > 0) {
+            fold_internal_out_put_bytes(out, spelling.data, spelling.len, src);
+            return;
+        }
+    }
+    fold_internal_out_put_bytes(out, text, len, src);
+}
+
 static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const zh_segment *seg, uint8_t choice,
                                  bool is_erhua, const han_char_readings *readings, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -637,7 +673,7 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
             size_t idx = seg->first + (m < seg->length - 1 ? m : seg->length - 1);
             uint32_t src = run->u[idx].src;
             space_mark mark = begin_token_space(ctx, out, run->run_start, src);
-            fold_internal_out_put_bytes(out, reading.data + pos, syl_len, src);
+            chinese_syllable(ctx, run, reading.data + pos, syl_len, src, out);
             end_token_space(out, mark);
             ++m;
             if (space == NULL) {
@@ -665,7 +701,8 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
     space_mark mark = begin_token_space(ctx, out, run->run_start, run->u[j].src);
     if (pinyin_id > 0u && pinyin_id < t->pinyin.count) {
         fold_str py = fold_read_u32(t->pinyin.data, (size_t)pinyin_id * 4u);
-        fold_internal_out_put_str(out, t, py, run->u[j].src);
+        fold_str_view syllable = fold_pool_view(t, py);
+        chinese_syllable(ctx, run, syllable.data, syllable.len, run->u[j].src, out);
     } else {
         emit_surface(t, run->cps[j], run->u[j].src, out);
     }
@@ -1253,7 +1290,7 @@ static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_seg
 }
 
 static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, const uint32_t *cps, size_t run_start,
-                             fold_out *out) {
+                             bool wade, fold_out *out) {
     const fold_tables *t = ctx->tables;
     uint32_t simp_stack[HAN_STACK_CAP];
     char key_stack[HAN_STACK_CAP * 4];
@@ -1304,8 +1341,7 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     offsets[n] = key_len;
 
     bool both = false;
-    size_t fwd_len = 1;
-    size_t bwd_len = 1;
+    size_t fwd_len = 1, bwd_len = 1;
     fwd[0] = (zh_segment){.first = 0, .length = n, .has_word = true};
     if (n > t->chinese_longest || !fold_internal_find_word(t, &t->zh_words, keys, key_len, &fwd[0].word)) {
         bool overlap = chinese_word_lengths(t, keys, offsets, cps, simp_cps, n, lengths);
@@ -1329,6 +1365,7 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
         .simp_cps = simp_cps,
         .n = n,
         .run_start = run_start,
+        .wade = wade,
         .erhua_mode = false,
         .both = both,
     };
@@ -1397,7 +1434,14 @@ void fold_internal_han(const fold_ctx *ctx, const fold_unit *u, size_t n, int st
         }
         cps[k] = cp;
     }
-    fold_chinese_han(ctx, u, n, cps, out->len, out);
+    if (style == FOLD_HAN_WADE_GILES_STYLE) {
+        fold_ctx preferred = *ctx;
+        preferred.pinyin = NULL;
+        preferred.graph = NULL;
+        fold_chinese_han(&preferred, u, n, cps, out->len, true, out);
+    } else {
+        fold_chinese_han(ctx, u, n, cps, out->len, false, out);
+    }
     if (cp_bytes > 0) {
         fold_internal_free(ctx->alloc, cps, cp_bytes, alignof(uint32_t));
     }

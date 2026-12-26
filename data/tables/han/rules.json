@@ -62,7 +62,8 @@
       "春运", "春天", "春节", "春季", "春游", "春晚", "沙发", "治理", "治病", "治水", "治疗", "治安",
       "宁愿", "宁可", "宁肯", "岛上",
       "跑步", "跑路", "长期", "长跑", "长途", "上街", "到县", "到市", "进城", "下乡", "进村", "视察"
-    ]
+    ],
+    "wade_giles": "romanization/wade-giles.tsv"
   },
   "letters": {
     "_doc": "Also consult the partner's Mandarin readings. The original spelling and primary key stay independent.",

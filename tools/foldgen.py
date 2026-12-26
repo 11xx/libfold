@@ -84,7 +84,7 @@ SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
-    "Han": {3}, "Hangul": {1, 2, 3},
+    "Han": {3, 4}, "Hangul": {1, 2, 3},
 }
 
 THAI_VOWELS = [
@@ -483,7 +483,8 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: id {row['id']} belonged to a retired convention")
         if row["script"] not in SCRIPT_READINGS:
             sys.exit(f"{label}: script must be one of {', '.join(SCRIPT_READINGS)}")
-        if not 1 <= row["reading"] < MAX_STYLES:
+        limit = 4 + MAX_STYLES if row["script"] == "Han" else MAX_STYLES
+        if not 1 <= row["reading"] < limit:
             sys.exit(f"{label}: reading {row['reading']} does not fit the token style field")
         if row["reading"] not in SCRIPT_READINGS[row["script"]]:
             sys.exit(f"{label}: {row['script']} has no reading {row['reading']}; it has "
@@ -1005,6 +1006,23 @@ def resolve_simplification_chains(mappings: dict[str, str]) -> dict[str, str]:
 # Table generator.
 
 
+def han_spellings(path: pathlib.Path, *, latin: bool = False) -> list[str]:
+    """Search the generated key=value records in byte order, one syllable per source character."""
+    rows = {}
+    for line, (key, text) in tsv_rows(path, 2):
+        if key in rows:
+            sys.exit(f"{path}:{line}: duplicate spelling for {key!r}")
+        if latin:
+            valid = re.fullmatch("[a-z]+", key) and re.fullmatch("[a-z]+", text)
+        else:
+            valid = all(is_han(ord(ch)) for ch in key) and len(key) == len(text.split(" "))
+            valid = valid and re.fullmatch("[a-z]+( [a-z]+)*", text)
+        if not valid or len(key) > MAX_WORD_LENGTH:
+            sys.exit(f"{path}:{line}: invalid spelling {key!r} -> {text!r}")
+        rows[key] = text
+    return sorted(f"{key}={text}" for key, text in rows.items())
+
+
 class Generator:
     def __init__(self, tables: pathlib.Path, profile: str = "full") -> None:
         if profile not in ("full", "unlicense-core"):
@@ -1052,6 +1070,8 @@ class Generator:
         self.abjad = load("abjad")
         self.tibetan = load("tibetan")
         han_rules = load_json(tables / "han" / "rules.json")
+        sequences = han_rules["sequences"]
+        sequences["wade_giles"] = han_spellings(tables / "han" / sequences["wade_giles"], latin=True)
         self.rules.load("zh", han_rules)
         self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
         load("sound")
@@ -2511,7 +2531,8 @@ def main() -> None:
     generator = Generator(args.tables, profile=args.profile)
     if args.rule_names:
         names = generator.rules.c_names() + "\nenum {\n"
-        columns = max(row["reading"] for row in generator.conventions) + 1
+        columns = max(row["reading"] for row in generator.conventions
+                      if row["script"] != "Han" or row["reading"] <= 3) + 1
         names += f"    FOLD_PRESENT_STYLES = {columns},\n"
         for row in generator.conventions:
             key = row["name"].upper().replace("-", "_")

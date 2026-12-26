@@ -255,6 +255,13 @@ static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_S
                 choice.styles[choice.count++] = (uint8_t)style;
             }
         }
+        if (group == FOLD_SCRIPT_HAN && (part->mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u) {
+            for (int i = 0; i < FOLD_HAN_EXTRA_COUNT; i++) {
+                if (part->selection->han_extra[i] != 0) {
+                    choice.styles[choice.count++] = (uint8_t)(FOLD_HAN_EXTRA_OPTION + i);
+                }
+            }
+        }
         if (choice.count > 1) {
             choices[count++] = choice;
         }
@@ -262,7 +269,7 @@ static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_S
     return count;
 }
 
-static void limit_style(fold_edge_styles *styles, fold_script group, unsigned style) {
+static void limit_style(fold_edge_styles *styles, unsigned group, unsigned style) {
     unsigned shift = (unsigned)group % 8u * FOLD_MAX_STYLES;
     styles->bits[(unsigned)group / 8u] &= ~(UINT64_C(0xFF) << shift) | (UINT64_C(1) << style) << shift;
 }
@@ -274,7 +281,10 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
     while (remaining != 0u) {
         fold_script group = next_group(&remaining);
         if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
-            if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= FOLD_LATIN_SUBSETS) {
+            if (group == FOLD_SCRIPT_HAN && styles[group] > FOLD_HAN_PINYIN_STYLE) {
+                limit_style(&g->styles, group, FOLD_HAN_WADE_GILES_STYLE);
+                limit_style(&g->styles, FOLD_STYLE_HAN_SPELLING, styles[group] - FOLD_HAN_WADE_GILES_STYLE);
+            } else if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= FOLD_LATIN_SUBSETS) {
                 /* The Latin letter classes have no readings of their own. Their three fields hold six
                  * convention choices on paths through a proper subset of the combined Latin spelling. */
                 unsigned subset = styles[group] - (FOLD_LATIN_SUBSETS - 1u);
@@ -289,7 +299,7 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
     }
     /* Chinese leaves kana as the primary fold does, so a part without Han is not read again for it. */
     if (styles[FOLD_SCRIPT_HAN] == 0u && (mask & fold_mask_of(FOLD_SCRIPT_HAN)) == 0u) {
-        g->styles.bits[FOLD_SCRIPT_HAN / 8u] |= UINT64_C(1)
+        g->styles.bits[FOLD_SCRIPT_HAN / 8u] |= UINT64_C(3)
                                                 << (FOLD_SCRIPT_HAN % 8u * FOLD_MAX_STYLES + FOLD_HAN_PINYIN_STYLE);
     }
 }

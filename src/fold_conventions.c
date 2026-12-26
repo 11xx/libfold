@@ -30,13 +30,13 @@ static convention_record convention_record_at(const fold_tables *t, uint32_t ind
     };
 }
 
-/* Han has one style of its own; its first two belong to Kana, which reads mixed Japanese text. */
+/* Han shares its first two styles with Japanese. Styles after pinyin have a separate field in the graph. */
 static bool has_style(fold_script script, uint32_t style) {
+    if (script == FOLD_SCRIPT_HAN) {
+        return style >= FOLD_HAN_PINYIN_STYLE && style <= FOLD_HAN_LOCAL_STYLE;
+    }
     if (style >= FOLD_PRESENT_STYLES) {
         return false;
-    }
-    if (script == FOLD_SCRIPT_HAN) {
-        return style == FOLD_HAN_PINYIN_STYLE;
     }
     return style >= 1u && style < (uint32_t)fold_internal_style_count(script);
 }
@@ -44,10 +44,17 @@ static bool has_style(fold_script script, uint32_t style) {
 /* Records are in order of id, and each id a Latin spelling names has one. */
 bool fold_internal_valid_conventions(const fold_tables *t) {
     fold_convention_set named = {0};
+    uint32_t han = 0;
     for (uint32_t i = 0; i < t->conventions.count; i++) {
         convention_record r = convention_record_at(t, i);
         if (i > 0 && r.id <= convention_record_at(t, i - 1).id) {
             return false;
+        }
+        if (r.script == FOLD_SCRIPT_HAN) {
+            if (!has_style(r.script, r.style) || (han & (1u << r.style)) != 0u) {
+                return false;
+            }
+            han |= 1u << r.style;
         }
         fold_conventions_add(&named, r.id);
         bool strings = fold_internal_valid_str(t, r.name) && fold_internal_valid_str(t, r.languages) &&
@@ -93,7 +100,13 @@ void fold_internal_select(const fold_tables *t, const fold_options *options, fol
         if (defaults && (fold_read_u32(row, 12) & CONVENTION_OPT_IN) != 0u) {
             fold_conventions_remove(&out->conventions, id);
         } else if (defaults || fold_conventions_has(&out->conventions, id)) {
-            fold_conventions_add(&out->styles[fold_read_u32(row, 4)][fold_read_u32(row, 8)], id);
+            uint32_t script = fold_read_u32(row, 4);
+            uint32_t style = fold_read_u32(row, 8);
+            if (script == FOLD_SCRIPT_HAN && style > FOLD_HAN_PINYIN_STYLE) {
+                out->han_extra[style - FOLD_HAN_WADE_GILES_STYLE] = (uint16_t)(id + 1u);
+            } else {
+                fold_conventions_add(&out->styles[script][style], id);
+            }
         }
     }
 }

@@ -44,6 +44,12 @@ For a single character, find its row in `han/`. Both profiles use
 from [Unihan](#unicode-and-unihan-data), add a row in `han/` and
 regenerate the Unihan files before running `make tables`.
 
+The opt-in `chinese-wade-giles` convention uses the first Mandarin reading.
+Edit [wade-giles.tsv](../data/tables/han/romanization/wade-giles.tsv) for
+syllables whose unmarked spelling differs. Use plain lowercase letters
+and separate the pinyin key and its spelling with a tab. Syllables absent
+from the table keep their pinyin.
+
 ### Japanese
 
 Look for a word in `ja/words.tsv` or a full name in

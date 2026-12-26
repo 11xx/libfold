@@ -47,6 +47,10 @@ enum {
     FOLD_HAN_JYUTPING_STYLE = 5,
     FOLD_HAN_HONG_KONG_STYLE = 6,
     FOLD_HAN_HOKKIEN_STYLE = 7,
+    FOLD_HAN_LOCAL_STYLE = 8,
+    FOLD_HAN_EXTRA_COUNT = FOLD_HAN_LOCAL_STYLE - FOLD_HAN_PINYIN_STYLE,
+    FOLD_HAN_EXTRA_OPTION = FOLD_HAN_PINYIN_STYLE + FOLD_MAX_PINYIN_VARIANTS,
+    FOLD_HAN_OPTIONS = FOLD_HAN_EXTRA_OPTION + FOLD_HAN_EXTRA_COUNT,
     FOLD_CONVENTION_EXPANSION = 2,
 };
 
@@ -107,12 +111,13 @@ enum {
 /* Each script owns a byte. Independent choices take the next fields. Only the words in use travel with an edge. */
 enum {
     FOLD_STYLE_HAN_REGION = FOLD_SCRIPT_COUNT,
+    FOLD_STYLE_HAN_SPELLING,
     FOLD_STYLE_FIELDS,
     FOLD_STYLE_WORDS = (FOLD_STYLE_FIELDS + 7) / 8,
 };
 static_assert(FOLD_STYLE_WORDS <= sizeof(fold_style_set) / sizeof(uint64_t), "token styles exceed public storage");
 static_assert((int)FOLD_PRESENT_STYLES <= (int)FOLD_MAX_STYLES, "script reading exceeds style capacity");
-static_assert(FOLD_MAX_STYLES == 8 && FOLD_HAN_HOKKIEN_STYLE < FOLD_MAX_STYLES, "style exceeds one field");
+static_assert(FOLD_MAX_STYLES == 8 && FOLD_HAN_EXTRA_COUNT <= FOLD_MAX_STYLES, "style exceeds one field");
 
 typedef struct fold_edge_styles {
     uint64_t bits[FOLD_STYLE_WORDS];
@@ -556,6 +561,7 @@ typedef struct fold_out {
 typedef struct fold_selection {
     fold_convention_set conventions;
     fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_PRESENT_STYLES];
+    uint16_t han_extra[FOLD_HAN_EXTRA_COUNT]; /* One convention ID plus one per additional Han spelling. */
     uint8_t latin_ids[FOLD_LATIN_CHOICES];
     uint8_t latin_extra;
     uint32_t cyrillic_hint;

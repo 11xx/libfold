@@ -45,6 +45,7 @@
     {"id": 27, "name": "japanese-wapuro", "script": "Kana", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ja"], "summary": "as typed on a keyboard, long vowels spelled out: toukyou"},
     {"id": 28, "name": "japanese-hepburn", "script": "Kana", "reading": 2, "default": true, "kind": "transliteration", "languages": ["ja"], "summary": "Hepburn without macrons: tokyo"},
     {"id": 29, "name": "chinese-pinyin", "script": "Han", "reading": 3, "default": true, "kind": "transliteration", "languages": ["zh"], "summary": "pinyin without tones, with each reading of an ambiguous character"},
+    {"id": 45, "name": "chinese-wade-giles", "script": "Han", "reading": 4, "default": false, "kind": "transliteration", "languages": ["cmn"], "summary": "Wade-Giles without tones, apostrophes or hyphens: Hsiao, Tsai, Hsinchu"},
     {"id": 30, "name": "korean-revised", "script": "Hangul", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ko"], "summary": "Revised Romanization by sound: dongnip"},
     {"id": 31, "name": "korean-mccune", "script": "Hangul", "reading": 2, "default": true, "kind": "transliteration", "languages": ["ko"], "summary": "McCune-Reischauer without its marks: tongnip"},
     {"id": 32, "name": "korean-names", "script": "Hangul", "reading": 3, "default": true, "kind": "transliteration", "languages": ["ko"], "summary": "customary spelling of family and given names: lee, park"},
