@@ -657,10 +657,7 @@ static int compare_pool_bytes(const fold_tables *t, fold_str s, const char *key,
     return 0;
 }
 
-uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp) {
-    if (cp < 0x10000u) {
-        return fold_read_u32(t->bmp.data, (size_t)cp * 4u);
-    }
+uint32_t fold_internal_astral_entry(const fold_tables *t, uint32_t cp) {
     uint32_t idx = 0;
     if (bsearch_u32_key(&t->astral, cp, &idx)) {
         return fold_read_u32(t->astral.data, (size_t)idx * 8u + 4u);

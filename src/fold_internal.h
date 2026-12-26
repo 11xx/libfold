@@ -747,13 +747,19 @@ bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src);
 bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, uint32_t src);
 bool fold_internal_out_copy(fold_out *out, const char *text, size_t len, const uint32_t *index, size_t index_len);
 bool fold_internal_out_put_str(fold_out *out, const fold_tables *t, fold_str s, uint32_t src);
+size_t fold_internal_out_simple(fold_out *out, const fold_tables *t, const uint32_t *cps, size_t i, size_t n,
+                                uint32_t *mask);
 bool fold_internal_out_put_ascii(fold_out *out, const uint32_t *cps, size_t n, uint32_t src, bool sequential);
 uint32_t fold_internal_out_last_ascii(const fold_out *out);
 fold_status fold_internal_out_take(fold_out *out, fold_result *res);
 
 /* Table lookup helpers (fold_tables.c). */
 fold_status fold_internal_resolve_tables(const fold_tables *tables, const fold_tables **out);
-uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp);
+uint32_t fold_internal_astral_entry(const fold_tables *t, uint32_t cp);
+static inline uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp) {
+    return cp < 0x10000u ? fold_read_u32(t->bmp.data, (size_t)cp * 4u) : fold_internal_astral_entry(t, cp);
+}
+
 fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
 static inline uint32_t fold_internal_nfc_check(const fold_tables *t, uint32_t cp) {
     if (cp < 0x0300u || cp > 0x10FFFFu) {

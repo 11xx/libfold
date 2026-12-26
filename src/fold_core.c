@@ -214,9 +214,9 @@ bool fold_internal_after_quote(const fold_tables *t, const uint32_t *cps, size_t
 }
 
 /* Whether the character at i belongs to the run of a script before it. */
-static bool continues_run(const fold_tables *t, const uint32_t *cps, size_t n, size_t i, fold_script family,
+static bool continues_run(uint32_t entry, const uint32_t *cps, size_t n, size_t i, fold_script family,
                           bool coalesce_ja) {
-    fold_script script = fold_script_of(fold_internal_entry_for(t, cps[i]));
+    fold_script script = fold_script_of(entry);
     fold_script own = fold_family_of(script);
     if (script == FOLD_SCRIPT_INHERITED ||
         (coalesce_ja ? own == FOLD_SCRIPT_HAN || own == FOLD_SCRIPT_KANA : own == family)) {
@@ -231,20 +231,22 @@ static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, s
     size_t begin = i;
     while (i < n) {
         uint32_t cp = cps[i];
-        bool inside = continues_run(t, cps, n, i, family, coalesce_ja) ||
+        uint32_t e = fold_internal_entry_for(t, cp);
+        bool inside = continues_run(e, cps, n, i, family, coalesce_ja) ||
                       (family == FOLD_SCRIPT_CYRILLIC && style == 3 && fold_internal_cyrillic_join(t, cps, n, i));
         if (!inside) {
             if (style <= 0 || family != FOLD_SCRIPT_HEBREW || units->len == 0) {
                 break;
             }
-            bool medial = i + 1 < n && continues_run(t, cps, n, i + 1, family, false);
+            bool medial =
+                i + 1 < n && continues_run(fold_internal_entry_for(t, cps[i + 1]), cps, n, i + 1, family, false);
             if (!fold_internal_takes_geresh(t, units->data[units->len - 1].cp, cp) ||
                 (!medial && begin > 0 && fold_internal_is_typed_geresh(t, cps[begin - 1]))) {
                 break;
             }
             cp = fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cp);
+            e = fold_internal_entry_for(t, cp);
         }
-        uint32_t e = fold_internal_entry_for(t, cp);
         *mask |= fold_mask_of(fold_script_of(e));
         uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
         if (fold_has_decomp(e)) {
@@ -728,6 +730,25 @@ static bool run_pass(const pass_spec *p, const uint32_t *cps, size_t begin, size
     return prev_spaced;
 }
 
+static void primary_pass(const pass_spec *p, const uint32_t *cps, size_t len, uint32_t *mask, fold_out *out) {
+    bool spaced = false;
+    latin_word word = {0};
+    for (size_t i = 0; i < len && out->status == FOLD_OK;) {
+        i = fold_internal_out_simple(out, p->t, cps, i, len, mask);
+        if (i == len || out->status != FOLD_OK) {
+            break;
+        }
+        uint32_t e = fold_internal_entry_for(p->t, cps[i]);
+        if (fold_kind_of(e) == FOLD_KIND_SCRIPT) {
+            i = read_run(p, cps, len, i, -1, mask, &spaced, &word, out);
+        } else {
+            *mask |= fold_mask_of(fold_script_of(e));
+            (void)emit_non_script_unit(p, cps[i], e, (uint32_t)i, mask, out);
+            i++;
+        }
+    }
+}
+
 static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len, const uint32_t *src_map,
                              bool with_index, uint32_t *mask, fold_result *out) {
     fold_pinyin_plan *pinyin = p->pinyin;
@@ -736,7 +757,11 @@ static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len
     if (pinyin != NULL) {
         pinyin->cursor = 0;
     }
-    (void)run_pass(p, cps, 0, len, -1, mask, &buf);
+    if (p->styles == k_primary_styles && !p->token_spaces) {
+        primary_pass(p, cps, len, mask, &buf);
+    } else {
+        (void)run_pass(p, cps, 0, len, -1, mask, &buf);
+    }
     if (pinyin != NULL && pinyin->status != FOLD_OK) {
         fold_internal_out_deinit(&buf);
         return pinyin->status;
@@ -1977,7 +2002,7 @@ size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t 
     size_t end = begin + 1;
     if (cps[begin] >= 0x80u && is_token_spaced_family(family)) {
         /* The space before a Thai repetition sign is part of the run. */
-        while (end < len && continues_run(t, cps, len, end, family, japanese) &&
+        while (end < len && continues_run(fold_internal_entry_for(t, cps[end]), cps, len, end, family, japanese) &&
                (cps[end] == ' ' || !fold_internal_is_break(t, cps[end]))) {
             end++;
         }

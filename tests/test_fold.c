@@ -229,6 +229,35 @@ static void test_golden_corpus(void) {
     CHECK(rows > 150u);
 }
 
+/* Adjacent expansions, script runs and malformed bytes keep their scalar positions across buffer boundaries. */
+static void test_primary_boundaries(void) {
+    static const char suffix[] = "\u00df\u3042\xff"
+                                 "E\u0301";
+    static const char expected[] = "ssa\ufffde";
+    char text[80];
+    memset(text, 'A', sizeof text);
+    for (size_t n = 22; n <= 66; n++) {
+        memcpy(text + n, suffix, sizeof suffix);
+        fold_result mapped = {0};
+        fold_result plain = {0};
+        CHECK(fold_primary(NULL, NULL, text, n + sizeof suffix - 1, &mapped) == FOLD_OK);
+        CHECK(fold_text(NULL, NULL, text, n + sizeof suffix - 1, &plain) == FOLD_OK);
+        CHECK(mapped.text_len == n + sizeof expected - 1 && mapped.src_index_len == n + 5);
+        CHECK(plain.text_len == mapped.text_len && memcmp(plain.text, mapped.text, plain.text_len + 1) == 0);
+        CHECK(strcmp(mapped.text + n, expected) == 0);
+        for (size_t i = 0; i < n; i++) {
+            CHECK(mapped.text[i] == 'a' && mapped.src_index[i] == i);
+        }
+        CHECK(mapped.src_index[n] == n);
+        for (size_t i = n + 1; i < n + 5; i++) {
+            CHECK(mapped.src_index[i] == i - 1);
+        }
+        fold_result_free(NULL, &mapped);
+        fold_result_free(NULL, &plain);
+        text[n] = 'A';
+    }
+}
+
 static void test_src_index_basic(void) {
     fold_result r = {0};
 
@@ -1460,6 +1489,7 @@ static void test_tables_reject_bad_conventions(void) {
 int main(void) {
     test_profile_flags();
     test_golden_corpus();
+    test_primary_boundaries();
     test_src_index_basic();
     test_src_index_scripts_and_astral();
     test_src_index_alternates();

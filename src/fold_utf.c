@@ -417,25 +417,33 @@ void fold_internal_out_deinit(fold_out *out) {
     *out = (fold_out){0};
 }
 
-bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src) {
-    if (out->status != FOLD_OK) {
+static bool put_at_boundary(fold_out *out, uint32_t cp, uint32_t src) {
+    char encoded[4];
+    size_t n = encode_utf8(cp, encoded);
+    if (!out_grow_text(out, n) || !out_grow_idx(out, 1)) {
         return false;
     }
-    if (out->cap - out->len > 4 && (!out->with_index || out->idx_len < out->idx_cap)) {
-        out->len += encode_utf8(cp, out->text + out->len);
-    } else {
-        char encoded[4];
-        size_t n = encode_utf8(cp, encoded);
-        if (!out_grow_text(out, n) || !out_grow_idx(out, 1)) {
-            return false;
-        }
-        memcpy(out->text + out->len, encoded, n);
-        out->len += n;
-    }
+    memcpy(out->text + out->len, encoded, n);
+    out->len += n;
     if (out->with_index) {
         out->src_index[out->idx_len++] = src;
     }
     return true;
+}
+
+static inline bool put_scalar(fold_out *out, uint32_t cp, uint32_t src) {
+    if (out->cap - out->len <= 4 || (out->with_index && out->idx_len == out->idx_cap)) {
+        return put_at_boundary(out, cp, src);
+    }
+    out->len += encode_utf8(cp, out->text + out->len);
+    if (out->with_index) {
+        out->src_index[out->idx_len++] = src;
+    }
+    return true;
+}
+
+bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src) {
+    return out->status == FOLD_OK && put_scalar(out, cp, src);
 }
 
 bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, uint32_t src) {
@@ -515,6 +523,43 @@ bool fold_internal_out_put_ascii(fold_out *out, const uint32_t *cps, size_t n, u
         }
     }
     return true;
+}
+
+/* In the primary spelling, only expansions and script handlers need the run reader. Stop at their first scalar. */
+size_t fold_internal_out_simple(fold_out *out, const fold_tables *t, const uint32_t *cps, size_t i, size_t n,
+                                uint32_t *mask) {
+    for (; i < n; i++) {
+        uint32_t cp = cps[i];
+        if (cp < 0x80u) {
+            size_t after = i + 1;
+            while (after < n && cps[after] < 0x80u) {
+                after++;
+            }
+            if (!fold_internal_out_put_ascii(out, cps + i, after - i, (uint32_t)i, true)) {
+                return i;
+            }
+            i = after - 1;
+            continue;
+        }
+        uint32_t entry = fold_internal_entry_for(t, cp);
+        fold_kind kind = fold_kind_of(entry);
+        if (kind == FOLD_KIND_SCRIPT || kind == FOLD_KIND_EXPAND) {
+            break;
+        }
+        *mask |= fold_mask_of(fold_script_of(entry));
+        if (kind == FOLD_KIND_DROP) {
+            continue;
+        }
+        if (kind == FOLD_KIND_POOL) {
+            fold_str_view v = fold_pool_slice(t, fold_payload_of(entry), fold_length_of(entry));
+            if (!fold_internal_out_put_bytes(out, v.data, v.len, (uint32_t)i)) {
+                return i;
+            }
+        } else if (!put_scalar(out, kind == FOLD_KIND_CHAR ? fold_payload_of(entry) : cp, (uint32_t)i)) {
+            return i;
+        }
+    }
+    return i;
 }
 
 uint32_t fold_internal_out_last_ascii(const fold_out *out) {
