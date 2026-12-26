@@ -232,19 +232,27 @@ Motörhead	motorhead	motoerhead
 区长安排	区长安排	quzhanganpai
 区长跑路	区长跑路	quzhangpaolu
 市长宁愿	市长宁愿	shizhangningyuan
-# Personal names retain the other readings of each character.
-單田芳	单田芳	shantianfang	dantianfang	chantianfang
-解缙	解缙	xiejin	jiejin
-仇和	仇和	qiuhe	chouhuo	chouhe	qiuhuo	qiuhu	chouhu
-區瑞強	区瑞强	ouruiqiang	quruijiang	quruiqiang	ouruijiang
-查良錚	查良铮	zhaliangzheng	chaliangzheng
+# Complete names have word readings, including inside a longer sentence.
+單田芳	单田芳	shantianfang
+解缙	解缙	xiejin
+解晖	解晖	xiehui
+仇和	仇和	qiuhe	chouhe
+區瑞強	区瑞强	ouruiqiang
+查良錚	查良铮	zhaliangzheng
+曾参	曾参	zengshen
+曾参加	曾参加	cengcanjia
+曾经	曾经	cengjing
+朴智星	朴智星	piaozhixing	puzhixing
+种师中	种师中	chongshizhong
+乐毅	乐毅	yueyi
+唐三藏	唐三藏	tangsanzang
 張柏芝	张柏芝	zhangbozhi	zhangbaizhi
 单子	单子	danzi	shanzi	chanzi
 解决	解决	jiejue
 仇人	仇人	chouren
 区号	区号	quhao	ouhao
 查明	查明	chaming	zhaming
-单田芳说	单田芳说	dantianfangshuo	shantianfangshui	shantianfangshuo	chantianfangshuo	dantianfangshui	chantianfangshui
+单田芳说	单田芳说	shantianfangshuo	shantianfangshui
 长治市长子县	长治市长子县	changzhishizhangzixian	zhangzhishizhangzixian
 某县长安镇	某县长安镇	mouxianchanganzhen	mouxianzhanganzhen
 大地	大地	dadi	dade

@@ -26,10 +26,6 @@
   },
   "sequences": {
     "_doc": "A place can start inside a title such as 市长. A continuation of the title takes priority over an overlapping place.",
-    "personal_names": [
-      "单田芳", "单霁翔", "单依纯", "单立文", "解缙", "解晓东", "解振华",
-      "仇和", "仇兆鳌", "区楚良", "区瑞强", "查良铮"
-    ],
     "place_endings": ["自治县", "自治州", "自治区", "大道", "大街", "大桥", "公路", "高速", "车站", "机场", "公园"],
     "title_continuations": [
       "安排", "安慰", "安抚", "安置", "安装", "安顿", "安插", "安心", "安然", "安保", "安全",
@@ -39,9 +35,5 @@
   "letters": {
     "_doc": "Also consult the partner's Mandarin readings. The original spelling and primary key stay independent.",
     "reading_variants": {"𠈌": "虞", "𠮷": "吉", "𣸨": "濙", "𥆧": "瞤", "𫓴": "鉾"}
-  },
-  "spellings": {
-    "_doc": "The surname reading ranks first only for an entire personal_names entry with no dictionary words.",
-    "surnames": {"单": "shan", "解": "xie", "仇": "qiu", "区": "ou", "查": "zha"}
   }
 }
