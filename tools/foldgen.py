@@ -2059,29 +2059,29 @@ class Generator:
             + [ps(s) for s in self.abjad["hebrew"]["final_he"]]
         )
         abjad_word_table: dict[str, tuple[str, str]] = {}
-        for idx, row in enumerate(self.abjad.get("words", []), 1):
-            if not isinstance(row, list) or len(row) != 3:
-                sys.exit(f"abjad.json: words[{idx}] must be [arabic_word, ar_s2, fa_s3]")
-            raw_word, ar_s2, fa_s3 = row
-            nfc_word = ucd.normalize("NFC", raw_word)
-            parts = [self.primary_text(ch) for ch in nfc_word]
-            if any(p is None for p in parts):
-                sys.exit(f"abjad.json: words[{idx}] {raw_word!r} contains handler-only character")
-            key = "".join(parts)
-            if not key:
-                sys.exit(f"abjad.json: words[{idx}] {raw_word!r} primary-folds to empty string")
-            if key in abjad_word_table:
-                prev_ar, prev_fa = abjad_word_table[key]
-                if (prev_ar, prev_fa) == (ar_s2, fa_s3):
-                    continue
-                if (prev_ar and ar_s2 and prev_ar != ar_s2) or (prev_fa and fa_s3 and prev_fa != fa_s3):
-                    sys.exit(
-                        f"abjad.json: words[{idx}] {raw_word!r} (key {key!r}) conflicts with "
-                        f"existing entry {(prev_ar, prev_fa)!r} vs {(ar_s2, fa_s3)!r}"
-                    )
-                abjad_word_table[key] = (prev_ar or ar_s2, prev_fa or fa_s3)
-            else:
-                abjad_word_table[key] = (ar_s2, fa_s3)
+        for group in ("words", "distinct_words"):
+            for idx, row in enumerate(self.abjad.get(group, []), 1):
+                label = f"abjad.json: {group}[{idx}]"
+                if not isinstance(row, list) or len(row) != 3 or not all(isinstance(x, str) for x in row):
+                    sys.exit(f"{label} must be [word, formal, common]")
+                raw_word, formal, common = row
+                if not all(re.fullmatch("[a-z]*", text) for text in (formal, common)):
+                    sys.exit(f"{label}: expected lowercase Latin spellings")
+                nfc_word = ucd.normalize("NFC", raw_word)
+                parts = [self.primary_text(ch) for ch in nfc_word]
+                if any(p is None for p in parts):
+                    sys.exit(f"{label} {raw_word!r} contains handler-only character")
+                key = "".join(parts)
+                if not key:
+                    sys.exit(f"{label} {raw_word!r} primary-folds to empty string")
+                if group == "distinct_words":
+                    if key == nfc_word or key not in abjad_word_table:
+                        sys.exit(f"{label} {raw_word!r} must distinguish an existing folded word")
+                    key = nfc_word
+                old_formal, old_common = abjad_word_table.get(key, ("", ""))
+                if (formal and old_formal and formal != old_formal) or (common and old_common and common != old_common):
+                    sys.exit(f"{label} {raw_word!r} conflicts with existing entry for {key!r}")
+                abjad_word_table[key] = (old_formal or formal, old_common or common)
         abjad_word_records, abjad_word_longest = build_word_records(abjad_word_table)
 
         # Tibetan.

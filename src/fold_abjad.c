@@ -9,7 +9,6 @@ enum {
     ABJAD_STACK_CAP = 64,
     ABJAD_VOWEL_CAP = 16,
     ABJAD_KEY_CAP = 127,
-    ABJAD_KEY_ARENA_CAP = 256,
 };
 
 typedef struct abjad_letter {
@@ -260,37 +259,44 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
     }
 }
 
-static bool has_arabic_marks(const fold_tables *t, const fold_unit *u, size_t n) {
+/* Exact letters can distinguish words which share a primary key. Pointing takes precedence over both lookups. */
+static bool find_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, bool exact, fold_word *word) {
+    char key[ABJAD_KEY_CAP];
+    size_t len = 0;
+    bool changed = false;
     for (size_t k = 0; k < n; ++k) {
         fold_abjad_char c;
-        if (!fold_internal_abjad_char(t, u[k].cp, &c)) {
+        if (exact && fold_internal_abjad_char(t, u[k].cp, &c) && is_abjad_mark((fold_abjad_role)c.role)) {
+            return false;
+        }
+        fold_kind kind = fold_kind_of(u[k].entry);
+        if (kind == FOLD_KIND_DROP) {
             continue;
         }
-        fold_abjad_role r = (fold_abjad_role)c.role;
-        if (r == FOLD_ABJAD_VOWEL || r == FOLD_ABJAD_SHADDA || r == FOLD_ABJAD_SUKUN) {
-            return true;
+        uint32_t cp = u[k].cp;
+        if (kind == FOLD_KIND_CHAR) {
+            changed = true;
+            if (!exact) {
+                cp = fold_payload_of(u[k].entry);
+            }
         }
+        if (len > sizeof key - 4) {
+            return false;
+        }
+        len += fold_internal_encode_utf8(cp, key + len);
     }
-    return false;
+    if (len == 0) {
+        return false;
+    }
+    if (fold_internal_find_word(t, &t->abjad_words, key, len, word)) {
+        return true;
+    }
+    return exact && changed && find_abjad_word(t, u, n, false, word);
 }
 
-static bool try_arabic_word(const fold_tables *t, const fold_unit *u, size_t n, int style, fold_out *out) {
-    if (style < 2 || t->abjad_words.count == 0u || n == 0u || has_arabic_marks(t, u, n)) {
-        return false;
-    }
-    unsigned char arena_buf[ABJAD_KEY_ARENA_CAP];
-    fold_arena arena;
-    fold_allocator key_alloc = fold_arena_allocator(&arena, arena_buf, sizeof arena_buf);
-    fold_out key_out = {0};
-    fold_internal_out_init(&key_out, &key_alloc, false, ABJAD_KEY_CAP);
-    for (size_t k = 0; k < n && key_out.status == FOLD_OK; ++k) {
-        fold_internal_emit_primary(t, &u[k], &key_out);
-    }
-    if (key_out.status != FOLD_OK || key_out.len == 0u) {
-        return false;
-    }
+static bool try_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, int style, bool exact, fold_out *out) {
     fold_word word;
-    if (!fold_internal_find_word(t, &t->abjad_words, key_out.text, key_out.len, &word)) {
+    if (style < 2 || t->abjad_words.count == 0u || !find_abjad_word(t, u, n, exact, &word)) {
         return false;
     }
     fold_str chosen = style == 2 ? word.value : ((word.alternate & 0xFFu) != 0u ? word.alternate : word.value);
@@ -306,7 +312,7 @@ static bool try_arabic_word(const fold_tables *t, const fold_unit *u, size_t n, 
 }
 
 void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
-    if (try_arabic_word(ctx->tables, u, n, style, out)) {
+    if (try_abjad_word(ctx->tables, u, n, style, true, out)) {
         return;
     }
     abjad_letter stack_buf[ABJAD_STACK_CAP];
@@ -465,7 +471,9 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     }
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
-    emit_hebrew_letters(ctx->tables, w, count, pointed, style, out);
+    if (count != n || !try_abjad_word(ctx->tables, u, n, style, false, out)) {
+        emit_hebrew_letters(ctx->tables, w, count, pointed, style, out);
+    }
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, w, alloc_bytes, alignof(abjad_letter));
     }

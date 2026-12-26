@@ -200,9 +200,9 @@ Motörhead	motorhead	motoerhead
 حبيبي	حبيبي	hbibi	habibi	habeebi
 نور	نور	nur	nour
 سلام	سلام	slam	salam
-فرح قلبي الجديد	فرح قلبي الجديد	frh qlbi aljdid	farh qalbi aljadid	farh qalbi eljadeed
-أم كلثوم	ام كلثوم	am klthum	am kalthum	am kalthoum
-پاکستان	پاكستان	pakstan
+فرح قلبي الجديد	فرح قلبي الجديد	frh qlbi aljdid	farah qalbi aljadid	farh qalbi eljadeed
+أم كلثوم	ام كلثوم	am klthum	umm kulthum	om kalthoum
+پاکستان	پاكستان	pakstan	pakistan
 ﷲ	الله	allh	allah	ellah
 # Hebrew keeps its letters without points or final forms; readings are
 # soft ב כ פ with ch and ts, then hard ones with h, tz and a first a.
@@ -321,10 +321,10 @@ Motörhead	motorhead	motoerhead
 ރާއްޖެ	ރާއްޖެ	raajje
 އައްޑޫ	އައްޑޫ	addoo
 ބައްޕަ	ބައްޕަ	bappa
-תל אביב	תל אביב	tl aviv	tal abib
+תל אביב	תל אביב	tl aviv	tel aviv
 ייִדיש	יידיש	yidish
-محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mahmdrza shajryan
-قوالی	قوالي	qwali	qvali
+محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mohammadreza shajryan
+قوالی	قوالي	qwali	qawwali
 # Bulgarian hard-sign vowel, Kazakh Cyrillic, and Latin half-rings/U-bar.
 България	blgariya	balgariya	balgarija
 Търново	trnovo	tarnovo
@@ -340,7 +340,7 @@ Qurʾān	quran
 # OU-2 Arabic, Persian, and Urdu lockstep name table.
 محمد رضا	محمد رضا	mhmd rda	muhammad rida	mohammad reza
 رضا	رضا	rda	rida	reza
-أحمد	احمد	ahmd	ahmad
+أحمد	احمد	ahmd	ahmad	ahmed
 حسين	حسين	hsin	husayn	hossein
 # OU-3 Thai thr inversion, closed s words, thora words, and silent/final r.
 โทรศัพท์	โทรศัพท์	thorasap
@@ -569,14 +569,44 @@ Cœur de Pirate	coeur de pirate
 ܒܶ	ܒ	be
 مَدِينَة	مدينه	madina	madinah
 مَكَّة	مكه	makka	makkah
-مدرسة	مدرسه	mdrsa	madrsa	madrsah
+مدرسة	مدرسه	mdrsa	madrasa	madrasah
 ג'ורג'	ג'ורג'	jorj
 ג’ורג’	ג'ורג'	jorj
 צ'יפס	צ'יפס	chifs	chips
 א'ב	א'ב	a'b
-'שבת'	'שבת'	'shvt'	'shabt'
+'שבת'	'שבת'	'shvt'	'shabbat'
 ވޭވަށް	ވޭވަށް	veyvah
 ކެރެއްދޫ	ކެރެއްދޫ	kerehdhoo
 ވަށްފުށި	ވަށްފުށި	vaffushi
 ޒިޔާރަތްފުށި	ޒިޔާރަތްފުށި	ziyaaraiyfushi
 ތަކު	ތަކު	thaku
+# Original letters distinguish homographs. Pointing takes precedence over the name table.
+عبدالله	عبدالله	bdallh	abdullah	abdallah
+علي	علي	li	ali
+على	علي	la	ala
+کل	كل	kl	kal
+كل	كل	kl	kull	kol
+کتاب	كتاب	ktab	kitab	ketab
+كتاب	كتاب	ktab	kitab
+مي	مي	mi	may	mai
+می	مي	mi	mey
+تهران	تهران	thran	tihran	tehran
+پشاور	پشاور	pshawr	peshawar
+محمد‌رضا	محمدرضا	mhmdrda	mohammadreza
+حمیدرضا	حميدرضا	hmidrda	hamidreza
+غلام	غلام	ghlam	gholam	ghulam
+شهر	شهر	shhr	shahr	shehr
+شہر	شهر	shhr	shahr	shehar
+فتح	فتح	fth	fath	fateh
+بخاری	بخاري	bkhari	bukhari
+بخارى	بخاري	bkhara	bukhara	bokhara
+دبي	دبي	dbi	dubai
+שושנה	שושנה	shoshna	shoshana
+ישראל	ישראל	yshrl	yisrael
+בית	בית	bit	beit
+בֵּית	בית	beyt
+משה	משה	msha	moshe
+ירושלים	ירושלימ	yroshlim	yerushalayim
+אור	אור	avr	or
+عباس	عباس	bas	abbas
+تَهْرَان	تهران	tahran
