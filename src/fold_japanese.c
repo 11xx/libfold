@@ -1213,13 +1213,29 @@ static size_t ja_decode_kana_str(const fold_tables *t, fold_str reading_str, uin
     return count;
 }
 
+/* A small tsu at the end of the preceding stem doubles the next consonant across a kanji boundary. */
+static void ja_read_units(const fold_ctx *ctx, const fold_unit *u, size_t j, fold_unit *kana, size_t count, int style,
+                          fold_out *out) {
+    if (j > 0 && u[j - 1].cp == U'っ' && is_han_entry(u[j].entry) && count > 0) {
+        memmove(kana + 1, kana, count * sizeof(*kana));
+        kana[0] = u[j - 1];
+        kana[0].src = u[j].src;
+        if (fold_internal_rule_has(ctx->tables, FOLD_SET_JA_H_ROW, kana[1].cp)) {
+            kana[1].cp += 2u;
+            kana[1].entry = fold_internal_entry_for(ctx->tables, kana[1].cp);
+        }
+        ++count;
+    }
+    fold_internal_kana(ctx, kana, count, style, out);
+}
+
 static void emit_kana_cps(const fold_ctx *ctx, const uint32_t *cps, size_t count, const fold_unit *u, size_t start_idx,
                           size_t span_len, int style, fold_out *out) {
     if (count == 0) {
         return;
     }
     const fold_tables *t = ctx->tables;
-    fold_unit kana[KANA_READING_CAP];
+    fold_unit kana[KANA_READING_CAP + 1];
     size_t capped = count < KANA_READING_CAP ? count : KANA_READING_CAP;
     for (size_t r = 0; r < capped; ++r) {
         size_t src_idx = start_idx + ((2u * r + 1u) * span_len) / (2u * capped);
@@ -1229,7 +1245,7 @@ static void emit_kana_cps(const fold_ctx *ctx, const uint32_t *cps, size_t count
             .src = u[src_idx].src,
         };
     }
-    fold_internal_kana(ctx, kana, capped, style, out);
+    ja_read_units(ctx, u, start_idx, kana, capped, style, out);
 }
 
 static void emit_kana_reading(const fold_ctx *ctx, fold_str reading_str, const fold_unit *u, size_t start_idx,
@@ -1431,6 +1447,10 @@ static bool ja_match_verb_inflection(const fold_tables *t, fold_ja_verb_class vc
         return false;
     }
     uint32_t h = hira[pos];
+    if (vc == FOLD_JA_VERB_V5G && !has_fixed && h == U'が' &&
+        (pos + 1u >= avail || !fold_internal_rule_has(t, FOLD_SET_JA_GODAN_GA_FOLLOWERS, hira[pos + 1u]))) {
+        return false;
+    }
     if (ja_is_godan_ending(t, vc, h)) {
         *out_match = 1u;
         *out_absorb = 1u;
@@ -1823,16 +1843,28 @@ static fold_str ja_pick_reading(const fold_ctx *ctx, fold_str primary, fold_str 
 static void ja_emit_word(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
                          fold_str primary, fold_str alternate, int style, size_t run_start, fold_out *out) {
     fold_str chosen = ja_pick_reading(ctx, primary, alternate);
+    /* A word such as 十分 can also denote a duration with two counter readings. */
+    fold_word counter;
+    fold_str extra = 0;
+    if ((alternate & 0xFFu) != 0u && len > 1u &&
+        fold_internal_rule_has(ctx->tables, FOLD_SET_JA_NUMERALS, jk->cps[j]) &&
+        ja_find_word_at_len(ctx->tables, &ctx->tables->ja_counters, jk, j, len, false, &counter) &&
+        alternate == counter.value && counter.alternate != primary) {
+        extra = counter.alternate;
+        chosen = ja_pick_reading(ctx, chosen, extra);
+    }
     for (;;) {
         fold_out_mark at = fold_internal_out_mark(out);
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
         emit_kana_reading(ctx, chosen, u, j, len, style, out);
         end_token_space(out, mark);
         ja_add_word(ctx, u, jk, j, len, at, out);
-        if (ctx->graph == NULL || chosen == alternate || (alternate & 0xFFu) == 0u) {
+        if (ctx->graph == NULL || (alternate & 0xFFu) == 0u) {
             return;
         }
         chosen = alternate;
+        alternate = extra;
+        extra = 0;
     }
 }
 
@@ -1864,7 +1896,7 @@ static size_t ja_emit_okurigana(const fold_ctx *ctx, const ja_oku_match *m, fold
         r_cps[count++] = cp;
         vpos += step;
     }
-    fold_unit kbuf[KANA_READING_CAP];
+    fold_unit kbuf[KANA_READING_CAP + 1];
     size_t kana_len = count;
     for (size_t r = 0; r < count; ++r) {
         size_t src_idx = j + ((2u * r + 1u) * src_span) / (2u * count);
@@ -1881,7 +1913,7 @@ static size_t ja_emit_okurigana(const fold_ctx *ctx, const ja_oku_match *m, fold
     if (kana_len > 0) {
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
         fold_out_mark at = fold_internal_out_mark(out);
-        fold_internal_kana(ctx, kbuf, kana_len, style, out);
+        ja_read_units(ctx, u, j, kbuf, kana_len, style, out);
         ja_add_word(ctx, u, jk, j, pos - j, at, out);
         end_token_space(out, mark);
     }
@@ -1920,7 +1952,7 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
         return 0;
     }
 
-    fold_unit kbuf[KANA_READING_CAP];
+    fold_unit kbuf[KANA_READING_CAP + 1];
     size_t kana_len = 0;
     size_t prev_part_len = 0;
     for (size_t m = 0; m < span; ++m) {
@@ -1965,7 +1997,7 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
     if (kana_len > 0) {
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
         fold_out_mark at = fold_internal_out_mark(out);
-        fold_internal_kana(ctx, kbuf, kana_len, style, out);
+        ja_read_units(ctx, u, j, kbuf, kana_len, style, out);
         ja_add_word(ctx, u, jk, j, span, at, out);
         end_token_space(out, mark);
     }
@@ -2258,6 +2290,10 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     fold_word w;
     size_t len = 0;
     if (ja_find_longest_entry(ctx, jk, j, true, &w, &len)) {
+        /* A kana continuation takes its own small tsu, as in 乗った. */
+        if (len > 1u && j + len < jk->n && u[j + len - 1u].cp == U'っ' && is_kana_unit(&u[j + len])) {
+            --len;
+        }
         ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
         return len;
     }
