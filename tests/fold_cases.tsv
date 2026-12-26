@@ -483,7 +483,7 @@ Motörhead	motorhead	motoerhead
 রবীন্দ্রনাথ	রবীন্দ্রনাথ	rabindranath	rabindranatha	rabeendranath
 ਪੰਜਾਬੀ	ਪੰਜਾਬੀ	panjabi	panjabee
 வணக்கம்	வணக்கம்	vanakkam
-தமிழ்	தமிழ்	tamizh
+தமிழ்	தமிழ்	thamizh	tamizh
 మలయాళం	మలయాళం	malayalam
 മലയാളം	മലയാളം	malayalam
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
@@ -944,18 +944,18 @@ Cœur de Pirate	coeur de pirate
 बिराटनगर	बिराटनगर	biratangar	biratanagara	biratnagar
 କୋରାପୁଟ	କୋରାପୁଟ	koraput	koraputa
 ସମ୍ବଲପୁର	ସମ୍ବଲପୁର	sambalpur	sambalapura
-தாம்பரம்	தாம்பரம்	tambaram	tamparam
-கும்பகோணம்	கும்பகோணம்	kumbakonam	kumpakonam
-ஆம்பூர்	ஆம்பூர்	ambur	ampur	ampoor
-காஞ்சிபுரம்	காஞ்சிபுரம்	kanychipuram	kanchipuram
-ஷங்கர்	ஷங்கர்	shangkar	shankar
+தாம்பரம்	தாம்பரம்	thambaram	tamparam	tambaram
+கும்பகோணம்	கும்பகோணம்	kumbagonam	kumpakonam	kumbakonam
+ஆம்பூர்	ஆம்பூர்	ambur	ampur	amboor
+காஞ்சிபுரம்	காஞ்சிபுரம்	kanjiburam	kanchipuram
+ஷங்கர்	ஷங்கர்	shangar	shankar
 நண்பன்	நண்பன்	nanpan
-வந்த	வந்த	vanda	vanta
+வந்த	வந்த	vanda	vanta	vantha
 வண்டி	வண்டி	vandi	vanti
 அன்பே	அன்பே	anbe	anpe
 அம்மா	அம்மா	amma
 கரூர்	கரூர்	karur	karoor
-கங்கை	கங்கை	kangkai	kankai
+கங்கை	கங்கை	kangai	kankai
 # Burmese medial ha, open vowels, closed rhymes and voicing after nasals.
 ကို	ကို	ko
 ကိုက်	ကိုက်	kaik	kok
@@ -1321,9 +1321,9 @@ Cœur de Pirate	coeur de pirate
 অবাক	অবাক	abak	abaka	obak
 পদ্ম	পদ্ম	padm	padma	podmo
 চন্দ্র	চন্দ্র	chandr	chandra	chondro
-গঙ্গা	গঙ্গা	gangga	gonga
+গঙ্গা	গঙ্গা	ganga	gonga
 গান	গান	gan	gana
-পাঞ্জাব	পাঞ্জাব	panyjab	panyjaba	panjab
+পাঞ্জাব	পাঞ্জাব	panjab	panjaba
 সংগীত	সংগীত	sangit	sangita	songit
 নদী	নদী	nadi	nodi
 ওয়াদা	ওয়াদা	oyada	wada
@@ -1464,8 +1464,6 @@ Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 鶯	莺	ying	uguisu
 鶯谷駅	莺谷驿	yingguyi	yingyuyi	uguisudanieki
 彷徨	彷徨	panghuang	houkou	hoko
-Tchaikovsky Chaikovski Schmidt Schmitt Nguyễn Nguyen	tchaikovsky chaikovski schmidt schmitt nguyen nguyen
-Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 Николаевск	nikolaevsk	nikolayevsk
 Алексеевка	alekseevka	alekseyevka
 Достоевский	dostoevskii	dostoevskiy	dostoevskij	dostoyevsky	dostoyevskiy
@@ -2040,3 +2038,29 @@ Straẞe	strasse
 خياطة	خياطه	khyata	khiyata	khiyatah
 سياحة	سياحه	syaha	siyaha	siyahah
 النتيجة	النتيجه	alntija	alnatija	elnateejah
+
+अञ्जलि	अञ्जलि	anjali
+गङ्गा	गङ्गा	ganga
+অঞ্জলি	অঞ্জলি	anjali	onjoli
+અઞ્જલિ	અઞ્જલિ	anjali
+ଅଞ୍ଜଳି	ଅଞ୍ଜଳି	anjali
+అఞ్జలి	అఞ్జలి	anjali
+ಅಞ್ಜಲಿ	ಅಞ್ಜಲಿ	anjali
+അഞ്ജലി	അഞ്ജലി	anjali
+ഗംഗ	ഗംഗ	ganga
+മാങ്ങ	മാങ്ങ	manga
+മഞ്ഞ	മഞ്ഞ	manja
+മാമാങ്കം	മാമാങ്കം	mamankam
+மாமாங்கம்	மாமாங்கம்	mamangam	mamankam
+அவசியம்	அவசியம்	avasiyam	avachiyam
+அரசன்	அரசன்	arasan	arachan
+இசை	இசை	isai	ichai
+சூர்யா	சூர்யா	surya	churya	soorya
+சென்னை	சென்னை	sennai	chennai
+பஞ்சாப்	பஞ்சாப்	panjap	panchap
+தங்கம்	தங்கம்	thangam	tankam
+செந்தில்	செந்தில்	sendil	chentil	senthil
+கார்த்திக்	கார்த்திக்	karttik	kartthik
+பச்சை	பச்சை	pacchai
+அக்கா	அக்கா	akka
+நாடு	நாடு	nadu	natu

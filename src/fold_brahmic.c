@@ -158,10 +158,6 @@ static void bengali_consonant(const fold_tables *t, brahmic_syllable *word, size
                 word[k - 2].deleted = true;
             }
         }
-    } else if (joining && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BENGALI_NASAL, s->base, word[k + 1].base)) {
-        if (!fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_NASAL, s->base, &spelling)) {
-            return;
-        }
     } else if (joining && k == 0 &&
                fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BENGALI_INITIAL, s->base, word[k + 1].base) &&
                fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_INITIAL, s->base, &spelling)) {
@@ -330,8 +326,8 @@ static size_t apply_consonant_vowel(const fold_tables *t, const fold_unit *u, si
 }
 
 static bool cluster_spelling(const fold_tables *t, uint32_t first, uint32_t second, int style, fold_str *spelling) {
-    if (style != 2 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_NASAL, first, second) &&
-        (style == 1) == fold_internal_rule_has(t, FOLD_SET_BRAHMIC_TAMIL_VOICED, first)) {
+    if ((style == 1 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_NASAL, first, second)) ||
+        (style == 3 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_COMMON_NASAL, first, second))) {
         return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_NASAL, first, spelling);
     }
     return fold_internal_brahmic_pair(t, &t->brahmic_clusters, first, second, spelling);
@@ -550,6 +546,10 @@ static fold_str_view joined_sound(const fold_tables *t, const fold_unit *u, size
                 append_view(prev->consonant, &prev->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, cluster));
                 return (fold_str_view){.data = "", .len = 0};
             }
+            if (fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_INDIC_NASAL, u[back].cp, u[k].cp)) {
+                prev->consonant[0] = 'n';
+                prev->consonant_len = 1;
+            }
             break;
         }
         if (c.role != FOLD_BRAHMIC_VIRAMA) {
@@ -557,6 +557,18 @@ static fold_str_view joined_sound(const fold_tables *t, const fold_unit *u, size
         }
     }
     return sound;
+}
+
+static fold_str_view single_stop(const fold_tables *t, uint32_t base, int style, const brahmic_syllable *word,
+                                 size_t len, fold_str_view sound) {
+    fold_str spelling;
+    fold_rule_spelling list = len == 0 ? FOLD_SPELLING_BRAHMIC_SPOKEN_INITIAL : FOLD_SPELLING_BRAHMIC_SPOKEN_MEDIAL;
+    if (style == 3) {
+        list = len == 0 ? FOLD_SPELLING_BRAHMIC_COMMON_INITIAL : FOLD_SPELLING_BRAHMIC_COMMON_DENTAL;
+    } else if (style != 1 || (len > 0 && word[len - 1].kind == BRAHMIC_VOWEL_NONE)) {
+        return sound;
+    }
+    return fold_internal_rule_spelling(t, list, base, &spelling) ? fold_pool_view(t, spelling) : sound;
 }
 
 static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
@@ -586,6 +598,9 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
     }
     if (*word_len > 0 && word[*word_len - 1].kind == BRAHMIC_VOWEL_NONE && word[*word_len - 1].has_consonant && k > 0) {
         sound = joined_sound(t, u, k, style, &word[*word_len - 1], sound);
+    }
+    if (reading == FOLD_BRAHMIC_SOUTH && sound.len > 0 && !(has_next && next.role == FOLD_BRAHMIC_VIRAMA)) {
+        sound = single_stop(t, base_cp, style, word, *word_len, sound);
     }
     if (*geminate_next && sound.len > 0) {
         append_chars(s.consonant, &s.consonant_len, BRAHMIC_CONS_CAP, sound.data, 1);

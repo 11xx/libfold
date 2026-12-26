@@ -125,7 +125,7 @@
     "\ua9bb\ua9b4": "au", "\uaab9\uaab1": "au", "\uaab9\uaab7": "oe", "\uaab9\uaab8": "ia",
     "\ud807\udf3e\ud807\udf34": "o", "\ud807\udf3f\ud807\udf34": "au"
   },
-  "clusters": {"ज्ञ": "gy", "জ্ঞ": "gy"},
+  "clusters": {"ज्ञ": "gy", "জ্ঞ": "gy", "ങ്ങ": "ng", "ഞ്ഞ": "nj", "ச்ச": "cch"},
   "sinhala": {
     "consonants": {
       "ක": "k", "ඛ": "kh", "ග": "g", "ඝ": "gh", "ඞ": "ng", "ඟ": "ng", "ච": "ch", "ඡ": "chh", "ජ": "j",
@@ -526,7 +526,7 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese consonants apply in words containing an Assamese ra or wa. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes use spelling=reading. A tone mark before asat leaves the rhyme unchanged. Palatal onsets replace the base and first medial together. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
+    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese consonants apply in words containing an Assamese ra or wa. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Indic nasal letters before stops of the same class use n. Tamil spoken forms voice single stops after nasals and between vowels. The common spelling distinguishes dental th from retroflex t. Burmese spoken rhymes use spelling=reading. A tone mark before asat leaves the rhyme unchanged. Palatal onsets replace the base and first medial together. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
     "sets": {
       "bengali_base": "অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়ৰৱ",
       "bengali_sibilant": "শষ",
@@ -534,7 +534,6 @@
       "bengali_wa_vowel": "ও",
       "assamese_letters": "ৰৱ",
       "place_final": "रढ़ढ़ਰਹরરઢର",
-      "tamil_voiced": "மநணன",
       "glide_ending": "पगপપગਪਗପ",
       "burmese_base": "ကခဂဃငစဆဇဈညဉဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအဿ",
       "burmese_ha": "ှ",
@@ -604,7 +603,29 @@
       ]
     },
     "pairs": {
-      "bengali_nasal": {"ঙ": "কখগঘ", "ঞ": "চছজঝ"},
+      "common_nasal": {"ம": "ப", "ன": "ப"},
+      "indic_nasal": {
+        "ङ": "कखगघ",
+        "ञ": "चछजझ",
+        "ঙ": "কখগঘ",
+        "ঞ": "চছজঝ",
+        "ਙ": "ਕਖਗਘ",
+        "ਞ": "ਚਛਜਝ",
+        "ઙ": "કખગઘ",
+        "ઞ": "ચછજઝ",
+        "ଙ": "କଖଗଘ",
+        "ଞ": "ଚଛଜଝ",
+        "ங": "க",
+        "ஞ": "சஜ",
+        "ఙ": "కఖగఘ",
+        "ఞ": "చఛజఝ",
+        "ಙ": "ಕಖಗಘ",
+        "ಞ": "ಚಛಜಝ",
+        "ങ": "കഖഗഘ",
+        "ഞ": "ചഛജഝ",
+        "ඞ": "කඛගඝ",
+        "ඤ": "චඡජඣ"
+      },
       "bengali_initial_glide": {"স": "ব"},
       "bengali_double": {"ত": "য", "দ": "য", "ন": "য", "ল": "য", "স": "য", "শ": "যব"},
       "bengali_initial": {"ক": "ষ"},
@@ -623,7 +644,10 @@
       }
     },
     "spellings": {
-      "bengali_nasal": {"ঙ": "n", "ঞ": "n"},
+      "spoken_initial": {"ச": "s", "த": "th", "ഞ": "nj", "ത": "th"},
+      "spoken_medial": {"க": "g", "ச": "s", "ட": "d", "த": "dh", "ப": "b", "ഞ": "nj", "ത": "th"},
+      "common_initial": {"ச": "s"},
+      "common_dental": {"த": "th", "ത": "th"},
       "bengali_onset": {"য": "j", "শ": "s", "ষ": "s", "ছ": "ch"},
       "bengali_initial": {"ক": "kh"},
       "bengali_initial_glide": {"ব": "w"},
@@ -639,8 +663,8 @@
       },
       "tamil_nasal": {
         "ம": "mb",
-        "ங": "nk",
-        "ஞ": "nch",
+        "ங": "ng",
+        "ஞ": "nj",
         "ந": "nd",
         "ண": "nd",
         "ன": "nb"
