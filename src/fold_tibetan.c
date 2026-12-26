@@ -273,8 +273,9 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
         if (k < root && (k + 1 < root || !is_valid_silent_prefix(t, s, &syl->stacks[root]))) {
             fold_internal_out_put_cp(out, 'a', s->src);
         }
-        /* Loans and words written across a missing tsheg can have more than one explicit vowel. */
-        if (k != root && k != particle && s->vowel_len == 0) {
+        /* A later stack with a subjoined consonant begins another syllable in a Sanskrit loan.
+         * An unmarked simple suffix stays silent here. */
+        if (k != root && k != particle && s->vowel_len == 0 && !s->subjoined) {
             continue;
         }
         if (s->vowel_len == 0 || (s->vowel_len == 1 && syl->vowels[s->vowel_off] == 0)) {
