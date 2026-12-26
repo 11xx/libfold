@@ -258,16 +258,19 @@ bool fold_internal_takes_geresh(const fold_tables *t, uint32_t letter, uint32_t 
 }
 
 bool fold_internal_after_quote(const fold_tables *t, const uint32_t *cps, size_t at) {
+    size_t begin = at;
     while (at > 0) {
         fold_script script = fold_script_of(fold_internal_entry_for(t, cps[at - 1u]));
-        bool inside = script == FOLD_SCRIPT_INHERITED || fold_family_of(script) == FOLD_SCRIPT_HEBREW ||
-                      (at > 1 && fold_internal_takes_geresh(t, cps[at - 2u], cps[at - 1u]));
-        if (!inside) {
-            return fold_internal_is_typed_geresh(t, cps[at - 1u]);
+        if (fold_family_of(script) == FOLD_SCRIPT_HEBREW) {
+            begin = at - 1u;
+        } else if (script != FOLD_SCRIPT_INHERITED &&
+                   (at < 2 || !fold_internal_takes_geresh(t, cps[at - 2u], cps[at - 1u]))) {
+            break;
         }
         --at;
     }
-    return false;
+    /* Marks before the first Hebrew letter belong to the run of another script. */
+    return begin > 0 && fold_internal_is_typed_geresh(t, cps[begin - 1u]);
 }
 
 /* Whether the character at i belongs to the run of a script before it. */

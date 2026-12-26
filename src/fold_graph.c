@@ -337,13 +337,13 @@ static bool has_break(const fold_graph *g, const fold_out *out, fold_out_mark ma
 /* Whether the mark after the letter at last is a typed geresh that this spelling reads, as ג' does for j. */
 static bool ends_in_geresh(const fold_graph *g, const char *text, size_t len, uint32_t last) {
     fold_abjad_char letter;
-    if (!fold_internal_takes_geresh(g->tables, g->cps[last], g->cps[last + 1u]) ||
-        fold_internal_after_quote(g->tables, g->cps, last)) {
+    if (!fold_internal_takes_geresh(g->tables, g->cps[last], g->cps[last + 1u])) {
         return false;
     }
     (void)fold_internal_abjad_char(g->tables, g->cps[last], &letter);
     fold_str_view sound = fold_pool_view(g->tables, letter.geresh);
-    return sound.len <= len && memcmp(text + len - sound.len, sound.data, sound.len) == 0;
+    return sound.len <= len && memcmp(text + len - sound.len, sound.data, sound.len) == 0 &&
+           !fold_internal_after_quote(g->tables, g->cps, last);
 }
 
 /* A word ends where the next begins, without the separators between them. */
