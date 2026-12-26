@@ -569,6 +569,13 @@ typedef struct fold_name {
     size_t count;
 } fold_name;
 
+/* One call owns the input positions and the tables that give the cached spellings their meaning. */
+typedef struct fold_readings {
+    fold_name name;
+    size_t length;
+    struct thai_letter *thai;
+} fold_readings;
+
 /* The caller's conventions, and which of them each script style stands for. */
 typedef struct fold_selection {
     fold_convention_set conventions;
@@ -576,7 +583,7 @@ typedef struct fold_selection {
     uint16_t han_extra[FOLD_HAN_EXTRA_COUNT]; /* One convention ID plus one per additional Han spelling. */
     uint8_t latin_ids[FOLD_LATIN_CHOICES];
     uint8_t latin_extra;
-    fold_name *hangul_name;
+    fold_readings *readings;
     uint32_t cyrillic_hint;
     uint32_t cyrillic_companion;
     bool cyrillic_mixed;
@@ -812,6 +819,7 @@ bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint3
                              fold_alpha_rule *out);
 /* The lengths, in letters, of the words in sec that start at letter first of a text, as bits: bit 2 for a word of two.
  * The text's letter i is keys[offsets[i]] up to keys[offsets[i + 1]]. */
+uint32_t fold_internal_first_prefix(const fold_tables *t, const fold_section *sec, const char *prefix, size_t len);
 uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *sec, uint32_t longest, const char *keys,
                                     const size_t *offsets, size_t n, size_t first);
 bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
@@ -987,6 +995,7 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
 void fold_internal_georgian(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out);
 void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+void fold_internal_clear_thai(const fold_allocator *alloc, fold_readings *readings);
 void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 bool fold_internal_brahmic_graph(const fold_part *part, fold_graph *g, fold_out *out);
 void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);

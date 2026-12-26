@@ -2122,9 +2122,8 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_selection *selection, fold_all_result *out,
                                           fold_census_info *out_census) {
-    fold_name name;
-    name.count = 0;
-    selection->hangul_name = &name;
+    fold_readings readings = {.length = len};
+    selection->readings = &readings;
     all_folds_ctx ac = {
         .t = t,
         .alloc = alloc,
@@ -2210,7 +2209,10 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         ac.folds = (fold_all_result){0};
     }
 cleanup:
-    selection->hangul_name = NULL;
+    if (readings.thai != NULL) {
+        fold_internal_clear_thai(alloc, &readings);
+    }
+    selection->readings = NULL;
     fold_internal_runs_deinit(&ac.shared_runs);
     plan_deinit(&ac.plan, true);
     fold_all_free(alloc, &ac.folds);

@@ -3,7 +3,7 @@
 enum {
     THAI_STACK_CAP = 64,
     THAI_SYL_CAP = 256,
-    THAI_KEYS_STACK_CAP = 256,
+    THAI_CACHE_LIMIT = 2048,
 };
 
 enum {
@@ -30,6 +30,13 @@ typedef struct thai_letter {
     fold_thai_char ch;
     uint32_t cp;
     uint32_t src;
+    uint32_t count; /* Run length after combining marks, on the first letter only. */
+    bool repeats;
+    bool searched;
+    bool pair_known;
+    bool cluster;
+    uint8_t length;
+    fold_word word;
 } thai_letter;
 
 typedef struct thai_space_mark {
@@ -40,7 +47,7 @@ typedef struct thai_space_mark {
 
 typedef struct thai_parser {
     const fold_ctx *ctx;
-    const thai_letter *letters;
+    thai_letter *letters;
     size_t count;
     uint32_t style;
     bool lao;
@@ -58,13 +65,6 @@ typedef struct thai_parser {
     char last[THAI_SYL_CAP];
     size_t last_len;
     bool joins_next;
-    char *keys;
-    size_t keys_cap;
-    size_t *offsets;
-    size_t offsets_cap;
-    bool keys_ready;
-    char keys_stack[THAI_KEYS_STACK_CAP];
-    size_t offsets_stack[THAI_STACK_CAP + 1];
 } thai_parser;
 
 static fold_thai_role role_at(const thai_parser *p, size_t j) {
@@ -75,8 +75,14 @@ static uint32_t thai_at(const thai_parser *p, size_t j) {
     return j < p->count ? p->letters[j].ch.thai : 0u;
 }
 
-static bool is_cluster_pair(const thai_parser *p, size_t first, size_t second) {
-    return fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_CLUSTERS, thai_at(p, first), thai_at(p, second));
+static bool is_cluster_pair(const thai_parser *p, size_t first) {
+    thai_letter *letter = &p->letters[first];
+    if (!letter->pair_known) {
+        letter->cluster =
+            fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_CLUSTERS, thai_at(p, first), thai_at(p, first + 1));
+        letter->pair_known = true;
+    }
+    return letter->cluster;
 }
 
 static fold_str_view vowel_view(const thai_parser *p, uint32_t v) {
@@ -261,7 +267,7 @@ static bool can_take_final(thai_parser *p, size_t j, uint32_t vowel) {
     ptrdiff_t tail = bare_tail(p, j);
     uint32_t t = thai_at(p, j);
     if (!p->lao && p->style == 0 && tail == 3 && (vowel == FOLD_THAI_VOWEL_A || vowel == FOLD_THAI_VOWEL_OO) &&
-        thai_at(p, j + 1) != THAI_RO && !is_cluster_pair(p, j, j + 1)) {
+        thai_at(p, j + 1) != THAI_RO && !is_cluster_pair(p, j)) {
         return true;
     }
     if (tail == 2 && vowel != FOLD_THAI_VOWEL_IMPLICIT_A && (t == THAI_TO || t == THAI_CHO_CHANG) &&
@@ -269,47 +275,6 @@ static bool can_take_final(thai_parser *p, size_t j, uint32_t vowel) {
         return true;
     }
     return tail == 3 && is_short_vowel(vowel) && fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_NASAL_FINALS, t);
-}
-
-static bool ensure_keys(thai_parser *p) {
-    if (p->keys_ready) {
-        return true;
-    }
-    if (p->count <= THAI_STACK_CAP) {
-        p->keys = p->keys_stack;
-        p->offsets = p->offsets_stack;
-    } else {
-        if (p->count > SIZE_MAX / 4u || p->count + 1u > SIZE_MAX / sizeof *p->offsets) {
-            p->out->status = FOLD_OVERFLOW;
-            return false;
-        }
-        size_t kcap = p->count * 4u;
-        size_t ocap = (p->count + 1u) * sizeof *p->offsets;
-        p->keys = fold_internal_alloc(p->ctx->alloc, kcap, 1);
-        p->offsets = fold_internal_alloc(p->ctx->alloc, ocap, alignof(size_t));
-        if (p->keys == NULL || p->offsets == NULL) {
-            if (p->keys != NULL) {
-                fold_internal_free(p->ctx->alloc, p->keys, kcap, 1);
-                p->keys = NULL;
-            }
-            if (p->offsets != NULL) {
-                fold_internal_free(p->ctx->alloc, p->offsets, ocap, alignof(size_t));
-                p->offsets = NULL;
-            }
-            p->out->status = FOLD_NO_MEMORY;
-            return false;
-        }
-        p->keys_cap = kcap;
-        p->offsets_cap = ocap;
-    }
-    size_t pos = 0;
-    for (size_t k = 0; k < p->count; ++k) {
-        p->offsets[k] = pos;
-        pos += fold_internal_encode_utf8(p->letters[k].cp, p->keys + pos);
-    }
-    p->offsets[p->count] = pos;
-    p->keys_ready = true;
-    return true;
 }
 
 /* A missing optional column inherits the standard spelling. A word confined to another column cannot
@@ -336,32 +301,67 @@ static fold_str_view word_spelling(const thai_parser *p, fold_str value) {
     return first;
 }
 
-static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_len) {
+/* Every dictionary word has at least two letters. Search once for the start of their range, then
+ * keep the longest matching key. Its spelling and the legality of the boundary depend on the style. */
+static size_t longest_word(const thai_parser *p, size_t i, size_t limit, fold_word *word) {
     const fold_tables *t = p->ctx->tables;
-    fold_rule_pairs starts = p->lao ? FOLD_PAIRS_THAI_LAO_WORD_STARTS : FOLD_PAIRS_THAI_WORD_STARTS;
-    if (t->thai_longest < 2u || p->count - i < 2u ||
-        !fold_internal_rule_pair(t, starts, p->letters[i].cp, p->letters[i + 1].cp)) {
-        return false;
+    char key[4 * FOLD_MAX_WORD_LENGTH];
+    size_t offsets[FOLD_MAX_WORD_LENGTH + 1];
+    offsets[0] = 0;
+    for (size_t j = 0; j < limit; ++j) {
+        offsets[j + 1] = offsets[j] + fold_internal_encode_utf8(p->letters[i + j].cp, key + offsets[j]);
     }
-    if (!ensure_keys(p)) {
-        return false;
-    }
-    uint64_t lengths = fold_internal_word_lengths(t, &t->thai_words, t->thai_longest, p->keys, p->offsets, p->count, i);
-    size_t len = p->count - i < t->thai_longest ? p->count - i : t->thai_longest;
-    size_t start = p->offsets[i];
-    for (; len >= 2u; --len) {
-        if (((lengths >> len) & 1u) == 0u) {
+    const fold_section *words = &t->thai_words;
+    size_t best = 0;
+    uint32_t row = fold_internal_first_prefix(t, words, key, offsets[2]);
+    for (; row < words->count; ++row) {
+        const unsigned char *data = words->data + (size_t)row * 12u;
+        fold_str id = fold_read_u32(data, 0);
+        fold_str_view v = fold_pool_view(t, id);
+        if (v.len < offsets[2] || memcmp(v.data, key, offsets[2]) != 0) {
+            break;
+        }
+        if (v.len <= offsets[best] || v.len > offsets[limit] || memcmp(v.data, key, v.len) != 0) {
             continue;
         }
+        size_t len = best + 1;
+        while (offsets[len] < v.len) {
+            ++len;
+        }
+        if (offsets[len] == v.len) {
+            best = len;
+            *word = (fold_word){.key = id, .value = fold_read_u32(data, 4), .alternate = fold_read_u32(data, 8)};
+            if (best == limit) {
+                break;
+            }
+        }
+    }
+    return best;
+}
+
+static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_len) {
+    const fold_tables *t = p->ctx->tables;
+    if (t->thai_longest < 2u || p->count - i < 2u) {
+        return false;
+    }
+    thai_letter *first = &p->letters[i];
+    if (!first->searched) {
+        fold_rule_pairs starts = p->lao ? FOLD_PAIRS_THAI_LAO_WORD_STARTS : FOLD_PAIRS_THAI_WORD_STARTS;
+        if (fold_internal_rule_pair(t, starts, first->cp, p->letters[i + 1].cp)) {
+            size_t limit = p->count - i < t->thai_longest ? p->count - i : t->thai_longest;
+            first->length = (uint8_t)longest_word(p, i, limit, &first->word);
+        }
+        first->searched = true;
+    }
+    *out_word = first->word;
+    for (size_t len = first->length; len >= 2; len = len > 2 ? longest_word(p, i, len - 1, out_word) : 0) {
         /* A stem's inherent short a can also be written explicitly. Other marks belong to a longer word. */
         bool short_a = thai_at(p, i + len) == THAI_SARA_A;
-        if ((!short_a && is_nucleus_mark(p, i + len)) || role_at(p, i + len) == FOLD_THAI_SILENCER ||
-            !fold_internal_find_word(t, &t->thai_words, p->keys + start, p->offsets[i + len] - start, out_word)) {
+        if ((!short_a && is_nucleus_mark(p, i + len)) || role_at(p, i + len) == FOLD_THAI_SILENCER) {
             continue;
         }
         /* A two-letter name can also be the onset of a longer syllable. */
-        if (!p->lao && p->names && len == 2 && role_at(p, i + len) == FOLD_THAI_CONSONANT &&
-            is_cluster_pair(p, i, i + 1)) {
+        if (!p->lao && p->names && len == 2 && role_at(p, i + len) == FOLD_THAI_CONSONANT && is_cluster_pair(p, i)) {
             continue;
         }
         /* A name syllable ending in an open vowel cannot strand a bare final. */
@@ -454,10 +454,21 @@ static size_t emit_word(thai_parser *p, size_t i) {
     if (w.alternate != 0 && !p->names && p->style == 1 && alternate_word(p->ctx)) {
         reading = fold_pool_view(p->ctx->tables, w.alternate);
     }
-    for (size_t r = 0; r < reading.len; ++r) {
-        fold_str_view letter = {.data = reading.data + r, .len = 1};
-        uint32_t src = p->letters[i + ((2u * r + 1u) * len) / (2u * reading.len)].src;
-        thai_put(p, letter, src);
+    if (!p->repeats) {
+        /* Each byte of a dictionary spelling represents one letter, mapped to the middle of its interval. */
+        uint32_t index[UINT8_MAX];
+        if (p->out->with_index) {
+            for (size_t r = 0; r < reading.len; ++r) {
+                index[r] = p->letters[i + ((2u * r + 1u) * len) / (2u * reading.len)].src;
+            }
+        }
+        fold_internal_out_copy(p->out, reading.data, reading.len, index, p->out->with_index ? reading.len : 0);
+    } else {
+        for (size_t r = 0; r < reading.len; ++r) {
+            fold_str_view letter = {.data = reading.data + r, .len = 1};
+            uint32_t src = p->letters[i + ((2u * r + 1u) * len) / (2u * reading.len)].src;
+            thai_put(p, letter, src);
+        }
     }
     end_token(p, mark);
     return len;
@@ -676,7 +687,7 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
           fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_LOW_SONORANTS, thai_at(p, i))))) {
         onset = i++;
     }
-    if (p->style == 0u && pre != 0u && role_at(p, i) == FOLD_THAI_CONSONANT && !is_cluster_pair(p, onset, i) &&
+    if (p->style == 0u && pre != 0u && role_at(p, i) == FOLD_THAI_CONSONANT && !is_cluster_pair(p, onset) &&
         carries_vowel(p, i, pre)) {
         thai_put(p, initial_view(p, onset), p->letters[onset].src);
         thai_put(p, vowel_view(p, FOLD_THAI_VOWEL_IMPLICIT_A), p->letters[onset].src);
@@ -690,7 +701,7 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
     if (role_at(p, i) == FOLD_THAI_CLUSTER) {
         cluster_text = initial_view(p, i);
         cluster_src = p->letters[i++].src;
-    } else if (after_onset == i && role_at(p, i) == FOLD_THAI_CONSONANT && is_cluster_pair(p, onset, i) &&
+    } else if (after_onset == i && role_at(p, i) == FOLD_THAI_CONSONANT && is_cluster_pair(p, onset) &&
                cluster_allowed(p, onset, i, pre) && !(thai_at(p, i) == THAI_RO && thai_at(p, i + 1) == THAI_RO) &&
                (pre != 0u || attaches_to_consonant(p, i + 1) || is_vowel_wo(p, i + 1) ||
                 is_final_consonant(p, i + 1))) {
@@ -910,24 +921,7 @@ static void join_sara_am(const fold_tables *t, thai_letter *letters, size_t *cou
     --*count;
 }
 
-void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
-    const fold_tables *t = ctx->tables;
-    thai_letter stack_letters[THAI_STACK_CAP];
-    thai_letter *letters = stack_letters;
-    size_t letters_bytes = 0;
-    if (n > THAI_STACK_CAP) {
-        if (n > SIZE_MAX / sizeof *letters) {
-            out->status = FOLD_OVERFLOW;
-            return;
-        }
-        letters_bytes = n * sizeof *letters;
-        letters = fold_internal_alloc(ctx->alloc, letters_bytes, alignof(thai_letter));
-        if (letters == NULL) {
-            out->status = FOLD_NO_MEMORY;
-            return;
-        }
-    }
-
+static size_t prepare_letters(const fold_tables *t, const fold_unit *u, size_t n, thai_letter *letters) {
     size_t count = 0;
     bool repeats = false;
     for (size_t k = 0; k < n; ++k) {
@@ -955,6 +949,64 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         }
     }
 
+    letters[0].repeats = repeats;
+    return count;
+}
+
+void fold_internal_clear_thai(const fold_allocator *alloc, fold_readings *readings) {
+    fold_internal_free(alloc, readings->thai, readings->length * sizeof(thai_letter), alignof(thai_letter));
+}
+
+/* A run occupies a disjoint source interval on every pass. Expansions can share one source
+ * position, so keep them local when there are more units than positions. */
+static thai_letter *saved_letters(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
+    fold_readings *readings = ctx->selection != NULL ? ctx->selection->readings : NULL;
+    if (readings == NULL || readings->length > THAI_CACHE_LIMIT || n < 2 || u[n - 1].src >= readings->length ||
+        n - 1 > u[n - 1].src - u[0].src) {
+        return NULL;
+    }
+    if (readings->thai == NULL) {
+        size_t bytes = readings->length * sizeof(thai_letter);
+        readings->thai = fold_internal_alloc(ctx->alloc, bytes, alignof(thai_letter));
+        if (readings->thai == NULL) {
+            out->status = FOLD_NO_MEMORY;
+            return NULL;
+        }
+        memset(readings->thai, 0, bytes);
+    }
+    return readings->thai + u[0].src;
+}
+
+void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    if (n == 0) {
+        return;
+    }
+    thai_letter local[THAI_STACK_CAP];
+    thai_letter *letters = saved_letters(ctx, u, n, out);
+    if (out->status != FOLD_OK) {
+        return;
+    }
+    size_t letters_bytes = 0;
+    size_t count = letters != NULL ? letters[0].count : 0;
+    if (letters == NULL) {
+        letters = local;
+        if (n > THAI_STACK_CAP) {
+            if (n > SIZE_MAX / sizeof *letters) {
+                out->status = FOLD_OVERFLOW;
+                return;
+            }
+            letters_bytes = n * sizeof *letters;
+            letters = fold_internal_alloc(ctx->alloc, letters_bytes, alignof(thai_letter));
+            if (letters == NULL) {
+                out->status = FOLD_NO_MEMORY;
+                return;
+            }
+        }
+    }
+    if (count == 0) {
+        count = prepare_letters(ctx->tables, u, n, letters);
+        letters[0].count = (uint32_t)count;
+    }
     bool lao = count > 0 && letters[0].cp >= 0x0E80u;
     thai_parser parser = {
         .ctx = ctx,
@@ -965,18 +1017,12 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         .geographic = lao && (style == 3 || style == 4),
         .names = style == (lao ? 4 : 3),
         .phrases = style == (lao ? 5 : 4),
-        .repeats = repeats,
+        .repeats = letters[0].repeats,
         .out = out,
         .run_start = out->len,
     };
     thai_run(&parser);
 
-    if (parser.keys_cap > 0) {
-        fold_internal_free(ctx->alloc, parser.keys, parser.keys_cap, 1);
-    }
-    if (parser.offsets_cap > 0) {
-        fold_internal_free(ctx->alloc, parser.offsets, parser.offsets_cap, alignof(size_t));
-    }
     if (letters_bytes > 0) {
         fold_internal_free(ctx->alloc, letters, letters_bytes, alignof(thai_letter));
     }

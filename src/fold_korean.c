@@ -386,7 +386,8 @@ static bool same_name(const fold_name *name, const hangul_syllable *syl, size_t 
 static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, size_t n, fold_out *out) {
     const fold_tables *t = ctx->tables;
     bool choices = ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE;
-    fold_name *name = choices && ctx->selection != NULL ? ctx->selection->hangul_name : NULL;
+    fold_name *name =
+        choices && ctx->selection != NULL && ctx->selection->readings != NULL ? &ctx->selection->readings->name : NULL;
     if (name != NULL && n <= sizeof name->parts / sizeof name->parts[0]) {
         if (same_name(name, syl, n)) {
             for (size_t i = 0; i < n; ++i) {

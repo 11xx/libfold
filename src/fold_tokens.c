@@ -472,9 +472,8 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
     if ((kinds & FOLD_TOKEN_READING) != 0u) {
         fold_selection selection;
         fold_internal_select(g->tables, options, &selection);
-        fold_name name;
-        name.count = 0;
-        selection.hangul_name = &name;
+        fold_readings readings = {.length = in->len};
+        selection.readings = &readings;
         fold_internal_prepare_alphabets(g->tables, in->cps, in->len, mask, &selection);
         if ((mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u) {
             fold_internal_prepare_han(g->tables, in->cps, in->len, &selection);
@@ -484,6 +483,9 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
             parts.items[i].full_mask = mask;
             parts.items[i].selection = &selection;
             read_alternates(&parts.items[i], g, out);
+        }
+        if (readings.thai != NULL) {
+            fold_internal_clear_thai(g->alloc, &readings);
         }
     }
     if ((kinds & (FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER)) != 0u) {

@@ -716,6 +716,10 @@ static uint32_t search_word_prefix(const fold_tables *t, const fold_section *sec
     return lo;
 }
 
+uint32_t fold_internal_first_prefix(const fold_tables *t, const fold_section *sec, const char *prefix, size_t len) {
+    return search_word_prefix(t, sec, 0, sec->count, prefix, len, false);
+}
+
 uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *sec, uint32_t longest, const char *keys,
                                     const size_t *offsets, size_t n, size_t first) {
     uint64_t lengths = 0;
