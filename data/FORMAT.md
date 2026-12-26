@@ -140,6 +140,8 @@ Cantonese uses separate character maps for Jyutping and customary spelling.
 Each compound key has two or more simplified Han characters, and each
 value has one lowercase Latin syllable per character, separated by spaces.
 The generator derives the pairs that can begin a compound from the keys.
+The Hokkien place list has the same encoding. Its character map supplies
+only suffixes after a listed name.
 
 ## Word encodings
 

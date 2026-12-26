@@ -84,7 +84,7 @@ SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
-    "Han": {3, 4, 5, 6}, "Hangul": {1, 2, 3},
+    "Han": {3, 4, 5, 6, 7}, "Hangul": {1, 2, 3},
 }
 
 THAI_VOWELS = [
@@ -1028,7 +1028,7 @@ def han_spellings(path: pathlib.Path, simplified: dict[str, str] | None = None) 
 def han_romanization(directory: pathlib.Path, rules: dict, simplified: dict[str, str]) -> None:
     sequences = rules["sequences"]
     sequences["wade_giles"] = han_spellings(directory / sequences["wade_giles"])
-    for name in ("jyutping_words", "hong_kong_words"):
+    for name in ("jyutping_words", "hong_kong_words", "hokkien_places"):
         starts = name + "_starts"
         if rules["pairs"][starts] != name:
             sys.exit(f"han rules: {starts} must refer to {name}")

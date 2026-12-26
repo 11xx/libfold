@@ -1398,6 +1398,10 @@ typedef struct han_romanization {
 } han_romanization;
 
 static han_romanization han_romanization_for(int style) {
+    if (style == FOLD_HAN_HOKKIEN_STYLE) {
+        return (han_romanization){FOLD_PAIRS_ZH_HOKKIEN_PLACES_STARTS, FOLD_SEQUENCE_ZH_HOKKIEN_PLACES,
+                                  FOLD_SPELLING_ZH_HOKKIEN_SUFFIXES};
+    }
     if (style == FOLD_HAN_JYUTPING_STYLE) {
         return (han_romanization){FOLD_PAIRS_ZH_JYUTPING_WORDS_STARTS, FOLD_SEQUENCE_ZH_JYUTPING_WORDS,
                                   FOLD_SPELLING_ZH_JYUTPING};
@@ -1434,6 +1438,7 @@ static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_
     han_romanization table = han_romanization_for(style);
     size_t start = out->len;
     fold_str_view word = {0};
+    bool after_name = false;
     for (size_t i = 0; i < n; ++i) {
         if (word.len == 0) {
             word = han_compound(t, table, cps + i, n - i);
@@ -1450,10 +1455,14 @@ static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_
                 word.data = space + 1;
                 --word.len;
             }
-        } else if (fold_internal_rule_spelling(t, table.chars, cps[i], &spelling) ||
-                   fold_internal_rule_spelling(t, table.chars, simplified_han(t, cps[i]), &spelling)) {
+            after_name = space == NULL;
+        } else if ((style != FOLD_HAN_HOKKIEN_STYLE || after_name) &&
+                   (fold_internal_rule_spelling(t, table.chars, cps[i], &spelling) ||
+                    fold_internal_rule_spelling(t, table.chars, simplified_han(t, cps[i]), &spelling))) {
+            after_name = false;
             fold_internal_out_put_str(out, t, spelling, src);
         } else {
+            after_name = false;
             emit_surface(t, cps[i], src, out);
         }
         end_token_space(out, mark);

@@ -57,6 +57,11 @@ alias. Put exceptions such as 音樂 in the corresponding `jyutping-words.tsv`
 or `hong-kong-words.tsv`, with one space-separated syllable per character.
 The longest word wins. Unknown characters keep their primary form.
 
+The opt-in `hokkien-places` list uses the same word format in
+[hokkien-places.tsv](../data/tables/han/romanization/hokkien-places.tsv).
+Use Taiwanese Romanization without tones or hyphens. The single-character
+`hokkien_suffixes` in `han/rules.json` apply directly after a listed place.
+
 ### Japanese
 
 Look for a word in `ja/words.tsv` or a full name in

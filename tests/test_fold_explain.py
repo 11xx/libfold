@@ -59,6 +59,15 @@ class Explain(unittest.TestCase):
         self.assertNotIn("zoeng", cli(text="張"))
         self.assertIn("hoifuttinhung", cli("--conventions", "cantonese-jyutping", text="海闊天空"))
 
+    def test_hokkien(self) -> None:
+        for text, sound in (("臺北", "taipak"), ("台中", "taitiong"), ("高雄市", "kohiongtshi"),
+                            ("新竹縣", "sintikkuan"), ("新竹县", "sintikkuan"), ("臺南安平", "tailamanping")):
+            with self.subTest(text=text):
+                self.assertEqual(cli("--conventions", "hokkien-places", text=text).strip().split("\x1f")[1:], [sound])
+                self.assertIn(sound, cli("--graph", "--conventions", "nan", text=text))
+        self.assertNotIn("taipak", cli(text="台北"))
+        self.assertNotIn("tshi", cli("--conventions", "nan", text="市場"))
+
     def test_verb_rows_need_a_kana_ending(self) -> None:
         self.assertNotIn("okurigana.tsv", [path.name for _, path, _, _ in explain.table_rows(explain.pieces("重慶"))])
 

@@ -479,6 +479,8 @@ static void test_han_spellings(void) {
     fold_convention_set all = fold_conventions_all();
     fold_options options = {.conventions = &all};
     check_selected_ways("新竹 高雄", &options);
+    check_selected_ways("新竹縣 臺南安平", &options);
+    check_selected_ways("台北市/高雄市", &options);
     check_selected_ways("香港九龍 張國榮", &options);
     check_selected_ways("海闊天空/樂隊", &options);
     check_selected_ways("銀行 音乐", &options);
