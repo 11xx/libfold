@@ -157,7 +157,9 @@ share the Hong Kong word data with the customary Cantonese convention.
   separates vowels. For example, 坂本龍一 has `2さかもと|りゅういち`.
   A component marked `family` has a key prefixed with `F` and, for
   two or more kanji, a plain key. One marked `given` has only the key
-  prefixed with `G`.
+  prefixed with `G`. If one component is missing, positional spelling
+  rules can compose a two-kanji family or a two- or three-kanji given
+  name. Name sounds stay inside one component span.
 - **Arabic script, Hebrew and Syriac (`ABJW`).** The key is the primary fold
   unless a `distinct_words` row preserves the original spelling. Reading 2
   uses `value` in all three scripts. The generator also emits a key retaining

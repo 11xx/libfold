@@ -2772,6 +2772,136 @@ static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_key
     return false;
 }
 
+typedef struct ja_person {
+    fold_word listed;
+    fold_word sounds[3];
+    size_t split;
+    bool family_known;
+} ja_person;
+
+/* Only one side may be inferred. Each character must have a reading for that position in the name. */
+static bool ja_person_sounds(const fold_tables *t, const ja_keys *jk, ja_person *name) {
+    bool given = name->family_known;
+    size_t start = given ? name->split : 0;
+    size_t len = given ? jk->n - start : name->split;
+    for (size_t i = 0; i < len; ++i) {
+        uint32_t cp = jk->cps[start + i];
+        fold_rule_spelling primary = given ? FOLD_SPELLING_JA_GIVEN_INITIALS : FOLD_SPELLING_JA_FAMILY_INITIALS;
+        fold_rule_spelling alt = FOLD_SPELLING_JA_GIVEN_ALTERNATES;
+        if (i + 1u == len) {
+            primary = given ? FOLD_SPELLING_JA_GIVEN_FINALS : FOLD_SPELLING_JA_FAMILY_FINALS;
+            alt = given ? FOLD_SPELLING_JA_GIVEN_FINAL_ALTERNATES : FOLD_SPELLING_JA_FAMILY_FINAL_ALTERNATES;
+        } else if (i > 0) {
+            primary = FOLD_SPELLING_JA_GIVEN_MEDIALS;
+        }
+        fold_word *part = &name->sounds[i];
+        if (!fold_internal_rule_spelling(t, primary, cp, &part->value)) {
+            if (jk->var_cps == NULL || !fold_internal_rule_spelling(t, primary, jk->var_cps[start + i], &part->value)) {
+                return false;
+            }
+            cp = jk->var_cps[start + i];
+        }
+        part->alternate = 0;
+        if ((i == 0 && given) || i + 1u == len) {
+            (void)fold_internal_rule_spelling(t, alt, cp, &part->alternate);
+        }
+    }
+    return true;
+}
+
+static bool ja_infer_person(const fold_tables *t, const ja_keys *jk, ja_person *name) {
+    size_t n = jk->n;
+    if (n < 3u || n > 6u) {
+        return false;
+    }
+    name->family_known = true;
+    for (size_t split = n - 2u; split > 0 && n - split <= 3u; --split) {
+        name->split = split;
+        if ((split == 1u || ja_may_match(t, jk, 0, split)) && ja_name_component(t, jk, 0, split, 'F', &name->listed) &&
+            ja_person_sounds(t, jk, name)) {
+            return true;
+        }
+    }
+    name->family_known = false;
+    name->split = 2u;
+    return n >= 4u && ja_person_sounds(t, jk, name) && ja_name_component(t, jk, 2u, n - 2u, 'G', &name->listed);
+}
+
+/* Syllable alternatives share one word span. Never expose the individual name kanji as separate search words. */
+static void ja_person_sound_word(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, const ja_person *name,
+                                 int style, size_t start, fold_out *out) {
+    size_t j = name->family_known ? name->split : 0;
+    size_t len = name->family_known ? jk->n - j : name->split;
+    unsigned ways = 1;
+    for (size_t i = 0; i < len; ++i) {
+        if (ctx->graph != NULL && (name->sounds[i].alternate & 0xffu) != 0u) {
+            ways *= 2u;
+        }
+    }
+    for (unsigned way = 0; way < ways; ++way) {
+        unsigned choices = way;
+        fold_out_mark at = fold_internal_out_mark(out);
+        space_mark mark = begin_token_space(ctx, out, start, u[j].src);
+        for (size_t i = 0; i < len; ++i) {
+            fold_str v = name->sounds[i].value;
+            if ((name->sounds[i].alternate & 0xffu) != 0u) {
+                if ((choices & 1u) != 0u) {
+                    v = name->sounds[i].alternate;
+                }
+                choices >>= 1;
+            }
+            emit_kana_reading(ctx, v, u, j + i, 1u, style, out);
+        }
+        end_token_space(out, mark);
+        ja_add_word(ctx, u, jk, j, len, at, out, false);
+    }
+}
+
+/* The ordinary reading stays available. Its internal cuts cannot mix with the cuts in this name. */
+static void ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out_mark mark,
+                             fold_out *out) {
+    ja_person name;
+    if (!ja_infer_person(ctx->tables, jk, &name)) {
+        return;
+    }
+    ja_keys path = *jk;
+    uint32_t nodes[7] = {0};
+    if (ctx->graph != NULL) {
+        path.nodes = nodes;
+        nodes[0] = jk->nodes[0];
+        nodes[jk->n] = jk->nodes[jk->n];
+        nodes[name.split] = fold_internal_graph_node(ctx->graph, u[name.split].src,
+                                                     ctx->graph->nodes[nodes[0]].rank + (uint32_t)name.split);
+    } else {
+        if (ctx->pinyin != NULL) {
+            ctx->pinyin->cursor++;
+        }
+        bool ordinary = fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u;
+        name.listed.value = ja_pick_reading(ctx, name.listed.value, name.listed.alternate);
+        name.listed.alternate = 0;
+        size_t len = name.family_known ? jk->n - name.split : name.split;
+        for (size_t i = 0; i < len; ++i) {
+            fold_word *part = &name.sounds[i];
+            part->value = ja_pick_reading(ctx, part->value, part->alternate);
+        }
+        if (ordinary) {
+            return;
+        }
+        out->len = mark.text;
+        out->idx_len = mark.index;
+    }
+    size_t start = out->len;
+    if (!name.family_known) {
+        ja_person_sound_word(ctx, u, &path, &name, style, start, out);
+    }
+    size_t j = name.family_known ? 0 : name.split;
+    size_t len = name.family_known ? name.split : jk->n - j;
+    ja_emit_word(ctx, u, &path, j, len, name.listed.value, name.listed.alternate, style, start, out);
+    if (name.family_known) {
+        ja_person_sound_word(ctx, u, &path, &name, style, start, out);
+    }
+}
+
 static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                           fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -2904,7 +3034,11 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         }
     }
     if (!reachable[0]) {
+        fold_out_mark original = fold_internal_out_mark(out);
         emit_japanese_run_body(ctx, u, jk, style, out);
+        if (out->status == FOLD_OK && (ctx->graph == NULL || ctx->graph->status == FOLD_OK)) {
+            ja_emit_inferred(ctx, u, jk, style, original, out);
+        }
         goto cleanup;
     }
     fold_out_mark mark = fold_internal_out_mark(out);

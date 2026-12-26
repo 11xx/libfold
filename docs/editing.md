@@ -86,6 +86,12 @@ as `family` and 太郎 as `given`. A family name of two or more kanji can stand
 alone. One-kanji family names need a given name of at least two kanji.
 A given name marked this way needs a family name before it.
 
+If just one component is listed, the `given_initials`, `given_medials`,
+`given_finals`, `family_initials` and `family_finals` spellings in
+`ja/rules.json` give a character its sound in that position. The
+corresponding alternate spellings add a second choice. A full entry
+takes precedence over this composition.
+
 A full entry can show where to split the reading. The fourth field for
 坂本龍一 is `坂本:さかもと|龍一:りゅういち`. A dot keeps adjacent vowels
 apart, as in `女王:じょ.おう`. Check `ja/okurigana.tsv` for inflected

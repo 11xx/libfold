@@ -305,6 +305,8 @@ static void check_name_sources(const char *name, const char *surname, const char
 }
 
 static void test_name_sources(void) {
+    check_name_sources("松井智孝", "matsui", "tomotaka", "matsuitomotaka", 2, 4);
+    check_name_sources("早勢美里", "hayase", "misato", "hayasemisato", 2, 4);
     check_name_sources("山崎まさよし", "yamazaki", "masayoshi", "yamazakimasayoshi", 2, 6);
     check_name_sources("山田花子", "yamada", "hanako", "yamadahanako", 2, 4);
     check_name_sources("佐藤健", "satou", "takeru", "satoutakeru", 2, 3);
