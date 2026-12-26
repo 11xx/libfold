@@ -101,12 +101,9 @@ void fold_internal_graph_deinit(fold_graph *g) {
     if (g->text != g->space->text) {
         fold_internal_free(g->alloc, g->text, g->text_capacity, 1);
     }
-    fold_internal_free(g->alloc, g->conventions, g->convention_capacity * sizeof *g->conventions,
-                       alignof(fold_convention_set));
-    fold_internal_free(g->alloc, g->convention_index.slots,
-                       g->convention_index.capacity * sizeof *g->convention_index.slots, alignof(uint32_t));
-    fold_internal_free(g->alloc, g->style_index.slots, g->style_index.capacity * sizeof *g->style_index.slots,
-                       alignof(uint32_t));
+    fold_internal_free(g->alloc, g->conventions.sets, g->conventions.capacity * sizeof(fold_convention_set),
+                       alignof(uint64_t));
+    fold_internal_free_slots(g->alloc, &g->conventions);
     *g = (fold_graph){0};
 }
 
@@ -130,92 +127,17 @@ uint32_t fold_internal_graph_cut(fold_graph *g, uint32_t cut) {
     return g->status == FOLD_OK ? g->cuts[cut] : 0;
 }
 
-/* The first slot to try for a set. Sizes are whole numbers of 64-bit words. */
-static size_t hash_set(const void *set, size_t size) {
-    uint64_t hash = 0;
-    for (size_t at = 0; at < size; at += sizeof hash) {
-        uint64_t word;
-        memcpy(&word, (const unsigned char *)set + at, sizeof word);
-        hash = (hash ^ word) * UINT64_C(0x9E3779B97F4A7C15);
-        hash ^= hash >> 32;
-    }
-    return (size_t)hash;
-}
-
-/* Make room for one more set than the list has, at no more than half of the slots. */
-static bool grow_set_index(fold_graph *g, fold_set_index *index, const unsigned char *sets, size_t stride, size_t count,
-                           size_t size) {
-    if (count < index->capacity / 2) {
-        return true;
-    }
-    size_t capacity = index->capacity == 0 ? 64u : index->capacity * 2;
-    uint32_t *slots = capacity > index->capacity && capacity <= SIZE_MAX / sizeof *slots
-                          ? fold_internal_alloc(g->alloc, capacity * sizeof *slots, alignof(uint32_t))
-                          : NULL;
-    if (slots == NULL) {
-        g->status = FOLD_NO_MEMORY;
-        return false;
-    }
-    memset(slots, 0, capacity * sizeof *slots);
-    for (size_t i = 0; i < count; i++) {
-        size_t slot = hash_set(sets + i * stride, size) & (capacity - 1);
-        while (slots[slot] != 0) {
-            slot = (slot + 1) & (capacity - 1);
-        }
-        slots[slot] = (uint32_t)i + 1u;
-    }
-    fold_internal_free(g->alloc, index->slots, index->capacity * sizeof *index->slots, alignof(uint32_t));
-    *index = (fold_set_index){.slots = slots, .capacity = capacity};
-    return true;
-}
-
-/* The number of a set in a list without duplicates, from one, or 0 when it is new. The caller must then add it at the
- * end of the list. Only the first size bytes of each set count. */
-uint32_t fold_internal_find_set(fold_graph *g, fold_set_index *index, const void *sets, size_t stride, size_t count,
-                                const void *set, size_t size) {
-    enum { FEW_SETS = 16 };
-    const unsigned char *at = sets;
-    if (count < FEW_SETS) {
-        for (size_t i = count; i > 0; i--) {
-            if (memcmp(at + (i - 1) * stride, set, size) == 0) {
-                return (uint32_t)i;
-            }
-        }
-        return 0;
-    }
-    if (!grow_set_index(g, index, at, stride, count, size)) {
-        return 0;
-    }
-    size_t slot = hash_set(set, size) & (index->capacity - 1);
-    while (index->slots[slot] != 0) {
-        uint32_t number = index->slots[slot];
-        if (memcmp(at + (number - 1u) * stride, set, size) == 0) {
-            return number;
-        }
-        slot = (slot + 1) & (index->capacity - 1);
-    }
-    index->slots[slot] = (uint32_t)count + 1u;
-    return 0;
-}
-
 /* The place of a convention set in the list, counted from one. The empty set is 0. */
 static uint32_t convention_index(fold_graph *g, const fold_convention_set *set) {
-    if (fold_conventions_is_empty(set)) {
-        return 0;
+    uint32_t number = 0;
+    if (g->status == FOLD_OK && !fold_conventions_is_empty(set)) {
+        g->status = fold_internal_put_set(g->alloc, &g->conventions, set, sizeof *set, &number);
     }
-    uint32_t known = fold_internal_find_set(g, &g->convention_index, g->conventions, sizeof *set, g->convention_count,
-                                            set, sizeof *set);
-    if (known != 0 || g->status != FOLD_OK) {
-        return known;
-    }
-    fold_convention_set *sets = grow(g, g->conventions, NULL, &g->convention_capacity, g->convention_count, 1,
-                                     sizeof *sets, alignof(fold_convention_set));
-    if (sets == NULL) {
-        return 0;
-    }
-    g->conventions = sets;
-    g->conventions[g->convention_count++] = *set;
-    return (uint32_t)g->convention_count;
+    return number;
+}
+
+static const fold_convention_set *conventions_of(const fold_graph *g, const fold_token *token) {
+    return (const fold_convention_set *)g->conventions.sets + (token->conventions - 1);
 }
 
 static bool reserve_text(fold_graph *g, size_t len) {
@@ -288,8 +210,8 @@ static void merge_conventions(fold_graph *g, fold_token *known, const fold_token
         known->conventions = (token->kind & FOLD_TOKEN_FOLD) != 0u ? token->conventions : 0;
         return;
     }
-    fold_convention_set both = g->conventions[known->conventions - 1];
-    fold_internal_conventions_join(&both, &g->conventions[token->conventions - 1]);
+    fold_convention_set both = *conventions_of(g, known);
+    fold_internal_conventions_join(&both, conventions_of(g, token));
     known->conventions = convention_index(g, &both);
 }
 
@@ -562,7 +484,7 @@ void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, u
         }
         fold_convention_set used = {0};
         if (token.conventions != 0) {
-            used = g->conventions[token.conventions - 1];
+            used = *conventions_of(g, &token);
         }
         (void)add_edge(g, token.from, to, text_begin, token.begin, end, end, token.kind, &used);
         g->edges[i].token.kind = 0; /* The edge without the suffix leads nowhere. */
@@ -588,7 +510,7 @@ static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *
     for (size_t i = 0; i < steps; i++) {
         const fold_token token = g->edges[w->path[i] - 1].token;
         if (token.conventions != 0) {
-            fold_internal_conventions_join(&used, &g->conventions[token.conventions - 1]);
+            fold_internal_conventions_join(&used, conventions_of(g, &token));
         }
         if (!append_token(g, &token)) {
             return;

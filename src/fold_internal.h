@@ -619,11 +619,14 @@ typedef struct fold_graph_space {
     char text[256];
 } fold_graph_space;
 
-/* Where each set of a list is, by its hash, once the list is too long to look through. */
-typedef struct fold_set_index {
-    uint32_t *slots; /* Numbers of sets, from one. 0 is free. */
-    size_t capacity; /* A power of two, or 0. */
-} fold_set_index;
+/* Sets of one size, each stored once and numbered from one (fold_sets.c). */
+typedef struct fold_set_pool {
+    void *sets;
+    size_t count;
+    size_t capacity;
+    uint32_t *slots; /* Numbers of sets by their hash, once there are too many to look through. 0 is free. */
+    size_t slot_capacity; /* A power of two, or 0. */
+} fold_set_pool;
 
 /* The words of a text and their spellings, being collected (fold_graph.c). */
 typedef struct fold_graph {
@@ -642,11 +645,7 @@ typedef struct fold_graph {
     char *text;
     size_t text_len;
     size_t text_capacity;
-    fold_convention_set *conventions;
-    size_t convention_count;
-    size_t convention_capacity;
-    fold_set_index convention_index;
-    fold_set_index style_index;
+    fold_set_pool conventions;
     uint32_t kind; /* Of the reading being added, and the styles it allows. */
     fold_edge_styles styles;
     bool joins;
@@ -821,8 +820,9 @@ bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t en
 bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp);
 bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_text_word *word);
 
-uint32_t fold_internal_find_set(fold_graph *g, fold_set_index *index, const void *sets, size_t stride, size_t count,
-                                const void *set, size_t size);
+fold_status fold_internal_put_set(const fold_allocator *alloc, fold_set_pool *pool, const void *set, size_t size,
+                                  uint32_t *number);
+void fold_internal_free_slots(const fold_allocator *alloc, fold_set_pool *pool);
 void fold_internal_graph_init(fold_graph *g, fold_graph_space *space, const fold_tables *t, const fold_allocator *alloc,
                               const uint32_t *cps, size_t len);
 void fold_internal_graph_deinit(fold_graph *g);

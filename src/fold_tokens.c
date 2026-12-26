@@ -647,7 +647,8 @@ static void place_token(const fold_graph *g, const fold_decoded *in, uint32_t sc
 }
 
 /* Style indexes start at one. The all-styles set needs no storage, including on the ASCII fast paths. */
-static fold_status save_styles(fold_graph *g, fold_token_list *list, const fold_edge_styles *styles, uint32_t *index) {
+static fold_status save_styles(const fold_allocator *alloc, fold_set_pool *pool, const fold_edge_styles *styles,
+                               uint32_t *index) {
     uint64_t common = UINT64_MAX;
     for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
         common &= styles->bits[i];
@@ -656,35 +657,19 @@ static fold_status save_styles(fold_graph *g, fold_token_list *list, const fold_
         *index = 0;
         return FOLD_OK;
     }
-    *index = fold_internal_find_set(g, &g->style_index, list->styles, sizeof *list->styles, list->style_count, styles,
-                                    sizeof *styles);
-    if (*index != 0 || g->status != FOLD_OK) {
-        return g->status;
-    }
-    if (list->style_count == list->style_cap) {
-        size_t cap = list->style_cap == 0 ? 4u : 2 * list->style_cap;
-        if (cap <= list->style_cap || cap > SIZE_MAX / sizeof *list->styles || cap > UINT32_MAX) {
-            return FOLD_CAPACITY;
-        }
-        fold_style_set *sets = fold_internal_realloc(g->alloc, list->styles, list->style_cap * sizeof *sets,
-                                                     cap * sizeof *sets, alignof(fold_style_set));
-        if (sets == NULL) {
-            return FOLD_NO_MEMORY;
-        }
-        list->styles = sets;
-        list->style_cap = cap;
-    }
-    fold_style_set *added = &list->styles[list->style_count++];
-    memset(added, 0xFF, sizeof *added);
-    memcpy(added->bits, styles->bits, sizeof styles->bits);
-    *index = (uint32_t)list->style_count;
-    return FOLD_OK;
+    fold_style_set set;
+    memset(&set, 0xFF, sizeof set);
+    memcpy(set.bits, styles->bits, sizeof styles->bits);
+    return fold_internal_put_set(alloc, pool, &set, sizeof set, index);
 }
 
 /* Copy the tokens asked for, in the order of the nodes they start from, and with places in the text as given. */
 static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t kinds, uint32_t last, sorting *s,
                                fold_token_list *list) {
     fold_token_list result = {0};
+    fold_set_pool styles = {0};
+    const fold_graph_edge *saved = NULL; /* Words beside each other often allow the same styles. */
+    fold_status status = FOLD_OK;
     size_t count = 0;
     s->number[1] = 1;
     s->number[last] = 1;
@@ -695,11 +680,13 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
             g->nodes[token->from].after_break = true;
         }
         if (is_wanted(token, kinds)) {
-            fold_status status = save_styles(g, &result, &g->edges[i].styles, &token->styles);
-            if (status != FOLD_OK) {
-                fold_tokens_free(g->alloc, &result);
-                return status;
+            const fold_edge_styles *allowed = &g->edges[i].styles;
+            if (saved != NULL && memcmp(saved->styles.bits, allowed->bits, sizeof allowed->bits) == 0) {
+                token->styles = saved->token.styles;
+            } else if (status == FOLD_OK) {
+                status = save_styles(g->alloc, &styles, allowed, &token->styles);
             }
+            saved = &g->edges[i];
             s->number[token->from] = 1;
             s->number[token->to] = 1;
             count++;
@@ -707,17 +694,26 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
             token->kind = 0;
         }
     }
+    fold_internal_free_slots(g->alloc, &styles);
+    result.styles = styles.sets;
+    result.style_count = styles.count;
+    result.style_cap = styles.capacity;
+    if (status != FOLD_OK) {
+        fold_tokens_free(g->alloc, &result);
+        return status;
+    }
     uint32_t nodes = number_nodes(g, in->len, s);
     result.text_len = g->text_len;
     result.text_cap = g->text_len + 1;
     result.count = result.capacity = count;
-    result.convention_count = result.convention_cap = g->convention_count;
+    result.convention_count = result.convention_cap = g->conventions.count;
     result.last = s->number[last] - 1u;
     result.complete = g->complete;
     result.ends_in_break = g->nodes[last].after_break;
-    size_t convention_bytes = g->convention_count * sizeof *g->conventions;
+    size_t convention_bytes = g->conventions.count * sizeof(fold_convention_set);
     result.text = copy_out(g, g->text, g->text_len + 1, g->text_len, 1);
-    result.conventions = copy_out(g, g->conventions, convention_bytes, convention_bytes, alignof(fold_convention_set));
+    result.conventions =
+        copy_out(g, g->conventions.sets, convention_bytes, convention_bytes, alignof(fold_convention_set));
     result.items = copy_out(g, NULL, count * sizeof *result.items, 0, alignof(fold_token));
     if (result.text == NULL || (result.conventions == NULL && convention_bytes > 0) ||
         (result.items == NULL && count > 0)) {
