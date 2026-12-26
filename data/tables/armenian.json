@@ -13,9 +13,9 @@
     "յ": ["h", "y"]
   },
   "rules": {
-    "sets": {"vowels": "աեէըիոօ", "pair_starts": "ո", "pair_ends": "ւ"},
-    "pairs": {"plain_initial": {"ո": "վ"}},
-    "spellings": {"formal": {"ռ": "rr"}, "after_vowel": {"ե": "ye", "և": "yev"}}
+    "sets": {"vowels": "աեէըիոօ", "pair_starts": "ո", "traditional": "ե", "surname_final": "ն", "pair_ends": "ւ"},
+    "pairs": {"surname": {"յ": "ա", "ե": "ա"}, "plain_initial": {"ո": "վ"}},
+    "spellings": {"surname": {"յ": "i", "ե": "i"}, "formal": {"ռ": "rr"}, "after_vowel": {"ե": "ye", "և": "yev"}}
   },
   "punctuation": {"՚": "'", "՛": "", "՜": "!", "՝": ",", "՞": "?", "՟": "", "։": ".", "֊": "-"}
 }

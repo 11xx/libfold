@@ -81,7 +81,8 @@ MAX_WORD_LENGTH = 63
 MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
-    "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3}, "Hebrew": {1, 2},
+    "LatinAlt": {1, 2}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
+    "Georgian": {1}, "Hebrew": {1, 2},
     "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
     "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }
@@ -1431,6 +1432,8 @@ class Generator:
         n = name(first)
         if n.startswith("LATIN "):
             return S["Latin"]
+        if composed in self.georgian["letters"]:
+            return S["Georgian"]
         if n.startswith("GREEK ") and "LETTER" in n:
             return S["Greek"]
         if n.startswith("CYRILLIC ") and ("LETTER" in n or composed in self.cyrillic_letters):
@@ -1444,7 +1447,7 @@ class Generator:
             return ucd.normalize("NFD", ucd.lower(ucd.normalize("NFKC", ch)))
         if script in (
             S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
-            S["Armenian"], S["LatinAlt"], S["LatinViAlt"],
+            S["Armenian"], S["Georgian"], S["LatinAlt"], S["LatinViAlt"],
         ):
             return ucd.normalize("NFC", ucd.lower(ucd.normalize("NFKC", ch)))
         if script == S["Han"]:
@@ -1487,7 +1490,7 @@ class Generator:
             return pack(EXPAND, S["None"], off, length), None
         form = None
         if script in (
-            S["Greek"], S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
+            S["Greek"], S["Georgian"], S["Cyrillic"], S["CyrillicUk"], S["CyrillicBe"], S["CyrillicSr"],
             S["LatinAlt"], S["LatinViAlt"], S["Han"], S["Lao"], S["Arabic"], S["ArabicFa"], S["Hebrew"], S["Tibetan"],
         ):
             candidate = self.handler_form(ch, script)

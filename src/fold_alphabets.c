@@ -89,6 +89,44 @@ static bool greek_has_breathing(const fold_tables *t, const uint32_t *cps, size_
     return false;
 }
 
+static bool surname(const fold_tables *t, uint32_t first, uint32_t second, uint32_t third) {
+    return fold_internal_rule_has(t, FOLD_SET_ARMENIAN_SURNAME_FINAL, third) &&
+           fold_internal_rule_pair(t, FOLD_PAIRS_ARMENIAN_SURNAME, first, second);
+}
+
+static uint32_t lower_letter(const fold_tables *t, uint32_t cp) {
+    if (fold_has_decomp(fold_internal_entry_for(t, cp))) {
+        fold_str_view form = fold_internal_decomp_of(t, cp);
+        if (form.len) {
+            (void)fold_internal_decode_utf8(form.data, form.len, 0, &cp);
+        }
+    }
+    return cp;
+}
+
+static bool needs_surname(const fold_tables *t, const uint32_t *cps, size_t len) {
+    for (size_t i = 2; i < len; i++) {
+        if (surname(t, lower_letter(t, cps[i - 2]), lower_letter(t, cps[i - 1]), lower_letter(t, cps[i]))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool needs_georgian(const fold_tables *t, const uint32_t *cps, size_t len) {
+    uint32_t prev = 0;
+    for (size_t i = 0; i < len; i++) {
+        uint32_t cp = lower_letter(t, cps[i]);
+        fold_str text;
+        if (fold_internal_rule_spelling(t, FOLD_SPELLING_GEORGIAN_RUSSIAN, cp, &text) ||
+            fold_internal_rule_pair(t, FOLD_PAIRS_GEORGIAN_RUSSIAN, prev, cp)) {
+            return true;
+        }
+        prev = cp;
+    }
+    return false;
+}
+
 static bool armenian_needs_formal(const fold_tables *t, const uint32_t *cps, size_t len) {
     for (size_t i = 0; i < len; i++) {
         uint32_t cp = cps[i];
@@ -190,6 +228,13 @@ void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, 
         fold_internal_selected(selection, FOLD_SCRIPT_ARMENIAN, 1) && !armenian_needs_formal(t, cps, len)) {
         fold_conventions_remove(&selection->styles[FOLD_SCRIPT_ARMENIAN][3], FOLD_ID_ARMENIAN_FORMAL);
     }
+    if ((mask & fold_mask_of(FOLD_SCRIPT_ARMENIAN)) != 0u &&
+        fold_internal_selected(selection, FOLD_SCRIPT_ARMENIAN, 1) && !needs_surname(t, cps, len)) {
+        selection->styles[FOLD_SCRIPT_ARMENIAN][4] = (fold_convention_set){0};
+    }
+    if ((mask & fold_mask_of(FOLD_SCRIPT_GEORGIAN)) != 0u && !needs_georgian(t, cps, len)) {
+        selection->styles[FOLD_SCRIPT_GEORGIAN][1] = (fold_convention_set){0};
+    }
     if ((mask & fold_mask_of(FOLD_SCRIPT_GREEK)) != 0u) {
         fold_convention_set *extra = &selection->styles[FOLD_SCRIPT_GREEK][3];
         if (fold_conventions_has(extra, FOLD_ID_GREEK_ANCIENT) && greek_has_breathing(t, cps, len)) {
@@ -275,6 +320,14 @@ void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
     }
     fold_internal_greek_style(t, style == 2 ? 1u : 0u, &st);
 
+    if (style == 4) {
+        for (uint32_t cp = GREEK_FIRST; cp <= GREEK_LAST; cp++) {
+            fold_str letter;
+            if (fold_internal_rule_spelling(t, FOLD_SPELLING_GREEK_GREEKLISH, cp, &letter)) {
+                st.letter[cp - GREEK_FIRST] = letter;
+            }
+        }
+    }
     greek_letter stack_buf[GREEK_STACK_CAP];
     greek_letter *letters = stack_buf;
     size_t alloc_bytes = 0;
@@ -322,6 +375,8 @@ void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
 void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     bool after_vowel = false;
+    bool traditional = style == 4 && n > 3 && surname(t, u[n - 3].cp, u[n - 2].cp, u[n - 1].cp) &&
+                       fold_internal_rule_has(t, FOLD_SET_ARMENIAN_TRADITIONAL, u[n - 3].cp);
     bool at_start =
         style != 0 && !(n == 2 && fold_internal_rule_pair(t, FOLD_PAIRS_ARMENIAN_PLAIN_INITIAL, u[0].cp, u[1].cp));
     for (size_t k = 0; k < n; ++k) {
@@ -340,6 +395,11 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             continue;
         }
         fold_str formal;
+        if (style == 4 && k > 0 && k + 3 == n && surname(t, cp, u[k + 1].cp, u[k + 2].cp) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_SURNAME, cp, &formal)) {
+            fold_internal_out_put_str(out, t, formal, u[k].src);
+            continue;
+        }
         if (style == 3 &&
             (fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_FORMAL, cp, &formal) ||
              (after_vowel && fold_internal_rule_spelling(t, FOLD_SPELLING_ARMENIAN_AFTER_VOWEL, cp, &formal)))) {
@@ -348,7 +408,7 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             at_start = false;
             continue;
         }
-        if (style == 2) {
+        if (style == 2 || traditional) {
             found = fold_internal_find_rule(t, t->armenian_western, cp, 0, &rule);
         }
         if (!found) {
@@ -361,6 +421,22 @@ void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, i
         }
         at_start = false;
         after_vowel = style == 3 && fold_internal_rule_has(t, FOLD_SET_ARMENIAN_VOWELS, cp);
+    }
+}
+
+void fold_internal_georgian(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out) {
+    for (size_t i = 0; i < n; i++) {
+        uint32_t cp = u[i].cp;
+        fold_str text;
+        if (i + 1 < n && fold_internal_rule_pair(t, FOLD_PAIRS_GEORGIAN_RUSSIAN, cp, u[i + 1].cp) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_GEORGIAN_RUSSIAN_PAIR, cp, &text)) {
+            fold_internal_out_put_str(out, t, text, u[i].src);
+            i++;
+        } else if (fold_internal_rule_spelling(t, FOLD_SPELLING_GEORGIAN_RUSSIAN, cp, &text)) {
+            fold_internal_out_put_str(out, t, text, u[i].src);
+        } else {
+            fold_internal_emit_primary(t, &u[i], out);
+        }
     }
 }
 

@@ -4,9 +4,9 @@ static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_NONE] = 1,         [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
-    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 4,       [FOLD_SCRIPT_CYRILLIC] = 8,
+    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 5,       [FOLD_SCRIPT_CYRILLIC] = 8,
     [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
-    [FOLD_SCRIPT_ARMENIAN] = 4,     [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
+    [FOLD_SCRIPT_ARMENIAN] = 5,     [FOLD_SCRIPT_GEORGIAN] = 2,    [FOLD_SCRIPT_HEBREW] = 3,
     [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
     [FOLD_SCRIPT_BRAHMIC] = 4,      [FOLD_SCRIPT_THAI] = 3,        [FOLD_SCRIPT_LAO] = 4,
     [FOLD_SCRIPT_TIBETAN] = 4,      [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
@@ -362,6 +362,9 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
     case FOLD_SCRIPT_HANGUL:
         fold_internal_hangul(ctx, u, n, style, out);
         return;
+    case FOLD_SCRIPT_GEORGIAN:
+        fold_internal_georgian(t, u, n, out);
+        return;
     case FOLD_SCRIPT_ARMENIAN:
         fold_internal_armenian(ctx, u, n, style, out);
         return;
@@ -428,7 +431,6 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
     case FOLD_SCRIPT_CYRILLIC_UK:
     case FOLD_SCRIPT_CYRILLIC_BE:
     case FOLD_SCRIPT_CYRILLIC_SR:
-    case FOLD_SCRIPT_GEORGIAN:
     case FOLD_SCRIPT_ARABIC_FA:
         break;
     }

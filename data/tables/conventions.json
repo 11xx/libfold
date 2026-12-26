@@ -57,6 +57,9 @@
     {"id": 75, "name": "cyrillic-volga-latin", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["tt", "ba"], "summary": "Tatar and Bashkir Latin letters stripped of diacritics"},
     {"id": 76, "name": "cyrillic-chechen", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["ce"], "summary": "Chechen names with q for кх and къ and kh for кӏ"},
     {"id": 77, "name": "cyrillic-ossetian", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["os"], "summary": "Ossetian names with gh for гъ, j for дж and q for хъ"},
-    {"id": 78, "name": "cyrillic-tajik", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["tg"], "summary": "Tajik Latin spelling with gh for ғ, j for ҷ, y for й and q for қ"}
+    {"id": 78, "name": "cyrillic-tajik", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["tg"], "summary": "Tajik Latin spelling with gh for ғ, j for ҷ, y for й and q for қ"},
+    {"id": 79, "name": "greek-greeklish", "script": "Greek", "reading": 4, "default": false, "kind": "transliteration", "languages": ["el"], "summary": "Greeklish with x for chi, ks for xi and w for omega"},
+    {"id": 80, "name": "armenian-surnames", "script": "Armenian", "reading": 4, "default": true, "kind": "transliteration", "languages": ["hy", "hyw"], "summary": "Armenian surnames spelled with final ian for յան or եան"},
+    {"id": 81, "name": "georgian-russian", "script": "Georgian", "reading": 1, "default": true, "kind": "transliteration", "languages": ["ka"], "summary": "Georgian names written through Russian with dzh for ჯ and k for ყ"}
   ]
 }

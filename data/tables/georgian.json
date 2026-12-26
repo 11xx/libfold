@@ -1,5 +1,9 @@
 {
   "_doc": "Georgian, national system with the ejective apostrophes dropped. Mkhedruli letters; Mtavruli capitals lowercase onto them, and Nuskhuri letters read as the Mkhedruli letter of the same name.",
+  "rules": {
+    "pairs": {"russian": {"ი": "უ"}},
+    "spellings": {"russian": {"ჯ": "dzh", "ყ": "k"}, "russian_pair": {"ი": "yu"}}
+  },
   "letters": {
     "ა": "a", "ბ": "b", "გ": "g", "დ": "d", "ე": "e", "ვ": "v", "ზ": "z", "თ": "t", "ი": "i",
     "კ": "k", "ლ": "l", "მ": "m", "ნ": "n", "ო": "o", "პ": "p", "ჟ": "zh", "რ": "r", "ს": "s",

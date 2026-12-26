@@ -1221,6 +1221,12 @@ static void test_choosing_conventions(void) {
     check_chosen("Đà Nẵng", "sr", "da nang");
     check_chosen("Västerås", "de", "vasteras|vaesteras");
     check_chosen("Västerås", "de sv", "vasteras|vaesteraas|vaesteras");
+    check_chosen("Ξάνθη", "greek-greeklish", "xanthe|ksanthi");
+    check_chosen("Χίος", "greek-greeklish", "chios|xios");
+    check_chosen("Ωραία", "greek-greeklish", "oraia|wraia");
+    check_chosen("Սարգսյան", "armenian-surnames", "sargsyan|sargsian");
+    check_chosen("Յակոբեան", "armenian-surnames", "yakobean|hagopian");
+    check_chosen("ჯავახეთი", "georgian-russian", "javakheti|dzhavakheti");
     check_chosen("Γκούρα", "greek-elot", "gkoyra|gkoura");
     check_chosen("Γκούρα", "greek-customary", "gkoyra|goura");
     check_chosen("Γιώργος Νταλάρας", "greek-customary", "giorgos ntalaras|giorgos dalaras");

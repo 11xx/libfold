@@ -49,6 +49,7 @@
       "rough_after": "ρ"
     },
     "spellings": {
+      "greeklish": {"χ": "x", "ξ": "ks", "ω": "w"},
       "breathing": {"\u0314": "h"}
     }
   }
