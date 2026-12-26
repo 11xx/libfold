@@ -156,19 +156,26 @@ static void speak_syllable(const fold_tables *t, const tibetan_syllable *syl, fo
     if (onset.len == 0 && rhyme.len == 0) {
         return;
     }
-    /* Wylie is ASCII. A contracted onset leaves the source mapping of the rhyme intact. */
-    if (onset.len > split || (out->with_index && out->idx_len - mark.index != n)) {
+    /* Wylie is ASCII. Leave the rhyme and its source mapping together as the onset changes length. */
+    if (out->with_index && out->idx_len - mark.index != n) {
         return;
     }
     if (onset.len > 0) {
+        uint32_t src = syl->stacks[0].src;
+        if (onset.len > split && !fold_internal_out_put_bytes(out, onset.data, onset.len - split, src)) {
+            return;
+        }
         char *text = out->text + mark.text;
-        memcpy(text, onset.data, onset.len);
         memmove(text + onset.len, text + split, n - split);
-        out->len -= split - onset.len;
+        memcpy(text, onset.data, onset.len);
+        out->len = mark.text + onset.len + n - split;
         if (out->with_index) {
             uint32_t *index = out->src_index + mark.index;
             memmove(index + onset.len, index + split, (n - split) * sizeof *index);
-            out->idx_len -= split - onset.len;
+            for (size_t k = 0; k < onset.len; ++k) {
+                index[k] = src;
+            }
+            out->idx_len = mark.index + onset.len + n - split;
         }
     }
     if (rhyme.len > 0) {
@@ -225,6 +232,11 @@ static void fold_syllable(const fold_tables *t, tibetan_syllable *syl, int style
     if (style == 3 && syl->coda_len == 0) {
         bool after_vowel = space_text_pos > run_start && memchr("aeiou", out->text[space_text_pos - 1], 5) != NULL;
         speak_syllable(t, syl, start, after_vowel, out);
+        if (out->status == FOLD_OK && space_text_pos > run_start && out->len > start.text &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_TIBETAN_SPOKEN_DOUBLES, (unsigned char)out->text[space_text_pos - 1],
+                                    (unsigned char)out->text[start.text])) {
+            out->text[space_text_pos - 1] = out->text[start.text];
+        }
     }
     if (added_space && out->len == space_text_pos + 1) {
         out->len = space_text_pos;

@@ -63,6 +63,8 @@
       "after_vowel": {"བ": "wa"}
     },
     "pairs": {
+      "_doc": "In spoken_doubles the syllable-final stop takes the spelling of the matching voiced onset.",
+      "spoken_doubles": {"p": "b", "k": "g"},
       "prefix_roots": {
         "ག": "ཅཉཏདནཙཞཟཡཤས",
         "ད": "ཀགངཔབམ",
@@ -82,7 +84,12 @@
         "bod": "boe", "skad": "ke", "glu": "lu", "bsgrubs": "drup", "rnying": "nying", "dgon": "gon", "pad": "pe",
         "grong": "drong", "rtse": "tse", "rdzong": "dzong", "thugs": "tuk",
         "dkar": "kar", "brgyud": "gyu", "bka": "ka", "rgyal": "gyal",
-        "mgon": "gon", "mchog": "chok", "phrin": "trin", "las": "le"
+        "mgon": "gon", "mchog": "chok", "phrin": "trin", "las": "le",
+        "ngag": "nga", "gtsos": "tso", "skyabs": "kyab", "mdzod": "dzo", "rtsal": "tsal", "rab": "rab",
+        "rnal": "nal", "sprul": "tul", "tshal": "tsal", "thar": "tar", "thog": "tok", "thub": "thub",
+        "thun": "tun", "thos": "toe", "thabs": "tab", "theg": "tek", "thag": "tak", "thon": "ton", "thim": "tim",
+        "blos": "lo", "chub": "chub", "zhal": "zhal", "yod": "yo", "gal": "gal", "mal": "mal", "bal": "bal",
+        "sal": "sal", "ral": "ral"
       },
       "spoken_onsets": {
         "bkr": "tr", "brg": "g", "brgy": "gy", "bst": "t", "bsh": "sh", "bs": "s",
@@ -91,12 +98,35 @@
         "mk": "k", "mkh": "kh", "mg": "g", "mth": "th", "mtsh": "ts",
         "rd": "d", "rdz": "dz", "rg": "g", "rgy": "gy", "rn": "n", "rny": "ny",
         "rt": "t", "sg": "g", "sky": "ky", "sm": "m", "sn": "n", "sny": "ny",
-        "sp": "p", "st": "t", "tsh": "ts", "bk": "k"
+        "sp": "p", "st": "t", "tsh": "ts", "bk": "k",
+        "c": "ch", "kr": "tr", "khr": "tr", "gr": "dr", "pr": "tr", "phr": "tr", "br": "dr", "shr": "sh",
+        "sr": "s", "mr": "m", "py": "ch", "phy": "ch", "by": "j", "my": "ny", "kl": "l", "bl": "l", "zl": "d",
+        "rl": "l", "sl": "l", "gch": "ch", "gc": "ch", "gj": "j", "gt": "t", "gts": "ts", "gz": "z", "gsh": "sh",
+        "dng": "ng", "dky": "ky", "dgy": "gy", "dpy": "ch", "dmy": "ny", "dkr": "tr", "dgr": "dr", "dpr": "tr",
+        "dbr": "dr", "dgl": "l", "dbl": "l", "bg": "g", "bc": "ch", "bch": "ch", "bj": "j", "bt": "t", "bd": "d",
+        "bts": "ts", "bzh": "zh", "bz": "z", "bky": "ky", "bgy": "gy", "bgr": "dr", "bkl": "l", "bsl": "l",
+        "bsk": "k", "bsg": "g", "bsng": "ng", "bsny": "ny", "bsd": "d", "bsn": "n", "bsp": "p", "bsb": "b",
+        "bsm": "m", "bsr": "s", "bsky": "ky", "bsgy": "gy", "bspy": "ch", "bsby": "j", "bskr": "tr",
+        "bsgr": "dr", "bspr": "tr", "bsbr": "dr", "bsmy": "ny", "brk": "k", "brng": "ng", "brj": "j",
+        "brny": "ny", "brt": "t", "brd": "d", "brn": "n", "brl": "l", "brts": "ts", "brdz": "dz", "brky": "ky",
+        "blk": "k", "blt": "t", "bld": "d", "mng": "ng", "mch": "ch", "mj": "j", "mny": "ny", "md": "d",
+        "mn": "n", "mdz": "dz", "mkhy": "khy", "mgy": "gy", "mkhr": "tr", "mgr": "dr", "rk": "k", "rng": "ng",
+        "rj": "j", "rb": "b", "rm": "m", "rts": "ts", "rky": "ky", "rmy": "ny", "lk": "k", "lg": "g",
+        "lng": "ng", "lc": "ch", "lj": "j", "lt": "t", "ld": "d", "lp": "p", "lb": "b", "sk": "k", "sng": "ng",
+        "sd": "d", "sb": "b", "sts": "ts", "sgy": "gy", "spy": "ch", "sby": "j", "smy": "ny", "skr": "tr",
+        "sgr": "dr", "spr": "tr", "sbr": "dr", "kw": "k", "khw": "kh", "gw": "g", "cw": "ch", "chw": "ch",
+        "nyw": "ny", "tw": "t", "dw": "d", "tsw": "ts", "tshw": "ts", "zhw": "zh", "zw": "z", "rw": "r",
+        "lw": "l", "shw": "sh", "sw": "s", "hw": "h", "grw": "dr", "phyw": "ch"
       },
       "spoken_rhymes": {
         "as": "e", "ad": "e", "ags": "ak", "angs": "ang", "ams": "am",
         "es": "e", "ed": "e", "egs": "ek", "is": "i", "id": "i", "igs": "ik",
-        "os": "oe", "od": "oe", "ogs": "ok", "ongs": "ong", "us": "u", "ud": "u", "ugs": "uk"
+        "os": "oe", "od": "oe", "ogs": "ok", "ongs": "ong", "us": "u", "ud": "u", "ugs": "uk",
+        "ag": "ak", "ab": "ap", "abs": "ap", "an": "en", "al": "el", "and": "en", "ald": "el", "ard": "ar",
+        "ig": "ik", "ings": "ing", "ib": "ip", "ibs": "ip", "ims": "im", "ind": "in", "ild": "il", "ird": "ir",
+        "ug": "uk", "ungs": "ung", "ub": "up", "ubs": "up", "ums": "um", "und": "un", "uld": "ul", "urd": "ur",
+        "eg": "ek", "engs": "eng", "eb": "ep", "ebs": "ep", "ems": "em", "end": "en", "eld": "el", "erd": "er",
+        "og": "ok", "ob": "op", "obs": "op", "oms": "om", "ond": "on", "old": "ol", "ord": "or"
       },
       "root_first": [
         "མངས",
