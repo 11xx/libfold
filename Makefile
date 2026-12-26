@@ -71,7 +71,7 @@ TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' t
 
 FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.h tests/*.c tests/*.cpp))
 
-.PHONY: FORCE all lib wasm tables install check check-style check-tables check-install clean fuzz bench \
+.PHONY: FORCE all lib wasm tables install check check-style check-tables tables-full tables-core fresh-full fresh-core check-install clean fuzz bench \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
 	test-asan test-wasm32 test-python
 
@@ -87,15 +87,23 @@ $(BUILD_DIR)/profile.stamp: FORCE | $(BUILD_DIR)
 	@if ! cmp -s $@.tmp $@ 2>/dev/null; then mv $@.tmp $@; else rm -f $@.tmp; fi
 
 # The committed arrays are build inputs. Regenerating them is explicit, so building needs only a C compiler.
-tables:
+tables: tables-full tables-core
+
+tables-full:
 	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array src/fold_tables_full.inc \
 		--rule-names src/fold_rule_names.h
+
+tables-core:
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array src/fold_tables_core.inc
 
-check-tables: | $(BUILD_DIR)
+fresh-full: | $(BUILD_DIR)
 	$(PYTHON) tools/foldgen.py data/tables --profile full --c-array $(BUILD_DIR)/fresh_full.inc \
 		--rule-names $(BUILD_DIR)/fresh_rule_names.h
+
+fresh-core: | $(BUILD_DIR)
 	$(PYTHON) tools/foldgen.py data/tables --profile unlicense-core --c-array $(BUILD_DIR)/fresh_core.inc
+
+check-tables: fresh-full fresh-core
 	@cmp $(BUILD_DIR)/fresh_rule_names.h src/fold_rule_names.h || \
 		{ echo "FAIL: src/fold_rule_names.h does not match data/; run 'make tables'" >&2; exit 1; }
 	@for name in full full_view core core_view; do \
