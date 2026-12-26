@@ -159,6 +159,12 @@ Motörhead	motorhead	motoerhead
 東京の夜	东京no夜	toukyounoyoru	tokyonoyoru	dongjingnoye
 傳達給你	传达给你	chuandageini	zhuandajini	zhuandageini	chuandajini
 音乐	音乐	yinyue
+# Reading variants leave the written key intact.
+𠈌	𠈌	yu
+𠮷	𠮷	ji
+𱌶𱌹	𱌶𱌹	zouou	zouyu
+𬶂𱇏鱼	𬶂𱇏鱼	tutuoyu	dutuoyu
+吉	吉	ji
 # Regional readings travel together across words and runs.
 說服	说服	shuofu	shuifu
 说话	说话	shuohua

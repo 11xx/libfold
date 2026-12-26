@@ -279,7 +279,10 @@ static void han_resolve_char_readings(const fold_tables *t, uint32_t cp, uint32_
     }
 
     if (simp_cp == cp) {
-        return;
+        simp_cp = fold_internal_rule_letter(t, FOLD_LETTERS_ZH_READING_VARIANTS, cp);
+        if (simp_cp == 0u) {
+            return;
+        }
     }
     fold_han_reading_list simp_rl;
     bool simp_has_list = fold_internal_han_reading_list(t, simp_cp, &simp_rl);

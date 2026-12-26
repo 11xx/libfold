@@ -32,6 +32,10 @@
       "长阳土家族自治县", "长白朝鲜族自治县"
     ]
   },
+  "letters": {
+    "_doc": "Also consult the partner's Mandarin readings. The original spelling and primary key stay independent.",
+    "reading_variants": {"𠈌": "虞", "𠮷": "吉", "𣸨": "濙", "𥆧": "瞤", "𫓴": "鉾"}
+  },
   "spellings": {
     "_doc": "The surname reading ranks first only for an entire personal_names entry with no dictionary words.",
     "surnames": {"单": "shan", "解": "xie", "仇": "qiu", "区": "ou", "查": "zha"}
