@@ -646,7 +646,24 @@
     ["הרים", "harim", "harim"], ["ילד", "yeled", "yeled"], ["ילדה", "yalda", "yalda"], ["איש", "ish", "ish"],
     ["אישה", "isha", "isha"], ["אמא", "ima", "ima"], ["אח", "ach", "ach"], ["אחות", "achot", "achot"],
     ["אחים", "achim", "achim"], ["חופש", "hofesh", "hofesh"], ["ביחד", "beyahad", "beyahad"],
-    ["ראשונה", "rishona", "rishona"], ["מלך", "melech", "melech"], ["הללויה", "haleluya", "haleluya"]
+    ["ראשונה", "rishona", "rishona"], ["מלך", "melech", "melech"], ["הללויה", "haleluya", "haleluya"],
+    ["ספרים", "sfarim", "sfarim"],
+    ["ילדים", "yeladim", "yeladim"],
+    ["מלכים", "melachim", "melachim"],
+    ["נשים", "nashim", "nashim"],
+    ["אנשים", "anashim", "anashim"],
+    ["בנים", "banim", "banim"],
+    ["בנות", "banot", "banot"],
+    ["ערים", "arim", "arim"],
+    ["אוהבים", "ohavim", "ohavim"],
+    ["ציפורים", "tziporim", "tziporim"],
+    ["אהבות", "ahavot", "ahavot"],
+    ["פנים", "panim", "panim"],
+    ["לבבות", "levavot", "levavot"],
+    ["ימים", "yamim", "yamim"],
+    ["לילות", "leilot", "leilot"],
+    ["פרחים", "prachim", "prachim"],
+    ["בתים", "batim", "batim"]
   ],
   "distinct_words": [
     ["على", "ala", "ala"], ["بخاری", "bukhari", "bukhari"], ["کل", "kal", "kal"],
@@ -659,16 +676,53 @@
     ["ایوب", "ayub", "ayyub"], ["قدیم", "qadim", "ghadim"], ["قصة", "qissa", "qissa"]
   ],
   "rules": {
-    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text. Pattern rows give a whole word shape, a reading and an optional common reading. C stands for a consonant. Each digit copies the consonant at that position, counting from one.",
+    "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text. Pattern rows give a whole word shape, a reading and an optional common reading. C stands for a consonant. Each digit copies the consonant at that position, counting from one. Prefixes and suffixes surround a known stem. A final tilde in a prefix represents the article consonant, which assimilates before a sun letter.",
     "letters": {
       "typed_geresh": {"'": "׳", "’": "׳"}
     },
     "sets": {
+      "ezafe_yeh": "ی",
+      "word_joiners": "\u200c\u200d",
+      "short_prefix": "הבלושכ",
+      "short_suffix": "יیي",
+      "sun_letters": "تثدذرزسشصضطظلن",
       "urdu_letters": "ےںٹڈڑہھ",
       "persian_letters": "یپچژگک",
       "thaana_gemination": "އށ"
     },
     "sequences": {
+      "arabic_prefixes": [
+        "عبدال=abdul/abdel", "محمد=muhammad/mohammad", "غلام=ghulam/gholam", "وال=wal/wa~",
+        "فال=fal/fa~", "بال=bil/bi~", "كال=kal/ka~", "أبو=abu/abo",
+        "ابو=abu/abo", "أبي=abi", "ابن=ibn", "علی=ali",
+        "میر=mir", "شاه=shah", "سید=syed/seyyed",
+        "نمی=nemi", "لل=lil/li~", "ال=al/a~", "بن=bin",
+        "بی=bi/be", "هم=ham", "نا=na", "می=mi",
+        "و=wa/we", "ب=bi/be", "ف=fa", "ل=li/le"
+      ],
+      "arabic_suffixes": [
+        "آبادی=abadi", "الدين=uddin/eldin", "الدین=uddin/eddin", "آباد=abad",
+        "اباد=abad", "ستان=stan/istan", "زاده=zadeh/zade", "نژاد=nejad",
+        "نامه=nameh/nama", "خانه=khaneh/khana", "الله=ullah/allah", "والا=wala",
+        "والی=wali", "پور=pur/poor", "شهر=shahr", "دار=dar",
+        "گاه=gah", "رضا=reza/rida", "علی=ali", "های=haye",
+        "ها=ha", "ات=at", "ون=un/oon",
+        "ين=in/een", "ية=iya/iyya", "نا=na", "هم=hum/hom",
+        "كم=kum/kom", "وں=on", "یں=en/ain", "ي=i/y",
+        "ه=hu/oh", "ك=ka/ak", "ی=i", "ے=e/ay"
+      ],
+      "hebrew_prefixes": [
+        "קריית=kiryat", "קרית=kiryat", "גבעת=givat", "כפר=kfar",
+        "בית=beit", "רמת=ramat", "בני=bnei", "וה=veha",
+        "וב=uve", "ול=ule", "מה=meha", "שה=sheha",
+        "לה=leha", "ו=ve", "ה=ha", "ב=be",
+        "כ=ke", "ל=le", "מ=mi", "ש=she"
+      ],
+      "hebrew_suffixes": [
+        "יים=iyim", "ים=im", "ות=ot", "יה=iya",
+        "ית=it", "נו=nu", "כם=chem", "י=i",
+        "ו=o"
+      ],
       "arabic_patterns": [
         ["CيC", "1i3", "1ay3"],
         ["CوC", "1u3", "1aw3"],
@@ -749,6 +803,7 @@
       ]
     },
     "spellings": {
+      "ezafe": {"ی": "ye", "ۀ": "ye", "ٔ": "ye", "ِ": "e"},
       "thaana_sukun": {"ތ": "iy"},
       "persian": {"ث": "s", "ذ": "z", "ض": "z"}
     }

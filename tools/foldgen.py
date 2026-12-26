@@ -746,6 +746,18 @@ class Rules:
 
     @staticmethod
     def _sequences(label: str, value) -> list[tuple]:
+        if label.startswith("abjad rules: sequences.") and label.endswith(("_prefixes", "_suffixes")):
+            keys = set()
+            for row in value:
+                if not isinstance(row, str) or not re.fullmatch(r"[א-תء-يپچگکژٹڈڑھںہیےآ]{1,9}=[a-z]+(/[a-z]+~?)?", row):
+                    sys.exit(f"{label}: expected affix=reading or affix=reading/common, got {row!r}")
+                key = row.split("=")[0]
+                if key in keys:
+                    sys.exit(f"{label}: repeated affix {key!r}")
+                keys.add(key)
+            if label.endswith("_suffixes"):
+                value = [row.split("=")[0][::-1] + "=" + row.split("=")[1] for row in value]
+            return [(row, 0) for row in sorted(value, key=lambda row: (row[0], -row.index("=")))]
         if label.startswith("abjad rules: sequences.") and label.endswith("_patterns"):
             return Rules._abjad_patterns(label, value)
         if label.startswith("hangul rules: sequences.") and label.rsplit(".", 1)[-1] in (

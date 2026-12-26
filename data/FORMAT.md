@@ -180,6 +180,9 @@ grouped by kind in the order below.
 
 The following groups of sequences use a different order.
 
+- Abjad prefix and suffix sequences store `letters=reading/common`, with
+  the suffix letters in reverse order and the second spelling optional.
+  They sort by the edge letter and then by decreasing affix length.
 - Abjad patterns sort stably by shape length. Each entry is a one-digit
   length, the shape, an equals sign and the output pattern. A slash can
   introduce a second output pattern for the common reading.

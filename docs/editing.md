@@ -197,6 +197,14 @@ counting from one. Put the more specific shape first. The optional last
 spelling is for the common Arabic-script reading. Use `shared_patterns`
 for a fallback shared by Arabic, Persian and Urdu.
 
+Affixes in `abjad.json` use `letters=reading` or `letters=reading/common`.
+A final tilde in an Arabic prefix copies a sun consonant and otherwise
+writes l. A whole word wins over a prefix or suffix and the remaining
+stem must have its own entry. Longer affixes are tried first. Use
+`short_prefix` and `short_suffix` for single letters allowed on a
+three-letter stem. The Persian ezafe needs a written link, such as
+the kasra in کتابِ or the joined yeh in خانه‌ی.
+
 ### Try a Greek rule
 
 In a clean copy, compare ευχή and ευγενής. The pair ευ reads `ef` before
