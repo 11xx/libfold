@@ -185,7 +185,7 @@ void fold_internal_free(const fold_allocator *alloc, void *ptr, size_t old_size,
     }
 }
 
-size_t fold_internal_decode_utf8(const char *src, size_t len, size_t pos, uint32_t *out_cp) {
+static inline size_t decode_utf8(const char *src, size_t len, size_t pos, uint32_t *out_cp) {
     if (pos >= len) {
         *out_cp = 0;
         return 0;
@@ -225,7 +225,70 @@ size_t fold_internal_decode_utf8(const char *src, size_t len, size_t pos, uint32
     return 1;
 }
 
-size_t fold_internal_encode_utf8(uint32_t cp, char out[4]) {
+size_t fold_internal_decode_utf8(const char *src, size_t len, size_t pos, uint32_t *out_cp) {
+    return decode_utf8(src, len, pos, out_cp);
+}
+
+void fold_internal_decoded_free(const fold_allocator *alloc, fold_decoded *in) {
+    if (in->cps != in->first) {
+        fold_internal_free(alloc, in->cps, in->cap * sizeof(uint32_t), alignof(uint32_t));
+    }
+    if (in->map != NULL) {
+        fold_internal_free(alloc, in->map, in->len * sizeof(uint32_t), alignof(uint32_t));
+    }
+    in->cps = NULL;
+    in->map = NULL;
+    in->cap = 0;
+    in->len = 0;
+}
+
+/* Every scalar takes at least one input byte. The first buffer belongs to this decoded text and must stay in place. */
+fold_status fold_internal_decode(const fold_tables *t, const fold_allocator *alloc, const char *src, size_t src_len,
+                                 bool with_index, fold_decoded *out) {
+    if (src_len > SIZE_MAX / sizeof(uint32_t)) {
+        return FOLD_OVERFLOW;
+    }
+    uint32_t *cps = out->first;
+    if (src_len > sizeof out->first / sizeof out->first[0]) {
+        cps = fold_internal_alloc(alloc, src_len * sizeof(uint32_t), alignof(uint32_t));
+        if (cps == NULL) {
+            return FOLD_NO_MEMORY;
+        }
+    }
+    size_t len = 0;
+    uint32_t previous = 0;
+    bool compose = false;
+    for (size_t pos = 0; pos < src_len;) {
+        uint32_t cp = 0;
+        pos += decode_utf8(src, src_len, pos, &cp);
+        cps[len++] = cp;
+        uint32_t check = fold_internal_nfc_check(t, cp);
+        uint32_t cls = check & 0xFFu;
+        compose = compose || (check & FOLD_NFC_CHECK) != 0u || (cls != 0u && previous > cls);
+        previous = cls;
+    }
+    fold_status st = FOLD_OK;
+    out->map = NULL;
+    if (with_index && len > UINT32_MAX) {
+        st = FOLD_CAPACITY;
+    } else if (compose) {
+        st = fold_internal_compose_cps(t, alloc, cps, len, &out->cps, with_index ? &out->map : NULL, &out->len);
+        if (st == FOLD_OK) {
+            out->cap = out->len;
+        }
+    } else {
+        out->cps = cps;
+        out->len = len;
+        out->cap = src_len;
+        return FOLD_OK;
+    }
+    if (cps != out->first) {
+        fold_internal_free(alloc, cps, src_len * sizeof(uint32_t), alignof(uint32_t));
+    }
+    return st;
+}
+
+static inline size_t encode_utf8(uint32_t cp, char out[4]) {
     if (cp > 0x10FFFFu || (cp >= 0xD800u && cp <= 0xDFFFu)) {
         cp = 0xFFFDu;
     }
@@ -249,6 +312,10 @@ size_t fold_internal_encode_utf8(uint32_t cp, char out[4]) {
     out[2] = (char)(0x80u | ((cp >> 6) & 0x3Fu));
     out[3] = (char)(0x80u | (cp & 0x3Fu));
     return 4;
+}
+
+size_t fold_internal_encode_utf8(uint32_t cp, char out[4]) {
+    return encode_utf8(cp, out);
 }
 
 bool fold_internal_is_unicode_space(uint32_t cp) {
@@ -351,13 +418,20 @@ void fold_internal_out_deinit(fold_out *out) {
 }
 
 bool fold_internal_out_put_cp(fold_out *out, uint32_t cp, uint32_t src) {
-    char encoded[4];
-    size_t n = fold_internal_encode_utf8(cp, encoded);
-    if (!out_grow_text(out, n) || !out_grow_idx(out, 1)) {
+    if (out->status != FOLD_OK) {
         return false;
     }
-    memcpy(out->text + out->len, encoded, n);
-    out->len += n;
+    if (out->cap - out->len > 4 && (!out->with_index || out->idx_len < out->idx_cap)) {
+        out->len += encode_utf8(cp, out->text + out->len);
+    } else {
+        char encoded[4];
+        size_t n = encode_utf8(cp, encoded);
+        if (!out_grow_text(out, n) || !out_grow_idx(out, 1)) {
+            return false;
+        }
+        memcpy(out->text + out->len, encoded, n);
+        out->len += n;
+    }
     if (out->with_index) {
         out->src_index[out->idx_len++] = src;
     }
@@ -371,7 +445,7 @@ bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, ui
     if (len == 0) {
         return true;
     }
-    if (!out_grow_text(out, len)) {
+    if (len >= out->cap - out->len && !out_grow_text(out, len)) {
         return false;
     }
     size_t scalars = 0;
@@ -379,10 +453,10 @@ bool fold_internal_out_put_bytes(fold_out *out, const char *data, size_t len, ui
         size_t pos = 0;
         while (pos < len) {
             uint32_t cp = 0;
-            pos += fold_internal_decode_utf8(data, len, pos, &cp);
+            pos += decode_utf8(data, len, pos, &cp);
             scalars++;
         }
-        if (!out_grow_idx(out, scalars)) {
+        if (scalars > out->idx_cap - out->idx_len && !out_grow_idx(out, scalars)) {
             return false;
         }
     }

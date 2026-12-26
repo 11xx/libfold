@@ -30,5 +30,12 @@ int consumer_smoke(void) {
             return 2;
         }
     }
+    fold_result_free(&alloc, &r);
+    /* Plain ASCII copies the original bytes. A mapped scalar can be encoded directly in its destination. */
+    own_calls = 0;
+    if (fold_text(NULL, &alloc, expected, 4, &r) != FOLD_OK || r.text_len != 4) {
+        return 4;
+    }
+    fold_result_free(&alloc, &r);
     return own_calls > 0 ? 0 : 3;
 }

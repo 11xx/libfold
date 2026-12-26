@@ -279,19 +279,6 @@ static bool nfc_slice(const fold_tables *t, const uint32_t *src, size_t n, u32_v
     return true;
 }
 
-bool fold_internal_needs_composition(const fold_tables *t, const uint32_t *cps, size_t len) {
-    uint32_t prev_cls = 0;
-    for (size_t i = 0; i < len; i++) {
-        uint32_t check = fold_internal_nfc_check(t, cps[i]);
-        uint32_t cls = check & 0xFFu;
-        if ((check & FOLD_NFC_CHECK) != 0u || (cls != 0u && prev_cls > cls)) {
-            return true;
-        }
-        prev_cls = cls;
-    }
-    return false;
-}
-
 /* Whether cp, or the first scalar it decomposes to, can reorder around or compose with what precedes it. */
 static bool joins_previous(const fold_tables *t, uint32_t cp) {
     if (fold_internal_combining_class(t, cp) != 0u) {
@@ -426,50 +413,22 @@ fold_status fold_normalize_nfc(const fold_tables *tables, const fold_allocator *
     if (status != FOLD_OK) {
         return status;
     }
-    if (src_len == 0) {
-        fold_out empty = {0};
-        fold_internal_out_init(&empty, &resolved_alloc, false, 0);
-        return fold_internal_out_take(&empty, out);
-    }
-
-    u32_vec decoded = {.alloc = &resolved_alloc};
-    if (!u32_vec_reserve(&decoded, src_len)) {
+    if (src_len > SIZE_MAX / sizeof(uint32_t)) {
         return FOLD_NO_MEMORY;
     }
-    size_t pos = 0;
-    while (pos < src_len) {
-        uint32_t cp = 0;
-        pos += fold_internal_decode_utf8(src, src_len, pos, &cp);
-        if (!u32_vec_push(&decoded, cp)) {
-            u32_vec_free(&decoded);
-            return FOLD_NO_MEMORY;
-        }
+    fold_decoded decoded;
+    status = fold_internal_decode(t, &resolved_alloc, src, src_len, false, &decoded);
+    if (status != FOLD_OK) {
+        return status;
     }
-
-    uint32_t *composed = NULL;
-    size_t composed_len = 0;
-    const uint32_t *final_cps = decoded.data;
-    size_t final_len = decoded.len;
-    if (fold_internal_needs_composition(t, decoded.data, decoded.len)) {
-        status =
-            fold_internal_compose_cps(t, &resolved_alloc, decoded.data, decoded.len, &composed, NULL, &composed_len);
-        if (status != FOLD_OK) {
-            u32_vec_free(&decoded);
-            return status;
-        }
-        final_cps = composed;
-        final_len = composed_len;
-    }
-
-    fold_out buf = {0};
+    fold_out buf;
     fold_internal_out_init(&buf, &resolved_alloc, false, src_len);
-    for (size_t i = 0; i < final_len; i++) {
-        if (!fold_internal_out_put_cp(&buf, final_cps[i], 0)) {
+    for (size_t i = 0; i < decoded.len; i++) {
+        if (!fold_internal_out_put_cp(&buf, decoded.cps[i], 0)) {
             break;
         }
     }
     status = fold_internal_out_take(&buf, out);
-    fold_internal_free(&resolved_alloc, composed, composed_len * sizeof(uint32_t), alignof(uint32_t));
-    u32_vec_free(&decoded);
+    fold_internal_decoded_free(&resolved_alloc, &decoded);
     return status;
 }

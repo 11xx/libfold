@@ -89,66 +89,6 @@ bool fold_internal_fold_ascii(const fold_allocator *alloc, const char *src, size
     return true;
 }
 
-void fold_internal_decoded_free(const fold_allocator *alloc, fold_decoded *in) {
-    fold_internal_free(alloc, in->cps, in->cap * sizeof(uint32_t), alignof(uint32_t));
-    if (in->map_owned) {
-        fold_internal_free(alloc, in->map, in->len * sizeof(uint32_t), alignof(uint32_t));
-    }
-    *in = (fold_decoded){0};
-}
-
-fold_status fold_internal_decode(const fold_tables *t, const fold_allocator *alloc, const char *src, size_t src_len,
-                                 bool with_index, fold_decoded *out) {
-    *out = (fold_decoded){0};
-    if (src_len == 0) {
-        return FOLD_OK;
-    }
-    if (src_len > SIZE_MAX / sizeof(uint32_t)) {
-        return FOLD_OVERFLOW;
-    }
-    uint32_t *cps = fold_internal_alloc(alloc, src_len * sizeof(uint32_t), alignof(uint32_t));
-    if (cps == NULL) {
-        return FOLD_NO_MEMORY;
-    }
-    size_t len = 0;
-    size_t pos = 0;
-    while (pos < src_len) {
-        uint32_t cp = 0;
-        pos += fold_internal_decode_utf8(src, src_len, pos, &cp);
-        cps[len++] = cp;
-    }
-    if (with_index && len > UINT32_MAX) {
-        fold_internal_free(alloc, cps, src_len * sizeof(uint32_t), alignof(uint32_t));
-        return FOLD_CAPACITY;
-    }
-    if (fold_internal_needs_composition(t, cps, len)) {
-        uint32_t *comp = NULL;
-        uint32_t *map = NULL;
-        size_t comp_len = 0;
-        fold_status st = fold_internal_compose_cps(t, alloc, cps, len, &comp, with_index ? &map : NULL, &comp_len);
-        fold_internal_free(alloc, cps, src_len * sizeof(uint32_t), alignof(uint32_t));
-        if (st != FOLD_OK) {
-            return st;
-        }
-        *out = (fold_decoded){
-            .cps = comp,
-            .map = map,
-            .len = comp_len,
-            .cap = comp_len,
-            .map_owned = with_index && map != NULL,
-        };
-        return FOLD_OK;
-    }
-    *out = (fold_decoded){
-        .cps = cps,
-        .map = NULL,
-        .len = len,
-        .cap = src_len,
-        .map_owned = false,
-    };
-    return FOLD_OK;
-}
-
 enum {
     UNIT_STACK_CAP = 64,
 };
@@ -2238,7 +2178,7 @@ static fold_status fold_single(const fold_tables *tables, const fold_allocator *
     if (fold_internal_fold_ascii(&resolved_alloc, src, src_len, with_index, out, &st)) {
         return st;
     }
-    fold_decoded in = {0};
+    fold_decoded in;
     st = fold_internal_decode(t, &resolved_alloc, src, src_len, with_index, &in);
     if (st != FOLD_OK) {
         return st;
@@ -2278,7 +2218,7 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
     if (fold_internal_fold_ascii(&resolved_alloc, src, src_len, false, out, &st)) {
         return st;
     }
-    fold_decoded in = {0};
+    fold_decoded in;
     st = fold_internal_decode(t, &resolved_alloc, src, src_len, false, &in);
     if (st != FOLD_OK) {
         return st;
@@ -2364,7 +2304,7 @@ fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, con
         };
         return FOLD_OK;
     }
-    fold_decoded in = {0};
+    fold_decoded in;
     st = fold_internal_decode(t, &resolved_alloc, src, src_len, true, &in);
     if (st != FOLD_OK) {
         return st;
@@ -2391,7 +2331,7 @@ fold_status fold_census(const fold_tables *tables, const fold_allocator *alloc, 
     if (st != FOLD_OK) {
         return st;
     }
-    fold_decoded in = {0};
+    fold_decoded in;
     st = fold_internal_decode(t, &resolved_alloc, src, src_len, false, &in);
     if (st != FOLD_OK) {
         return st;

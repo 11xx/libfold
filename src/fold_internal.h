@@ -869,7 +869,6 @@ fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequen
 
 /* Standalone UAX #15 NFC helpers (fold_nfc.c). */
 uint32_t fold_internal_combining_class(const fold_tables *t, uint32_t cp);
-bool fold_internal_needs_composition(const fold_tables *t, const uint32_t *cps, size_t len);
 fold_status fold_internal_compose_cps(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                       size_t len, uint32_t **out_cps, uint32_t **out_map, size_t *out_len);
 
@@ -879,7 +878,7 @@ typedef struct fold_decoded {
     uint32_t *map;
     size_t len;
     size_t cap;
-    bool map_owned;
+    uint32_t first[64];
 } fold_decoded;
 
 /* A stretch of the text whose words do not depend on the readings chosen elsewhere, between two nodes. */
