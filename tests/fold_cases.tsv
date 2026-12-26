@@ -892,7 +892,7 @@ Cœur de Pirate	coeur de pirate
 અમદાવાદ	અમદાવાદ	amdavad	amadavada	amdawad
 কৃষ্ণনগর	কৃষ্ণনগর	krishnangar	krishnanagara	krishnanagar
 চন্দননগর	চন্দননগর	chandanangar	chandananagara	chandannagar
-কলকাতা	কলকাতা	kalkata	kalakata
+কলকাতা	কলকাতা	kalkata	kalakata	kolkata
 ਪੁਰ	ਪੁਰ	pur	pura
 ਚੰਡੀਗੜ੍ਹ	ਚੰਡੀਗੜ੍ਹ	chandigarh	chandigarha	chandeegarh
 ਬਠਿੰਡਾ	ਬਠਿੰਡਾ	bathinda
@@ -1248,3 +1248,67 @@ Cœur de Pirate	coeur de pirate
 ភូមិ	ភូមិ	phumi
 ពោធិ៍សាត់	ពោធិ៍សាត់	posat	pothisat	pousat
 រាមកេរ្តិ៍	រាមកេរ្តិ៍	ramoker	ramokerti	reamker
+# Bengali and Assamese vowel, conjunct and glide readings
+কলম	কলম	kalam	kalama	kolom
+কালাম	কালাম	kalam	kalama
+লতিফ	লতিফ	latiph	latipha	lotiph
+দত্ত	দত্ত	datt	datta	dotto
+পথ	পথ	path	patha	poth
+অজয়	অজয়	ajay	ajaya	ojoy
+জয়	জয়	jay	jaya	joy
+আনন্দ	আনন্দ	anand	ananda	anondo
+অবাক	অবাক	abak	abaka	obak
+পদ্ম	পদ্ম	padm	padma	podmo
+চন্দ্র	চন্দ্র	chandr	chandra	chondro
+গঙ্গা	গঙ্গা	gangga	gonga
+গান	গান	gan	gana
+পাঞ্জাব	পাঞ্জাব	panyjab	panyjaba	panjab
+সংগীত	সংগীত	sangit	sangita	songit
+নদী	নদী	nadi	nodi
+ওয়াদা	ওয়াদা	oyada	wada
+মারওয়ান	মারওয়ান	maraoyan	maraoyana	marwan
+দয়া	দয়া	daya	doya
+যদি	যদি	yadi	jodi
+যাত্রা	যাত্রা	yatra	jatra
+আকাশ	আকাশ	akash	akasha
+সহজ	সহজ	sahaj	sahaja	sohoj
+স্বামী	স্বামী	sbami	swami
+বাবা	বাবা	baba
+খুশি	খুশি	khushi
+ছায়া	ছায়া	chhaya	chaya
+চিঠি	চিঠি	chithi
+কন্যা	কন্যা	kanya	konna
+বিদ্যা	বিদ্যা	bidya	bidda
+সত্য	সত্য	saty	satya	sotto
+বিশ্ব	বিশ্ব	bishb	bishba	bisso
+ক্ষমা	ক্ষমা	kshama	khoma
+রক্ষা	রক্ষা	raksha	roksha
+ঔষধ	ঔষধ	aushadh	aushadha	ousodh
+ঐক্য	ঐক্য	aiky	aikya	oikyo
+কৌশল	কৌশল	kaushal	kaushala	kousol
+বৈশাখ	বৈশাখ	baishakh	baishakha	boisakh
+দাঁত	দাঁত	dant	danta	dat
+দান	দান	dan	dana
+শুভেচ্ছা	শুভেচ্ছা	shubhechchha
+চাৰি	চাৰি	chari	sari
+চারি	চারি	chari
+চৌধুৰী	চৌধুৰী	chaudhuri	soudhuri
+চৌধুরী	চৌধুরী	chaudhuri	choudhuri
+গুৱাহাটী	গুৱাহাটী	guvahati	guwahati
+গুয়াহাটি	গুয়াহাটি	guyahati
+সাগৰ	সাগৰ	sagar	sagara	xagor
+সাগর	সাগর	sagar	sagara	sagor
+হাজৰিকা	হাজৰিকা	hajrika	hajarika	hazorika
+হাজরিকা	হাজরিকা	hajrika	hajarika
+নগৰ	নগৰ	nagar	nagara	nogor
+নগর	নগর	nagar	nagara	nogor
+শিশুৰ	শিশুৰ	shishur	shishura	xixur
+শিশুর	শিশুর	shishur	shishura
+মৰম	মৰম	maram	marama	morom
+অৰ্থ	অৰ্থ	arth	artha	ortho
+ৰাজ্য	ৰাজ্য	rajy	rajya	rajyo
+শ্ৰী	শ্ৰী	shri	sri
+শ্রী	শ্রী	shri	sree
+জৰী	জৰী	jari	zori
+বতৰ	বতৰ	batar	batara	botor
+বছৰ	বছৰ	bachhar	bachhara	bosor

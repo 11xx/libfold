@@ -24,6 +24,9 @@ typedef struct brahmic_syllable {
     bool nasal_coda;
     bool khmer_final;
     bool khmer_cluster;
+    bool nukta;
+    bool local_vowel;
+    uint32_t base;
     uint32_t src;
     uint32_t vowel_src;
     uint32_t coda_src;
@@ -137,10 +140,116 @@ static fold_str_view anusvara_str(fold_brahmic_reading reading, char next) {
     return (fold_str_view){.data = "n", .len = 1};
 }
 
-static void emit_word(brahmic_syllable *syl, size_t n, int style, fold_brahmic_reading reading, fold_out *out) {
+static void bengali_consonant(const fold_tables *t, brahmic_syllable *word, size_t k, size_t n, bool assamese,
+                              bool local) {
+    brahmic_syllable *s = &word[k];
+    brahmic_syllable *prev = k > 0 ? &word[k - 1] : NULL;
+    bool joined = prev != NULL && prev->kind == BRAHMIC_VOWEL_NONE;
+    bool joining = s->kind == BRAHMIC_VOWEL_NONE && k + 1 < n;
+    fold_str spelling;
+    if (s->nukta) {
+        if (prev == NULL || !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_WA_VOWEL, prev->base) ||
+            !fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_GLIDE, s->base, &spelling)) {
+            return;
+        }
+        if (k == 1 || word[k - 2].kind == BRAHMIC_VOWEL_INHERENT) {
+            prev->vowel_len = 0;
+            if (k > 1) {
+                word[k - 2].deleted = true;
+            }
+        }
+    } else if (joining && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BENGALI_NASAL, s->base, word[k + 1].base)) {
+        if (!fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_NASAL, s->base, &spelling)) {
+            return;
+        }
+    } else if (joining && k == 0 &&
+               fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BENGALI_INITIAL, s->base, word[k + 1].base) &&
+               fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_INITIAL, s->base, &spelling)) {
+        word[k + 1].consonant_len = 0;
+    } else if (joined && k == 1 &&
+               fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BENGALI_INITIAL_GLIDE, prev->base, s->base)) {
+        s->local_vowel = true;
+        if (!fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_INITIAL_GLIDE, s->base, &spelling)) {
+            return;
+        }
+    } else if (joined && k > 1 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BENGALI_DOUBLE, prev->base, s->base)) {
+        s->consonant_len = prev->consonant_len;
+        memcpy(s->consonant, prev->consonant, s->consonant_len);
+        return;
+    } else if (joined || s->consonant_len == 0) {
+        return;
+    } else if (!(assamese && !joining &&
+                 fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_ASSAMESE_ONSET, s->base, &spelling)) &&
+               !fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_ONSET, s->base, &spelling)) {
+        return;
+    } else if (!local && !joining && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_SIBILANT, s->base)) {
+        return;
+    }
+    s->consonant_len = 0;
+    append_view(s->consonant, &s->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, spelling));
+}
+
+/* A local o reading uses short i and u. Otherwise retain the long-vowel name spelling. */
+static int bengali_common(const fold_tables *t, brahmic_syllable *word, size_t n) {
+    bool assamese = false;
+    bool internal_stack = false;
+    for (size_t k = 0; k < n; ++k) {
+        if (k > 0 && k + 2 < n && word[k - 1].kind == BRAHMIC_VOWEL_NONE && word[k].kind == BRAHMIC_VOWEL_NONE) {
+            internal_stack = true;
+        }
+        if (word[k].has_consonant && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_ASSAMESE_LETTERS, word[k].base)) {
+            assamese = true;
+            break;
+        }
+    }
+    /* Multi-letter medial conjuncts favor the traditional name spelling. */
+    if (!assamese && internal_stack) {
+        return 3;
+    }
+    fold_str_view inherent = fold_internal_rule_sequence(t, FOLD_SEQUENCE_BRAHMIC_BENGALI_INHERENT, 0);
+    bool local = assamese;
+    for (size_t k = 0; k < n; ++k) {
+        brahmic_syllable *s = &word[k];
+        local = local || s->local_vowel;
+        if (s->coda == 'n') {
+            s->coda = 0;
+        }
+        fold_str_view vowel = inherent;
+        if (s->kind == BRAHMIC_VOWEL_INHERENT) {
+            if (s->deleted && !(k > 0 && word[k - 1].kind == BRAHMIC_VOWEL_NONE) && !(assamese && k + 1 < n)) {
+                continue;
+            }
+            s->deleted = false;
+        } else if (s->has_consonant || !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_A, s->base)) {
+            fold_str alt;
+            if (s->has_consonant ||
+                !fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_VOWELS, s->base, &alt)) {
+                continue;
+            }
+            vowel = fold_pool_view(t, alt);
+        }
+        local = true;
+        s->vowel_len = 0;
+        append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, vowel);
+    }
+    for (size_t k = 0; k < n; ++k) {
+        if (word[k].has_consonant) {
+            bengali_consonant(t, word, k, n, assamese, local);
+            local = local || word[k].local_vowel;
+        }
+    }
+    return local ? 1 : 3;
+}
+
+static void emit_word(const fold_tables *t, brahmic_syllable *syl, size_t n, int style, fold_brahmic_reading reading,
+                      fold_out *out) {
     if (style != 2) {
         if (reading == FOLD_BRAHMIC_NORTH || reading == FOLD_BRAHMIC_BENGALI) {
             delete_schwas(syl, n, style == 3);
+            if (reading == FOLD_BRAHMIC_BENGALI && style == 3 && n > 0 &&
+                fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_BASE, syl[0].base)) {
+                style = bengali_common(t, syl, n);
+            }
         } else if (reading == FOLD_BRAHMIC_KHMER && n > 1) {
             brahmic_syllable *last = &syl[n - 1];
             if (last->kind == BRAHMIC_VOWEL_INHERENT && !brahmic_has_coda(last)) {
@@ -405,6 +514,17 @@ static void close_khmer_syllables(const fold_tables *t, const fold_unit *u, size
     }
 }
 
+static void shift_series(uint32_t shifter_cp, uint32_t base_cp, uint32_t *inherent, brahmic_syllable *s) {
+    if (shifter_cp == 0x17C9u) {
+        *inherent = 'a';
+        if (base_cp == 0x1794u && s->consonant_len == 1 && s->consonant[0] == 'b') {
+            s->consonant[0] = 'p';
+        }
+    } else if (shifter_cp == 0x17CAu) {
+        *inherent = 'o';
+    }
+}
+
 static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
                               int style, fold_brahmic_reading reading, bool *geminate_next, brahmic_pre_sign *pre,
                               brahmic_syllable *word, size_t *word_len) {
@@ -413,12 +533,14 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
     brahmic_syllable s = {
         .kind = BRAHMIC_VOWEL_NONE,
         .has_consonant = true,
+        .base = base_cp,
         .src = u[k].src,
     };
     fold_str_view sound = fold_pool_view(t, style == 3 ? c->alt : c->roman);
     fold_brahmic_char next;
     bool has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
     if (has_next && next.role == FOLD_BRAHMIC_NUKTA) {
+        s.nukta = true;
         sound = fold_pool_view(t, c->nukta);
         ++k;
         has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
@@ -476,16 +598,7 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         inherent = khmer_series(t, u, start, inherent);
     }
     if (has_next && next.role == FOLD_BRAHMIC_SHIFTER) {
-        uint32_t shifter_cp = u[k + 1].cp;
-        ++k;
-        if (shifter_cp == 0x17C9u) {
-            inherent = 'a';
-            if (base_cp == 0x1794u && s.consonant_len == 1 && s.consonant[0] == 'b') {
-                s.consonant[0] = 'p';
-            }
-        } else if (shifter_cp == 0x17CAu) {
-            inherent = 'o';
-        }
+        shift_series(u[++k].cp, base_cp, &inherent, &s);
         has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
     }
     if (khmer && has_next) {
@@ -494,7 +607,17 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
             inherent = 0;
         }
     }
+    size_t before = k;
     k = apply_consonant_vowel(t, u, n, k, has_next, &next, inherent, pre, &s);
+    if (reading == FOLD_BRAHMIC_BENGALI && style == 3 && k > before && s.kind == BRAHMIC_VOWEL_WRITTEN &&
+        s.vowel_len == 2 && s.vowel[0] != s.vowel[1]) {
+        fold_str vowel;
+        if (fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_VOWELS, u[k].cp, &vowel)) {
+            s.local_vowel = true;
+            s.vowel_len = 0;
+            append_view(s.vowel, &s.vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, vowel));
+        }
+    }
     s.khmer_final = khmer && s.kind == BRAHMIC_VOWEL_INHERENT && *word_len > 0 &&
                     word[*word_len - 1].kind == BRAHMIC_VOWEL_WRITTEN && has_next &&
                     next.role == FOLD_BRAHMIC_CONSONANT &&
@@ -591,6 +714,7 @@ static void read_part(const fold_tables *t, const fold_unit *u, size_t n, int st
             flush_pre_sign(t, &pre_sign, word, &word_len);
             brahmic_syllable s = {
                 .kind = BRAHMIC_VOWEL_WRITTEN,
+                .base = u[k].cp,
                 .src = u[k].src,
                 .vowel_src = u[k].src,
             };
@@ -652,7 +776,7 @@ static void read_part(const fold_tables *t, const fold_unit *u, size_t n, int st
          (word_len > 0 && !word[0].has_consonant))) {
         close_khmer_syllables(t, u, n, word, word_len);
     }
-    emit_word(word, word_len, style, reading, out);
+    emit_word(t, word, word_len, style, reading, out);
 }
 
 void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {

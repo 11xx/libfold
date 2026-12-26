@@ -526,8 +526,13 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
+    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese consonants apply in words containing an Assamese ra or wa. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
     "sets": {
+      "bengali_base": "অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়ৰৱ",
+      "bengali_sibilant": "শষ",
+      "bengali_a": "অ",
+      "bengali_wa_vowel": "ও",
+      "assamese_letters": "ৰৱ",
       "place_final": "रढ़ढ़ਰਹরરઢର",
       "tamil_voiced": "மநணன",
       "glide_ending": "पगপપગਪਗପ",
@@ -545,6 +550,7 @@
       "khmer_cluster_onsets": "កខគឃចឆជដតថទធបផពភមលសអ"
     },
     "sequences": {
+      "bengali_inherent": ["o"],
       "place_endings": [
         "नगर",
         "पुर",
@@ -598,6 +604,10 @@
       ]
     },
     "pairs": {
+      "bengali_nasal": {"ঙ": "কখগঘ", "ঞ": "চছজঝ"},
+      "bengali_initial_glide": {"স": "ব"},
+      "bengali_double": {"ত": "য", "দ": "য", "ন": "য", "ল": "য", "স": "য", "শ": "যব"},
+      "bengali_initial": {"ক": "ষ"},
       "khmer_subscript_d": {"ក": "ត", "ណ": "ត", "ន": "ត"},
       "khmer_wide": {"ែ": "ក"},
       "khmer_short_glide": {"័": "យ"},
@@ -611,6 +621,13 @@
       }
     },
     "spellings": {
+      "bengali_nasal": {"ঙ": "n", "ঞ": "n"},
+      "bengali_onset": {"য": "j", "শ": "s", "ষ": "s", "ছ": "ch"},
+      "bengali_initial": {"ক": "kh"},
+      "bengali_initial_glide": {"ব": "w"},
+      "bengali_glide": {"য": "w"},
+      "bengali_vowels": {"ঐ": "oi", "ঔ": "ou", "ৈ": "oi", "ৌ": "ou", "ৗ": "ou"},
+      "assamese_onset": {"চ": "s", "ছ": "s", "জ": "z", "ঝ": "zh", "য": "z", "শ": "x", "ষ": "x", "স": "x", "ৱ": "w"},
       "place_glide": {
         "य": "i",
         "ય": "i",
