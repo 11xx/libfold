@@ -172,7 +172,7 @@ share the Hong Kong word data with the customary Cantonese convention.
   `native_initials` and `native_finals` mappings in `ja/rules.json`
   give an unlisted two-kanji compound a second reading in one span.
 - **Arabic script, Hebrew and Syriac (`ABJW`).** The key is the primary fold
-  unless a `distinct_words` row preserves the original spelling. Reading 2
+  unless an `exact` row in `abjad/*.tsv` preserves the original spelling. Reading 2
   uses `value` in all three scripts. The generator also emits a key retaining
   a final `word_letters` character, so a folded he cannot supply the reading
   of a ta marbuta. Arabic-script reading 3 and Hebrew reading 4 use `alternate`

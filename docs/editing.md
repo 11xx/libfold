@@ -156,7 +156,7 @@ These weaker endings allow a map spelling without assigning a language to neighb
 | Text | Where to look under `data/tables/` |
 | --- | --- |
 | Thai and Lao | `words` and `lao.words` in `thai.json`. Use `names` and `phrases` beside `words` for readings specific to those conventions. Write Lao ໝ and ໜ as ຫມ and ຫນ in keys. The generator derives prefixes from all three lists. |
-| Arabic, Persian, Urdu and Hebrew | `words` in `abjad.json`. Check `distinct_words` when original letters distinguish Arabic-script words with the same primary fold. |
+| Arabic, Persian, Urdu and Hebrew | Word files in `abjad/` and rules in `abjad.json`. |
 | Yiddish, Syriac and Thaana | The Hebrew, Syriac and Thaana tables in `abjad.json` |
 | Indic and other Brahmic scripts | `brahmic.json`, including `rules.sequences.burmese_rhymes` for Burmese |
 | Tibetan | For a spoken reading, look up the Wylie spelling without apostrophes in `tibetan.json` under `rules.sequences.spoken_syllables`. The `spoken_map_` and `spoken_central_` lists override whole syllables, onsets and rhymes for those conventions. |
@@ -230,6 +230,13 @@ list in [fold_rule_names.h](../src/fold_rule_names.h) and search the C
 files for its generated name. Adding a list or changing its kind needs a
 matching reader. The [rule tests](../tests/test_fold_rules.py) check that
 the name appears in the C sources.
+
+The files `abjad/arabic.tsv`, `abjad/persian.tsv`, `abjad/urdu.tsv`,
+`abjad/hebrew.tsv` and `abjad/syriac.tsv` are sorted by the native word
+in Unicode order. Write two lowercase Latin readings after the word,
+separated by tabs. Repeat a single reading. Put shared spellings in
+one file only. Add a fourth field `exact` when original letters
+distinguish a word from an existing entry with the same primary fold.
 
 In `abjad.json`, an unpointed word can match a shape in a language’s
 `*_patterns` list after word lookup. In `["CاCC", "1a3i4", "1a3e4"]`,

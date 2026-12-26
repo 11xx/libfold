@@ -22,7 +22,7 @@ class Explain(unittest.TestCase):
             ("重庆", "重庆", "han/words.tsv"),
             ("三線", "三線", "ja/words.tsv"),
             ("Müller", "ü", "latin.json"),
-            ("غزل", "غزل", "abjad.json"),
+            ("غزل", "غزل", "abjad/arabic.tsv"),
             ("MU\u0308LLER", "ü", "latin.json"),
             ("𠼞", "𠼞", "../unihan/han_pinyin.tsv"),
             ("重い", "重", "ja/okurigana.tsv"),

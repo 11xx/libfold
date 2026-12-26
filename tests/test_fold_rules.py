@@ -3,6 +3,7 @@
 import pathlib
 import re
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,6 +35,14 @@ class RuleLists(unittest.TestCase):
             rules = table if path.name == "rules.json" else table.get("rules", {})
             declared += sum(len(foldgen.without_doc(named)) for named in foldgen.without_doc(rules).values())
         self.assertEqual(len(foldgen.Generator(tables).rules.names()), declared)
+
+    def test_abjad_readings_require_sorted_unique_words_and_known_flags(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "arabic.tsv"
+            for rows in ("ب\tb\tb\nا\ta\ta", "ب\tb\tb\nب\tb\tb", "ب\tb\tb\nا\ta\ta\tother", "ب\tb\tb\tinvalid"):
+                with self.subTest(rows=rows), self.assertRaises(SystemExit):
+                    path.write_text(rows, encoding="utf-8")
+                    foldgen.load_abjad_words(path.parent)
 
     def test_abjad_shape_positions(self) -> None:
         rules = foldgen.Rules()
