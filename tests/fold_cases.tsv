@@ -236,13 +236,30 @@ Motörhead	motorhead	motoerhead
 朝阳区	朝阳区	chaoyangqu	zhaoyangou	zhaoyangqu	chaoyangou
 朝阳	朝阳	zhaoyang	chaoyang
 射雕英雄传	射雕英雄传	shediaoyingxiongzhuan	shediaoyingxiongchuan
+儿宽	儿宽	nikuan	erkuan
+兒寬	儿宽	nikuan	erkuan	jikan
+儿童	儿童	ertong
+请给我那个	请给我那个	qinggeiwonage	qingjiwoneige	qingjiwonage	qinggeiwoneige
+哪個	哪个	nage	neige
+你得走	你得走	nideizou	nidezou
+你得奖	你得奖	nidejiang
+我帮不了你	我帮不了你	wobangbuliaoni	wobangbuleni
+地铁	地铁	ditie	detie
+慢慢地走	慢慢地走	manmandezou	manmandizou	manmanchisou	manmanchiso
+兵车行	兵车行	bingchexing
+谷梁传	谷梁传	guliangzhuan
+传播	传播	chuanbo
+容易传播	容易传播	rongyichuanbo	rongyizhuanbo
+这个	这个	zhege	zheige
+出行情况	出行情况	chuxingqingkuang
+小心地滑	小心地滑	xiaoxindihua	xiaoxindehua	shoukokochikatsu	shokokochikatsu	kokokochikatsu
 # Keep a reading on either side of a shared polyphone.
 任我行长啸	任我行长啸	renwoxingchangxiao	renwoxingzhangxiao	renwohangzhangxiao
 任我行	任我行	renwoxing	ningakou	ningako
-关云长大笑	关云长大笑	guanyunchangdaxiao	guanyunchangdaixiao	guanyunzhangdaxiao
-关云长	关云长	guanyunchang
+关云长大笑	关云长大笑	guanyunchangdaxiao	guanyunzhangdaixiao	guanyunzhangdaxiao	guanyunchangdaixiao
+关云长	关云长	guanyunchang	guanyunzhang
 水浒传播	水浒传播	shuihuchuanbo	shuihuzhuanbo
-人参与	人参与	renshenyu	rencanyu	jinsanyo
+人参与	人参与	rencanyu	renshenyu	jinsanyo
 人参果	人参果	renshenguo	jinsanka
 传说	传说	chuanshuo
 屈戌儿	屈戌儿	quxuer	ququr	quxur	ququer
@@ -512,7 +529,7 @@ Motörhead	motorhead	motoerhead
 单亲家庭	单亲家庭
 我的哥哥	我的哥哥
 没收到	没收到
-勇敢地面对	勇敢地面对
+勇敢地面对	勇敢地面对	yonggandemiandui	yonggandimiandui
 牛奶和面包	牛奶和面包
 心中都是你	心中都是你
 出了事	出了事

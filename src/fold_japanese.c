@@ -606,6 +606,10 @@ static bool prefer_second_character(const fold_tables *t, const zh_run *run, siz
     const uint32_t *cp = run->simp_cps;
     if (i + 1 < run->n) {
         uint32_t next = cp[i + 1];
+        if (i >= 2 && fold_internal_rule_has(t, FOLD_SET_ZH_ADVERB_PARTICLES, cp[i]) &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ADVERB_ENDINGS, cp[i - 2], cp[i - 1])) {
+            return true;
+        }
         if (fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_BEFORE, cp[i], next) ||
             (i == 0 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_AT_START, cp[i], next)) ||
             (i + 2 == run->n && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_PREFER_SECOND_AT_END, cp[i], next))) {
