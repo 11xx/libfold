@@ -299,6 +299,7 @@ typedef struct pass_spec {
     fold_pinyin_plan *korean;
     size_t hangul_variant;
     bool token_spaces;
+    bool shared_wylie;
     fold_runs *runs; /* NULL when no other reading will share this one's runs. */
     fold_graph *graph;
 } pass_spec;
@@ -523,6 +524,22 @@ static void read_hangul_words(const unit_vec *units, const fold_ctx *ctx, int st
     }
 }
 
+/* The syllables already in the graph also spell the joined reading, except across a written space. */
+static bool joins_syllables(fold_script family, const unit_vec *units) {
+    if (family == FOLD_SCRIPT_TIBETAN) {
+        return true;
+    }
+    if (family != FOLD_SCRIPT_LAO && family != FOLD_SCRIPT_THAI) {
+        return false;
+    }
+    for (size_t i = 0; i < units->len; ++i) {
+        if (units->data[i].cp == ' ') {
+            return false;
+        }
+    }
+    return true;
+}
+
 /* Read a run of a script written without spaces into the graph: its words, and all of it as one token. The handlers
  * for Japanese and Chinese add their words themselves, with every choice. */
 static void read_run_words(const pass_spec *p, fold_script family, bool japanese, const unit_vec *units, uint32_t src,
@@ -542,12 +559,15 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
         dispatch_run(p->t, family, japanese, units, p->styles, ctx, out);
     }
     bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
-    bool tibetan = family == FOLD_SCRIPT_TIBETAN; /* Its syllables read the same without a break. */
+    if (p->shared_wylie) {
+        credit_style(ctx, FOLD_SCRIPT_TIBETAN, 2, out);
+    }
+    bool syllables = joins && joins_syllables(family, units);
     if (!korean && !japanese && family != FOLD_SCRIPT_HAN &&
-        !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, joins && tibetan)) {
+        !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
     }
-    if (joins && !tibetan && family != FOLD_SCRIPT_HANGUL && (japanese || family != FOLD_SCRIPT_HAN)) {
+    if (joins && !syllables && family != FOLD_SCRIPT_HANGUL && (japanese || family != FOLD_SCRIPT_HAN)) {
         fold_ctx whole = *ctx;
         whole.token_spaces = false;
         whole.graph = NULL;
@@ -1946,9 +1966,39 @@ size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t 
     return end;
 }
 
+/* Wylie and plain Tibetan differ only at apostrophes. Check the loaded spelling of every stack. */
+static bool shares_wylie(const fold_part *part, const fold_graph *g, unsigned style) {
+    if ((style != 1 && style != 2) || part->mask != fold_mask_of(FOLD_SCRIPT_TIBETAN) ||
+        !fold_internal_selected(part->selection, FOLD_SCRIPT_TIBETAN, style == 1 ? 2 : 1)) {
+        return false;
+    }
+    for (size_t i = part->begin; i < part->end; ++i) {
+        uint32_t cp = g->cps[i];
+        if (cp < 0x0F00u || cp > 0x0FFFu || fold_has_decomp(fold_internal_entry_for(g->tables, cp))) {
+            return false;
+        }
+        fold_tibetan_char c;
+        fold_internal_tibetan_char(g->tables, cp - 0x0F00u, &c);
+        fold_str_view letter = fold_pool_view(g->tables, c.roman);
+        if (letter.len == 1 && letter.data[0] == '\'') {
+            return false;
+        }
+    }
+    return true;
+}
+
 void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t *mask,
                              fold_graph *g, fold_out *out) {
+    bool shared = shares_wylie(part, g, styles[FOLD_SCRIPT_TIBETAN]);
+    if (shared) {
+        if (styles[FOLD_SCRIPT_TIBETAN] == 2) {
+            return;
+        }
+        unsigned shift = FOLD_SCRIPT_TIBETAN % 16u * FOLD_MAX_STYLES;
+        g->styles[FOLD_SCRIPT_TIBETAN / 16u] |= UINT64_C(1) << (shift + 2u);
+    }
     pass_spec spec = {
+        .shared_wylie = shared,
         .t = g->tables,
         .alloc = g->alloc,
         .styles = styles,

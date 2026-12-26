@@ -623,7 +623,7 @@ class Rules:
         if label.startswith("tibetan rules: sequences.spoken_"):
             rows = Rules._object(label, value)
             for key, reading in rows.items():
-                if not re.fullmatch("[a-z']+", key) or not isinstance(reading, str) or not re.fullmatch("[a-z]+", reading):
+                if not re.fullmatch("[a-z]+", key) or not isinstance(reading, str) or not re.fullmatch("[a-z]+", reading):
                     sys.exit(f"{label}: invalid Wylie or pronunciation: {key!r} -> {reading!r}")
             return [(f"{key}={rows[key]}", 0) for key in sorted(rows)]
         if not isinstance(value, list):

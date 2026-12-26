@@ -110,16 +110,12 @@ static fold_str_view spoken_part(const fold_tables *t, fold_rule_sequence rule, 
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2u;
         fold_str_view entry = fold_internal_rule_sequence(t, rule, mid);
-        const char *sep = memchr(entry.data, '=', entry.len);
-        if (sep == NULL) {
-            break;
+        /* The separator sorts before every lower-case letter, including in a key with a longer prefix. */
+        int cmp = memcmp(key, entry.data, len < entry.len ? len : entry.len);
+        if (cmp == 0 && len < entry.len && entry.data[len] == '=') {
+            return (fold_str_view){.data = entry.data + len + 1, .len = entry.len - len - 1};
         }
-        size_t n = (size_t)(sep - entry.data);
-        int cmp = memcmp(key, entry.data, len < n ? len : n);
-        if (cmp == 0 && len == n) {
-            return (fold_str_view){.data = sep + 1, .len = entry.len - n - 1};
-        }
-        if (cmp < 0 || (cmp == 0 && len < n)) {
+        if (cmp < 0 || (cmp == 0 && len < entry.len)) {
             hi = mid;
         } else {
             lo = mid + 1;
