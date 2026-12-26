@@ -3,10 +3,20 @@
   "sets": {
     "function_words": "的了着著地得都也和就在是不很还又才把被给让从向对与跟为以而并或吗呢吧啊么过",
     "erhua_suffixes": "儿兒",
-    "iteration_marks": "々〻"
+    "iteration_marks": "々〻",
+    "place_suffixes": "省市区县乡镇村"
   },
   "pairs": {
     "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word.",
     "erhua_stems": {"孙": "女", "发": "小", "打": "小", "从": "小", "起": "小"}
+  },
+  "sequences": {
+    "_doc": "A named place following a place suffix can start inside an official title such as 市长.",
+    "following_places": [
+      "长安区", "长安镇", "长安街", "长春市", "长沙市", "长沙县", "长治市", "长江路",
+      "长宁区", "长宁县", "长寿区", "长乐区", "长清区", "长泰区", "长洲区", "长垣市",
+      "长葛市", "长兴县", "长海县", "长丰县", "长岭县", "长武县", "长汀县", "长顺县",
+      "长阳土家族自治县", "长白朝鲜族自治县"
+    ]
   }
 }

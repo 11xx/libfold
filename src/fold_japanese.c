@@ -406,6 +406,34 @@ static zh_segment chinese_segment(const fold_tables *t, const char *keys, const 
     return seg;
 }
 
+static bool following_place(const fold_tables *t, const char *key, size_t bytes) {
+    uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_ZH_FOLLOWING_PLACES);
+    for (uint32_t i = 0; i < count; ++i) {
+        fold_str_view place = fold_internal_rule_sequence(t, FOLD_SEQUENCE_ZH_FOLLOWING_PLACES, i);
+        if (place.len <= bytes && memcmp(key, place.data, place.len) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void chinese_word_lengths(const fold_tables *t, const char *keys, const size_t *offsets, const uint32_t *cps,
+                                 const uint32_t *simp, size_t n, uint64_t *lengths) {
+    const uint64_t pair = UINT64_C(1) << 2;
+    for (size_t k = 0; k < n; ++k) {
+        lengths[k] = fold_internal_word_lengths(t, &t->zh_words, t->chinese_longest, keys, offsets, n, k);
+        if ((lengths[k] & pair) == 0 || k == 0 || k + 1 >= n) {
+            continue;
+        }
+        /* Both parses must respect a boundary inside a two-character word. */
+        if ((is_erhua(t, cps[k + 1]) && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp[k - 1], simp[k])) ||
+            (k + 2 < n && fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_SUFFIXES, simp[k]) &&
+             following_place(t, keys + offsets[k + 1], offsets[n] - offsets[k + 1]))) {
+            lengths[k] &= ~pair;
+        }
+    }
+}
+
 /* Take the longest word at each position from the start. lengths holds the word lengths found at each letter. */
 static size_t segment_chinese_forward(const fold_tables *t, const char *keys, const size_t *offsets, size_t n,
                                       const uint64_t *lengths, zh_segment *segs) {
@@ -1060,14 +1088,7 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     fwd[0] = (zh_segment){.first = 0, .length = n, .has_word = true};
     bwd[0] = fwd[0];
     if (n > t->chinese_longest || !fold_internal_find_word(t, &t->zh_words, keys, key_len, &fwd[0].word)) {
-        for (size_t k = 0; k < n; ++k) {
-            lengths[k] = fold_internal_word_lengths(t, &t->zh_words, t->chinese_longest, keys, offsets, n, k);
-            /* A stem ending here licenses a separate suffix in both parses, with er and r on the same plan. */
-            if ((lengths[k] & (UINT64_C(1) << 2)) && k > 0 && k + 1 < n && is_erhua(t, cps[k + 1]) &&
-                fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp_cps[k - 1], simp_cps[k])) {
-                lengths[k] &= ~(UINT64_C(1) << 2);
-            }
-        }
+        chinese_word_lengths(t, keys, offsets, cps, simp_cps, n, lengths);
         fwd_len = segment_chinese_forward(t, keys, offsets, n, lengths, fwd);
         bwd_len = segment_chinese_backward(t, keys, offsets, n, lengths, bwd);
     } else {
