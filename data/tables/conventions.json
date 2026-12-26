@@ -54,7 +54,7 @@
     {"id": 59, "name": "cyrillic-bulgarian-legacy", "script": "Cyrillic", "reading": 7, "default": true, "kind": "transliteration", "languages": ["bg"], "summary": "older Bulgarian geographical spelling with u for hard sign"},
     {"id": 73, "name": "cyrillic-central-asian", "script": "Cyrillic", "reading": 7, "default": true, "kind": "transliteration", "languages": ["ky", "kk"], "summary": "Kyrgyz and Kazakh names with j for ж, y for й and q for қ"},
     {"id": 74, "name": "cyrillic-mongolian", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["mn"], "summary": "Mongolian names with j for ж and h for х"},
-    {"id": 75, "name": "cyrillic-volga-latin", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["tt", "ba"], "summary": "Tatar and Bashkir Latin letters stripped of diacritics"},
+    {"id": 75, "name": "cyrillic-volga-latin", "script": "Cyrillic", "reading": 3, "default": false, "kind": "transliteration", "languages": ["tt", "ba"], "summary": "Tatar and Bashkir Latin letters stripped of diacritics"},
     {"id": 76, "name": "cyrillic-chechen", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["ce"], "summary": "Chechen names with q for кх and къ and kh for кӏ"},
     {"id": 77, "name": "cyrillic-ossetian", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["os"], "summary": "Ossetian names with gh for гъ, j for дж and q for хъ"},
     {"id": 78, "name": "cyrillic-tajik", "script": "Cyrillic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["tg"], "summary": "Tajik Latin spelling with gh for ғ, j for ҷ, y for й and q for қ"},

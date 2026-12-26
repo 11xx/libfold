@@ -1220,6 +1220,8 @@ static void test_choosing_conventions(void) {
     check_chosen("Đặng Thị Hồng", "latin-telex", "dang thi hong|ddawngj thij hoongf");
     check_chosen("Běijīng", "latin-pinyin-numbers", "beijing|bei3jing1");
     check_chosen("Nǚhái", "latin-pinyin-numbers", "nuhai|nv3hai2");
+    check_chosen("zhèr", "latin-pinyin-numbers", "zher|zher4");
+    check_chosen("kèrén", "latin-pinyin-numbers", "keren|ke4ren2");
     check_chosen("Shànghǎi", "zh", "shanghai|shang4hai3");
     check_chosen("Ĉiu ĵaŭdo", "latin-esperanto-x", "ciu jaudo|cxiu jxauxdo");
     check_chosen("Ĥoro Ŝako", "latin-esperanto-h", "horo sako|hhoro shako");
@@ -1286,6 +1288,7 @@ static void test_choosing_conventions(void) {
     check_chosen("Кхетам", "ce", "kkhetam|qetam");
     check_chosen("Ҡыҙыл", "ba", "qydhyl|qizil");
     check_chosen("Чаллы", "tt", "chally|calli");
+    check_chosen("Ҡыҙыл", "ba", "qydhyl|qizil");
     check_chosen("Шайдон", "tg", "shaidon|shaydon");
     check_chosen("Монголын", "mn", "mongolyn|mongolin");
     check_chosen("Жалал-Абад", "ky", "zhalal-abad|jalal-abad");

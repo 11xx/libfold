@@ -482,7 +482,7 @@ static uint32_t latin_lower(uint32_t cp) {
     return cp >= 'A' && cp <= 'Z' ? cp + 32u : cp;
 }
 
-/* The tone follows the whole final, including a following offglide, n or ng. An onset before a vowel stays
+/* The tone follows the whole final, including a following offglide, n, ng or r. An onset before a vowel stays
  * with the next syllable. Pinyin has no unmarked syllable boundary before an independent a, e or o. */
 static size_t pinyin_end(const fold_tables *t, const fold_unit *u, size_t n, size_t i) {
     if (i + 1 == n) {

@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 28,
+    FOLD_PIPELINE_VERSION = 29,
     FOLD_MZFT_VERSION = 7,
     FOLD_NFC_PAGE_SIZE = 128,
     FOLD_NFC_CHECK = 256,

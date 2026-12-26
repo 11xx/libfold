@@ -483,7 +483,7 @@ static const uint64_t cyrillic_masks[] = {
         .conventions.bits =                                                                                            \
             {                                                                                                          \
                 UINT64_C(0x0fffffffffffffff),                                                                          \
-                UINT64_C(0xffffffffffff7fff),                                                                          \
+                UINT64_C(0xffffffffffff77ff),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
             },                                                                                                         \
@@ -495,7 +495,7 @@ static const uint64_t cyrillic_masks[] = {
         .styles[5][1].bits[0] = UINT64_C(0x0000000000000080),                                                          \
         .styles[5][2].bits[0] = UINT64_C(0x0000000000000100),                                                          \
         .styles[5][3].bits[0] = UINT64_C(0x00000ff000000000),                                                          \
-        .styles[5][3].bits[1] = UINT64_C(0x0000000000007c00),                                                          \
+        .styles[5][3].bits[1] = UINT64_C(0x0000000000007400),                                                          \
         .styles[5][4].bits[0] = UINT64_C(0x0100000000000000),                                                          \
         .styles[5][5].bits[0] = UINT64_C(0x0200000000000000),                                                          \
         .styles[5][6].bits[0] = UINT64_C(0x0400000000000000),                                                          \

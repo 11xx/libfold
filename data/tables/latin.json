@@ -102,7 +102,7 @@
   "rules": {
     "sets": {
       "pinyin_tail": "iou",
-      "pinyin_n": "n",
+      "pinyin_n": "nr",
       "pinyin_g": "g",
       "pinyin_vowels": "aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ"
     },
