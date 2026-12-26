@@ -657,9 +657,12 @@ static bool cluster_allowed(const thai_parser *p, size_t first, size_t second, u
         return false;
     }
     if (pre == THAI_SARA_AI_M || pre == THAI_SARA_AI_L) {
+        /* A silent medial belongs to the onset just as a pronounced native cluster does. */
         return after != FOLD_THAI_ABOVE && after != FOLD_THAI_POST &&
-               fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_NATIVE_CLUSTERS, thai_at(p, first),
-                                       thai_at(p, second));
+               (fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_NATIVE_CLUSTERS, thai_at(p, first),
+                                        thai_at(p, second)) ||
+                fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_SILENT_CLUSTERS, thai_at(p, first),
+                                        thai_at(p, second)));
     }
     return true;
 }
