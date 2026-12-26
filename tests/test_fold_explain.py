@@ -45,6 +45,16 @@ class Explain(unittest.TestCase):
         self.assertNotIn("l>l", lines[2])
         self.assertIn("latin-u-as-i", lines[3])
 
+    def test_cli_sound_keys(self) -> None:
+        self.assertEqual(cli("--tokens", text="Müller"), "muller mueller miller\n")
+        self.assertEqual(cli("--sound", "--tokens", text="Müller"), "muller mueller miller ~MLR\n")
+        graph = cli("--graph", "--sound", "--conventions", "latin-german", text="Müller")
+        self.assertEqual(graph.count("~MLR"), 1)
+        self.assertIn("0-1\t0-6\tsound\t~MLR\tlatin-german\tstyle=3\n", graph)
+        self.assertNotIn("miller", graph)
+        with self.assertRaises(subprocess.CalledProcessError):
+            cli("--primary", "--sound")
+
     def test_cli_chooses_conventions(self) -> None:
         self.assertEqual(cli("--conventions", "pt", text="Müller"), "muller\x1fmiller\n")
         self.assertEqual(cli("--conventions", "latin-german,ja", "--segments", text="Müller"), "muller\x1fmueller\n")

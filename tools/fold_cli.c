@@ -25,6 +25,7 @@ typedef enum cli_mode {
 typedef struct cli_args {
     cli_mode mode;
     bool chooses;
+    bool sound;
     fold_convention_set chosen;
 } cli_args;
 
@@ -48,10 +49,11 @@ static const struct {
 };
 
 static void print_usage(FILE *stream, const char *prog) {
-    fprintf(stream, "usage: %s [MODE] [--conventions NAME[,NAME]...] < lines\n\n", prog);
+    fprintf(stream, "usage: %s [MODE] [--sound] [--conventions NAME[,NAME]...] < lines\n\n", prog);
     for (size_t i = 0; i < sizeof MODES / sizeof MODES[0]; i++) {
         fprintf(stream, "  %-19s %s\n", MODES[i].flag, MODES[i].help);
     }
+    fputs("\n--sound adds approximate keys to --tokens or --graph.\n", stream);
     fputs("\nA NAME is a convention (latin-german) or a language (pt). Without --conventions, defaults apply.\n",
           stream);
     fputs("Use default,NAME to extend the defaults, all for every convention, or NAME[,NAME] for only those.\n",
@@ -89,6 +91,10 @@ static bool parse_args(int argc, char **argv, cli_args *out) {
     *out = (cli_args){.mode = CLI_MODE_SEGMENTS};
     bool has_mode = false;
     for (int a = 1; a < argc; a++) {
+        if (strcmp(argv[a], "--sound") == 0) {
+            out->sound = true;
+            continue;
+        }
         if (strcmp(argv[a], "--conventions") == 0 && a + 1 < argc) {
             out->chooses = true;
             if (!add_conventions(argv[++a], &out->chosen)) {
@@ -107,6 +113,10 @@ static bool parse_args(int argc, char **argv, cli_args *out) {
         }
         out->mode = MODES[m].mode;
         has_mode = true;
+    }
+    if (out->sound && out->mode != CLI_MODE_TOKENS && out->mode != CLI_MODE_GRAPH) {
+        fputs("fold-cli: --sound requires --tokens or --graph\n", stderr);
+        return false;
     }
     if (out->chooses && !uses_conventions(out->mode)) {
         fputs("fold-cli: --conventions has no effect in this mode\n", stderr);
@@ -283,8 +293,8 @@ static bool print_tokens(const fold_token_list *list, bool once) {
 }
 
 static void print_graph(const fold_token_list *list) {
-    static const char *const kinds[] = {"surface", "character", "fold",     "reading",
-                                        "joined",  "silent",    "unspaced", "break"};
+    static const char *const kinds[] = {"surface", "character", "fold",  "reading", "joined",
+                                        "silent",  "unspaced",  "break", "sound"};
     for (size_t i = 0; i < list->count; i++) {
         const fold_token *token = &list->items[i];
         printf("%" PRIu32 "-%" PRIu32 "\t%" PRIu32 "-%" PRIu32 "\t", token->from, token->to, token->begin, token->end);
@@ -308,12 +318,16 @@ static void print_graph(const fold_token_list *list) {
     }
 }
 
-static int tokens_of_line(cli_mode mode, const fold_options *options, const char *line, size_t len) {
+static int tokens_of_line(const cli_args *args, const fold_options *options, const char *line, size_t len) {
+    cli_mode mode = args->mode;
     uint32_t kinds = FOLD_TOKENS_INDEX;
     if (mode == CLI_MODE_TOKENS_SURFACE) {
         kinds = FOLD_TOKEN_SURFACE | FOLD_TOKEN_JOINED;
     } else if (mode == CLI_MODE_GRAPH) {
         kinds = FOLD_TOKENS_INDEX | FOLD_TOKEN_SURFACE | FOLD_TOKEN_SILENT;
+    }
+    if (args->sound) {
+        kinds |= FOLD_TOKEN_SOUND;
     }
     fold_token_list list = {0};
     fold_status st = fold_tokens(NULL, NULL, line, len, kinds, options, &list);
@@ -330,7 +344,8 @@ static int tokens_of_line(cli_mode mode, const fold_options *options, const char
     return ok ? 0 : report_failure("printing", FOLD_NO_MEMORY);
 }
 
-static int process_line(cli_mode mode, const fold_options *options, const char *line, size_t len) {
+static int process_line(const cli_args *args, const fold_options *options, const char *line, size_t len) {
+    cli_mode mode = args->mode;
     if (mode == CLI_MODE_CENSUS) {
         return print_census(line, len);
     }
@@ -339,7 +354,7 @@ static int process_line(cli_mode mode, const fold_options *options, const char *
     }
 
     if (mode == CLI_MODE_TOKENS || mode == CLI_MODE_TOKENS_SURFACE || mode == CLI_MODE_GRAPH) {
-        return tokens_of_line(mode, options, line, len);
+        return tokens_of_line(args, options, line, len);
     }
 
     fold_result res = {0};
@@ -398,7 +413,7 @@ int main(int argc, char **argv) {
     size_t len = 0;
     int rc = 0;
     while (rc == 0 && read_stdin_line(stdin, &buf, &cap, &len)) {
-        rc = process_line(args.mode, &options, buf != NULL ? buf : "", len);
+        rc = process_line(&args, &options, buf != NULL ? buf : "", len);
     }
     free(buf);
     return rc;

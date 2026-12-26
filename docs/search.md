@@ -81,6 +81,46 @@ A style index belongs to one list. The last column of `fold-cli --graph`
 shows this index. Zero permits every style. Treat the sets as opaque
 and never persist their bits, which can change between releases.
 
+## Sound keys
+
+For a last, approximate match, request `FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND`
+both when indexing and when querying. Rank a primary match first and an
+exact alternate reading next. Compare a sound key only with a whole sound
+key. For example, `Schmidt` and `Schmitt` share `~SMT`. A name can sound
+like several unrelated names.
+
+```sh
+printf '%s\n' Schmidt Schmitt | build/fold-cli --tokens --sound
+printf '%s\n' Müller 王菲 | build/fold-cli --graph --sound
+```
+
+The key has its own `FOLD_TOKEN_SOUND` kind. It starts with `~`, a word
+separator that cannot start an ordinary token, then uses upper-case ASCII.
+Keep the prefix when saving keys. Count consonants after the prefix,
+ignoring `A`, `I` and `U`. With one consonant the key keeps vowel groups.
+With two it marks vowel positions with `A`. Longer keys keep only an
+initial vowel mark. A key with four or more consonants groups additional
+spellings such as `b` and `v`.
+
+**For short keys, require another matching word or a small candidate set.**
+For example, keep the exact matches and add approximate matches only when
+at most five records match in total. Check the whole name or phrase
+before applying this limit. A common syllable on its own can match many
+more records than a complete name.
+
+Only requested folds and readings made entirely of `a` through `z` with
+at least one consonant produce keys. This includes joined spellings when
+you request `FOLD_TOKEN_JOINED`. The same convention selection and
+`complete` flag apply. Each key has the places, source ranges and style
+constraints of its spelling. The key for `wangfei` covers both characters
+of 王菲. Shared keys combine the conventions of their spellings. Keep
+separate edges when combining styles would admit an extra reading.
+
+The extra pass is linear in the tokens and their spelling bytes, with
+bounded alternatives per place. It adds at most one token per eligible
+spelling. Each key takes at most one byte more than its spelling.
+`FOLD_TOKENS_INDEX` alone omits the keys.
+
 ## SQLite FTS5
 
 `build/fold-cli --tokens` prints distinct index spellings separated by spaces
@@ -89,6 +129,15 @@ Use this list to find candidates. The flat list omits the completeness
 flag. If a word or join reaches a spelling limit, `fold_tokens` sets
 `fold_token_list.complete` to false. Check phrases and count occurrences
 in the original text's graph. Inspect it with `build/fold-cli --graph`.
+
+For `--tokens --sound`, include `~` in the tokenizer's word characters
+and quote keys in MATCH expressions. The default ASCII tokenizer drops
+the prefix and folds case, so `~SMT` would also find an ordinary `smt`.
+
+```sql
+CREATE VIRTUAL TABLE names USING fts5(words, tokenize = "ascii tokenchars '~'");
+SELECT rowid FROM names WHERE names MATCH '"~SMT"';
+```
 
 For accent-sensitive search, request `FOLD_TOKEN_SURFACE` on both sides.
 It keeps case and accents in Unicode NFC. To include joins as

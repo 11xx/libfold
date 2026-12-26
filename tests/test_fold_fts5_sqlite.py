@@ -37,6 +37,13 @@ def search_tokens(text: str, flag: str = "--tokens") -> str:
 
 @unittest.skipUnless(has_sqlite_fts5(), "sqlite3 built without FTS5")
 class SqliteFts5IntegrationTests(unittest.TestCase):
+    def test_sound_key_prefix_survives_tokenization(self) -> None:
+        self.conn.execute("""CREATE VIRTUAL TABLE names USING fts5(words, tokenize = "ascii tokenchars '~'")""")
+        words = subprocess.check_output([str(ensure_cli()), "--tokens", "--sound"], input="Schmidt\n", text=True)
+        self.conn.executemany("INSERT INTO names VALUES (?)", [(words,), ("smt",)])
+        rows = self.conn.execute("SELECT rowid FROM names WHERE names MATCH ?", ('"~SMT"',)).fetchall()
+        self.assertEqual(rows, [(1,)])
+
     def setUp(self) -> None:
         self.conn = sqlite3.connect(":memory:")
         self.conn.execute(
