@@ -532,12 +532,12 @@ Cœur de Pirate	coeur de pirate
 물방아	mulbanga
 속히	sokhi	soki
 못하다	mothada	motada
-곱하기	gophagi	gopagi	kophagi
+곱하기	gophagi	gopagi	kophagi	kopagi
 낙하산	nakhasan	nakasan
-발해	balhae	parhae
-쉽다	swipda	shwipta
+발해	balhae	parhae	palhae
+쉽다	swipda	shwipta	swipta
 시장	sijang
-굳세다	gutseda	kusseda
+굳세다	gutseda	kusseda	kutseda
 굳히다	guthida	guchida	kuchida
 # A family name can precede either spelling of each given syllable.
 김선호	gimseonho	kimsonho	kimsunho	kimseonho
@@ -550,3 +550,6 @@ Cœur de Pirate	coeur de pirate
 김선호 이준호	gimseonho ijunho	kimsonho ijunho	kimsunho leejoonho	kimseonho leejoonho	kimsunho leejunho	kimseonho leejunho
 김선호 Ä	gimseonho a	gimseonho ae	kimsonho a	kimsunho a	kimsonho ae	kimsunho ae	kimseonho a	kimseonho ae
 김수현 박형식	gimsuhyeon bakhyeongsik	gimsuhyeon bakyeongsik	kimsuhyon pakyongsik	kimsoohyun parkhyungshik	kimsuhyun parkhyungshik	kimsoohyeon parkhyungshik	kimsuhyeon parkhyungshik	kimsoohyun parkhyeongshik	kimsuhyun parkhyeongshik	kimsoohyeon parkhyeongshik	kimsuhyeon parkhyeongshik	kimsoohyun parkhyungsik	kimsuhyun parkhyungsik	kimsoohyeon parkhyungsik	kimsuhyeon parkhyungsik	kimsoohyun parkhyeongsik	kimsuhyun parkhyeongsik	kimsoohyeon parkhyeongsik	kimsuhyeon parkhyeongsik
+# McCune-Reischauer variants can differ independently at each boundary.
+발해 쉽다	balhae swipda	parhae shwipta	palhae shwipta	parhae swipta	palhae swipta
+발해 김선호	balhae gimseonho	parhae kimsonho	balhae kimsunho	palhae kimsonho	balhae kimseonho
