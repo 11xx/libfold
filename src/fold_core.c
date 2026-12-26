@@ -261,9 +261,25 @@ static bool continues_run(const fold_tables *t, const uint32_t *cps, size_t n, s
 }
 
 static size_t collect_run(const fold_tables *t, const uint32_t *cps, size_t n, size_t i, fold_script family,
-                          bool coalesce_ja, int64_t src_override, uint32_t *mask, unit_vec *units) {
-    while (i < n && continues_run(t, cps, n, i, family, coalesce_ja)) {
+                          bool coalesce_ja, bool reading, int64_t src_override, uint32_t *mask, unit_vec *units) {
+    size_t begin = i;
+    while (i < n) {
         uint32_t cp = cps[i];
+        if (!continues_run(t, cps, n, i, family, coalesce_ja)) {
+            if (!reading || family != FOLD_SCRIPT_HEBREW || units->len == 0) {
+                break;
+            }
+            cp = fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cp);
+            bool medial = i + 1 < n && continues_run(t, cps, n, i + 1, family, false);
+            if (!medial && begin > 0 && fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_TYPED_GERESH, cps[begin - 1])) {
+                break;
+            }
+            fold_abjad_char prev;
+            if (cp == 0 || !fold_internal_abjad_char(t, units->data[units->len - 1].cp, &prev) ||
+                (prev.geresh & 0xFFu) == 0u) {
+                break;
+            }
+        }
         uint32_t e = fold_internal_entry_for(t, cp);
         *mask |= fold_mask_of(fold_script_of(e));
         uint32_t src = src_override >= 0 ? (uint32_t)src_override : (uint32_t)i;
@@ -632,7 +648,7 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
             .selection = p->selection,
             .graph = to_graph ? p->graph : NULL,
         };
-        end = collect_run(p->t, cps, n, i, family, japanese, src_override, mask, &units);
+        end = collect_run(p->t, cps, n, i, family, japanese, key.style > 0, src_override, mask, &units);
         end = end > i ? end : i + 1;
         if (units.status != FOLD_OK) {
             out->status = units.status;

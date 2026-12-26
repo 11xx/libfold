@@ -149,6 +149,17 @@ static void put_doubled(fold_str_view s, bool doubled, uint32_t src, fold_out *o
     fold_internal_out_put_bytes(out, s.data, s.len, src);
 }
 
+static void emit_marbuta(const fold_tables *t, const abjad_letter *l, const abjad_letter *prev, uint32_t style,
+                         fold_out *out) {
+    fold_str ending = fold_internal_abjad_const(t, ABJAD_CONST_ARABIC_MARBUTA + style);
+    fold_str_view value = fold_pool_view(t, ending);
+    bool has_fatha = prev != NULL && prev->vowel_len == 1 && prev->vowel[0] == 'a';
+    size_t skip = has_fatha && value.len > 0 && value.data[0] == 'a' ? 1u : 0u;
+    if (value.len > skip) {
+        fold_internal_out_put_bytes(out, value.data + skip, value.len - skip, l->src);
+    }
+}
+
 static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, size_t count, int style, bool persian,
                                 fold_out *out) {
     size_t start = out->len;
@@ -223,7 +234,7 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
             if (next != NULL) {
                 fold_internal_out_put_cp(out, 't', l->src);
             } else {
-                fold_internal_out_put_str(out, t, fold_internal_abjad_const(t, ABJAD_CONST_ARABIC_MARBUTA + s), l->src);
+                emit_marbuta(t, l, k > first ? l - 1 : NULL, s, out);
             }
             break;
         case FOLD_ABJAD_HAMZA:
@@ -519,6 +530,24 @@ void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
     }
 }
 
+static bool emit_thaana_sukun(const fold_tables *t, const abjad_letter *l, const abjad_letter *next, fold_out *out) {
+    fold_str spelling;
+    if (fold_internal_rule_spelling(t, FOLD_SPELLING_ABJAD_THAANA_SUKUN, l->cp, &spelling)) {
+        fold_internal_out_put_str(out, t, spelling, l->src);
+        return true;
+    }
+    if (!fold_internal_rule_has(t, FOLD_SET_ABJAD_THAANA_GEMINATION, l->cp)) {
+        return false;
+    }
+    fold_str_view following = next != NULL ? fold_pool_view(t, next->ch.value[0]) : (fold_str_view){0};
+    if (following.len == 1) {
+        fold_internal_out_put_bytes(out, following.data, 1, l->src);
+    } else {
+        fold_internal_out_put_cp(out, 'h', l->src);
+    }
+    return true;
+}
+
 void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
     abjad_letter stack_buf[ABJAD_STACK_CAP];
     size_t alloc_bytes = 0;
@@ -530,14 +559,11 @@ void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
     for (size_t k = 0; k < count; ++k) {
         const abjad_letter *l = &w[k];
+        if (l->sukun && l->vowel_len == 0 && emit_thaana_sukun(ctx->tables, l, k + 1 < count ? l + 1 : NULL, out)) {
+            continue;
+        }
         if (l->ch.role == FOLD_ABJAD_CONSONANT) {
             fold_internal_out_put_str(out, ctx->tables, l->ch.value[0], l->src);
-        } else if (l->ch.role == FOLD_ABJAD_ALEF && l->sukun && l->vowel_len == 0 && k + 1 < count &&
-                   w[k + 1].ch.role == FOLD_ABJAD_CONSONANT) {
-            fold_str_view next_val = fold_pool_view(ctx->tables, w[k + 1].ch.value[0]);
-            if (next_val.len > 0) {
-                fold_internal_out_put_bytes(out, next_val.data, 1, l->src);
-            }
         }
         fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
     }

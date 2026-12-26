@@ -87,8 +87,7 @@
     },
     "marks": {
       "ܰ": "a", "ܱ": "a", "ܲ": "a", "ܳ": "o", "ܴ": "o", "ܵ": "o", "ܶ": "e", "ܷ": "e", "ܸ": "e", "ܹ": "e",
-      "ܺ": "i", "ܻ": "i", "ܼ": "i", "ܽ": "u", "ܾ": "u", "ܿ": "u", "݀": "a", "݁": "o", "݂": "e", "݃": "o",
-      "݄": "o"
+      "ܺ": "i", "ܻ": "i", "ܼ": "i", "ܽ": "u", "ܾ": "u", "ܿ": "u"
     }
   },
   "thaana": {
@@ -205,7 +204,14 @@
   ],
   "rules": {
     "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text.",
+    "letters": {
+      "typed_geresh": {"'": "׳", "’": "׳"}
+    },
+    "sets": {
+      "thaana_gemination": "އށ"
+    },
     "spellings": {
+      "thaana_sukun": {"ތ": "iy"},
       "persian": {"ث": "s", "ذ": "z", "ض": "z"}
     }
   }
