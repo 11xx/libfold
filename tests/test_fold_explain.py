@@ -66,6 +66,16 @@ class Explain(unittest.TestCase):
             self.assertIn("\tsiidaeng\tlao-phrases\t", graph)
             self.assertIn("\tsidaeng\tlao-standard\t", graph)
 
+    def test_thaana_names(self) -> None:
+        for text, male, short in (("މާލެ", "maale", "male"), ("ޓޯކިޔޯ", "toakiyoa", "tokiyo"),
+                                  ("އިބްރާހީމް", "ibraaheem", "ibrahim"), ("ބައްތި", "bahthi", "batti"),
+                                  ("ދިވެހި", "dhivehi", "divehi"), ("އައްޕަ", "appa", "appa")):
+            with self.subTest(text=text):
+                self.assertEqual(cli(text=text).splitlines()[0].split("\x1f")[1:], [male])
+                selected = cli("--conventions", "thaana-short", text=text)
+                self.assertEqual(selected.splitlines()[0].split("\x1f")[1:], [short])
+                self.assertIn(short, cli("--conventions", "default,thaana-short", "--graph", text=text))
+
     def test_cli_chooses_conventions(self) -> None:
         self.assertEqual(cli("--conventions", "pt", text="Müller"), "muller\x1fmiller\n")
         self.assertEqual(cli("--conventions", "latin-german,ja", "--segments", text="Müller"), "muller\x1fmueller\n")

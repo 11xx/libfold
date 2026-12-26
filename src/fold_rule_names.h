@@ -306,23 +306,24 @@ typedef enum fold_rule_spelling {
     FOLD_SPELLING_BRAHMIC_KHMER_SECOND = 291,
     FOLD_SPELLING_BRAHMIC_KHMER_FINAL = 292,
     FOLD_SPELLING_ABJAD_EZAFE = 293,
-    FOLD_SPELLING_ABJAD_THAANA_SUKUN = 294,
-    FOLD_SPELLING_ABJAD_PERSIAN = 295,
-    FOLD_SPELLING_TIBETAN_AFTER_VOWEL = 296,
-    FOLD_SPELLING_JA_SYMBOLS = 297,
-    FOLD_SPELLING_JA_WORD_SUFFIXES = 298,
-    FOLD_SPELLING_JA_COUNT_PREFIXES = 299,
-    FOLD_SPELLING_JA_COUNT_ENDINGS = 300,
-    FOLD_SPELLING_JA_SPOKEN_PARTICLES = 301,
+    FOLD_SPELLING_ABJAD_THAANA_SHORT_SUKUN = 294,
+    FOLD_SPELLING_ABJAD_THAANA_SUKUN = 295,
+    FOLD_SPELLING_ABJAD_PERSIAN = 296,
+    FOLD_SPELLING_TIBETAN_AFTER_VOWEL = 297,
+    FOLD_SPELLING_JA_SYMBOLS = 298,
+    FOLD_SPELLING_JA_WORD_SUFFIXES = 299,
+    FOLD_SPELLING_JA_COUNT_PREFIXES = 300,
+    FOLD_SPELLING_JA_COUNT_ENDINGS = 301,
+    FOLD_SPELLING_JA_SPOKEN_PARTICLES = 302,
 } fold_rule_spelling;
 
 enum {
     FOLD_RULE_FIRST_SEQUENCE = 163,
     FOLD_RULE_FIRST_SPELLING = 212,
-    FOLD_RULE_COUNT = 302,
+    FOLD_RULE_COUNT = 303,
 };
 
-#define FOLD_RULE_NAMES_DIGEST UINT32_C(0x580FF92E)
+#define FOLD_RULE_NAMES_DIGEST UINT32_C(0xE0DA2923)
 
 enum {
     FOLD_PRESENT_STYLES = 8,
@@ -370,6 +371,7 @@ enum {
     FOLD_ID_CYRILLIC_UZBEK = 41,
     FOLD_ID_CYRILLIC_RUSSIAN = 42,
     FOLD_ID_CYRILLIC_SERBIAN = 43,
+    FOLD_ID_THAANA_SHORT = 50,
     FOLD_ID_TIBETAN_SPOKEN = 53,
     FOLD_ID_LAO_GEOGRAPHIC = 54,
     FOLD_ID_CYRILLIC_RUSSIAN_MAP = 56,
@@ -524,7 +526,7 @@ static const uint64_t cyrillic_masks[] = {
     {                                                                                                                  \
         .conventions.bits =                                                                                            \
             {                                                                                                          \
-                UINT64_C(0x0fffffffffffffff),                                                                          \
+                UINT64_C(0x0ffbffffffffffff),                                                                          \
                 UINT64_C(0xffffffffffff77df),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \

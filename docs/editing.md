@@ -205,6 +205,10 @@ stem must have its own entry. Longer affixes are tried first. Use
 three-letter stem. The Persian ezafe needs a written link, such as
 the kasra in کتابِ or the joined yeh in خانه‌ی.
 
+Thaana vowel marks and consonants can have two spellings. Give the
+Malé spelling first and the optional single-vowel spelling second.
+A single string supplies both.
+
 ### Try a Greek rule
 
 In a clean copy, compare ευχή and ευγενής. The pair ευ reads `ef` before

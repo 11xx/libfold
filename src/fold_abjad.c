@@ -40,7 +40,7 @@ static void append_vowel(abjad_letter *l, fold_str_view v) {
 }
 
 static size_t collect_abjad_letters(const fold_tables *t, const fold_unit *u, size_t n, abjad_letter *word,
-                                    bool *out_pointed) {
+                                    bool *out_pointed, unsigned mark_style) {
     size_t count = 0;
     *out_pointed = false;
     for (size_t k = 0; k < n; ++k) {
@@ -64,7 +64,7 @@ static size_t collect_abjad_letters(const fold_tables *t, const fold_unit *u, si
         abjad_letter *l = &word[count - 1];
         switch (role) {
         case FOLD_ABJAD_VOWEL:
-            append_vowel(l, fold_pool_view(t, c.value[0]));
+            append_vowel(l, fold_pool_view(t, c.value[mark_style]));
             *out_pointed = true;
             break;
         case FOLD_ABJAD_SHADDA:
@@ -644,7 +644,7 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
         return;
     }
     bool pointed = false;
-    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
+    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
     bool persian = (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u;
     bool found = count == n ? try_affixes(ctx->tables, u, n, style, false, out) ||
                                   try_pattern(ctx->tables, w, count, style, false, out)
@@ -797,7 +797,7 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
         return;
     }
     bool pointed = false;
-    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
+    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
     if (count != n ||
         (!try_abjad_word(ctx->tables, u, n, style, false, out) && !try_affixes(ctx->tables, u, n, style, true, out) &&
          !try_pattern(ctx->tables, w, count, style, true, out))) {
@@ -816,7 +816,7 @@ void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
         return;
     }
     bool pointed = false;
-    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
+    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
     size_t start = out->len;
     for (size_t k = 0; k < count; ++k) {
         const abjad_letter *l = &w[k];
@@ -867,16 +867,18 @@ void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
     }
 }
 
-static bool emit_thaana_sukun(const fold_tables *t, const abjad_letter *l, const abjad_letter *next, fold_out *out) {
+static bool emit_thaana_sukun(const fold_tables *t, const abjad_letter *l, const abjad_letter *next, unsigned form,
+                              fold_out *out) {
     fold_str spelling;
-    if (fold_internal_rule_spelling(t, FOLD_SPELLING_ABJAD_THAANA_SUKUN, l->cp, &spelling)) {
+    fold_rule_spelling rule = form == 0 ? FOLD_SPELLING_ABJAD_THAANA_SUKUN : FOLD_SPELLING_ABJAD_THAANA_SHORT_SUKUN;
+    if (fold_internal_rule_spelling(t, rule, l->cp, &spelling)) {
         fold_internal_out_put_str(out, t, spelling, l->src);
         return true;
     }
     if (!fold_internal_rule_has(t, FOLD_SET_ABJAD_THAANA_GEMINATION, l->cp)) {
         return false;
     }
-    fold_str_view following = next != NULL ? fold_pool_view(t, next->ch.value[0]) : (fold_str_view){0};
+    fold_str_view following = next != NULL ? fold_pool_view(t, next->ch.value[form]) : (fold_str_view){0};
     if (following.len == 1) {
         fold_internal_out_put_bytes(out, following.data, 1, l->src);
     } else {
@@ -885,7 +887,7 @@ static bool emit_thaana_sukun(const fold_tables *t, const abjad_letter *l, const
     return true;
 }
 
-void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
+void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     abjad_letter stack_buf[ABJAD_STACK_CAP];
     size_t alloc_bytes = 0;
     abjad_letter *w = alloc_letters(ctx, n, stack_buf, &alloc_bytes, out);
@@ -893,14 +895,16 @@ void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
         return;
     }
     bool pointed = false;
-    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed);
+    unsigned form = style == 2 ? 1u : 0u;
+    size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, form);
     for (size_t k = 0; k < count; ++k) {
         const abjad_letter *l = &w[k];
-        if (l->sukun && l->vowel_len == 0 && emit_thaana_sukun(ctx->tables, l, k + 1 < count ? l + 1 : NULL, out)) {
+        if (l->sukun && l->vowel_len == 0 &&
+            emit_thaana_sukun(ctx->tables, l, k + 1 < count ? l + 1 : NULL, form, out)) {
             continue;
         }
         if (l->ch.role == FOLD_ABJAD_CONSONANT) {
-            fold_internal_out_put_str(out, ctx->tables, l->ch.value[0], l->src);
+            fold_internal_out_put_str(out, ctx->tables, l->ch.value[form], l->src);
         }
         fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
     }

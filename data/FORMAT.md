@@ -97,7 +97,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `GRKP` | 20 (5 x u32) | `first`, `second`, `a`, `b`, `kind` |
 | `TIBT` | 8 (2 x u32) | `role`, `roman` for U+0F00..U+0FFF |
 | `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC`, sorted by `first` |
-| `ABJC` | 24 (6 x u32) | `role`, `value[3]`, `soft`, `geresh` |
+| `ABJC` | 24 (6 x u32) | `role`, `value[3]` (including Thaana mark spellings by style), `soft`, `geresh` |
 | `ABJK` | 56 (14 x u32) | Arabic article/waw/yeh/marbuta (3 each), Hebrew final he (2) |
 | `ABJW` | 12 (3 x u32) | Arabic-script and Hebrew words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `BRHB` | 16 (4 x u32) | `first`, `last`, `offset` into `BRHC`, a word with `reading` in the low byte and `script_id` in the higher bits, sorted by `first` |
