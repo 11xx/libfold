@@ -2,6 +2,7 @@
 
 enum {
     BRAHMIC_STACK_CAP = 64,
+    BRAHMIC_SCHOLARLY = 4,
     BRAHMIC_CONS_CAP = 32,
     BRAHMIC_VOWEL_CAP = 16,
 };
@@ -862,8 +863,68 @@ static void read_part(const fold_tables *t, const fold_unit *u, size_t n, int st
     emit_word(t, word, word_len, style, reading, out);
 }
 
+/* Catalogue forms preserve conjunct letters. Each explicit vowel replaces the inherent vowel of its consonant. */
+static void scholarly(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out) {
+    bool double_next = false;
+    for (size_t k = 0; k < n; ++k) {
+        uint32_t cp = u[k].cp;
+        uint32_t src = u[k].src;
+        fold_brahmic_char c;
+        if (!fold_internal_rule_has(t, FOLD_SET_BRAHMIC_SCHOLARLY_SCRIPTS, cp & ~UINT32_C(127)) ||
+            !fold_internal_brahmic_char(t, cp, &c, NULL)) {
+            fold_internal_out_put_cp(out, cp, src);
+            continue;
+        }
+        if (c.role == FOLD_BRAHMIC_GEMINATE) {
+            double_next = true;
+            continue;
+        }
+        fold_str spelling = c.roman;
+        fold_brahmic_char next;
+        bool follows = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        bool nukta = follows && next.role == FOLD_BRAHMIC_NUKTA;
+        if (nukta) {
+            if (!fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_SCHOLARLY_NUKTA, cp, &spelling)) {
+                spelling = c.nukta;
+            }
+            ++k;
+            follows = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        } else {
+            fold_str alt;
+            if (fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_SCHOLARLY, cp, &alt)) {
+                spelling = alt;
+            }
+        }
+        fold_str_view sound = fold_pool_view(t, spelling);
+        if (c.role == FOLD_BRAHMIC_ANUSVARA && follows && next.role == FOLD_BRAHMIC_CONSONANT) {
+            fold_str_view onset = fold_pool_view(t, next.roman);
+            if (onset.len > 0) {
+                sound = anusvara_str(FOLD_BRAHMIC_SOUTH, onset.data[0]);
+            }
+        }
+        if (c.role == FOLD_BRAHMIC_VOWEL || c.role == FOLD_BRAHMIC_SIGN) {
+            spell_vowel(sound.data, sound.len, 2, src, out);
+            continue;
+        }
+        if (double_next && sound.len > 0) {
+            fold_internal_out_put_bytes(out, sound.data, 1, src);
+        }
+        double_next = false;
+        fold_internal_out_put_bytes(out, sound.data, sound.len, src);
+        if (c.role == FOLD_BRAHMIC_CONSONANT &&
+            (!follows || (next.role != FOLD_BRAHMIC_VIRAMA && next.role != FOLD_BRAHMIC_SIGN)) &&
+            !(nukta && k + 1 == n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_CATALOGUE_FINAL, cp))) {
+            fold_internal_out_put_cp(out, c.inherent, src);
+        }
+    }
+}
+
 void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
+    if (style == BRAHMIC_SCHOLARLY) {
+        scholarly(t, u, n, out);
+        return;
+    }
     brahmic_syllable stack_buf[BRAHMIC_STACK_CAP];
     brahmic_syllable *word = stack_buf;
     size_t alloc_bytes = 0;

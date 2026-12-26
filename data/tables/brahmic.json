@@ -528,6 +528,8 @@
   "rules": {
     "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese consonants apply in words containing an Assamese ra or wa. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Indic nasal letters before stops of the same class use n. Tamil spoken forms voice single stops after nasals and between vowels. The common spelling distinguishes dental th from retroflex t. Burmese spoken rhymes use spelling=reading. A tone mark before asat leaves the rhyme unchanged. Palatal onsets replace the base and first medial together. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
     "sets": {
+      "catalogue_final": "য",
+      "scholarly_scripts": "अঅਅઅଅஅఅಅഅඅ",
       "bengali_base": "অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়ৰৱ",
       "bengali_sibilant": "শষ",
       "bengali_a": "অ",
@@ -789,6 +791,27 @@
       }
     },
     "spellings": {
+      "scholarly_nukta": {"ਸ": "s"},
+      "scholarly": {
+        "ङ": "n", "ञ": "n", "च": "c", "छ": "ch", "श": "s", "ष": "s", "ऋ": "r", "ॠ": "r", "ृ": "r", "ॄ": "r", "ऌ": "l",
+        "ॡ": "l", "ॢ": "l", "ॣ": "l", "ं": "m", "ः": "h", "ँ": "m",
+        "ঙ": "n", "ঞ": "n", "চ": "c", "ছ": "ch", "শ": "s", "ষ": "s", "ঋ": "r", "ৠ": "r", "ৃ": "r", "ৄ": "r", "ঌ": "l",
+        "ৡ": "l", "ৢ": "l", "ৣ": "l", "ং": "m", "ঃ": "h", "ঁ": "m", "ৱ": "w",
+        "ਙ": "n", "ਞ": "n", "ਚ": "c", "ਛ": "ch", "ਸ਼": "s", "ਂ": "m", "ਃ": "h", "ਁ": "m", "ੰ": "m",
+        "ઙ": "n", "ઞ": "n", "ચ": "c", "છ": "ch", "શ": "s", "ષ": "s", "ઋ": "r", "ૠ": "r", "ૃ": "r", "ૄ": "r", "ઌ": "l",
+        "ૡ": "l", "ૢ": "l", "ૣ": "l", "ં": "m", "ઃ": "h", "ઁ": "m",
+        "ଙ": "n", "ଞ": "n", "ଚ": "c", "ଛ": "ch", "ଶ": "s", "ଷ": "s", "ଋ": "r", "ୠ": "r", "ୃ": "r", "ୄ": "r", "ଌ": "l",
+        "ୡ": "l", "ୢ": "l", "ୣ": "l", "ଂ": "m", "ଃ": "h", "ଁ": "m",
+        "ங": "n", "ஞ": "n", "ச": "c", "ஶ": "s", "ஷ": "s", "ஂ": "m", "ஃ": "h", "ழ": "l",
+        "ఙ": "n", "ఞ": "n", "చ": "c", "ఛ": "ch", "శ": "s", "ష": "s", "ఋ": "r", "ౠ": "r", "ృ": "r", "ౄ": "r", "ఌ": "l",
+        "ౡ": "l", "ౢ": "l", "ౣ": "l", "ం": "m", "ః": "h", "ఁ": "m",
+        "ಙ": "n", "ಞ": "n", "ಚ": "c", "ಛ": "ch", "ಶ": "s", "ಷ": "s", "ಋ": "r", "ೠ": "r", "ೃ": "r", "ೄ": "r", "ಌ": "l",
+        "ೡ": "l", "ೢ": "l", "ೣ": "l", "ಂ": "m", "ಃ": "h", "ಁ": "m",
+        "ങ": "n", "ഞ": "n", "ച": "c", "ഛ": "ch", "ശ": "s", "ഷ": "s", "ഋ": "r", "ൠ": "r", "ൃ": "r", "ൄ": "r", "ഌ": "l",
+        "ൡ": "l", "ൢ": "l", "ൣ": "l", "ം": "m", "ഃ": "h", "ഁ": "m", "ഴ": "l",
+        "ඞ": "n", "ඤ": "n", "ච": "c", "ඡ": "ch", "ශ": "s", "ෂ": "s", "ඥ": "jn", "ඍ": "r", "ඎ": "r", "ඏ": "l",
+        "ඐ": "l", "ෘ": "r", "ෲ": "r", "ෟ": "l", "ෳ": "l", "ං": "m"
+      },
       "spoken_initial": {"ச": "s", "த": "th", "ഞ": "nj", "ത": "th"},
       "spoken_medial": {"க": "g", "ச": "s", "ட": "d", "த": "dh", "ப": "b", "ഞ": "nj", "ത": "th"},
       "common_initial": {"ச": "s"},

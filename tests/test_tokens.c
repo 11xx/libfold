@@ -498,6 +498,9 @@ static void test_ways_are_readings(void) {
     check_selected_ways("Nguyễn Thị Hồng", &options);
     check_selected_ways("Běijīng Shànghǎi", &options);
     check_selected_ways("Müller Ørsted Ĉiu ĵaŭdo Đorđe", &options);
+    fold_convention_set extended = fold_conventions_default(NULL);
+    fold_conventions_add(&extended, FOLD_ID_INDIC_SCHOLARLY);
+    check_selected_ways("शिव প্রদীপ పంచతంత్రం", &(fold_options){.conventions = &extended});
     FILE *cases = fopen(FOLD_CASES_PATH, "rb");
     CHECK(cases != NULL);
     char line[4096];

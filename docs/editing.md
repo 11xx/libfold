@@ -261,6 +261,13 @@ word, an equals sign and its everyday spelling. Separate native spellings
 that share a reading with spaces, as in `প্ৰদীপ প্রদীপ=pradeep`. The
 common convention offers this spelling alongside its regular reading.
 
+For `indic-scholarly`, list one independent vowel per Unicode block in
+`scholarly_scripts` in `brahmic.json`. Add exceptions to ordinary letters
+under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
+ज्ञान (`jnana`), and omit length and accent marks. Select this convention
+by name or use `--conventions default,indic-scholarly` to include both
+everyday and catalogue spellings.
+
 ### Try a Greek rule
 
 In a clean copy, compare ευχή and ευγενής. The pair ευ reads `ef` before
