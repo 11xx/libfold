@@ -804,6 +804,20 @@ class Rules:
                         isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
                     sys.exit(f"{label}: {name} needs sound, French, geographic and phrase spellings")
             return [(v, 0) for name in THAI_VOWELS for v in rows[name]]
+        if label == "brahmic rules: sequences.indic_words":
+            if not isinstance(value, list):
+                sys.exit(f"{label}: expected a list of word spellings")
+            words = {}
+            for row in value:
+                if not isinstance(row, str) or not re.fullmatch(r"[\u0900-\u0dff]{2,}(?: [\u0900-\u0dff]{2,})*=[a-z]+", row):
+                    sys.exit(f"{label}: expected word=reading, got {row!r}")
+                keys, reading = row.split("=")
+                for key in keys.split():
+                    key = ucd.normalize("NFC", key)
+                    if key in words or len(key.encode()) + 1 + len(reading) > 255:
+                        sys.exit(f"{label}: duplicate or overlong word {key!r}")
+                    words[key] = reading
+            return [(f"{key}={words[key]}", 0) for key in sorted(words, key=lambda k: (k[:2], -len(k), k))]
         if label.startswith("tibetan rules: sequences.spoken_"):
             rows = Rules._object(label, value)
             for key, reading in rows.items():

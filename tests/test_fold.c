@@ -1213,6 +1213,20 @@ static void test_cyrillic_companions(void) {
     }
 }
 
+static void test_indic_choices(void) {
+    check_chosen("প্রদীপ", "indic-common", "প্রদীপ|prodip|pradeep");
+    check_chosen("প্রদীপ", "indic-spoken", "প্রদীপ|pradip");
+    const char *text = "প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ";
+    fold_all_result all = {0};
+    CHECK(fold_all(NULL, NULL, text, strlen(text), NULL, &all) == FOLD_OK);
+    CHECK(!all.complete);
+    fold_all_free(NULL, &all);
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    CHECK(list.complete);
+    fold_tokens_free(NULL, &list);
+}
+
 static void test_choosing_conventions(void) {
     check_chosen("Müller", "", "muller");
     check_chosen("Nguyễn", "latin-telex", "nguyen|nguyeenx");
@@ -1557,6 +1571,7 @@ int main(void) {
     test_convention_defaults();
     test_cyrillic_companions();
     test_choosing_conventions();
+    test_indic_choices();
     test_readings_name_their_conventions();
     test_convention_arguments();
     test_shared_runs_match_lone_runs();

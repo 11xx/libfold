@@ -483,7 +483,7 @@ Motörhead	motorhead	motoerhead
 রবীন্দ্রনাথ	রবীন্দ্রনাথ	rabindranath	rabindranatha	rabeendranath
 ਪੰਜਾਬੀ	ਪੰਜਾਬੀ	panjabi	panjabee
 வணக்கம்	வணக்கம்	vanakkam
-தமிழ்	தமிழ்	thamizh	tamizh
+தமிழ்	தமிழ்	thamizh	tamizh	tamil
 మలయాళం	మలయాళం	malayalam
 മലയാളം	മലയാളം	malayalam
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
@@ -932,7 +932,7 @@ Cœur de Pirate	coeur de pirate
 ભાવનગર	ભાવનગર	bhavangar	bhavanagara	bhavnagar
 જામનગર	જામનગર	jamangar	jamanagara	jamnagar
 ગાંધીનગર	ગાંધીનગર	gandhingar	gandhinagara	gandhinagar
-અમદાવાદ	અમદાવાદ	amdavad	amadavada	amdawad
+અમદાવાદ	અમદાવાદ	amdavad	amadavada	amdawad	ahmedabad
 কৃষ্ণনগর	কৃষ্ণনগর	krishnangar	krishnanagara	krishnanagar
 চন্দননগর	চন্দননগর	chandanangar	chandananagara	chandannagar
 কলকাতা	কলকাতা	kalkata	kalakata	kolkata
@@ -1313,7 +1313,7 @@ Cœur de Pirate	coeur de pirate
 কলম	কলম	kalam	kalama	kolom
 কালাম	কালাম	kalam	kalama
 লতিফ	লতিফ	latiph	latipha	lotiph
-দত্ত	দত্ত	datt	datta	dotto
+দত্ত	দত্ত	datt	datta	dotto	dutta
 পথ	পথ	path	patha	poth
 অজয়	অজয়	ajay	ajaya	ojoy
 জয়	জয়	jay	jaya	joy
@@ -1323,7 +1323,7 @@ Cœur de Pirate	coeur de pirate
 চন্দ্র	চন্দ্র	chandr	chandra	chondro
 গঙ্গা	গঙ্গা	ganga	gonga
 গান	গান	gan	gana
-পাঞ্জাব	পাঞ্জাব	panjab	panjaba
+পাঞ্জাব	পাঞ্জাব	panjab	panjaba	punjab
 সংগীত	সংগীত	sangit	sangita	songit
 নদী	নদী	nadi	nodi
 ওয়াদা	ওয়াদা	oyada	wada
@@ -1353,13 +1353,13 @@ Cœur de Pirate	coeur de pirate
 শুভেচ্ছা	শুভেচ্ছা	shubhechchha
 চাৰি	চাৰি	chari	sari
 চারি	চারি	chari
-চৌধুৰী	চৌধুৰী	chaudhuri	soudhuri
-চৌধুরী	চৌধুরী	chaudhuri	choudhuri
+চৌধুৰী	চৌধুৰী	chaudhuri	soudhuri	chowdhury
+চৌধুরী	চৌধুরী	chaudhuri	choudhuri	chowdhury
 গুৱাহাটী	গুৱাহাটী	guvahati	guwahati
-গুয়াহাটি	গুয়াহাটি	guyahati
+গুয়াহাটি	গুয়াহাটি	guyahati	guwahati
 সাগৰ	সাগৰ	sagar	sagara	xagor
 সাগর	সাগর	sagar	sagara	sagor
-হাজৰিকা	হাজৰিকা	hajrika	hajarika	hazorika
+হাজৰিকা	হাজৰিকা	hajrika	hajarika	hazorika	hazarika
 হাজরিকা	হাজরিকা	hajrika	hajarika
 নগৰ	নগৰ	nagar	nagara	nogor
 নগর	নগর	nagar	nagara	nogor
@@ -2057,10 +2057,22 @@ Straẞe	strasse
 இசை	இசை	isai	ichai
 சூர்யா	சூர்யா	surya	churya	soorya
 சென்னை	சென்னை	sennai	chennai
-பஞ்சாப்	பஞ்சாப்	panjap	panchap
+பஞ்சாப்	பஞ்சாப்	panjap	panchap	punjab
 தங்கம்	தங்கம்	thangam	tankam
 செந்தில்	செந்தில்	sendil	chentil	senthil
-கார்த்திக்	கார்த்திக்	karttik	kartthik
+கார்த்திக்	கார்த்திக்	karttik	kartthik	karthik
 பச்சை	பச்சை	pacchai
 அக்கா	அக்கா	akka
 நாடு	நாடு	nadu	natu
+
+জ্যোতিপ্ৰসাদ আগৰৱালা	জ্যোতিপ্ৰসাদ আগৰৱালা	jyotiprasad agarvala	jyotiprasada agaravala	jyotiproxad agorowala	jyotiprasad agorowala	jyotiproxad agarwala	jyotiprasad agarwala
+আনন্দ চন্দ্ৰ আগৰৱালা	আনন্দ চন্দ্ৰ আগৰৱালা	anand chandr agarvala	ananda chandra agaravala	anondo sondro agorowala	ananda sondro agorowala	anondo chandra agorowala	ananda chandra agorowala	anondo sondro agarwala	ananda sondro agarwala	anondo chandra agarwala	ananda chandra agarwala
+আশার প্রদীপ	আশার প্রদীপ	ashar pradip	ashara pradipa	ashar prodip	ashar pradeep
+প্রদীপ	প্রদীপ	pradip	pradipa	prodip	pradeep
+প্রদীপের	প্রদীপের	pradiper	pradipera	prodiper
+আগৰৱালা	আগৰৱালা	agarvala	agaravala	agorowala	agarwala
+சந்திரசேகரன்	சந்திரசேகரன்	sandirasegaran	chantirachekaran	santhirachekaran	chandrasekaran
+சீனிவாசன்	சீனிவாசன்	sinivasan	chinivachan	seenivachan	srinivasan
+రెడ్డి	రెడ్డి	reddi	reddy
+शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	shiw delhi
+안녕 दिल्ली	annyeong दिल्ली	annyeong dilli	annyeong dillee	annyong दिल्ली	ahnnyeong दिल्ली	annyong dilli	annyong dillee	ahnnyeong dilli	ahnnyeong dillee	annyeong delhi	annyong delhi	ahnnyeong delhi

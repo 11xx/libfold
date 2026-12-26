@@ -256,6 +256,11 @@ For example ش lets the reader fold sh to s as in a Latin š without
 its accent. The Arabic catalogue puts a space after the article al.
 Use `catalogue_he` for the Persian final eh to a change.
 
+Under `rules.sequences.indic_words` in `brahmic.json`, write a complete
+word, an equals sign and its everyday spelling. Separate native spellings
+that share a reading with spaces, as in `প্ৰদীপ প্রদীপ=pradeep`. The
+common convention offers this spelling alongside its regular reading.
+
 ### Try a Greek rule
 
 In a clean copy, compare ευχή and ευγενής. The pair ευ reads `ef` before

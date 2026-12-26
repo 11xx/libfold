@@ -351,6 +351,55 @@ static size_t burmese_skip_tone(const fold_tables *t, const fold_unit *u, size_t
     return at;
 }
 
+/* Pairs with the same first two letters are adjacent, longest spelling first. */
+static uint32_t first_prefix(const fold_tables *t, fold_rule_sequence list, const char *prefix, size_t width) {
+    uint32_t lo = 0;
+    uint32_t hi = fold_internal_rule_count(t, list);
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2;
+        fold_str_view row = fold_internal_rule_sequence(t, list, mid);
+        if (row.len < width || memcmp(row.data, prefix, width) < 0) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+static size_t match_word(const fold_tables *t, fold_rule_sequence list, const fold_unit *u, size_t n,
+                         fold_str_view *reading) {
+    if (n < 2) {
+        return 0;
+    }
+    char prefix[8];
+    size_t width = fold_internal_encode_utf8(u[0].cp, prefix);
+    width += fold_internal_encode_utf8(u[1].cp, prefix + width);
+    uint32_t count = fold_internal_rule_count(t, list);
+    for (uint32_t i = first_prefix(t, list, prefix, width); i < count; ++i) {
+        fold_str_view row = fold_internal_rule_sequence(t, list, i);
+        if (row.len <= width || memcmp(row.data, prefix, width) != 0) {
+            break;
+        }
+        size_t end = 2;
+        size_t pos = width;
+        while (end < n && pos < row.len && row.data[pos] != '=') {
+            uint32_t cp = 0;
+            size_t step = fold_internal_decode_utf8(row.data, row.len, pos, &cp);
+            if (u[end].cp != cp) {
+                break;
+            }
+            ++end;
+            pos += step;
+        }
+        if (pos < row.len && row.data[pos] == '=') {
+            *reading = (fold_str_view){.data = row.data + pos + 1, .len = row.len - pos - 1};
+            return end;
+        }
+    }
+    return 0;
+}
+
 /* A closed rhyme includes its final consonant and killer. Match before merging vowel signs. */
 static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, size_t k, brahmic_syllable *s) {
     if (n - k < 3) {
@@ -361,17 +410,7 @@ static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, 
     size_t second = burmese_skip_tone(t, u, n, k + 2);
     width += fold_internal_encode_utf8(u[second].cp, prefix + width);
     uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES);
-    uint32_t lo = 0;
-    uint32_t hi = count;
-    while (lo < hi) {
-        uint32_t mid = lo + (hi - lo) / 2;
-        fold_str_view row = fold_internal_rule_sequence(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES, mid);
-        if (row.len < width || memcmp(row.data, prefix, width) < 0) {
-            lo = mid + 1;
-        } else {
-            hi = mid;
-        }
-    }
+    uint32_t lo = first_prefix(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES, prefix, width);
     for (uint32_t i = lo; i < count; ++i) {
         fold_str_view pair = fold_internal_rule_sequence(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES, i);
         if (pair.len <= width || memcmp(pair.data, prefix, width) != 0) {
@@ -841,12 +880,18 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
         }
     }
 
-    size_t split = style == 3 ? place_ending(t, u, n) : n;
-    if (split < n) {
-        read_part(t, u, split, 1, u[split].cp, word, out);
-        read_part(t, u + split, n - split, 1, 0, word, out);
+    fold_str_view reading;
+    if (style == 3 && n >= 2 && ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE &&
+        match_word(t, FOLD_SEQUENCE_BRAHMIC_INDIC_WORDS, u, n, &reading) == n && fold_internal_word_alternate(ctx)) {
+        fold_internal_out_put_bytes(out, reading.data, reading.len, u[0].src);
     } else {
-        read_part(t, u, n, style, 0, word, out);
+        size_t split = style == 3 ? place_ending(t, u, n) : n;
+        if (split < n) {
+            read_part(t, u, split, 1, u[split].cp, word, out);
+            read_part(t, u + split, n - split, 1, 0, word, out);
+        } else {
+            read_part(t, u, n, style, 0, word, out);
+        }
     }
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, word, alloc_bytes, alignof(brahmic_syllable));

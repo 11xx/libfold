@@ -493,7 +493,8 @@ static void flush_words(fold_graph *g, const fold_out *out, uint32_t src) {
 }
 
 static bool has_word_choices(fold_script family, int style) {
-    return (family == FOLD_SCRIPT_HANGUL && style >= 2) || (family == FOLD_SCRIPT_THAI && style == 2);
+    return (family == FOLD_SCRIPT_HANGUL && style >= 2) || (family == FOLD_SCRIPT_THAI && style == 2) ||
+           (family == FOLD_SCRIPT_BRAHMIC && style == 3);
 }
 
 /* The first pass counts the variable positions. Repeated words must agree with the choice they repeat. */
@@ -1401,6 +1402,7 @@ typedef struct all_folds_ctx {
     size_t japanese_positions;
     size_t hangul_positions[FOLD_PRESENT_STYLES];
     size_t thai_positions;
+    size_t brahmic_positions;
     uint32_t word_mask;
     size_t word_variant;
     script_group groups[FOLD_STYLE_ARRAY_LEN];
@@ -1606,6 +1608,8 @@ static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
             } else if (pass_plan == &words) {
                 if (g->group == FOLD_SCRIPT_HANGUL) {
                     ac->hangul_positions[k] = words.cursor;
+                } else if (g->group == FOLD_SCRIPT_BRAHMIC) {
+                    ac->brahmic_positions = words.cursor;
                 } else {
                     ac->thai_positions = words.cursor;
                 }
@@ -1837,7 +1841,7 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
 }
 
 /* Each bit selects an alternate at one position. Other scripts retain their own independent choices. */
-static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
+static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai, bool brahmic) {
     size_t positions = ac->hangul_positions[hangul] + (thai ? ac->thai_positions : 0);
     uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {0};
     int fixed[FOLD_STYLE_ARRAY_LEN];
@@ -1854,6 +1858,12 @@ static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
         styles[FOLD_SCRIPT_THAI] = 2;
         ac->word_mask |= fold_mask_of(FOLD_SCRIPT_THAI);
     }
+    if (brahmic) {
+        fixed[FOLD_SCRIPT_BRAHMIC] = 3;
+        styles[FOLD_SCRIPT_BRAHMIC] = 3;
+        ac->word_mask |= fold_mask_of(FOLD_SCRIPT_BRAHMIC);
+        positions += ac->brahmic_positions;
+    }
     if (positions > 1) {
         share_runs(ac);
     }
@@ -1863,7 +1873,7 @@ static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
     for (size_t v = 1;
          v < limit && v < FOLD_MAX_SEGMENTS && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; ++v) {
         ac->word_variant = v;
-        if (!thai || hangul == 0) {
+        if ((hangul != 0) + thai + brahmic == 1) {
             fold_result alt = {0};
             ac->status = fold_reading(ac, styles, NULL, 0, &alt);
             if (ac->status != FOLD_OK) {
@@ -1893,6 +1903,20 @@ static void run_han_japanese(all_folds_ctx *ac) {
                 ac->japanese_positions = plan.cursor;
                 (void)add_unique_fold(ac, &alt);
             }
+        }
+    }
+}
+
+static void run_word_styles(all_folds_ctx *ac, bool brahmic) {
+    for (uint8_t style = 0; style <= 3 && ac->status == FOLD_OK; ++style) {
+        if (style != 0 && ac->hangul_positions[style] == 0) {
+            continue;
+        }
+        if (style != 0 || brahmic) {
+            run_word_alternates(ac, style, false, brahmic);
+        }
+        if (ac->thai_positions > 0 && ac->status == FOLD_OK) {
+            run_word_alternates(ac, style, true, brahmic);
         }
     }
 }
@@ -2059,20 +2083,31 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         .token_spaces = true,
         .graph = g,
     };
-    out->len = 0;
-    out->idx_len = 0;
-    out->conventions = (fold_convention_set){0};
-    g->at = part->from;
-    g->at_source = part->begin;
-    g->part_end = part->to;
-    g->pending = (fold_out_mark){0};
-    (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
-    if (g->status != FOLD_OK || out->status != FOLD_OK || g->at == part->to) {
-        return;
+    fold_pinyin_plan choices = {0};
+    if (styles[FOLD_SCRIPT_BRAHMIC] == 3) {
+        spec.word_mask = fold_mask_of(FOLD_SCRIPT_BRAHMIC);
+        spec.words = &choices;
     }
-    if (!fold_internal_graph_words(g, out, g->pending, g->at, part->to, g->at_source, part->end, g->kind, false)) {
-        fold_internal_graph_silence(g, g->at, part->to, g->at_source, part->end);
+    for (size_t v = 0; v < (1u << choices.cursor); ++v) {
+        choices.cursor = 0;
+        spec.word_variant = v;
+        out->len = 0;
+        out->idx_len = 0;
+        out->conventions = (fold_convention_set){0};
+        g->at = part->from;
+        g->at_source = part->begin;
+        g->part_end = part->to;
+        g->pending = (fold_out_mark){0};
+        (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
+        if (g->status != FOLD_OK || out->status != FOLD_OK) {
+            return;
+        }
+        if (g->at != part->to &&
+            !fold_internal_graph_words(g, out, g->pending, g->at, part->to, g->at_source, part->end, g->kind, false)) {
+            fold_internal_graph_silence(g, g->at, part->to, g->at_source, part->end);
+        }
     }
+    g->complete = g->complete && !choices.capped;
 }
 
 fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
@@ -2152,16 +2187,9 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     if (ac.status == FOLD_OK) {
         run_japanese_alternates(&ac, han_only);
     }
-    if (ac.thai_positions > 0 && ac.status == FOLD_OK) {
-        run_word_alternates(&ac, 0, true);
-    }
-    for (uint8_t style = 2; style <= 3 && ac.status == FOLD_OK; ++style) {
-        if (ac.hangul_positions[style] > 0) {
-            run_word_alternates(&ac, style, false);
-            if (ac.thai_positions > 0) {
-                run_word_alternates(&ac, style, true);
-            }
-        }
+    run_word_styles(&ac, false);
+    if (ac.brahmic_positions > 0) {
+        run_word_styles(&ac, true);
     }
     if (ac.status != FOLD_OK) {
         goto cleanup;

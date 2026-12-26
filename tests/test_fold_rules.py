@@ -45,6 +45,17 @@ class RuleLists(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(SystemExit):
                 rules.load("abjad", {"sequences": {"arabic_patterns": rows}})
 
+    def test_indic_words(self) -> None:
+        def words(rows):
+            rules = foldgen.Rules()
+            rules.load("brahmic", {"sequences": {"indic_words": rows}})
+            return rules.lists["sequences"][0][1]
+        self.assertEqual(words(["राम রাম=ram", "रामू=ramu"]),
+                         [("रामू=ramu", 0), ("राम=ram", 0), ("রাম=ram", 0)])
+        for rows in (["राम"], ["राम=Ram"], ["राम=ram", "राम=rama"], ["ড়া=ra", "ড়া=da"]):
+            with self.subTest(rows=rows), self.assertRaises(SystemExit):
+                words(rows)
+
     def test_records(self) -> None:
         self.assertEqual(load("sets", "ba").records(None)[1], [(97, 0), (98, 0)])
         self.assertEqual(load("pairs", {"b": "dc", "a": "e"}).records(None)[1], [(97, 101), (98, 99), (98, 100)])
