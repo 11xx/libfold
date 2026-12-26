@@ -93,6 +93,12 @@ static fold_str_view vowel_view(const thai_parser *p, uint32_t v) {
 
 static fold_str_view initial_view(const thai_parser *p, size_t j) {
     fold_str spelling = 0;
+    if (!p->lao && (p->names || p->phrases)) {
+        fold_rule_spelling rule = p->names ? FOLD_SPELLING_THAI_NAME_INITIALS : FOLD_SPELLING_THAI_PHRASE_INITIALS;
+        if (fold_internal_rule_spelling(p->ctx->tables, rule, p->letters[j].cp, &spelling)) {
+            return fold_pool_view(p->ctx->tables, spelling);
+        }
+    }
     if (p->lao && p->phrases &&
         fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_PHRASE_INITIALS, p->letters[j].cp,
                                     &spelling)) {
@@ -124,7 +130,7 @@ static bool is_vowel_o(const thai_parser *p, size_t j) {
         role_at(p, j - 1) != FOLD_THAI_CONSONANT) {
         return false;
     }
-    if (is_nucleus_mark(p, j + 1) || (p->lao && thai_at(p, j + 1) == THAI_O)) {
+    if (is_nucleus_mark(p, j + 1) || thai_at(p, j + 1) == THAI_O) {
         return false;
     }
     return !(thai_at(p, j + 1) == THAI_YO && is_nucleus_mark(p, j + 2));
@@ -229,6 +235,10 @@ static bool is_final_consonant(thai_parser *p, size_t j) {
     if (role_at(p, j) != FOLD_THAI_CONSONANT || attaches_to_consonant(p, j + 1)) {
         return false;
     }
+    /* A doubled r is the nucleus of the next syllable, never the onset after a final. */
+    if (thai_at(p, j + 1) == THAI_RO && thai_at(p, j + 2) == THAI_RO) {
+        return false;
+    }
     if (role_at(p, j + 1) == FOLD_THAI_CONSONANT &&
         fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_NATIVE_CLUSTERS, thai_at(p, j), thai_at(p, j + 1)) &&
         attaches_to_consonant(p, j + 2)) {
@@ -250,6 +260,10 @@ static bool can_take_final(thai_parser *p, size_t j, uint32_t vowel) {
     }
     ptrdiff_t tail = bare_tail(p, j);
     uint32_t t = thai_at(p, j);
+    if (!p->lao && p->style == 0 && tail == 3 && (vowel == FOLD_THAI_VOWEL_A || vowel == FOLD_THAI_VOWEL_OO) &&
+        thai_at(p, j + 1) != THAI_RO && !is_cluster_pair(p, j, j + 1)) {
+        return true;
+    }
     if (tail == 2 && vowel != FOLD_THAI_VOWEL_IMPLICIT_A && (t == THAI_TO || t == THAI_CHO_CHANG) &&
         thai_at(p, j + 1) == THAI_RO) {
         return true;
@@ -345,6 +359,11 @@ static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_l
             !fold_internal_find_word(t, &t->thai_words, p->keys + start, p->offsets[i + len] - start, out_word)) {
             continue;
         }
+        /* A two-letter name can also be the onset of a longer syllable. */
+        if (!p->lao && p->names && len == 2 && role_at(p, i + len) == FOLD_THAI_CONSONANT &&
+            is_cluster_pair(p, i, i + 1)) {
+            continue;
+        }
         /* A name syllable ending in an open vowel cannot strand a bare final. */
         if (p->lao && (p->names || p->phrases) &&
             (role_at(p, i + len - 1) == FOLD_THAI_ABOVE || thai_at(p, i + len - 1) == THAI_SARA_AA) &&
@@ -432,7 +451,7 @@ static size_t emit_word(thai_parser *p, size_t i) {
     }
     thai_space_mark mark = begin_token(p, p->letters[i].src);
     fold_str_view reading = word_spelling(p, w.value);
-    if (w.alternate != 0 && p->style == 1 && alternate_word(p->ctx)) {
+    if (w.alternate != 0 && !p->names && p->style == 1 && alternate_word(p->ctx)) {
         reading = fold_pool_view(p->ctx->tables, w.alternate);
     }
     for (size_t r = 0; r < reading.len; ++r) {
@@ -621,9 +640,34 @@ static thai_vowel_match parse_post_vowel(thai_parser *p, size_t *io_i, uint32_t 
     return m;
 }
 
+/* A leading vowel can end the first syllable before a second consonant with a vowel of its own. */
+static bool cluster_allowed(const thai_parser *p, size_t first, size_t second, uint32_t pre) {
+    if (p->lao) {
+        return true;
+    }
+    fold_thai_role after = role_at(p, second + 1);
+    if (after == FOLD_THAI_SILENCER || (pre == THAI_SARA_O && thai_at(p, second + 1) == THAI_SARA_AA)) {
+        return false;
+    }
+    if (after == FOLD_THAI_ABOVE &&
+        (p->letters[second + 1].ch.vowel == FOLD_THAI_VOWEL_I ||
+         p->letters[second + 1].ch.vowel == FOLD_THAI_VOWEL_UE) &&
+        fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_SPLIT_BEFORE_SHORT_I, thai_at(p, first),
+                                thai_at(p, second))) {
+        return false;
+    }
+    if (pre == THAI_SARA_AI_M || pre == THAI_SARA_AI_L) {
+        return after != FOLD_THAI_ABOVE && after != FOLD_THAI_POST &&
+               fold_internal_rule_pair(p->ctx->tables, FOLD_PAIRS_THAI_NATIVE_CLUSTERS, thai_at(p, first),
+                                       thai_at(p, second));
+    }
+    return true;
+}
+
 static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_onset) {
     size_t onset = i++;
     if (thai_at(p, onset) == THAI_HO &&
+        (p->lao || pre != 0u || !is_vowel_wo(p, i) || role_at(p, i + 1) != FOLD_THAI_CONSONANT) &&
         (role_at(p, i) == FOLD_THAI_CLUSTER ||
          (role_at(p, i) == FOLD_THAI_CONSONANT &&
           fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_LOW_SONORANTS, thai_at(p, i))))) {
@@ -643,8 +687,8 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
     if (role_at(p, i) == FOLD_THAI_CLUSTER) {
         cluster_text = initial_view(p, i);
         cluster_src = p->letters[i++].src;
-    } else if ((!p->lao || after_onset == i) && role_at(p, i) == FOLD_THAI_CONSONANT && is_cluster_pair(p, onset, i) &&
-               !(thai_at(p, i) == THAI_RO && thai_at(p, i + 1) == THAI_RO) &&
+    } else if (after_onset == i && role_at(p, i) == FOLD_THAI_CONSONANT && is_cluster_pair(p, onset, i) &&
+               cluster_allowed(p, onset, i, pre) && !(thai_at(p, i) == THAI_RO && thai_at(p, i + 1) == THAI_RO) &&
                (pre != 0u || attaches_to_consonant(p, i + 1) || is_vowel_wo(p, i + 1) ||
                 is_final_consonant(p, i + 1))) {
         bool ua_vowel = thai_at(p, i) == THAI_WO && pre == 0u && !attaches_to_consonant(p, i + 1);
@@ -676,10 +720,15 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
 
 static fold_str_view syllable_vowel(const thai_parser *p, thai_vowel_match vm, size_t i) {
     fold_str_view spelled = vowel_view(p, vm.vowel);
-    if (p->lao && p->phrases && i > 0 && vm.vowel == FOLD_THAI_VOWEL_A) {
+    if (p->phrases && i > 0 &&
+        (vm.vowel == FOLD_THAI_VOWEL_A || vm.vowel == FOLD_THAI_VOWEL_II || vm.vowel == FOLD_THAI_VOWEL_UU)) {
+        fold_rule_spelling rule = p->lao ? FOLD_SPELLING_THAI_LAO_PHRASE_VOWELS : FOLD_SPELLING_THAI_PHRASE_VOWELS;
         fold_str long_vowel = 0;
-        if (fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_PHRASE_VOWELS, p->letters[i - 1].cp,
-                                        &long_vowel)) {
+        size_t sign = i - 1;
+        while (sign > 0 && role_at(p, sign) == FOLD_THAI_TONE) {
+            --sign;
+        }
+        if (fold_internal_rule_spelling(p->ctx->tables, rule, p->letters[sign].cp, &long_vowel)) {
             spelled = fold_pool_view(p->ctx->tables, long_vowel);
         }
     }
@@ -764,6 +813,10 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
                                                                   p->letters[f].cp, &final)
                                   ? fold_pool_view(p->ctx->tables, final)
                                   : final_view(p, f);
+        if (!p->lao && p->phrases && (vm.vowel == FOLD_THAI_VOWEL_I || vm.vowel == FOLD_THAI_VOWEL_AE) &&
+            fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_PHRASE_GLIDES, p->letters[f].cp, &final)) {
+            value = fold_pool_view(p->ctx->tables, final);
+        }
         bool elided = thai_at(p, f) == THAI_YO && spelled.len > 0 && spelled.data[spelled.len - 1] == 'i';
         if (!elided) {
             thai_put(p, value, p->letters[f].src);
@@ -899,15 +952,16 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         }
     }
 
+    bool lao = count > 0 && letters[0].cp >= 0x0E80u;
     thai_parser parser = {
         .ctx = ctx,
         .letters = letters,
         .count = count,
-        .style = style == 2 ? 1u : 0u,
-        .lao = count > 0 && letters[0].cp >= 0x0E80u,
-        .geographic = style == 3 || style == 4,
-        .names = style == 4,
-        .phrases = style == 5,
+        .style = style == 2 || (!lao && style == 3) ? 1u : 0u,
+        .lao = lao,
+        .geographic = lao && (style == 3 || style == 4),
+        .names = style == (lao ? 4 : 3),
+        .phrases = style == (lao ? 5 : 4),
         .repeats = repeats,
         .out = out,
         .run_start = out->len,

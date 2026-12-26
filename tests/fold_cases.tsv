@@ -370,43 +370,43 @@ Motörhead	motorhead	motoerhead
 ᏣᎳᎩ	tsalagi
 ㄐㄧㄝ	jie
 # Thai keeps its surface; readings are RTGS, then the common spelling.
-สวัสดี	สวัสดี	sawatdi	sawasdee
-ขอบคุณ	ขอบคุณ	khopkhun	khobkhun
+สวัสดี	สวัสดี	sawatdi	sawasdee	sawatdii
+ขอบคุณ	ขอบคุณ	khopkhun	khobkhun	kobkun
 ใจ	ใจ	chai	jai
 กรุงเทพมหานคร	กรุงเทพมหานคร	krungthepmahanakhon
-กันยายน	กันยายน	kanyayon
-สายฝน	สายฝน	saifon
-กลัวความห่างไกล	กลัวความห่างไกล	kluakhwamhangklai
-แค่บอกว่ารัก	แค่บอกว่ารัก	khaebokwarak
-ที่รอคอย	ที่รอคอย	thirokhoi	theerokhoi
-ประกอบละคร	ประกอบละคร	prakoplakhon	prakoblakhon
+กันยายน	กันยายน	kanyayon	kanyaayon
+สายฝน	สายฝน	saifon	saaifon
+กลัวความห่างไกล	กลัวความห่างไกล	kluakhwamhangklai	kluakwamhangklai	kluakhwaamhaangklai
+แค่บอกว่ารัก	แค่บอกว่ารัก	khaebokwarak	kaebokwarak	khaebokwaarak
+ที่รอคอย	ที่รอคอย	thirokhoi	theerokhoi	teerokoi	thiirokhoi
+ประกอบละคร	ประกอบละคร	prakoplakhon	prakoblakhon	prakoblakon
 ถนน	ถนน	thanon
 กลม	กลม	klom
 เด็กๆ	เด็กๆ	dekdek
-นาน ๆ	นาน ๆ	nan nan
+นาน ๆ	นาน ๆ	nan nan	naan naan
 จันทร์	จันทร์	chan	jan
-ปราโมทย์	ปราโมทย์	pramot
+ปราโมทย์	ปราโมทย์	pramot	praamot
 ศักดิ์สิทธิ์	ศักดิ์สิทธิ์	saksit
-ฤดู	ฤดู	ruedu	ruedoo
-ไทย	ไทย	thai
-เครื่องบิน	เครื่องบิน	khrueangbin
+ฤดู	ฤดู	ruedu	ruedoo	rueduu
+ไทย	ไทย	thai	tai
+เครื่องบิน	เครื่องบิน	khrueangbin	krueangbin
 กรรม	กรรม	kam
-ขวด	ขวด	khuat	khuad
+ขวด	ขวด	khuat	khuad	kuad
 ทราย	ทราย	sai
-ความจริง	ความจริง	khwamching	khwamjing
+ความจริง	ความจริง	khwamching	khwamjing	kwamching	khwaamjing
 ตัวจริง	ตัวจริง	tuaching	tuajing
 จริต	จริต	charit	jarit
-คนธรรมดา	คนธรรมดา	khonthammada
-พ่อภูมิพล	พ่อภูมิพล	phophumiphon
-ภูมิใจ	ภูมิใจ	phumchai	phumjai
+คนธรรมดา	คนธรรมดา	khonthammada	konthammada
+พ่อภูมิพล	พ่อภูมิพล	phophumiphon	pophumiphon
+ภูมิใจ	ภูมิใจ	phumchai	phumjai	poomjai
 เสมอ	เสมอ	samoe	semo
 แสดง	แสดง	sadaeng	saedong
 แมลง	แมลง	malaeng	maelong
-เจริญ	เจริญ	charoen	jerin
-เวลา	เวลา	wela
-เพลง	เพลง	phleng
-เขต	เขต	khet
-เมตตา	เมตตา	metta
+เจริญ	เจริญ	charoen	jerin	jaroen
+เวลา	เวลา	wela	welaa
+เพลง	เพลง	phleng	pleng
+เขต	เขต	khet	ket
+เมตตา	เมตตา	metta	mettaa
 # Lao reads through the same parser: standard, then French-style.
 ວຽງຈັນ	ວຽງຈັນ	viangchan	wiangjan	viengchan	wiangchan
 ຫຼວງພະບາງ	ຫຼວງພະບາງ	luangphabang	louangphabang	luangprabang	luangphabaang
@@ -419,7 +419,7 @@ Motörhead	motorhead	motoerhead
 ล็อก	ล็อก	lok
 ก็	ก็	ko
 เป็น	เป็น	pen
-แข็ง	แข็ง	khaeng
+แข็ง	แข็ง	khaeng	kaeng
 # Brahmic scripts keep their surface; readings are common (the inherent
 # vowel dropped where Hindi drops it), full, and ee/oo.
 नमस्ते	नमस्ते	namaste
@@ -556,11 +556,11 @@ Motörhead	motorhead	motoerhead
 닫혀	dathyeo	dachyeo	tachyo
 # Thai o-nam-yo precision and lexical exceptions.
 อยุธยา	อยุธยา	ayutthaya
-อย่า	อย่า	ya
-อยู่	อยู่	yu	yoo
+อย่า	อย่า	ya	yaa
+อยู่	อยู่	yu	yoo	yuu
 ศิลปิน	ศิลปิน	sinlapin
 จันทรา	จันทรา	chanthra	janthra
-สุนทราภรณ์	สุนทราภรณ์	suntharaphon
+สุนทราภรณ์	สุนทราภรณ์	suntharaphon	suntharapon
 # Tibetan Sanskrit loanword stacks.
 བཛྲ་གུ་རུ་	བཛྲ་གུ་རུ་	badzraguru	padzraguru
 མནྟྲ་	མནྟྲ་	mantra
@@ -601,7 +601,7 @@ Qurʾān	quran
 # OU-3 Thai thr inversion, closed s words, thora words, and silent/final r.
 โทรศัพท์	โทรศัพท์	thorasap
 ทรัมป์	ทรัมป์	thram	tram
-ทรู	ทรู	thru	troo
+ทรู	ทรู	thru	troo	thruu
 เมโทร	เมโทร	methro	metro
 ทริป	ทริป	thrip	trip
 ทะเลทราย	ทะเลทราย	thalesai
@@ -611,11 +611,11 @@ Qurʾān	quran
 ทรหด	ทรหด	thorahot	thorahod
 ทรยศ	ทรยศ	thorayot	thorayos
 มิตร	มิตร	mit
-สุนทร	สุนทร	sunthon
-พรทิพย์	พรทิพย์	phonthip
+สุนทร	สุนทร	sunthon	sunthorn
+พรทิพย์	พรทิพย์	phonthip	porntip
 นคร	นคร	nakhon
-ละคร	ละคร	lakhon
-พร	พร	phon
+ละคร	ละคร	lakhon	lakon
+พร	พร	phon	porn
 # OU-4 Serbo-Croatian dj alternate with Vietnamese marker suppression.
 Novak Đoković	novak dokovic	novak djokovic
 Đorđe	dorde	djordje
@@ -716,7 +716,7 @@ Cœur de Pirate	coeur de pirate
 นครปฐม	นครปฐม	nakhonpathom
 นครสวรรค์	นครสวรรค์	nakhonsawan
 ราชบุรี	ราชบุรี	ratchaburi	ratburi	ratburee
-ราช	ราช	rat
+ราช	ราช	rat	raj
 เพชรบุรี	เพชรบุรี	phetchaburi	phetburi	phetburee
 เพชร	เพชร	phet
 สารคาม	สารคาม	sarakham
@@ -724,28 +724,28 @@ Cœur de Pirate	coeur de pirate
 สวรรค์	สวรรค์	sawan
 สวน	สวน	suan
 สุวรรณ	สุวรรณ	suwan
-วัฒนา	วัฒนา	watthana
-แก้ว	แก้ว	kaeo
-แคว	แคว	khwae
-วิทยา	วิทยา	witthaya
+วัฒนา	วัฒนา	watthana	wattana
+แก้ว	แก้ว	kaeo	kaew
+แคว	แคว	khwae	kwae
+วิทยา	วิทยา	witthaya	vittaya
 # The repetition mark takes the preceding dictionary word, even across a space.
-สบายๆ	สบายๆ	sabaisabai
+สบายๆ	สบายๆ	sabaisabai	sabaaisabaai
 สนุก ๆ	สนุก ๆ	sanuk sanuk
 อร่อยๆ	อร่อยๆ	aroiaroi
-น่ารักๆ	น่ารักๆ	naraknarak
+น่ารักๆ	น่ารักๆ	naraknarak	naaraknaarak
 ระวังๆ	ระวังๆ	rawangrawang
-คนสบายๆ	คนสบายๆ	khonsabaisabai
+คนสบายๆ	คนสบายๆ	khonsabaisabai	konsabaisabai	khonsabaaisabaai
 # A final after a silenced letter still closes its syllable.
 ฟิล์ม	ฟิล์ม	fim
-การ์ด	การ์ด	kat	kad
+การ์ด	การ์ด	kat	kad	kaat
 ชอล์ก	ชอล์ก	chok
 กอล์ฟ	กอล์ฟ	kop	kof
-คอนเสิร์ต	คอนเสิร์ต	khonsoet
+คอนเสิร์ต	คอนเสิร์ต	khonsoet	konsoet
 เบียร์	เบียร์	bia
-ขนมๆ	ขนมๆ	khanomkhanom
+ขนมๆ	ขนมๆ	khanomkhanom	kanomkanom
 ถนนๆ	ถนนๆ	thanonthanon
 ตลอดๆ	ตลอดๆ	talottalot	talodtalod
-การ์ดใบนี้	การ์ดใบนี้	katbaini	kadbainee
+การ์ดใบนี้	การ์ดใบนี้	katbaini	kadbainee	kaatbainii
 # Lao geographic spellings keep a separate vowel inventory and final values.
 ວັງວຽງ	ວັງວຽງ	vangviang	wangwiang	vangvieng
 ຜົ້ງສາລີ	ຜົ້ງສາລີ	phongsali	phongsalee	phongsaly	phongsaalii
@@ -1113,12 +1113,12 @@ Cœur de Pirate	coeur de pirate
 สรุป	สรุป	sarup
 เกียรติบัตร	เกียรติบัตร	kiattibat
 สุขภาพ	สุขภาพ	sukkhaphap
-สภาพ	สภาพ	saphap
+สภาพ	สภาพ	saphap	sapap	saphaap
 ขนบธรรมเนียม	ขนบธรรมเนียม	khanopthamniam
 วัฒนธรรม	วัฒนธรรม	watthanatham
-วุฒิชัย	วุฒิชัย	wutthichai
-สมพร	สมพร	somphon
-สมพรั่ง	สมพรั่ง	somphrang
+วุฒิชัย	วุฒิชัย	wutthichai	wuttichai
+สมพร	สมพร	somphon	somporn
+สมพรั่ง	สมพรั่ง	somphrang	somprang
 อินเตอร์	อินเตอร์	inthoe	intoe
 ฟุตบอล	ฟุตบอล	futbon
 ฤกษ์	ฤกษ์	roek
@@ -1594,3 +1594,48 @@ Straẞe	strasse
 བོད	བོད	bod	boe	poi	bo
 ལོཀེ	ལོཀེ	loke
 ཤཱཀྱ	ཤཱཀྱ	shaky	xaky
+พลเรือน	พลเรือน	phonlaruean
+พระราชบัญญัติ	พระราชบัญญัติ	phraratchabanyat	praratchabanyat
+พงศ์ศักดิ์	พงศ์ศักดิ์	phongsak	pongsak
+ศิริพร	ศิริพร	siriphon	siriporn
+วงศ์สวัสดิ์	วงศ์สวัสดิ์	wongsawat	wongsawas
+พงษ์ศักดิ์	พงษ์ศักดิ์	phongsak	pongsak
+กรง	กรง	krong
+พรม	พรม	phrom	prom
+พลอย	พลอย	phloi	ploi
+อาหารเย็น	อาหารเย็น	ahanyen	aahaanyen
+มีความสุข	มีความสุข	mikhwamsuk	meekhwamsuk	meekwamsuk	miikhwaamsuk
+สี่	สี่	si	see	sii
+ที่	ที่	thi	thee	tee	thii
+แกะ	แกะ	kae
+เช้า	เช้า	chao
+ศิริพร วงศ์สวัสดิ์	ศิริพร วงศ์สวัสดิ์	siriphon wongsawat	siriphon wongsawas	siriporn wongsawat
+ทางออก	ทางออก	thangok	tangok	thaangok
+ออก	ออก	ok
+หวง	หวง	huang
+หวาน	หวาน	wan	waan
+ผลัก	ผลัก	phlak	plak
+ผลไม้	ผลไม้	phonmai	ponmai
+พลัด	พลัด	phlat	phlad	plad
+โบราณ	โบราณ	boran	boraan
+โกรธ	โกรธ	krot
+ไกล	ไกล	klai
+ใกล้	ใกล้	klai
+ไพล	ไพล	phlai	plai
+แวมไพร์	แวมไพร์	waemphai	waempai
+ทางไกล	ทางไกล	thangklai	tangklai	thaangklai
+เวรกรรม	เวรกรรม	wenkam
+หิว	หิว	hio	hiw
+แมว	แมว	maeo	maew
+วงก์	วงก์	wong
+ดีแล้ว	ดีแล้ว	dilaeo	deelaeo	diilaew
+แต่ละ	แต่ละ	taela
+ผลิต	ผลิต	phalit	palit
+ผลึก	ผลึก	phaluek	paluek
+ผลิ	ผลิ	phali	pali
+ผลัด	ผลัด	phlat	phlad	plad
+ผลงาน	ผลงาน	phonngan	ponngan	phonngaan
+ໄຟລ໌	ໄຟລ໌	flai	flay
+ข้าว	ข้าว	khao	kao	khaao
+แสง	แสง	saeng
+หิวข้าว	หิวข้าว	hiokhao	hiokao	hiwkhaao
