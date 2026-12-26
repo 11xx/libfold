@@ -21,11 +21,19 @@
   },
   "sequences": {
     "_doc": "A named place following a place suffix can start inside an official title such as 市长.",
+    "personal_names": [
+      "单田芳", "单霁翔", "单依纯", "单立文", "解缙", "解晓东", "解振华",
+      "仇和", "仇兆鳌", "区楚良", "区瑞强", "查良铮"
+    ],
     "following_places": [
       "长安区", "长安镇", "长安街", "长春市", "长沙市", "长沙县", "长治市", "长江路",
       "长宁区", "长宁县", "长寿区", "长乐区", "长清区", "长泰区", "长洲区", "长垣市",
       "长葛市", "长兴县", "长海县", "长丰县", "长岭县", "长武县", "长汀县", "长顺县",
       "长阳土家族自治县", "长白朝鲜族自治县"
     ]
+  },
+  "spellings": {
+    "_doc": "The surname reading ranks first only for an entire personal_names entry with no dictionary words.",
+    "surnames": {"单": "shan", "解": "xie", "仇": "qiu", "区": "ou", "查": "zha"}
   }
 }

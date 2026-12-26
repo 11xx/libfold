@@ -318,6 +318,7 @@ typedef struct zh_run {
     size_t n;
     size_t run_start;
     bool erhua_mode;
+    uint8_t surname_choice;
 } zh_run;
 
 typedef struct zh_span_option {
@@ -406,15 +407,38 @@ static zh_segment chinese_segment(const fold_tables *t, const char *keys, const 
     return seg;
 }
 
-static bool following_place(const fold_tables *t, const char *key, size_t bytes) {
-    uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_ZH_FOLLOWING_PLACES);
+static bool matches_han_key(const fold_tables *t, fold_rule_sequence list, const char *key, size_t bytes, bool exact) {
+    uint32_t count = fold_internal_rule_count(t, list);
     for (uint32_t i = 0; i < count; ++i) {
-        fold_str_view place = fold_internal_rule_sequence(t, FOLD_SEQUENCE_ZH_FOLLOWING_PLACES, i);
-        if (place.len <= bytes && memcmp(key, place.data, place.len) == 0) {
+        fold_str_view entry = fold_internal_rule_sequence(t, list, i);
+        if ((exact ? entry.len == bytes : entry.len <= bytes) && memcmp(key, entry.data, entry.len) == 0) {
             return true;
         }
     }
     return false;
+}
+
+static uint8_t surname_choice(const fold_tables *t, const zh_run *run, const char *key, size_t bytes) {
+    fold_str wanted = 0;
+    if (run->n < 2 || run->n > 3 ||
+        !fold_internal_rule_spelling(t, FOLD_SPELLING_ZH_SURNAMES, run->simp_cps[0], &wanted) ||
+        !matches_han_key(t, FOLD_SEQUENCE_ZH_PERSONAL_NAMES, key, bytes, true)) {
+        return 0;
+    }
+
+    han_char_readings readings;
+    han_resolve_char_readings(t, run->cps[0], run->simp_cps[0], &readings);
+    fold_str_view name = fold_pool_view(t, wanted);
+    for (uint8_t i = 0; i < readings.count; ++i) {
+        if (readings.ids[i] >= t->pinyin.count) {
+            continue;
+        }
+        fold_str_view sound = fold_pool_view(t, fold_read_u32(t->pinyin.data, (size_t)readings.ids[i] * 4u));
+        if (name.len == sound.len && memcmp(name.data, sound.data, name.len) == 0) {
+            return i;
+        }
+    }
+    return 0;
 }
 
 static void chinese_word_lengths(const fold_tables *t, const char *keys, const size_t *offsets, const uint32_t *cps,
@@ -428,7 +452,8 @@ static void chinese_word_lengths(const fold_tables *t, const char *keys, const s
         /* Both parses must respect a boundary inside a two-character word. */
         if ((is_erhua(t, cps[k + 1]) && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp[k - 1], simp[k])) ||
             (k + 2 < n && fold_internal_rule_has(t, FOLD_SET_ZH_PLACE_SUFFIXES, simp[k]) &&
-             following_place(t, keys + offsets[k + 1], offsets[n] - offsets[k + 1]))) {
+             matches_han_key(t, FOLD_SEQUENCE_ZH_FOLLOWING_PLACES, keys + offsets[k + 1], offsets[n] - offsets[k + 1],
+                             false))) {
             lengths[k] &= ~pair;
         }
     }
@@ -528,6 +553,13 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
     uint16_t pinyin_id = 0;
     if (readings.count > 0u) {
         uint32_t pick = (uint32_t)choice < readings.count ? (uint32_t)choice : 0u;
+        if (j == 0 && run->surname_choice != 0u) {
+            if (pick == 0u) {
+                pick = run->surname_choice;
+            } else if (pick == run->surname_choice) {
+                pick = 0u;
+            }
+        }
         pinyin_id = readings.ids[pick];
     }
     space_mark mark = begin_token_space(ctx, out, run->run_start, run->u[j].src);
@@ -1145,6 +1177,9 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
         .run_start = run_start,
         .erhua_mode = false,
     };
+    if (fwd_len == n && bwd_len == n) {
+        run.surname_choice = surname_choice(t, &run, keys, key_len);
+    }
     emit_chinese_plan_run(ctx, &run, fwd, fwd_len, bwd, bwd_len, out);
 
 cleanup:
