@@ -2231,3 +2231,7 @@ Straẞe	strasse
 米国	米国	miguo	beikoku
 深圳大学	深圳大学	shenzhendaxue	shinsendaigaku
 圳大学	圳大学	zhendaxue
+# A location noun beside a family name needs a particle and a spatial ending.
+山上の歌	山上no歌	yamakaminouta	shanshangnoge	sanjounouta	sanjonouta	yamauenouta
+山上	山上	shanshang	yamakami	yamaue
+松井の家	松井no家	matsuinoie	songjingnojia	matsuinoka

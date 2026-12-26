@@ -2449,10 +2449,9 @@ static bool ja_grow_compound(const fold_ctx *ctx, fold_unit **buf, size_t *capac
     return true;
 }
 
-static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
-                                        size_t run_start, fold_out *out) {
+static size_t ja_emit_compound(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t span,
+                               int style, size_t run_start, fold_out *out) {
     const fold_tables *t = ctx->tables;
-    size_t span = ja_compound_span(ctx, u, jk, j);
     if (span < 2u) {
         return 0;
     }
@@ -3133,6 +3132,18 @@ static void ja_emit_kana_run(const fold_ctx *ctx, const fold_unit *u, const ja_k
     fold_internal_kana(ctx, u + begin, j + len - begin, style, out);
 }
 
+/* A family followed by a particle can instead be a compound noun, as in 山上の歌. */
+static bool ja_family_noun(const fold_tables *t, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
+                           fold_word word) {
+    if (len != 2u || j + len == jk->n || !fold_internal_rule_has(t, FOLD_SET_JA_NOUN_PARTICLES, u[j + len].cp)) {
+        return false;
+    }
+    fold_word family;
+    return fold_internal_rule_has(t, FOLD_SET_JA_SPATIAL_ENDINGS, jk->cps[j + 1u]) &&
+           ja_name_component(t, jk, j, len, 'F', &family) && family.value == word.value &&
+           ja_is_synth_kanji(t, u, jk, j) && ja_is_synth_kanji(t, u, jk, j + 1u);
+}
+
 /* Read the word at j. Returns its length in letters. */
 static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
                                     size_t run_start, fold_out *out) {
@@ -3149,6 +3160,18 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
         /* A kana continuation takes its own small tsu, as in 乗った. */
         if (len > 1u && j + len < jk->n && u[j + len - 1u].cp == U'っ' && is_kana_unit(&u[j + len])) {
             --len;
+        }
+        if ((ctx->graph != NULL || ctx->pinyin != NULL) && ja_family_noun(t, u, jk, j, len, w)) {
+            if (ctx->graph != NULL) {
+                (void)ja_emit_compound(ctx, u, jk, j, len, style, run_start, out);
+            } else {
+                w.value = ja_pick_reading(ctx, w.value, w.alternate);
+                w.alternate = 0;
+                ctx->pinyin->cursor++;
+                if (fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u) {
+                    return ja_emit_compound(ctx, u, jk, j, len, style, run_start, out);
+                }
+            }
         }
         ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
         return len;
@@ -3176,7 +3199,7 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     if (ja_emit_special_symbol(ctx, u, jk, j, style, run_start, out)) {
         return 1u;
     }
-    len = ja_try_compound_synthesis(ctx, u, jk, j, style, run_start, out);
+    len = ja_emit_compound(ctx, u, jk, j, ja_compound_span(ctx, u, jk, j), style, run_start, out);
     if (len > 0) {
         return len;
     }
