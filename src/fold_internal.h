@@ -713,6 +713,7 @@ typedef struct fold_run_key {
     int style;
     bool japanese;
     char preceding; /* The last byte written before the run, or 0. */
+    uint8_t word_start; /* The first binary choice plus one, or zero for an ordinary plan. */
     fold_pinyin_plan *plan;
     size_t variant;
 } fold_run_key;

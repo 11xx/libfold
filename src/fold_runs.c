@@ -20,6 +20,7 @@ struct fold_run {
     uint32_t index_len;
     uint8_t style;
     uint8_t plan;
+    uint8_t word_start;
     bool japanese;
     char preceding;
 };
@@ -90,9 +91,15 @@ static bool reserve(fold_runs *runs, size_t bytes, size_t index) {
     return true;
 }
 
+/* Binary choices use the variant bits directly. Other plans have a table of choices. */
+static uint8_t run_choice(const fold_run_key *key, size_t column) {
+    return key->word_start != 0 ? (uint8_t)((key->variant >> column) & 1u)
+                                : fold_internal_plan_choice_at(key->plan, key->variant, column);
+}
+
 static bool same_choices(const fold_runs *runs, const fold_run *run, const fold_run_key *key) {
     for (size_t i = 0; i < run->choices_len; i++) {
-        uint8_t chosen = fold_internal_plan_choice_at(key->plan, key->variant, key->plan->cursor + i);
+        uint8_t chosen = run_choice(key, key->plan->cursor + i);
         if ((uint8_t)runs->bytes[run->bytes + i] != chosen) {
             return false;
         }
@@ -106,7 +113,7 @@ bool fold_internal_runs_copy(const fold_runs *runs, const fold_run_key *key, fol
         const fold_run *run = &runs->items[at - 1u];
         at = run->next;
         if ((int)run->style != key->style || run->japanese != key->japanese || run->plan != (uint8_t)plan ||
-            run->preceding != key->preceding || !same_choices(runs, run, key)) {
+            run->word_start != key->word_start || run->preceding != key->preceding || !same_choices(runs, run, key)) {
             continue;
         }
         const char *text = run->text_len > 0 ? runs->bytes + run->bytes + run->choices_len : NULL;
@@ -149,11 +156,12 @@ bool fold_internal_runs_add(fold_runs *runs, const fold_run_key *key, size_t cho
         .plan = (uint8_t)(key->plan != NULL ? key->plan->kind : FOLD_PLAN_NONE),
         .japanese = key->japanese,
         .preceding = key->preceding,
+        .word_start = key->word_start,
     };
     runs->first[key->begin] = (uint32_t)runs->count;
     for (size_t i = 0; i < choices_len; i++) {
         size_t column = key->plan->cursor - choices_len + i;
-        runs->bytes[runs->bytes_len++] = (char)fold_internal_plan_choice_at(key->plan, key->variant, column);
+        runs->bytes[runs->bytes_len++] = (char)run_choice(key, column);
     }
     if (text_len > 0) {
         memcpy(runs->bytes + runs->bytes_len, out->text + text, text_len);

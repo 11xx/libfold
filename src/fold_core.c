@@ -669,23 +669,24 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
     size_t index = out->idx_len;
     size_t end = i;
 
+    bool variable = (p->word_mask & fold_mask_of(family)) != 0;
     fold_run_key key = {
         .begin = i,
         .style = japanese ? japanese_style(p->styles) : (int)p->styles[family],
         .japanese = japanese,
         .preceding = out->len > 0 ? out->text[out->len - 1] : '\0',
-        .plan = p->pinyin,
-        .variant = p->variant,
+        .plan = variable ? p->words : p->pinyin,
+        .word_start = variable ? (uint8_t)(p->words->cursor + 1) : 0,
+        .variant = variable ? p->word_variant : p->variant,
     };
     /* The primary fold of these scripts keeps their characters, which the graph takes like any other text. */
     bool to_graph = p->graph != NULL && spaced && (japanese || p->styles[family] > 0u);
     if (to_graph) {
         flush_words(p->graph, out, src);
     }
-    bool variable = (p->word_mask & fold_mask_of(family)) != 0;
-    bool shares = !variable && p->runs != NULL && src_override < 0 && (p->pinyin == NULL || !p->pinyin->counting);
+    bool shares = p->runs != NULL && src_override < 0 && (key.plan == NULL || !key.plan->counting);
     if (!shares || !fold_internal_runs_copy(p->runs, &key, out, &end)) {
-        size_t cursor = p->pinyin != NULL ? p->pinyin->cursor : 0;
+        size_t cursor = key.plan != NULL ? key.plan->cursor : 0;
         fold_convention_set earlier = out->conventions;
         out->conventions = (fold_convention_set){0};
         unit_vec units;
@@ -695,8 +696,8 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
             .alloc = p->alloc,
             .mask = p->full_mask | *mask,
             .before = (src_override < 0 && i > 0) ? cps[i - 1] : 0u,
-            .pinyin = variable ? p->words : p->pinyin,
-            .variant = variable ? p->word_variant : p->variant,
+            .pinyin = key.plan,
+            .variant = key.variant,
             .token_spaces = p->token_spaces,
             .selection = p->selection,
             .graph = to_graph ? p->graph : NULL,
@@ -717,7 +718,7 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
         }
         unit_vec_deinit(&units);
         if (shares && out->status == FOLD_OK) {
-            size_t taken = p->pinyin != NULL ? p->pinyin->cursor - cursor : 0;
+            size_t taken = key.plan != NULL ? key.plan->cursor - cursor : 0;
             if (!fold_internal_runs_add(p->runs, &key, taken, out, text, index, end)) {
                 out->status = FOLD_NO_MEMORY;
             }
@@ -1910,6 +1911,9 @@ static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
         fixed[FOLD_SCRIPT_THAI] = 2;
         styles[FOLD_SCRIPT_THAI] = 2;
         ac->word_mask |= fold_mask_of(FOLD_SCRIPT_THAI);
+    }
+    if (positions > 1) {
+        share_runs(ac);
     }
     size_t limit = 1u << positions;
     /* The second way to divide Chinese text is not combined with these. */

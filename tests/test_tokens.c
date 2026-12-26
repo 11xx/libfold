@@ -865,5 +865,7 @@ void test_tokens(void) {
     test_long_repetition();
     test_tokens_of_long_text();
     test_tokens_spelling_limit();
+    check_ways_are_readings("\uae40\uc120\ud638 \uae40\uc218\ud604 \uae40\uc120\ud638");
+    check_ways_are_readings("\uae40\uc120\ud638 \u0e23\u0e32\u0e0a\u0e1a\u0e38\u0e23\u0e35 \uae40\uc120\ud638");
     test_tokens_arguments();
 }
