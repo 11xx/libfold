@@ -106,7 +106,10 @@ static uint32_t lower_letter(const fold_tables *t, uint32_t cp) {
 
 static bool needs_surname(const fold_tables *t, const uint32_t *cps, size_t len) {
     for (size_t i = 2; i < len; i++) {
-        if (surname(t, lower_letter(t, cps[i - 2]), lower_letter(t, cps[i - 1]), lower_letter(t, cps[i]))) {
+        uint32_t cp = lower_letter(t, cps[i]);
+        if (fold_internal_rule_has(t, FOLD_SET_ARMENIAN_SURNAME_FINAL, cp) &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_ARMENIAN_SURNAME, lower_letter(t, cps[i - 2]),
+                                    lower_letter(t, cps[i - 1]))) {
             return true;
         }
     }
@@ -114,15 +117,18 @@ static bool needs_surname(const fold_tables *t, const uint32_t *cps, size_t len)
 }
 
 static bool needs_georgian(const fold_tables *t, const uint32_t *cps, size_t len) {
-    uint32_t prev = 0;
+    bool builtin = t == fold_tables_default();
     for (size_t i = 0; i < len; i++) {
-        uint32_t cp = lower_letter(t, cps[i]);
+        uint32_t cp = cps[i];
+        if (builtin && cp >= 0x10D0u && cp < 0x1110u && !(FOLD_GEORGIAN_STARTS & (UINT64_C(1) << (cp - 0x10D0u)))) {
+            continue;
+        }
+        cp = lower_letter(t, cp);
         fold_str text;
         if (fold_internal_rule_spelling(t, FOLD_SPELLING_GEORGIAN_RUSSIAN, cp, &text) ||
-            fold_internal_rule_pair(t, FOLD_PAIRS_GEORGIAN_RUSSIAN, prev, cp)) {
+            (i + 1 < len && fold_internal_rule_pair(t, FOLD_PAIRS_GEORGIAN_RUSSIAN, cp, lower_letter(t, cps[i + 1])))) {
             return true;
         }
-        prev = cp;
     }
     return false;
 }

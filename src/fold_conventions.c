@@ -77,8 +77,13 @@ bool fold_internal_valid_options(const fold_options *options) {
 }
 
 void fold_internal_select(const fold_tables *t, const fold_options *options, fold_selection *out) {
-    *out = (fold_selection){.conventions = fold_conventions_all()};
     bool defaults = options == NULL || options->conventions == NULL;
+    if (defaults && t == fold_tables_default()) {
+        static const fold_selection builtin = FOLD_DEFAULT_SELECTION;
+        *out = builtin;
+        return;
+    }
+    *out = (fold_selection){.conventions = fold_conventions_all()};
     if (!defaults) {
         out->conventions = *options->conventions;
     }

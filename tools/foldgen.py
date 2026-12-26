@@ -2404,6 +2404,41 @@ def write_if_changed(path: pathlib.Path, data: bytes) -> None:
         path.write_bytes(data)
 
 
+def cyrillic_masks(rules: dict) -> str:
+    """Character masks and a last-pair filter for the built-in suffix lists."""
+    lines = ["static const uint64_t cyrillic_masks[] = {"]
+    for kind, prefix in (("sets", "SET"), ("spellings", "SPELLING"), ("sequences", "SEQUENCE")):
+        for name, keys in rules[kind].items():
+            if kind == "sequences":
+                if not name.endswith(("_endings", "_local")):
+                    continue
+                bits = {(ord(w[-2]) * 7 + ord(w[-1])) % 64 for w in keys}
+            else:
+                bits = {ord(c) - 0x430 for c in keys if 0x430 <= ord(c) < 0x470}
+            mask = sum(1 << bit for bit in bits)
+            lines.append(f"    [FOLD_{prefix}_CYRILLIC_{name.upper()}] = UINT64_C(0x{mask:016x}),")
+    return "\n".join(lines + ["};", ""])
+
+
+def default_selection(conventions: list[dict]) -> str:
+    """The built-in tables have one immutable selection for calls without options."""
+    words = [(1 << 64) - 1] * (MAX_CONVENTIONS // 64)
+    styles = {}
+    for row in conventions:
+        word, bit = divmod(row["id"], 64)
+        if row["default"]:
+            key = S[row["script"]], row["reading"], word
+            styles[key] = styles.get(key, 0) | (1 << bit)
+        else:
+            words[word] &= ~(1 << bit)
+    lines = ["#define FOLD_DEFAULT_SELECTION", "    {", "        .conventions.bits =", "            {"]
+    lines.extend(f"                UINT64_C(0x{bits:016x})," for bits in words)
+    lines.append("            },")
+    for (script, reading, word), bits in sorted(styles.items()):
+        lines.append(f"        .styles[{script}][{reading}].bits[{word}] = UINT64_C(0x{bits:016x}),")
+    return "".join(line.ljust(119) + chr(92) + "\n" for line in lines) + "    }\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("tables", type=pathlib.Path, help="tables directory (data/tables)")
@@ -2432,7 +2467,12 @@ def main() -> None:
         names += "static const struct {\n    char code[4];\n    uint32_t id;\n} languages[] = {\n"
         for code, number in generator.cyrillic_languages.items():
             names += f'    {{\n        .code = "{code}",\n        .id = {number},\n    }},\n'
-        names += "};\n#endif\n"
+        names += "};\n" + cyrillic_masks(generator.cyrillic["rules"]) + "#endif\n"
+        georgian = generator.georgian["rules"]
+        starts = set(georgian["spellings"]["russian"]) | set(georgian["pairs"]["russian"])
+        mask = sum(1 << (ord(c) - 0x10D0) for c in starts if 0x10D0 <= ord(c) < 0x1110)
+        names += f"\n#define FOLD_GEORGIAN_STARTS UINT64_C(0x{mask:016x})\n"
+        names += "\n" + default_selection(generator.conventions)
         write_if_changed(args.rule_names, names.encode("ascii"))
     if not (args.binary or args.c_array):
         return

@@ -417,4 +417,117 @@ static const struct {
         .id = 78,
     },
 };
+static const uint64_t cyrillic_masks[] = {
+    [FOLD_SET_CYRILLIC_IOTATED] = UINT64_C(0x00000002c0000020),
+    [FOLD_SET_CYRILLIC_RU_INITIALS] = UINT64_C(0x0000000000000020),
+    [FOLD_SET_CYRILLIC_MAP_GLIDES] = UINT64_C(0x0000000200000020),
+    [FOLD_SET_CYRILLIC_BE_POSSIBLE] = UINT64_C(0x0000004020000000),
+    [FOLD_SET_CYRILLIC_UK_POSSIBLE] = UINT64_C(0x000000d000000000),
+    [FOLD_SET_CYRILLIC_KY_INITIALS] = UINT64_C(0x0000000000000040),
+    [FOLD_SET_CYRILLIC_CENTRAL_LETTERS] = UINT64_C(0x0000000000000000),
+    [FOLD_SET_CYRILLIC_PAIR_STARTS] = UINT64_C(0x00000000118000c0),
+    [FOLD_SET_CYRILLIC_SHARED_SOUTH] = UINT64_C(0x0000870000000000),
+    [FOLD_SET_CYRILLIC_BE_VOWELS] = UINT64_C(0x00000042e8084021),
+    [FOLD_SET_CYRILLIC_BE_CONTRAST] = UINT64_C(0x0000000228000000),
+    [FOLD_SET_CYRILLIC_UK_CONTRAST] = UINT64_C(0x0000000000000100),
+    [FOLD_SET_CYRILLIC_KK_CONTRAST] = UINT64_C(0x0000004008000200),
+    [FOLD_SET_CYRILLIC_UZ_CONTRAST] = UINT64_C(0x0000000000000100),
+    [FOLD_SET_CYRILLIC_UZ_YE_AFTER] = UINT64_C(0x00004002f4084321),
+    [FOLD_SET_CYRILLIC_UZ_CLUES] = UINT64_C(0x0000000000000000),
+    [FOLD_SET_CYRILLIC_APOSTROPHES] = UINT64_C(0x0000000000000000),
+    [FOLD_SET_CYRILLIC_BE_GLIDES] = UINT64_C(0x00004042f8084021),
+    [FOLD_SET_CYRILLIC_RU_YE_AFTER] = UINT64_C(0x00000002fc084121),
+    [FOLD_SPELLING_CYRILLIC_CLUES] = UINT64_C(0x808a58bc00000000),
+    [FOLD_SPELLING_CYRILLIC_CENTRAL] = UINT64_C(0x0000000200000240),
+    [FOLD_SPELLING_CYRILLIC_MN] = UINT64_C(0x0000000208200240),
+    [FOLD_SPELLING_CYRILLIC_VOLGA] = UINT64_C(0x000000020ba0024c),
+    [FOLD_SPELLING_CYRILLIC_CE] = UINT64_C(0x0000000200200200),
+    [FOLD_SPELLING_CYRILLIC_CE_PAIR] = UINT64_C(0x0000000000200400),
+    [FOLD_SPELLING_CYRILLIC_CE_STICK] = UINT64_C(0x0000000000200408),
+    [FOLD_SPELLING_CYRILLIC_OS_PAIR] = UINT64_C(0x0000000000200018),
+    [FOLD_SPELLING_CYRILLIC_UK_ZGH] = UINT64_C(0x0000000000000008),
+    [FOLD_SPELLING_CYRILLIC_BG] = UINT64_C(0x0000000016200200),
+    [FOLD_SPELLING_CYRILLIC_BG_FINAL] = UINT64_C(0x0000000080000000),
+    [FOLD_SPELLING_CYRILLIC_BE] = UINT64_C(0x00004002c1e00268),
+    [FOLD_SPELLING_CYRILLIC_BE_COMMON] = UINT64_C(0x0000400200200228),
+    [FOLD_SPELLING_CYRILLIC_BE_INITIAL] = UINT64_C(0x00000002c0000020),
+    [FOLD_SPELLING_CYRILLIC_MK] = UINT64_C(0x0000900800000000),
+    [FOLD_SPELLING_CYRILLIC_SR] = UINT64_C(0x0000800400000000),
+    [FOLD_SPELLING_CYRILLIC_KK] = UINT64_C(0x0000000200000200),
+    [FOLD_SPELLING_CYRILLIC_UZ_INITIAL] = UINT64_C(0x0000000000000020),
+    [FOLD_SPELLING_CYRILLIC_UZ] = UINT64_C(0x0000400200600240),
+    [FOLD_SPELLING_CYRILLIC_RU] = UINT64_C(0x0000000200000200),
+    [FOLD_SPELLING_CYRILLIC_RU_MAP] = UINT64_C(0x0000000000000200),
+    [FOLD_SPELLING_CYRILLIC_RU_MAP_INITIAL] = UINT64_C(0x0000000200000020),
+    [FOLD_SPELLING_CYRILLIC_UK_MAP] = UINT64_C(0x0000000000000308),
+    [FOLD_SPELLING_CYRILLIC_BG_LEGACY] = UINT64_C(0x0000000016000200),
+    [FOLD_SPELLING_CYRILLIC_RU_INITIAL] = UINT64_C(0x0000000000000020),
+    [FOLD_SPELLING_CYRILLIC_RU_FINAL] = UINT64_C(0x0000000000000200),
+    [FOLD_SEQUENCE_CYRILLIC_UK_LOCAL] = UINT64_C(0x020040010838d0f1),
+    [FOLD_SEQUENCE_CYRILLIC_BE_LOCAL] = UINT64_C(0x1240120308010022),
+    [FOLD_SEQUENCE_CYRILLIC_UK_ENDINGS] = UINT64_C(0x0640108800401843),
+    [FOLD_SEQUENCE_CYRILLIC_BE_ENDINGS] = UINT64_C(0x1220520b98600060),
+    [FOLD_SEQUENCE_CYRILLIC_BG_ENDINGS] = UINT64_C(0x4010880400001100),
+    [FOLD_SEQUENCE_CYRILLIC_KK_ENDINGS] = UINT64_C(0x2001210000001900),
+    [FOLD_SEQUENCE_CYRILLIC_UZ_ENDINGS] = UINT64_C(0x0100000048000000),
+    [FOLD_SEQUENCE_CYRILLIC_MK_ENDINGS] = UINT64_C(0x4010000000001000),
+    [FOLD_SEQUENCE_CYRILLIC_RU_ENDINGS] = UINT64_C(0x0000008080000046),
+    [FOLD_SEQUENCE_CYRILLIC_SR_ENDINGS] = UINT64_C(0x0000002000000400),
+};
 #endif
+
+#define FOLD_GEORGIAN_STARTS UINT64_C(0x0000000080800100)
+
+#define FOLD_DEFAULT_SELECTION                                                                                         \
+    {                                                                                                                  \
+        .conventions.bits =                                                                                            \
+            {                                                                                                          \
+                UINT64_C(0x0fffffffffffffff),                                                                          \
+                UINT64_C(0xffffffffffff7fff),                                                                          \
+                UINT64_C(0xffffffffffffffff),                                                                          \
+                UINT64_C(0xffffffffffffffff),                                                                          \
+            },                                                                                                         \
+        .styles[3][1].bits[0] = UINT64_C(0x000000000000000f),                                                          \
+        .styles[3][2].bits[0] = UINT64_C(0x0000000000000010),                                                          \
+        .styles[4][1].bits[0] = UINT64_C(0x0000000000000020),                                                          \
+        .styles[4][2].bits[0] = UINT64_C(0x0000000000000040),                                                          \
+        .styles[4][3].bits[0] = UINT64_C(0x0000000600000000),                                                          \
+        .styles[5][1].bits[0] = UINT64_C(0x0000000000000080),                                                          \
+        .styles[5][2].bits[0] = UINT64_C(0x0000000000000100),                                                          \
+        .styles[5][3].bits[0] = UINT64_C(0x00000ff000000000),                                                          \
+        .styles[5][3].bits[1] = UINT64_C(0x0000000000007c00),                                                          \
+        .styles[5][4].bits[0] = UINT64_C(0x0100000000000000),                                                          \
+        .styles[5][5].bits[0] = UINT64_C(0x0200000000000000),                                                          \
+        .styles[5][6].bits[0] = UINT64_C(0x0400000000000000),                                                          \
+        .styles[5][7].bits[0] = UINT64_C(0x0800000000000000),                                                          \
+        .styles[5][7].bits[1] = UINT64_C(0x0000000000000200),                                                          \
+        .styles[9][1].bits[0] = UINT64_C(0x0000000000000200),                                                          \
+        .styles[9][2].bits[0] = UINT64_C(0x0000000000000400),                                                          \
+        .styles[9][3].bits[0] = UINT64_C(0x0000000800000000),                                                          \
+        .styles[9][4].bits[1] = UINT64_C(0x0000000000010000),                                                          \
+        .styles[10][1].bits[1] = UINT64_C(0x0000000000020000),                                                         \
+        .styles[11][1].bits[0] = UINT64_C(0x0000000000000800),                                                         \
+        .styles[11][2].bits[0] = UINT64_C(0x0000000000001000),                                                         \
+        .styles[12][1].bits[0] = UINT64_C(0x0000000000002000),                                                         \
+        .styles[12][2].bits[0] = UINT64_C(0x0000000000004000),                                                         \
+        .styles[12][3].bits[0] = UINT64_C(0x0000000000008000),                                                         \
+        .styles[13][1].bits[0] = UINT64_C(0x0000000000010000),                                                         \
+        .styles[14][1].bits[0] = UINT64_C(0x0000000000020000),                                                         \
+        .styles[15][1].bits[0] = UINT64_C(0x0000000000040000),                                                         \
+        .styles[15][2].bits[0] = UINT64_C(0x0000000000080000),                                                         \
+        .styles[15][3].bits[0] = UINT64_C(0x0000000000100000),                                                         \
+        .styles[16][1].bits[0] = UINT64_C(0x0000000000200000),                                                         \
+        .styles[16][2].bits[0] = UINT64_C(0x0000000000400000),                                                         \
+        .styles[17][1].bits[0] = UINT64_C(0x0000000000800000),                                                         \
+        .styles[17][2].bits[0] = UINT64_C(0x0000000001000000),                                                         \
+        .styles[17][3].bits[0] = UINT64_C(0x0040000000000000),                                                         \
+        .styles[18][1].bits[0] = UINT64_C(0x0000000002000000),                                                         \
+        .styles[18][2].bits[0] = UINT64_C(0x0000000004000000),                                                         \
+        .styles[18][3].bits[0] = UINT64_C(0x0020000000000000),                                                         \
+        .styles[19][1].bits[0] = UINT64_C(0x0000000008000000),                                                         \
+        .styles[19][2].bits[0] = UINT64_C(0x0000000010000000),                                                         \
+        .styles[20][3].bits[0] = UINT64_C(0x0000000020000000),                                                         \
+        .styles[21][1].bits[0] = UINT64_C(0x0000000040000000),                                                         \
+        .styles[21][2].bits[0] = UINT64_C(0x0000000080000000),                                                         \
+        .styles[21][3].bits[0] = UINT64_C(0x0000000100000000),                                                         \
+    }

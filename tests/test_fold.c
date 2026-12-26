@@ -608,6 +608,12 @@ static unsigned char *load_mzft_bytes_from_inc(const char *path, size_t *out_siz
 }
 
 static void check_tables_match_default(const fold_tables *mem_t) {
+    fold_selection builtin;
+    fold_selection loaded;
+    fold_internal_select(fold_tables_default(), NULL, &builtin);
+    fold_internal_select(mem_t, NULL, &loaded);
+    CHECK(memcmp(builtin.styles, loaded.styles, sizeof builtin.styles) == 0);
+    CHECK(memcmp(&builtin.conventions, &loaded.conventions, sizeof builtin.conventions) == 0);
     CHECK(fold_cache_signature(mem_t, NULL) == fold_cache_signature(NULL, NULL));
     CHECK(fold_tables_profile_flags(mem_t) == fold_tables_profile_flags(NULL));
 
