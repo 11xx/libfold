@@ -8,6 +8,7 @@ enum {
     CYRILLIC_HARD_SIGN = 0x044A,
     LATIN_CAPITAL_D_STROKE = 0x0110,
     LATIN_SMALL_D_STROKE = 0x0111,
+    COMBINING_ROUGH = 0x0314,
     COMBINING_GRAVE = 0x0300,
     COMBINING_ACUTE = 0x0301,
     COMBINING_DIAERESIS = 0x0308,
@@ -41,18 +42,96 @@ static bool greek_front_vowel_at(const fold_tables *t, const greek_letter *lette
 static bool greek_find_pair(const fold_tables *t, const fold_greek_style *st, uint32_t first, uint32_t second,
                             fold_greek_pair *out_pair) {
     for (uint32_t k = 0; k < st->pair_count; ++k) {
-        fold_greek_pair pair;
-        fold_internal_greek_pair(t, st->pair_first + k, &pair);
-        if (pair.first == first && pair.second == second) {
-            *out_pair = pair;
+        uint32_t index = st->pair_first + k;
+        const unsigned char *pair = t->greek_pairs.data + (size_t)index * 20u;
+        if (fold_read_u32(pair, 0) == first && fold_read_u32(pair, 4) == second) {
+            fold_internal_greek_pair(t, index, out_pair);
             return true;
         }
     }
     return false;
 }
 
+static bool greek_needs_customary(const fold_tables *t, const uint32_t *cps, size_t len) {
+    fold_greek_style st;
+    fold_internal_greek_style(t, 0, &st);
+    for (uint32_t k = 0; k < st.pair_count; k++) {
+        fold_greek_pair pair;
+        fold_internal_greek_pair(t, st.pair_first + k, &pair);
+        if (pair.kind != FOLD_GREEK_PAIR_EDGE && pair.kind != FOLD_GREEK_PAIR_CUSTOMARY) {
+            continue;
+        }
+        for (size_t i = 1; i < len; i++) {
+            if ((cps[i - 1] == pair.first || cps[i - 1] + 32u == pair.first) &&
+                (cps[i] == pair.second || cps[i] + 32u == pair.second)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+static bool greek_has_breathing(const fold_tables *t, const uint32_t *cps, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        if (cps[i] == COMBINING_ROUGH) {
+            return true;
+        }
+        if (cps[i] >= 0x1F00u && cps[i] <= 0x1FFFu) {
+            fold_str_view form = fold_internal_decomp_of(t, cps[i]);
+            for (size_t pos = 0; pos < form.len;) {
+                uint32_t cp = 0;
+                pos += fold_internal_decode_utf8(form.data, form.len, pos, &cp);
+                if (cp == COMBINING_ROUGH) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+/* The fourth Greek pass is classical on marked polytonic text and customary on modern names. */
+void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
+                                     fold_selection *selection) {
+    if ((mask & fold_mask_of(FOLD_SCRIPT_GREEK)) != 0u) {
+        fold_convention_set *extra = &selection->styles[FOLD_SCRIPT_GREEK][3];
+        if (fold_conventions_has(extra, FOLD_ID_GREEK_ANCIENT) && greek_has_breathing(t, cps, len)) {
+            fold_conventions_remove(extra, FOLD_ID_GREEK_CUSTOMARY);
+        } else {
+            fold_conventions_remove(extra, FOLD_ID_GREEK_ANCIENT);
+            if (fold_internal_selected(selection, FOLD_SCRIPT_GREEK, 1) && !greek_needs_customary(t, cps, len)) {
+                fold_conventions_remove(extra, FOLD_ID_GREEK_CUSTOMARY);
+            }
+        }
+    }
+}
+
+static void greek_ancient(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out) {
+    size_t base = 0;
+    size_t post = n;
+    fold_str h = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (fold_script_of(u[i].entry) != FOLD_SCRIPT_INHERITED) {
+            base = i;
+        } else if (fold_internal_rule_spelling(t, FOLD_SPELLING_GREEK_BREATHING, u[i].cp, &h)) {
+            if (fold_internal_rule_has(t, FOLD_SET_GREEK_ROUGH_AFTER, u[base].cp)) {
+                post = base;
+            } else if (base <= 1 && fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, u[0].cp)) {
+                fold_internal_out_put_str(out, t, h, u[0].src);
+            }
+            break;
+        }
+    }
+    for (size_t i = 0; i < n; i++) {
+        fold_internal_emit_primary(t, &u[i], out);
+        if (i == post) {
+            fold_internal_out_put_str(out, t, h, u[i].src);
+        }
+    }
+}
+
 static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st, const greek_letter *letters,
-                               size_t count, fold_out *out) {
+                               size_t count, bool customary, fold_out *out) {
     for (size_t i = 0; i < count; ++i) {
         const greek_letter *a = &letters[i];
         uint32_t cp = a->unit.cp;
@@ -63,11 +142,13 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
         if (i + 1 < count && is_basic_greek(letters[i + 1].unit.cp)) {
             const greek_letter *b = &letters[i + 1];
             fold_greek_pair pair;
-            bool vowel_pair = fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, cp) &&
-                              fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, b->unit.cp);
-            if (greek_find_pair(t, st, cp, b->unit.cp, &pair) && !(vowel_pair && (b->diaeresis || a->accent))) {
+            bool separate = (b->diaeresis || a->accent) && fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, cp) &&
+                            fold_internal_rule_has(t, FOLD_SET_GREEK_VOWELS, b->unit.cp);
+            if (greek_find_pair(t, st, cp, b->unit.cp, &pair) && !separate &&
+                (pair.kind != FOLD_GREEK_PAIR_CUSTOMARY || (customary && i == 0))) {
                 fold_str text = pair.a;
-                if (pair.kind == FOLD_GREEK_PAIR_INITIAL && i > 0) {
+                if (i > 0 && (pair.kind == FOLD_GREEK_PAIR_INITIAL ||
+                              (pair.kind == FOLD_GREEK_PAIR_EDGE && (customary || i + 2 != count)))) {
                     text = pair.b;
                 }
                 if (pair.kind == FOLD_GREEK_PAIR_VOICING &&
@@ -91,7 +172,11 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
 void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     fold_greek_style st;
-    fold_internal_greek_style(t, (uint32_t)(style - 1), &st);
+    if (style == 3 && fold_conventions_has(&ctx->selection->styles[FOLD_SCRIPT_GREEK][3], FOLD_ID_GREEK_ANCIENT)) {
+        greek_ancient(t, u, n, out);
+        return;
+    }
+    fold_internal_greek_style(t, style == 2 ? 1u : 0u, &st);
 
     greek_letter stack_buf[GREEK_STACK_CAP];
     greek_letter *letters = stack_buf;
@@ -130,7 +215,7 @@ void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
         ++count;
     }
 
-    greek_emit_letters(t, &st, letters, count, out);
+    greek_emit_letters(t, &st, letters, count, style == 3, out);
 
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, letters, alloc_bytes, alignof(greek_letter));

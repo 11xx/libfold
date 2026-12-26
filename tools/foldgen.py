@@ -57,7 +57,7 @@ KANA_KINDS = [
     "None", "Syllable", "Moraic", "Small", "Sokuon", "Long", "Iteration",
     "VoicedIteration", "Dakuten", "Handakuten",
 ]
-GREEK_PAIR_KINDS = ["Plain", "Initial", "Voicing"]
+GREEK_PAIR_KINDS = ["Plain", "Initial", "Voicing", "Edge", "Customary"]
 THAI_ROLES = [
     "None", "Consonant", "Pre", "Above", "Post", "Tone", "Silencer", "Repeat",
     "Letter", "Cluster", "Space",
@@ -78,7 +78,7 @@ MAX_CONVENTIONS = 256
 MAX_WORD_LENGTH = 63
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
-    "LatinAlt": {1, 2}, "Greek": {1, 2}, "Cyrillic": {1, 2}, "Armenian": {1, 2}, "Hebrew": {1, 2},
+    "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2}, "Armenian": {1, 2}, "Hebrew": {1, 2},
     "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
     "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }
@@ -459,9 +459,10 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
         if not all(isinstance(code, str) and re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
             sys.exit(f"{label}: languages are ISO 639 codes")
-        if row["script"] != "LatinAlt" and sum(
+        shared = row["script"] == "LatinAlt" or (row["script"] == "Greek" and row["reading"] == 3)
+        if not shared and sum(
                 (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:
-            sys.exit(f"{label}: only Latin conventions can share a reading")
+            sys.exit(f"{label}: only Latin conventions can share a reading outside the designated shared styles")
     for field in ("id", "name"):
         values = [row[field] for row in rows]
         if len(set(values)) != len(values):
@@ -1928,6 +1929,10 @@ class Generator:
                 initial, medial = (value, value) if isinstance(value, str) else value
                 kind = "Plain" if isinstance(value, str) else "Initial"
                 pairs.append((key, initial, medial, kind))
+            for key, (edge, medial) in style.get("edge_pairs", {}).items():
+                pairs.append((key, edge, medial, "Edge"))
+            for key, initial in style.get("customary_initial", {}).items():
+                pairs.append((key, initial, "", "Customary"))
             for key, (voiced, voiceless) in style["u_diphthongs"].items():
                 pairs.append((key, voiced, voiceless, "Voicing"))
             pair_first = len(greek_pair_records)
@@ -2308,7 +2313,11 @@ def main() -> None:
         parser.error("name at least one output (--binary, --c-array or --rule-names)")
     generator = Generator(args.tables, profile=args.profile)
     if args.rule_names:
-        write_if_changed(args.rule_names, generator.rules.c_names().encode("ascii"))
+        names = generator.rules.c_names() + "\nenum {\n"
+        for row in generator.conventions:
+            key = row["name"].upper().replace("-", "_")
+            names += f"    FOLD_ID_{key} = {row['id']},\n"
+        write_if_changed(args.rule_names, (names + "};\n").encode("ascii"))
     if not (args.binary or args.c_array):
         return
     data = generator.build()

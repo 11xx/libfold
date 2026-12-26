@@ -1,5 +1,5 @@
 {
-  "_doc": "Greek. `letters` is the primary letter-by-letter reading (classical: η e, υ y, φ ph, χ ch). Each style is an alternate reading with its own letters and two-letter rules: a string value applies everywhere, [initial, medial] depends on the pair starting a word, and `u_diphthongs` give [before a voiced sound, before a voiceless one or the end of a word]. A diaeresis on the second vowel keeps a pair apart. `front_gamma` replaces γ before e and i sounds.",
+  "_doc": "Greek. `letters` is the primary letter-by-letter reading (classical: η e, υ y, φ ph, χ ch). Each style is an alternate reading with its own letters and two-letter rules: a string value applies everywhere, [initial, medial] depends on the pair starting a word, and `u_diphthongs` give [before a voiced sound, before a voiceless one or the end of a word]. The ELOT edge pair takes its first reading initially and finally. Customary initials apply only to the customary reading. A diaeresis on the second vowel keeps a pair apart. `front_gamma` replaces γ before e and i sounds.",
   "letters": {
     "α": "a", "β": "b", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "e", "θ": "th",
     "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p",
@@ -19,8 +19,10 @@
       },
       "pairs": {
         "ου": "ou", "αι": "ai", "ει": "ei", "οι": "oi", "υι": "yi",
-        "γγ": "ng", "γξ": "nx", "γχ": "nch", "μπ": ["b", "mp"], "ντ": ["d", "nt"], "γκ": ["g", "gk"]
+        "γγ": "ng", "γξ": "nx", "γχ": "nch"
       },
+      "edge_pairs": {"μπ": ["b", "mp"]},
+      "customary_initial": {"ντ": "d", "γκ": "g"},
       "u_diphthongs": {"αυ": ["av", "af"], "ευ": ["ev", "ef"], "ηυ": ["iv", "if"]}
     },
     {
@@ -43,7 +45,11 @@
       "vowels": "αεηιουω",
       "voiceless": "θκξπςστφχψ",
       "front_vowels": "εηιυ",
-      "front_before_iota": "αο"
+      "front_before_iota": "αο",
+      "rough_after": "ρ"
+    },
+    "spellings": {
+      "breathing": {"\u0314": "h"}
     }
   }
 }

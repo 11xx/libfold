@@ -110,6 +110,8 @@ typedef enum fold_greek_pair_kind {
     FOLD_GREEK_PAIR_PLAIN = 0,
     FOLD_GREEK_PAIR_INITIAL = 1,
     FOLD_GREEK_PAIR_VOICING = 2,
+    FOLD_GREEK_PAIR_EDGE = 3,
+    FOLD_GREEK_PAIR_CUSTOMARY = 4,
 } fold_greek_pair_kind;
 
 typedef enum fold_thai_role {
@@ -840,6 +842,8 @@ fold_script fold_internal_style_group(fold_script family);
 void fold_internal_assign_style(uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_script group, int option, size_t *variant);
 bool fold_internal_group_selected(const fold_selection *selection, fold_script group, int option);
 /* Ukrainian without a letter of its own is known by its words. */
+void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
+                                     fold_selection *selection);
 void fold_internal_detect_ukrainian(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t *mask);
 void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out);
 int fold_internal_style_count(fold_script family);
@@ -854,7 +858,7 @@ fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocat
                                         size_t len, bool token_spaces, fold_result *out);
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
-                                          const fold_selection *selection, fold_all_result *out,
+                                          fold_selection *selection, fold_all_result *out,
                                           fold_census_info *out_census);
 
 /* Script handlers. */

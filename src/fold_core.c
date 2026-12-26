@@ -4,7 +4,7 @@ static const uint8_t k_primary_styles[FOLD_STYLE_ARRAY_LEN] = {0};
 
 static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_NONE] = 1,         [FOLD_SCRIPT_INHERITED] = 1,   [FOLD_SCRIPT_LATIN] = 1,
-    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 3,       [FOLD_SCRIPT_CYRILLIC] = 3,
+    [FOLD_SCRIPT_LATIN_ALT] = 3,    [FOLD_SCRIPT_GREEK] = 4,       [FOLD_SCRIPT_CYRILLIC] = 3,
     [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
     [FOLD_SCRIPT_ARMENIAN] = 3,     [FOLD_SCRIPT_GEORGIAN] = 1,    [FOLD_SCRIPT_HEBREW] = 3,
     [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 2,
@@ -2068,7 +2068,7 @@ fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocat
 
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
-                                          const fold_selection *selection, fold_all_result *out,
+                                          fold_selection *selection, fold_all_result *out,
                                           fold_census_info *out_census) {
     all_folds_ctx ac = {
         .t = t,
@@ -2092,6 +2092,7 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         goto cleanup;
     }
     fold_internal_detect_ukrainian(t, cps, len, &ac.mask);
+    fold_internal_prepare_alphabets(t, cps, len, ac.mask, selection);
     (void)add_unique_fold(&ac, &primary);
     if (ac.status != FOLD_OK) {
         goto cleanup;

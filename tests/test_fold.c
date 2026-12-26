@@ -1136,6 +1136,13 @@ static void test_choosing_conventions(void) {
     check_chosen("Müller", "de en", "muller|mueller|miller");
     check_chosen("Müller", "hu", "muller");
     check_chosen("Đorđe", "sr", "dorde|djordje");
+    check_chosen("Γκούρα", "greek-elot", "gkoyra|gkoura");
+    check_chosen("Γκούρα", "greek-customary", "gkoyra|goura");
+    check_chosen("Γιώργος Νταλάρας", "greek-customary", "giorgos ntalaras|giorgos dalaras");
+    check_chosen("Ντράφι", "greek-elot", "ntraphi|ntrafi");
+    check_chosen("κλαμπ", "greek-elot", "klamp|klab");
+    check_chosen("Ὅμηρος", "grc", "omeros|homeros");
+    check_chosen("Ὅμηρος", "el", "omeros|omiros");
     check_chosen("東京", "japanese-hepburn", "东京|tokyo");
     check_chosen("東京", "ja", "东京|toukyou|tokyo");
     check_chosen("東京", "zh", "东京|dongjing");
