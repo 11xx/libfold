@@ -1479,11 +1479,10 @@ class Generator:
         if handler is not None:
             return self.handler_entry(ch, handler)
         nfkc = ucd.normalize("NFKC", ch)
+        if 0x3200 <= cp <= 0x327f and re.fullmatch(r"\(?[가-힣]+\)?", nfkc):
+            # Handler decompositions retain the source position and keep the syllables in their Hangul run.
+            return pack(SCRIPT, S["Hangul"], decomp=True), nfkc
         if len(nfkc) == 1 and nfkc != ch and self.handler_script(nfkc) is not None:
-            if 0xAC00 <= ord(nfkc) <= 0xD7A3:
-                # The handler divides a syllable by its code point, which a circled one does not have.
-                off, length = self.pool.add(nfkc)
-                return pack(EXPAND, S["None"], off, length), None
             return self.handler_entry(nfkc, self.handler_script(nfkc))
 
         text = self.primary_text(ch)

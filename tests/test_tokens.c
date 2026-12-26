@@ -205,6 +205,7 @@ static void test_tokens_line_up(void) {
     check_graph("\u2154", FOLD_TOKEN_FOLD, "0-1 2,1-2 3");
     check_graph("\u00fc\u0416", readings, "0-1 uzh,0-1 uezh,0-1 izh,0-1 uz,0-1 uez,0-1 iz");
     check_graph("\u30fc", FOLD_TOKEN_FOLD, "");
+    check_graph("\uae40\u326e\ub78c", FOLD_TOKEN_SURFACE, "0-1 \uae40,1-2 \u326e,2-3 \ub78c");
     check_graph("\u30fc", FOLD_TOKEN_FOLD | FOLD_TOKEN_SILENT, "0-1 ");
     /* A mark after a separator is a word of its own, as written. */
     check_graph("\u1107\u302a\u0749", FOLD_TOKEN_SURFACE, "0-1 \u1107,1-2 \u0749");

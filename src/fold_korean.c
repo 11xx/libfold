@@ -522,6 +522,10 @@ void fold_internal_hangul(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     size_t word_len = 0;
     for (size_t k = 0; k < n; ++k) {
         uint32_t cp = u[k].cp;
+        /* Parenthesized compatibility syllables retain their brackets in the primary and when read alone. */
+        if (style != 0 && (cp == '(' || cp == ')') && u[0].src != u[n - 1].src) {
+            continue;
+        }
         if (cp >= 0xAC00u && cp <= 0xD7A3u) {
             int s = (int)(cp - 0xAC00u);
             word[word_len++] = (hangul_syllable){
