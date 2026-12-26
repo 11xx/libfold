@@ -957,7 +957,7 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
 void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
-void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out);
+void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_thaana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_tibetan(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 

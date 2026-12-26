@@ -99,7 +99,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC`, sorted by `first` |
 | `ABJC` | 24 (6 x u32) | `role`, `value[3]` (including Thaana mark spellings by style), `soft`, `geresh` |
 | `ABJK` | 56 (14 x u32) | Arabic article/waw/yeh/marbuta (3 each), Hebrew final he (2) |
-| `ABJW` | 12 (3 x u32) | Arabic-script and Hebrew words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
+| `ABJW` | 12 (3 x u32) | Arabic-script, Hebrew and Syriac words (`key`, `value`, `alternate`), sorted by UTF-8 `key` |
 | `BRHB` | 16 (4 x u32) | `first`, `last`, `offset` into `BRHC`, a word with `reading` in the low byte and `script_id` in the higher bits, sorted by `first` |
 | `BRHC` | 20 (5 x u32) | `role` (0 None .. 11 Geminate, 12 Silencer, 13 Shifter, 14 PreSign), `inherent`, `roman`, `alt`, `nukta` |
 | `BRHM` | 12 (3 x u32) | `first`, `second`, `roman` two-part vowel merges (NFD sign pairs and table overrides), sorted by `(first, second)` |
@@ -144,9 +144,9 @@ generator checks that a reading fits the field and its script handler.
   A component marked `family` has a key prefixed with `F` and, for
   two or more kanji, a plain key. One marked `given` has only the key
   prefixed with `G`.
-- **Arabic script and Hebrew (`ABJW`).** The key is the primary fold
+- **Arabic script, Hebrew and Syriac (`ABJW`).** The key is the primary fold
   unless a `distinct_words` row preserves the original spelling. Reading 2
-  uses `value` in both scripts. Arabic-script reading 3 uses `alternate`
+  uses `value` in all three scripts. Arabic-script reading 3 uses `alternate`
   when present and falls back to `value`.
 - **Thai and Lao (`THWD`).** The `value` field holds space-separated
   columns for the standard, common, name and phrase readings. An empty

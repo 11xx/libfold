@@ -205,6 +205,10 @@ stem must have its own entry. Longer affixes are tried first. Use
 three-letter stem. The Persian ezafe needs a written link, such as
 the kasra in کتابِ or the joined yeh in خانه‌ی.
 
+Syriac word entries supply the optional unpointed reading. A vowel
+point on waw or yudh in `syriac_carriers` uses the letter as the
+vowel carrier. The shared dot takes its sound from `syriac_dotted`.
+
 Thaana vowel marks and consonants can have two spellings. Give the
 Malé spelling first and the optional single-vowel spelling second.
 A single string supplies both.

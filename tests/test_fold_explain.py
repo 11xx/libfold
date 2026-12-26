@@ -66,6 +66,12 @@ class Explain(unittest.TestCase):
             self.assertIn("\tsiidaeng\tlao-phrases\t", graph)
             self.assertIn("\tsidaeng\tlao-standard\t", graph)
 
+    def test_syriac_word_points_take_priority(self) -> None:
+        selected = ("--conventions", "syriac-common")
+        self.assertEqual(cli(*selected, text="ܫܠܡܐ"), "ܫܠܡܐ\x1fshlama\n")
+        self.assertEqual(cli(*selected, text="ܫܠܳܡܳܐ"), "ܫܠܡܐ\x1fshlomo\n")
+        self.assertIn("malka", cli(*selected, "--graph", text="ܡܠܟܐ"))
+
     def test_thaana_names(self) -> None:
         for text, male, short in (("މާލެ", "maale", "male"), ("ޓޯކިޔޯ", "toakiyoa", "tokiyo"),
                                   ("އިބްރާހީމް", "ibraaheem", "ibrahim"), ("ބައްތި", "bahthi", "batti"),

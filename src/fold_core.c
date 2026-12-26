@@ -7,7 +7,7 @@ static const uint8_t k_style_counts[FOLD_SCRIPT_COUNT] = {
     [FOLD_SCRIPT_LATIN_ALT] = 7,    [FOLD_SCRIPT_GREEK] = 5,       [FOLD_SCRIPT_CYRILLIC] = 8,
     [FOLD_SCRIPT_CYRILLIC_UK] = 1,  [FOLD_SCRIPT_CYRILLIC_BE] = 1, [FOLD_SCRIPT_CYRILLIC_SR] = 1,
     [FOLD_SCRIPT_ARMENIAN] = 5,     [FOLD_SCRIPT_GEORGIAN] = 2,    [FOLD_SCRIPT_HEBREW] = 3,
-    [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 2,      [FOLD_SCRIPT_THAANA] = 3,
+    [FOLD_SCRIPT_ARABIC] = 4,       [FOLD_SCRIPT_SYRIAC] = 3,      [FOLD_SCRIPT_THAANA] = 3,
     [FOLD_SCRIPT_BRAHMIC] = 4,      [FOLD_SCRIPT_THAI] = 5,        [FOLD_SCRIPT_LAO] = 6,
     [FOLD_SCRIPT_TIBETAN] = 6,      [FOLD_SCRIPT_KANA] = 3,        [FOLD_SCRIPT_HAN] = 1,
     [FOLD_SCRIPT_HANGUL] = 4,       [FOLD_SCRIPT_ARABIC_FA] = 4,   [FOLD_SCRIPT_LATIN_VI] = 1,
@@ -403,7 +403,7 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
         break;
     case FOLD_SCRIPT_SYRIAC:
         if (style > 0) {
-            fold_internal_syriac(ctx, u, n, out);
+            fold_internal_syriac(ctx, u, n, style, out);
             return;
         }
         break;

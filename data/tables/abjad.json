@@ -86,8 +86,8 @@
       "ܐ": "alef", "ܥ": "ain", "ܘ": "waw", "ܝ": "yeh"
     },
     "marks": {
-      "ܰ": "a", "ܱ": "a", "ܲ": "a", "ܳ": "o", "ܴ": "o", "ܵ": "o", "ܶ": "e", "ܷ": "e", "ܸ": "e", "ܹ": "e",
-      "ܺ": "i", "ܻ": "i", "ܼ": "i", "ܽ": "u", "ܾ": "u", "ܿ": "u"
+      "ܰ": "a", "ܱ": "a", "ܲ": "a", "ܳ": "o", "ܴ": "o", "ܵ": "a", "ܶ": "e", "ܷ": "e", "ܸ": "e", "ܹ": "e",
+      "ܺ": "i", "ܻ": "i", "ܼ": "i", "ܽ": "u", "ܾ": "u", "ܿ": "o"
     }
   },
   "thaana": {
@@ -663,7 +663,50 @@
     ["ימים", "yamim", "yamim"],
     ["לילות", "leilot", "leilot"],
     ["פרחים", "prachim", "prachim"],
-    ["בתים", "batim", "batim"]
+    ["בתים", "batim", "batim"],
+    ["ܐܒܐ", "abba", "abba"], ["ܐܒܘܢ", "abun", "abun"], ["ܐܡܐ", "emma", "emma"],
+    ["ܒܪܐ", "bra", "bra"], ["ܒܪ", "bar", "bar"], ["ܒܪܬܐ", "barta", "barta"],
+    ["ܐܚܐ", "aha", "aha"], ["ܐܚܬܐ", "hatha", "hatha"], ["ܒܢܝ", "bnei", "bnei"],
+    ["ܐܢܫܐ", "nasha", "nasha"], ["ܐܢܐ", "ana", "ana"], ["ܐܢܬ", "ant", "ant"],
+    ["ܐܢܚܢܢ", "hnan", "hnan"], ["ܗܘ", "hu", "hu"], ["ܗܝ", "hi", "hi"],
+    ["ܗܢܐ", "hana", "hana"], ["ܗܕܐ", "hade", "hade"], ["ܗܠܝܢ", "halen", "halen"],
+    ["ܡܢ", "men", "men"], ["ܒܝܬ", "beit", "beit"], ["ܒܝܬܐ", "bayta", "bayta"],
+    ["ܡܕܝܢܬܐ", "mdinta", "mdinta"], ["ܐܪܥܐ", "ara", "ara"], ["ܫܡܝܐ", "shmaya", "shmaya"],
+    ["ܐܠܗܐ", "alaha", "alaha"], ["ܡܪܝ", "mari", "mari"], ["ܡܪܐ", "mara", "mara"],
+    ["ܡܪܢ", "maran", "maran"], ["ܡܪܝܐ", "marya", "marya"], ["ܝܫܘܥ", "yeshua", "yeshua"],
+    ["ܡܫܝܚܐ", "mshiha", "mshiha"], ["ܪܘܚܐ", "ruha", "ruha"], ["ܩܘܕܫܐ", "qudsha", "qudsha"],
+    ["ܩܕܝܫܐ", "qadisha", "qadisha"], ["ܥܕܬܐ", "idta", "idta"], ["ܨܠܘܬܐ", "slotha", "slotha"],
+    ["ܐܡܝܢ", "amin", "amin"], ["ܗܠܠܘܝܐ", "halleluya", "halleluya"], ["ܫܠܡܐ", "shlama", "shlama"],
+    ["ܚܘܒܐ", "hubba", "hubba"], ["ܛܝܒܘܬܐ", "taybutha", "taybutha"], ["ܣܒܪܐ", "sabra", "sabra"],
+    ["ܗܝܡܢܘܬܐ", "haymanutha", "haymanutha"], ["ܚܝܐ", "haye", "haye"], ["ܡܘܬܐ", "mawta", "mawta"],
+    ["ܢܘܗܪܐ", "nuhra", "nuhra"], ["ܢܘܪܐ", "nura", "nura"], ["ܝܘܡܐ", "yawma", "yawma"],
+    ["ܠܠܝܐ", "lelya", "lelya"], ["ܫܢܬܐ", "shatta", "shatta"], ["ܫܡܫܐ", "shemsha", "shemsha"],
+    ["ܣܗܪܐ", "sahra", "sahra"], ["ܡܝܐ", "maya", "maya"], ["ܠܚܡܐ", "lahma", "lahma"],
+    ["ܡܠܟܐ", "malka", "malka"], ["ܡܠܟܬܐ", "malkta", "malkta"], ["ܡܠܟܘܬܐ", "malkutha", "malkutha"],
+    ["ܡܠܬܐ", "meltha", "meltha"], ["ܥܠܡܐ", "alma", "alma"], ["ܥܠܡܝܢ", "almin", "almin"],
+    ["ܠܫܢܐ", "leshana", "leshana"], ["ܣܘܪܝܝܐ", "suryaya", "suryaya"], ["ܣܘܪܝܝܬܐ", "suryayta", "suryayta"],
+    ["ܐܪܡܝܐ", "aramaya", "aramaya"], ["ܟܬܒܐ", "ktaba", "ktaba"], ["ܟܬܒ", "ktab", "ktab"],
+    ["ܣܦܪܐ", "safra", "safra"], ["ܩܠܐ", "qala", "qala"], ["ܙܡܪܐ", "zemra", "zemra"],
+    ["ܫܡܐ", "shma", "shma"], ["ܡܠܦܢܐ", "malpana", "malpana"], ["ܢܒܝܐ", "nbiya", "nbiya"],
+    ["ܕܝܪܐ", "dayra", "dayra"], ["ܡܕܪܫܐ", "madrasha", "madrasha"], ["ܪܝܫܐ", "resha", "resha"],
+    ["ܠܒܐ", "leba", "leba"], ["ܢܦܫܐ", "napsha", "napsha"], ["ܫܒܬܐ", "shabta", "shabta"],
+    ["ܚܕ", "had", "had"], ["ܬܪܝܢ", "tren", "tren"], ["ܬܠܬܐ", "tlatha", "tlatha"],
+    ["ܐܪܒܥܐ", "arbaa", "arbaa"], ["ܚܡܫܐ", "hamsha", "hamsha"], ["ܛܒܐ", "taba", "taba"],
+    ["ܪܒܐ", "rabba", "rabba"], ["ܪܒܝ", "rabbi", "rabbi"], ["ܐܝܬ", "it", "it"],
+    ["ܠܐ", "la", "la"], ["ܐܦ", "af", "af"], ["ܐܢ", "en", "en"],
+    ["ܐܝܟ", "ayk", "ayk"], ["ܥܠ", "al", "al"], ["ܥܡ", "am", "am"],
+    ["ܟܠ", "kol", "kol"], ["ܗܘܐ", "hwa", "hwa"], ["ܐܡܪ", "emar", "emar"],
+    ["ܬܘܒ", "tub", "tub"], ["ܐܒܪܗܡ", "abraham", "abraham"], ["ܐܝܣܚܩ", "ishaq", "ishaq"],
+    ["ܝܥܩܘܒ", "yaqub", "yaqub"], ["ܝܘܣܦ", "yosef", "yosef"], ["ܡܘܫܐ", "mushe", "mushe"],
+    ["ܕܘܝܕ", "dawid", "dawid"], ["ܫܠܝܡܘܢ", "shlemun", "shlemun"], ["ܐܠܝܐ", "eliya", "eliya"],
+    ["ܝܘܚܢܢ", "yohannan", "yohannan"], ["ܡܪܝܡ", "maryam", "maryam"], ["ܡܬܝ", "mattai", "mattai"],
+    ["ܡܪܩܘܣ", "marqos", "marqos"], ["ܠܘܩܐ", "luqa", "luqa"], ["ܬܐܘܡܐ", "toma", "toma"],
+    ["ܟܐܦܐ", "kepa", "kepa"], ["ܦܘܠܘܣ", "pawlos", "pawlos"], ["ܐܦܪܝܡ", "ephrem", "ephrem"],
+    ["ܐܦܪܡ", "ephrem", "ephrem"], ["ܢܪܣܝ", "narsai", "narsai"], ["ܒܒܝ", "babai", "babai"],
+    ["ܐܘܪܗܝ", "urhay", "urhay"], ["ܐܘܪܫܠܡ", "urishlem", "urishlem"], ["ܣܘܪܝܐ", "surya", "surya"],
+    ["ܠܒܢܢ", "lebanon", "lebanon"], ["ܢܝܢܘܐ", "ninwe", "ninwe"], ["ܐܬܘܪ", "athur", "athur"],
+    ["ܒܒܠ", "babel", "babel"], ["ܕܪܡܣܘܩ", "darmsuq", "darmsuq"], ["ܡܘܨܠ", "mosul", "mosul"],
+    ["ܐܪܒܠ", "arbel", "arbel"]
   ],
   "distinct_words": [
     ["على", "ala", "ala"], ["بخاری", "bukhari", "bukhari"], ["کل", "kal", "kal"],
@@ -682,6 +725,7 @@
     },
     "sets": {
       "ezafe_yeh": "ی",
+      "syriac_shared_dot": "ܼ",
       "word_joiners": "\u200c\u200d",
       "short_prefix": "הבלושכ",
       "short_suffix": "יیي",
@@ -690,7 +734,14 @@
       "persian_letters": "یپچژگک",
       "thaana_gemination": "އށ"
     },
+    "pairs": {
+      "syriac_carriers": {"ܘ": "ܼܾܽܿ", "ܝ": "ܻܼܺ"}
+    },
     "sequences": {
+      "syriac_patterns": [
+        ["CCܐ", "1a2a"], ["CCCܐ", "1a23a"], ["CCC", "1a2a3"],
+        ["CCCCܐ", "1a23a4a"], ["CCܝܐ", "1a2ya"]
+      ],
       "arabic_prefixes": [
         "عبدال=abdul/abdel", "محمد=muhammad/mohammad", "غلام=ghulam/gholam", "وال=wal/wa~",
         "فال=fal/fa~", "بال=bil/bi~", "كال=kal/ka~", "أبو=abu/abo",
@@ -803,6 +854,7 @@
       ]
     },
     "spellings": {
+      "syriac_dotted": {"ܘ": "u", "ܝ": "i"},
       "ezafe": {"ی": "ye", "ۀ": "ye", "ٔ": "ye", "ِ": "e"},
       "thaana_short_sukun": {"ށ": "s", "ތ": "t"},
       "thaana_sukun": {"ތ": "iy"},

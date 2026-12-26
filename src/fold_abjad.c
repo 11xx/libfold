@@ -24,6 +24,7 @@ typedef struct abjad_letter {
     bool sin_dot;
     bool geresh;
     bool sheva;
+    bool carrier;
 } abjad_letter;
 
 static bool is_abjad_mark(fold_abjad_role r) {
@@ -64,6 +65,15 @@ static size_t collect_abjad_letters(const fold_tables *t, const fold_unit *u, si
         abjad_letter *l = &word[count - 1];
         switch (role) {
         case FOLD_ABJAD_VOWEL:
+            if ((l->ch.role == FOLD_ABJAD_WAW || l->ch.role == FOLD_ABJAD_YEH) &&
+                fold_internal_rule_pair(t, FOLD_PAIRS_ABJAD_SYRIAC_CARRIERS, l->cp, u[k].cp)) {
+                l->carrier = true;
+                fold_str dot;
+                if (fold_internal_rule_has(t, FOLD_SET_ABJAD_SYRIAC_SHARED_DOT, u[k].cp) &&
+                    fold_internal_rule_spelling(t, FOLD_SPELLING_ABJAD_SYRIAC_DOTTED, l->cp, &dot)) {
+                    c.value[mark_style] = dot;
+                }
+            }
             append_vowel(l, fold_pool_view(t, c.value[mark_style]));
             *out_pointed = true;
             break;
@@ -808,7 +818,10 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     }
 }
 
-void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
+void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    if (style == 2 && try_abjad_word(ctx->tables, u, n, style, true, out)) {
+        return;
+    }
     abjad_letter stack_buf[ABJAD_STACK_CAP];
     size_t alloc_bytes = 0;
     abjad_letter *w = alloc_letters(ctx, n, stack_buf, &alloc_bytes, out);
@@ -817,6 +830,11 @@ void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
     }
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
+    if (style == 2 && n == count && n >= 3 && n <= 5 &&
+        pattern_in(ctx->tables, w, n, style, FOLD_SEQUENCE_ABJAD_SYRIAC_PATTERNS, FOLD_SEQUENCE_ABJAD_SYRIAC_PATTERNS,
+                   out)) {
+        count = 0;
+    }
     size_t start = out->len;
     for (size_t k = 0; k < count; ++k) {
         const abjad_letter *l = &w[k];
@@ -830,12 +848,17 @@ void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, fol
         case FOLD_ABJAD_AIN:
             if (l->vowel_len > 0) {
                 fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
-            } else if (at_start || k + 1 == count) {
+            } else if ((at_start && (count < 2 || !w[1].carrier)) ||
+                       (k + 1 == count && !(pointed && ends_with_vowel(out, start)))) {
                 fold_internal_out_put_cp(out, 'a', l->src);
             }
             break;
         case FOLD_ABJAD_WAW:
         case FOLD_ABJAD_YEH: {
+            if (l->carrier && !at_start) {
+                fold_internal_out_put_bytes(out, l->vowel, l->vowel_len, l->src);
+                break;
+            }
             bool consonant = l->vowel_len > 0 || at_start || ends_with_vowel(out, start);
             uint32_t cp =
                 consonant ? (l->ch.role == FOLD_ABJAD_WAW ? 'w' : 'y') : (l->ch.role == FOLD_ABJAD_WAW ? 'u' : 'i');

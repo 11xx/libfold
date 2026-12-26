@@ -82,7 +82,7 @@ MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
-    "Georgian": {1}, "Hebrew": {1, 2}, "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1, 2}, "Brahmic": {1, 2, 3},
+    "Georgian": {1}, "Hebrew": {1, 2}, "Arabic": {1, 2, 3}, "Syriac": {1, 2}, "Thaana": {1, 2}, "Brahmic": {1, 2, 3},
     "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2}, "Han": {3},
     "Hangul": {1, 2, 3},
 }
@@ -734,7 +734,7 @@ class Rules:
             if not isinstance(row, list) or len(row) not in (2, 3) or not all(isinstance(s, str) for s in row):
                 sys.exit(f"{label}: expected [shape, spelling] or [shape, spelling, common]")
             shape, *spellings = row
-            if shape in seen or not re.fullmatch(r"[Cא-תء-يپچگکژٹڈڑھںہیے]{2,9}", shape):
+            if shape in seen or not re.fullmatch(r"[Cא-תء-يپچگکژٹڈڑھںہیےܐ-ܯ]{2,9}", shape):
                 sys.exit(f"{label}: invalid or repeated shape {shape!r}")
             seen.add(shape)
             for spelling in spellings:

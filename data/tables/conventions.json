@@ -19,6 +19,7 @@
     {"id": 14, "name": "arabic-formal", "script": "Arabic", "reading": 2, "default": true, "kind": "transliteration", "languages": ["ar", "fa", "ku", "ps", "ur"], "summary": "vowels supplied, spelled as in reference works: muhammad"},
     {"id": 15, "name": "arabic-common", "script": "Arabic", "reading": 3, "default": true, "kind": "transliteration", "languages": ["ar", "fa", "ku", "ps", "ur"], "summary": "vowels supplied, spelled as in names: mohammad"},
     {"id": 16, "name": "syriac-letters", "script": "Syriac", "reading": 1, "default": true, "kind": "transliteration", "languages": ["syr"], "summary": "the written letters and vowel points"},
+    {"id": 51, "name": "syriac-common", "script": "Syriac", "reading": 2, "default": false, "kind": "transliteration", "languages": ["syr"], "summary": "familiar names and common vowels in unpointed words: shlama"},
     {"id": 17, "name": "thaana-male", "script": "Thaana", "reading": 1, "default": true, "kind": "transliteration", "languages": ["dv"], "summary": "Malé Latin"},
     {"id": 50, "name": "thaana-short", "script": "Thaana", "reading": 2, "default": false, "kind": "transliteration", "languages": ["dv"], "summary": "single vowels and simplified consonants in names: male, ibrahim"},
     {"id": 18, "name": "indic-spoken", "script": "Brahmic", "reading": 1, "default": true, "kind": "transliteration", "languages": ["as", "bn", "gu", "hi", "km", "kn", "mai", "ml", "mni", "mr", "my", "ne", "or", "pa", "sa", "si", "ta", "te"], "summary": "silent final vowels dropped where the language drops them: ram"},
