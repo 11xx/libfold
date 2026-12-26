@@ -1977,25 +1977,38 @@ static void ja_emit_repeated(const fold_ctx *ctx, const fold_unit *u, const ja_k
     const fold_tables *t = ctx->tables;
     uint32_t part[KANA_READING_CAP];
     size_t plen = ja_decode_kana_str(t, chosen, part, KANA_READING_CAP);
-    fold_unit kbuf[KANA_READING_CAP];
+    if (reps > SIZE_MAX / sizeof(fold_unit) / KANA_READING_CAP) {
+        out->status = FOLD_OVERFLOW;
+        return;
+    }
+    /* Long vowels run across the repetitions, so all of them are read at once. */
+    fold_unit few[KANA_READING_CAP];
+    fold_unit *kana = few;
     size_t kana_len = 0;
-    fold_out_mark at = fold_internal_out_mark(out);
-    space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-    for (size_t rep = 0; rep < reps; ++rep) {
-        if (plen > KANA_READING_CAP - kana_len) {
-            fold_internal_kana(ctx, kbuf, kana_len, style, out);
-            kana_len = 0;
+    size_t size = reps * plen * sizeof *kana;
+    if (size > sizeof few) {
+        kana = fold_internal_alloc(ctx->alloc, size, alignof(fold_unit));
+        if (kana == NULL) {
+            out->status = FOLD_NO_MEMORY;
+            return;
         }
+    }
+    for (size_t rep = 0; rep < reps; ++rep) {
         for (size_t r = 0; r < plen; ++r) {
-            kbuf[kana_len++] = (fold_unit){
+            kana[kana_len++] = (fold_unit){
                 .cp = part[r],
                 .entry = fold_internal_entry_for(t, part[r]),
                 .src = u[j + rep].src,
             };
         }
     }
-    fold_internal_kana(ctx, kbuf, kana_len, style, out);
+    fold_out_mark at = fold_internal_out_mark(out);
+    space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+    fold_internal_kana(ctx, kana, kana_len, style, out);
     end_token_space(out, mark);
+    if (kana != few) {
+        fold_internal_free(ctx->alloc, kana, size, alignof(fold_unit));
+    }
     ja_add_word(ctx, u, jk, j, reps, at, out);
 }
 

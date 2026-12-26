@@ -30,16 +30,18 @@ bool fold_internal_is_separator(uint32_t cp) {
     return false;
 }
 
-/* Whether a character divides the words around it in every reading: a separator, or one that is read as separators
- * alone. An apostrophe may stand inside a word, and the Tibetan tsheg divides syllables, not words. */
-bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t entry) {
+/* Whether a character is read as separators alone. inside also allows an apostrophe, which may stand inside a word, and
+ * the Tibetan tsheg, which divides syllables. */
+static bool is_read_as_separator(const fold_tables *t, uint32_t cp, uint32_t entry, bool inside) {
+    if (cp == 0x0F0Bu || cp == 0x0F0Cu) {
+        return inside;
+    }
     fold_str_view read = {0};
     switch (fold_kind_of(entry)) {
     case FOLD_KIND_KEEP:
-        return fold_internal_is_separator(cp) && cp != '\'' && cp != 0x0F0Bu && cp != 0x0F0Cu;
+        return fold_internal_is_separator(cp) && (inside || cp != '\'');
     case FOLD_KIND_CHAR:
-        return cp != 0x0F0Bu && cp != 0x0F0Cu && fold_payload_of(entry) != '\'' &&
-               fold_internal_is_separator(fold_payload_of(entry));
+        return fold_internal_is_separator(fold_payload_of(entry)) && (inside || fold_payload_of(entry) != '\'');
     case FOLD_KIND_POOL:
     case FOLD_KIND_EXPAND:
         read = fold_pool_slice(t, fold_payload_of(entry), fold_length_of(entry));
@@ -51,11 +53,17 @@ bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t en
     for (size_t pos = 0; pos < read.len;) {
         uint32_t part = 0;
         pos += fold_internal_decode_utf8(read.data, read.len, pos, &part);
-        if (part == '\'' || !fold_internal_is_separator(part)) {
+        if (!fold_internal_is_separator(part) || (part == '\'' && !inside)) {
             return false;
         }
     }
     return read.len > 0;
+}
+
+/* Whether a character divides the words around it in every reading. */
+bool fold_internal_is_break_entry(const fold_tables *t, uint32_t cp, uint32_t entry) {
+    bool is_letter = fold_kind_of(entry) == FOLD_KIND_SCRIPT || fold_kind_of(entry) == FOLD_KIND_DROP;
+    return !is_letter && is_read_as_separator(t, cp, entry, false);
 }
 
 bool fold_internal_is_break(const fold_tables *t, uint32_t cp) {
@@ -76,13 +84,24 @@ bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp) {
         return unspaced;
     }
     uint32_t entry = fold_internal_entry_for(t, cp);
+    fold_script script = fold_script_of(entry);
+    if (script == FOLD_SCRIPT_HAN || script == FOLD_SCRIPT_KANA) {
+        return true;
+    }
     if (fold_kind_of(entry) != FOLD_KIND_EXPAND && fold_kind_of(entry) != FOLD_KIND_POOL) {
         return false;
     }
     fold_str_view letters = fold_pool_slice(t, fold_payload_of(entry), fold_length_of(entry));
-    uint32_t first = 0;
-    (void)fold_internal_decode_utf8(letters.data, letters.len, 0, &first);
-    return is_unspaced_script_cp(t, first);
+    for (size_t pos = 0; pos < letters.len;) {
+        uint32_t letter = 0;
+        pos += fold_internal_decode_utf8(letters.data, letters.len, pos, &letter);
+        if (is_unspaced_script_cp(t, letter)) {
+            unspaced = true;
+        } else if (!fold_internal_is_separator(letter)) {
+            return false;
+        }
+    }
+    return unspaced;
 }
 
 static bool is_unspaced_cluster_ext(const fold_tables *t, uint32_t prev_cp, uint32_t next_cp) {
@@ -372,6 +391,12 @@ static uint32_t read_primary(fold_graph *g, const fold_decoded *in, bool folds, 
             i++;
             continue;
         }
+        /* An apostrophe or a tsheg with no word before it is part of none. */
+        if (fold_internal_is_separator(cp) &&
+            is_read_as_separator(g->tables, cp, fold_internal_entry_for(g->tables, cp), true)) {
+            i++;
+            continue;
+        }
         size_t end = fold_internal_part_end(g->tables, in->cps, in->len, i);
         size_t written_end = end;
         while (written_end < in->len && !fold_internal_is_separator(in->cps[written_end - 1]) &&
@@ -564,8 +589,11 @@ static bool is_unspaced_token(const fold_graph *g, const fold_token *token) {
     return found;
 }
 
-/* A mark without a sound belongs to the word that it is written on. */
+/* A mark without a sound belongs to the word that it is written on. A token for one such mark takes no more. */
 static void take_marks(const fold_graph *g, fold_token *token) {
+    if (token->end == token->begin + 1u && is_unread_mark(g->tables, g->cps[token->begin])) {
+        return;
+    }
     while (token->end < g->len && is_unread_mark(g->tables, g->cps[token->end])) {
         token->end++;
     }
@@ -579,6 +607,10 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
     s->number[last] = 1;
     for (size_t i = 0; i < g->edge_count; i++) {
         fold_token *token = &g->edges[i].token;
+        /* Only the space before a repetition sign stands inside a part. */
+        if (token->begin > 0 && g->cps[token->begin - 1u] == ' ') {
+            g->nodes[token->from].after_break = true;
+        }
         if (is_wanted(token, kinds)) {
             s->number[token->from] = 1;
             s->number[token->to] = 1;

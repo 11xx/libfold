@@ -234,6 +234,15 @@ static void test_unspaced_scripts_are_marked(void) {
     fold_tokens_free(NULL, &list);
     CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX | FOLD_TOKEN_UNSPACED, NULL, &list) ==
           FOLD_INVALID_ARGUMENT);
+    /* A character that stands for letters is marked as they are. */
+    static const char *const signs[] = {"\u328a", "\u3231", "\u320e", "\u32d0", "\u337b", "\u6708", "\uac00"};
+    for (size_t s = 0; s < sizeof signs / sizeof signs[0]; s++) {
+        CHECK(fold_tokens(NULL, NULL, signs[s], strlen(signs[s]), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+        for (size_t i = 0; i < list.count; i++) {
+            CHECK_MSG((list.items[i].kind & FOLD_TOKEN_UNSPACED) != 0u, signs[s]);
+        }
+        fold_tokens_free(NULL, &list);
+    }
 }
 
 /* A letter that is not heard belongs to the word it is written in, also at its beginning. */
@@ -473,9 +482,23 @@ static void test_written_breaks(void) {
     check_place("can't stop", "cant", 0, 5, false);
     check_place("\u00bd", "2", 0, 2, true);
     check_place("A\u30fcB", "b", 4, 5, false);
+    /* The space before a repetition sign is written, although the sign repeats the word before it. */
+    check_place("\u0e01 \u0e46", "\u0e46", 4, 7, true);
+    check_place("\u0ea5\u0eb2\u0ea7 \u0ec6", "\u0ec6", 10, 13, true);
+    check_place("\u0e01\u0e46", "\u0e46", 3, 6, false);
     fold_token_list list = {0};
     CHECK(fold_tokens(NULL, NULL, "world'", 6, FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK && !list.ends_in_break);
     fold_tokens_free(NULL, &list);
+    /* An apostrophe with no word before it is no word either, whichever way the text is read. */
+    static const char *const alone[] = {"tok '", "tok \u2019", "tok ''"};
+    static const uint32_t kinds[] = {FOLD_TOKEN_FOLD, FOLD_TOKEN_SURFACE, FOLD_TOKENS_INDEX,
+                                     FOLD_TOKENS_INDEX | FOLD_TOKEN_SURFACE};
+    for (size_t i = 0; i < 12; i++) {
+        const char *text = alone[i % 3];
+        CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds[i / 3] | FOLD_TOKEN_SILENT, NULL, &list) == FOLD_OK);
+        CHECK_MSG(list.last == 1 && list.count == 1 && list.ends_in_break, text);
+        fold_tokens_free(NULL, &list);
+    }
     /* A separator that is no space does not make one word of a whole line, which would have too many spellings. */
     const char *names = "M\u00fcller\u00a0\u0391\u03b8\u03ae\u03bd\u03b1\u00a0"
                         "\u041c\u043e\u0441\u043a\u0432\u0430\u00a0\u0535\u0580\u0587\u0561\u0576\u00a0"
@@ -490,8 +513,9 @@ static void test_marks_have_sources(void) {
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
         check_place("\u6f22\U000e0100\u5b57", "han", 0, 7, false);
         check_place("\u6f22\U000e0100\u5b57", "zi", 7, 10, false);
-        /* The fragment before an apostrophe is a word that a reader types without it. */
+        /* The words on each side of an apostrophe can be typed as if they were ones of their own. */
         check_place("\u0f62\u0f44\u0f0b\u0f56\u0f60\u0f72", "rangba", 0, 12, false);
+        check_place("\u0f62\u0f44\u0f0b\u0f56\u0f60\u0f72\u0f0b\u0f61\u0f72", "iyi", 12, 27, false);
     }
 }
 
@@ -524,22 +548,26 @@ static void test_joined_words_keep_their_styles(void) {
     fold_tokens_free(NULL, &list);
 }
 
-/* No repetition is lost, however long. */
+/* No repetition is lost, however long, and vowels meet across all of them alike. */
 static void test_long_repetition(void) {
     enum { MARKS = 300 };
-    char text[3 + MARKS * 3];
-    memcpy(text, "\u53cb", 3);
-    for (size_t i = 0; i < MARKS; i++) {
-        memcpy(text + 3 + i * 3, "\u3005", 3);
+    static const char *const kanji[] = {"\u53cb", "\u671d"};
+    static const size_t expected[] = {(MARKS + 1) * 4, (MARKS + 1) * 2 + 1};
+    for (size_t k = 0; k < 2; k++) {
+        char text[3 + MARKS * 3];
+        memcpy(text, kanji[k], 3);
+        for (size_t i = 0; i < MARKS; i++) {
+            memcpy(text + 3 + i * 3, "\u3005", 3);
+        }
+        fold_token_list list = {0};
+        CHECK(fold_tokens(NULL, NULL, text, sizeof text, FOLD_TOKEN_READING, NULL, &list) == FOLD_OK);
+        bool found = (fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u;
+        for (size_t i = 0; i < list.count; i++) {
+            found = found || list.items[i].text_len == expected[k];
+        }
+        CHECK_MSG(found, kanji[k]);
+        fold_tokens_free(NULL, &list);
     }
-    fold_token_list list = {0};
-    CHECK(fold_tokens(NULL, NULL, text, sizeof text, FOLD_TOKEN_READING, NULL, &list) == FOLD_OK);
-    bool found = (fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u;
-    for (size_t i = 0; i < list.count; i++) {
-        found = found || list.items[i].text_len == (MARKS + 1) * strlen("tomo");
-    }
-    CHECK(found);
-    fold_tokens_free(NULL, &list);
 }
 
 /* Every alternate of a long text is there, in space that grows with the text alone. */

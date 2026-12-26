@@ -373,7 +373,7 @@ static void add_joined(fold_graph *g, const fold_out *out, const joined_words *w
 }
 
 /* Add the words written to out since mark, read from source begin up to end, as one way from a node to another. Returns
- * whether there was a word. joined also adds all of them as one token, and those before an apostrophe. */
+ * whether there was a word. joined also adds all of them as one token, and those on each side of an apostrophe. */
 bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark mark, uint32_t from, uint32_t to,
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined) {
     if (g->status != FOLD_OK || out->status != FOLD_OK) {
@@ -395,6 +395,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
     uint32_t at = from;
     uint32_t word_from = begin;
     joined_words all = {.first = mark.text + word.begin, .from = from, .begin = begin, .kind = kind};
+    joined_words side = all; /* The words since the last apostrophe. */
     joined_words elided = {0};
     while (more) {
         fold_text_word next;
@@ -413,12 +414,17 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
         }
         elided.count++;
         all.count++;
+        side.count++;
         if (!word.elided) {
             add_joined(g, out, &elided, mark.text + word.end, after, word_to);
             elided.count = 0;
         }
-        if (joined && (!more || word.elided)) {
+        if (joined && !more) {
             add_joined(g, out, &all, mark.text + word.end, after, word_to);
+        }
+        if (joined && (word.elided || (!more && side.count < all.count))) {
+            add_joined(g, out, &side, mark.text + word.end, after, word_to);
+            side = (joined_words){.first = mark.text + next.begin, .from = after, .begin = next_from, .kind = kind};
         }
         if (more && has_break(g, out, mark, &word, &next)) {
             g->nodes[after].after_break = true;
