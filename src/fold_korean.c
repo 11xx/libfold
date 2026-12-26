@@ -261,16 +261,6 @@ static bool marked_compound(const fold_tables *t, fold_rule_sequence list, const
     return false;
 }
 
-/* The compact readings have a fixed output budget. Each graph run gets its own budget. */
-static bool alternate_at(const fold_ctx *ctx) {
-    if (ctx->pinyin == NULL || ctx->pinyin->kind != FOLD_PLAN_NONE ||
-        (1u << ctx->pinyin->cursor) >= FOLD_MAX_SEGMENTS) {
-        return false;
-    }
-    size_t position = ctx->pinyin->cursor++;
-    return ((ctx->variant >> position) & 1u) != 0u;
-}
-
 static hangul_boundary word_boundary(const fold_ctx *ctx, const hangul_syllable *word, size_t k, size_t n, bool mr) {
     const fold_tables *t = ctx->tables;
     const hangul_syllable *left = word + k;
@@ -302,7 +292,7 @@ static hangul_boundary word_boundary(const fold_ctx *ctx, const hangul_syllable 
         initial = INIT_N;
     } else if (mr && initial == INIT_H &&
                fold_internal_rule_pair(t, FOLD_PAIRS_HANGUL_MR_KEEP_H, syllable_cp(left), syllable_cp(right)) &&
-               !alternate_at(ctx)) {
+               !fold_internal_word_alternate(ctx)) {
         return written_boundary(final, initial);
     }
     return spoken_boundary(final, initial, right->vowel);
@@ -361,7 +351,7 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
                     continue;
                 }
                 /* A given-name spelling comes before the written one, a variant after it. */
-                if (alternate_at(ctx) != varies) {
+                if (fold_internal_word_alternate(ctx) != varies) {
                     continue;
                 }
                 out->len = mark.text;
@@ -391,7 +381,7 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
         if (style == 2 && onset == INIT_S &&
             fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_MR_S_BEFORE_VOWEL,
                                         JAMO_VOWEL_FIRST + (uint32_t)s->vowel, &fricative) &&
-            !alternate_at(ctx)) {
+            !fold_internal_word_alternate(ctx)) {
             fold_internal_out_put_str(out, t, fricative, s->src);
         } else {
             put_initial(t, &st, onset, voiced, s->src, out);
@@ -405,11 +395,12 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
             b = style == 0 ? written_boundary(s->final_jamo, syl[k + 1].initial)
                            : word_boundary(ctx, syl, k, n, style == 2);
             onset = b.onset;
-            voiced = is_voiced_coda(b.coda) && !(style == 2 && mr_tense(t, syl, k, n) && !alternate_at(ctx));
+            voiced =
+                is_voiced_coda(b.coda) && !(style == 2 && mr_tense(t, syl, k, n) && !fold_internal_word_alternate(ctx));
         }
-        if (style == 2 && b.coda == CODA_L && b.onset == INIT_H && !alternate_at(ctx)) {
+        if (style == 2 && b.coda == CODA_L && b.onset == INIT_H && !fold_internal_word_alternate(ctx)) {
             fold_internal_out_put_str(out, t, st.initial[INIT_R], s->src);
-        } else if (style == 2 && b.coda == CODA_T && b.onset == INIT_S && !alternate_at(ctx)) {
+        } else if (style == 2 && b.coda == CODA_T && b.onset == INIT_S && !fold_internal_word_alternate(ctx)) {
             fold_internal_out_put_str(out, t, st.initial[INIT_S], s->src);
         } else if (b.coda != CODA_NONE) {
             fold_internal_out_put_str(out, t, st.coda[b.coda], s->src);

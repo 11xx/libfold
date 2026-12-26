@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 26,
+    FOLD_PIPELINE_VERSION = 27,
     FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
@@ -648,6 +648,20 @@ typedef struct fold_ctx {
     const fold_selection *selection;
     fold_graph *graph; /* Where to add words with all their choices, or NULL to write one reading. */
 } fold_ctx;
+
+/* Whether this reading takes the second spelling at the next place that has two. A run counts only as many places as
+ * its readings can combine, and the plan is marked capped at the first place beyond them. */
+static inline bool fold_internal_word_alternate(const fold_ctx *ctx) {
+    fold_pinyin_plan *plan = ctx->pinyin;
+    if (plan == NULL || plan->kind != FOLD_PLAN_NONE) {
+        return false;
+    }
+    if ((1u << plan->cursor) >= FOLD_MAX_SEGMENTS) {
+        plan->capped = true;
+        return false;
+    }
+    return ((ctx->variant >> plan->cursor++) & 1u) != 0u;
+}
 
 /* Runs of one text that were already read, for the readings that share them (fold_runs.c). */
 typedef struct fold_run fold_run;

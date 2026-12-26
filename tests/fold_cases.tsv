@@ -1189,13 +1189,14 @@ Cœur de Pirate	coeur de pirate
 นํ้า	นํ้า	nam
 ໄຊຍະ	ໄຊຍະ	sainya	xaigna	xaya
 ໄຊ	ໄຊ	sai	xai	xay
-# A listed title leaves its last letter to the word that begins there.
-白蛇传说	白蛇传说	baishechuanshuo	baiyichuanshuo
-木兰传奇	木兰传奇	mulanchuanqi
-柳毅传书	柳毅传书	liuyichuanshu
-射雕英雄传奇	射雕英雄传奇	shediaoyingxiongchuanqi
+# The last letter of a listed title can begin the next word. The reading with the whole title comes after.
+白蛇传说	白蛇传说	baishechuanshuo	baiyichuanshuo	baishezhuanshuo	baishezhuanshui
+木兰传奇	木兰传奇	mulanchuanqi	mulanzhuanqi	mulanzhuanji
+柳毅传书	柳毅传书	liuyichuanshu	liuyizhuanshu
+射雕英雄传奇	射雕英雄传奇	shediaoyingxiongchuanqi	shediaoyingxiongzhuanqi	shediaoyingxiongchuanji	shediaoyingxiongzhuanji
 水浒传人物	水浒传人物	shuihuzhuanrenwu
 宣传说明	宣传说明	xuanchuanshuoming
+白蛇传书评	白蛇传书评	baishechuanshuping	baiyichuanshuping	baishezhuanshuping
 # Khmer geographic vowels, clusters and marked silent endings
 ឥ	ឥ	i	e
 ឦ	ឦ	i	ei

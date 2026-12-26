@@ -321,6 +321,7 @@ typedef struct zh_run {
     size_t n;
     size_t run_start;
     bool erhua_mode;
+    bool both; /* Two ways to divide the run are both likely enough to keep. */
 } zh_run;
 
 typedef struct zh_span_option {
@@ -447,14 +448,6 @@ static bool place_shape(const fold_tables *t, const uint32_t *cp, size_t n, cons
     return false;
 }
 
-/* A listed title of three letters or more gives its last one back when that and the next begin another word. */
-static void release_title_final(size_t longest, size_t k, uint64_t *lengths) {
-    size_t reach = longest - 1u < k ? longest - 1u : k;
-    for (size_t back = 2; back <= reach; ++back) {
-        lengths[k - back] &= ~(UINT64_C(1) << (back + 1u));
-    }
-}
-
 static void chinese_word_lengths(const fold_tables *t, const char *keys, const size_t *offsets, const uint32_t *cps,
                                  const uint32_t *simp, size_t n, uint64_t *lengths) {
     const uint64_t pair = UINT64_C(1) << 2;
@@ -463,9 +456,6 @@ static void chinese_word_lengths(const fold_tables *t, const char *keys, const s
         if (k > 0 && k + 1 < n && (lengths[k] & pair) && is_erhua(t, cps[k + 1]) &&
             fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp[k - 1], simp[k])) {
             lengths[k] &= ~pair;
-        }
-        if (k > 0 && k + 1 < n && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
-            release_title_final(t->chinese_longest, k, lengths);
         }
         if (k == 0 || k + 1 >= n || !(lengths[k - 1] & pair) ||
             !fold_internal_rule_has(t, FOLD_SET_ZH_TITLE_FINALS, simp[k])) {
@@ -505,6 +495,24 @@ static size_t segment_chinese_forward(const fold_tables *t, const char *keys, co
         segs[count] = chinese_segment(t, keys, offsets, first, length);
     }
     return count;
+}
+
+/* The last letter of a listed title of three letters or more can begin the next word instead, as in 白蛇 传说. Take
+ * such titles out of lengths, and return whether there were any. */
+static bool release_titles(const fold_tables *t, const uint32_t *simp, size_t n, uint64_t *lengths) {
+    bool any = false;
+    for (size_t k = 2; k + 1 < n; ++k) {
+        if (!fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
+            continue;
+        }
+        size_t reach = t->chinese_longest - 1u < k ? t->chinese_longest - 1u : k;
+        for (size_t back = 2; back <= reach; ++back) {
+            uint64_t title = UINT64_C(1) << (back + 1u);
+            any = any || (lengths[k - back] & title) != 0u;
+            lengths[k - back] &= ~title;
+        }
+    }
+    return any;
 }
 
 /* Take the longest word that ends at each position, from the end. */
@@ -1125,7 +1133,7 @@ static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_seg
     size_t fwd_funcs = function_word_count(t, fwd, fwd_len, run->simp_cps);
     size_t bwd_funcs = function_word_count(t, bwd, bwd_len, run->simp_cps);
 
-    bool tied = fwd_len == bwd_len && fwd_singles == bwd_singles && fwd_funcs == bwd_funcs;
+    bool tied = run->both || (fwd_len == bwd_len && fwd_singles == bwd_singles && fwd_funcs == bwd_funcs);
     bool choose_fwd =
         fwd_len < bwd_len ||
         (fwd_len == bwd_len && (fwd_singles < bwd_singles || (fwd_singles == bwd_singles && fwd_funcs > bwd_funcs)));
@@ -1220,6 +1228,7 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     }
     offsets[n] = key_len;
 
+    bool both = false;
     size_t fwd_len = 1;
     size_t bwd_len = 1;
     fwd[0] = (zh_segment){.first = 0, .length = n, .has_word = true};
@@ -1227,6 +1236,7 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     if (n > t->chinese_longest || !fold_internal_find_word(t, &t->zh_words, keys, key_len, &fwd[0].word)) {
         chinese_word_lengths(t, keys, offsets, cps, simp_cps, n, lengths);
         fwd_len = segment_chinese_forward(t, keys, offsets, n, lengths, fwd);
+        both = release_titles(t, simp_cps, n, lengths);
         bwd_len = segment_chinese_backward(t, keys, offsets, n, lengths, bwd);
     } else {
         bwd[0].word = fwd[0].word;
@@ -1238,6 +1248,7 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
         .n = n,
         .run_start = run_start,
         .erhua_mode = false,
+        .both = both,
     };
     emit_chinese_plan_run(ctx, &run, fwd, fwd_len, bwd, bwd_len, out);
 

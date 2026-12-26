@@ -544,6 +544,7 @@ static void read_variable_words(const pass_spec *p, const unit_vec *units, const
         }
     }
     g->own_nodes = own_nodes;
+    g->complete = g->complete && !choices.capped;
     if (!any) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, end);
     }
@@ -1451,6 +1452,7 @@ typedef struct all_folds_ctx {
     fold_runs *runs; /* Points at shared_runs once several readings will share runs. */
     fold_runs shared_runs;
     fold_all_result folds;
+    bool capped; /* A limit left out a reading, or may have. */
     fold_status status;
 } all_folds_ctx;
 
@@ -1644,6 +1646,7 @@ static void run_solo_readings(all_folds_ctx *ac) {
             }
             (void)add_unique_fold(ac, &alt);
         }
+        ac->capped = ac->capped || words.capped;
         if (g->group == FOLD_SCRIPT_HAN) {
             ac->han_solo = readings;
         } else {
@@ -1802,6 +1805,7 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
     bool need_pass =
         ac->plan.has_tied_span && ((remaining > 0 && ac->folds.count < FOLD_MAX_SEGMENTS) || out_census != NULL);
     if (!need_pass) {
+        ac->capped = ac->capped || ac->plan.has_tied_span;
         return;
     }
     fold_pinyin_plan alt_plan;
@@ -1813,6 +1817,9 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
     uint8_t chinese[FOLD_STYLE_ARRAY_LEN] = {0};
     chinese[FOLD_SCRIPT_HAN] = 3;
     fold_status st = count_choices(ac, chinese, &alt_plan);
+    if (st == FOLD_OK && alt_plan.radices_len > UINT32_MAX) {
+        st = FOLD_CAPACITY;
+    }
     if (st != FOLD_OK) {
         ac->status = st;
         plan_deinit(&alt_plan, false);
@@ -1854,6 +1861,7 @@ static void run_tied_span_pass(all_folds_ctx *ac, size_t base_pinyin_count, fold
         }
     }
 
+    ac->capped = ac->capped || alt_plan.capped || output_capped;
     if (out_census != NULL && ac->status == FOLD_OK) {
         out_census->positions = (uint32_t)alt_plan.radices_len;
         out_census->product = ac->plan.product > alt_plan.product ? ac->plan.product : alt_plan.product;
@@ -1882,6 +1890,7 @@ static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
         ac->word_mask |= fold_mask_of(FOLD_SCRIPT_THAI);
     }
     size_t limit = 1u << positions;
+    ac->capped = ac->capped || limit > FOLD_MAX_SEGMENTS;
     for (size_t v = 1;
          v < limit && v < FOLD_MAX_SEGMENTS && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; ++v) {
         ac->word_variant = v;
@@ -1918,6 +1927,8 @@ static void run_japanese_alternates(all_folds_ctx *ac) {
         prod = sat_mul_u64_u32(prod, ja_plan.radices[i]);
     }
     size_t limit = prod < FOLD_MAX_JA_VARIANTS ? (size_t)prod : (size_t)FOLD_MAX_JA_VARIANTS;
+    /* The alternates are not combined with the readings of the other scripts. */
+    ac->capped = ac->capped || prod > limit || ac->group_count > 1;
     ja_plan.choice_stride = positions;
     fold_status st = build_ordered_choices(ac->alloc, ja_plan.radices, positions, limit, false, &ja_plan.choices,
                                            &ja_plan.choice_count, &ja_plan.choice_cap);
@@ -2112,6 +2123,9 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
         goto cleanup;
     }
     ac.status = build_han_plan(&ac);
+    if (ac.status == FOLD_OK && ac.plan.radices_len > UINT32_MAX) {
+        ac.status = FOLD_CAPACITY;
+    }
     if (ac.status != FOLD_OK) {
         goto cleanup;
     }
@@ -2167,6 +2181,7 @@ fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_alloc
     }
     if (out != NULL) {
         *out = ac.folds;
+        out->complete = !ac.capped && !ac.plan.capped && ac.folds.count < FOLD_MAX_SEGMENTS;
         ac.folds = (fold_all_result){0};
     }
 
@@ -2318,6 +2333,7 @@ fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, con
             .items = items,
             .count = 1,
             .capacity = 1,
+            .complete = true,
         };
         return FOLD_OK;
     }

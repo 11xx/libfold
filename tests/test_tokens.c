@@ -415,14 +415,13 @@ static void check_ways_are_readings(const char *text) {
     fold_selection selection;
     fold_internal_select(t, NULL, &selection);
     fold_all_result all = {0};
-    fold_census_info census = {0};
-    CHECK(fold_internal_all_folds_utf32(t, &alloc, in.cps, in.len, NULL, false, true, &selection, &all, &census) ==
+    CHECK(fold_internal_all_folds_utf32(t, &alloc, in.cps, in.len, NULL, false, true, &selection, &all, NULL) ==
           FOLD_OK);
     fold_internal_decoded_free(&alloc, &in);
     fold_token_list list = {0};
     uint32_t kinds = FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT;
     CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, NULL, &list) == FOLD_OK);
-    if (all.count < FOLD_MAX_SEGMENTS && !census.capped) {
+    if (all.complete && list.complete) {
         ways *w = calloc(1, sizeof *w);
         ways *readings = calloc(1, sizeof *readings);
         CHECK(w != NULL && readings != NULL);
@@ -554,6 +553,10 @@ static void test_marks_have_sources(void) {
     }
     fold_tokens_free(NULL, &list);
     check_place("A \u0301\u0327b", "b", 2, 7, true);
+    /* A typed geresh belongs to the word when it changes the letter before it, and a closing quote does not. */
+    check_place("\u05d2'", "j", 0, 3, false);
+    check_place("\u05d2'\u05d5\u05e8\u05d2'", "jorj", 0, 10, false);
+    check_place("'\u05d2'", "g", 1, 3, false);
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
         check_place("\u6f22\U000e0100\u5b57", "han", 0, 7, false);
         check_place("\u6f22\U000e0100\u5b57", "zi", 7, 10, false);
@@ -640,6 +643,48 @@ static void test_tokens_of_long_text(void) {
     CHECK(counts[0] >= WORDS && counts[1] <= counts[0] * 2 + 8 && counts[1] + 8 >= counts[0] * 2);
 }
 
+static size_t count_spelling(const fold_token_list *list, const char *letters) {
+    size_t count = 0;
+    for (size_t i = 0; i < list->count; i++) {
+        count += list->items[i].text_len == strlen(letters) &&
+                 memcmp(list->text + list->items[i].text, letters, strlen(letters)) == 0;
+    }
+    return count;
+}
+
+/* A run combines the spellings of seven places. Beyond them the list says that it is incomplete. */
+static void test_tokens_spelling_limit(void) {
+    static const struct {
+        const char *text;
+        const char *last;
+        size_t fits; /* How many copies leave every spelling of last. */
+    } runs[] = {{"\u0e23\u0e32\u0e0a\u0e1a\u0e38\u0e23\u0e35", "\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35", 6},
+                {"\uc26c", "", 7}};
+    const uint32_t kinds[] = {FOLD_TOKENS_INDEX, FOLD_TOKENS_INDEX & ~FOLD_TOKEN_JOINED};
+    for (size_t run = 0; run < 2; run++) {
+        for (size_t extra = 0; extra < 4; extra++) {
+            char text[512] = "";
+            for (size_t i = 0; i < runs[run].fits + (extra & 1u); i++) {
+                strcat(text, runs[run].text);
+            }
+            strcat(text, runs[run].last);
+            fold_token_list list = {0};
+            CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds[extra >> 1], NULL, &list) == FOLD_OK);
+            CHECK_MSG(list.complete == ((extra & 1u) == 0u), text);
+            CHECK_MSG(run > 0 || (count_spelling(&list, "phetburee") > 0) == list.complete, text);
+            fold_tokens_free(NULL, &list);
+            fold_all_result all = {0};
+            CHECK(fold_all(NULL, NULL, text, strlen(text), NULL, &all) == FOLD_OK && !all.complete);
+            fold_all_free(NULL, &all);
+        }
+    }
+    fold_all_result all = {0};
+    CHECK(fold_all(NULL, NULL, "M\u00fcller", 7, NULL, &all) == FOLD_OK && all.complete);
+    fold_all_free(NULL, &all);
+    CHECK(fold_all(NULL, NULL, "Muller", 6, NULL, &all) == FOLD_OK && all.complete);
+    fold_all_free(NULL, &all);
+}
+
 static void test_tokens_arguments(void) {
     fold_token_list list = {0};
     CHECK(fold_tokens(NULL, NULL, "a", 1, 0, NULL, &list) == FOLD_INVALID_ARGUMENT);
@@ -669,5 +714,6 @@ void test_tokens(void) {
     test_joined_words_keep_their_styles();
     test_long_repetition();
     test_tokens_of_long_text();
+    test_tokens_spelling_limit();
     test_tokens_arguments();
 }

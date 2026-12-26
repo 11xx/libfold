@@ -398,13 +398,8 @@ static size_t emit_word(thai_parser *p, size_t i) {
             reading.len -= pos + 1;
         }
     }
-    fold_pinyin_plan *plan = p->ctx->pinyin;
-    if (w.alternate != 0 && p->style == 1 && plan != NULL && plan->kind == FOLD_PLAN_NONE &&
-        (1u << plan->cursor) < FOLD_MAX_SEGMENTS) {
-        size_t position = plan->cursor++;
-        if (((p->ctx->variant >> position) & 1u) != 0u) {
-            reading = fold_pool_view(p->ctx->tables, w.alternate);
-        }
+    if (w.alternate != 0 && p->style == 1 && fold_internal_word_alternate(p->ctx)) {
+        reading = fold_pool_view(p->ctx->tables, w.alternate);
     }
     for (size_t r = 0; r < reading.len; ++r) {
         fold_str_view letter = {.data = reading.data + r, .len = 1};

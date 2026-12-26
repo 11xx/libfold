@@ -3,10 +3,14 @@
  * tokenization library. Released into the public domain under The Unlicense.
  *
  * Standing API defaults:
+ * - Compatibility: every 1.x release keeps the functions, the size and layout
+ *   of the public records, and the meaning of each constant declared here.
+ *   Additions come as new functions, new constants and new convention ids.
  * - Encoding: all text inputs and outputs are UTF-8 (const char * + byte len).
- *   Invalid UTF-8 byte sequences decode lossily as U+FFFD during folding.
- *   Lengths are in bytes unless named *_scalars or src_index_len (Unicode
- *   scalar counts). Output text buffers are always NUL-terminated.
+ *   Each byte that cannot be decoded reads as one U+FFFD. Lengths are in bytes
+ *   unless named *_scalars or src_index_len (Unicode scalar counts). Output
+ *   text buffers end in a NUL that the length leaves out. Use the length: a
+ *   text can contain NUL. A source may be NULL only when its length is zero.
  * - Tables: pass NULL for tables to use the compiled-in .rodata tables.
  *   A fold_tables instance loaded by fold_tables_from_memory borrows its input
  *   byte buffer for the lifetime of the tables instance and is immutable.
@@ -14,10 +18,14 @@
  *   allocator (unavailable when built with FOLD_FREESTANDING). In freestanding
  *   builds, pass a caller allocator or fold_arena_allocator(). Free results
  *   with fold_result_free(), fold_all_free() or fold_tokens_free(), using the
- *   same allocator.
- * - Out-parameters: must be non-NULL and are left unchanged on failure.
+ *   same allocator. The items, texts, maps and convention arrays of a list
+ *   belong to the list: do not free them alone or change its pointers, counts
+ *   or capacities.
+ * - Out-parameters: must be non-NULL and are left unchanged on failure. Success
+ *   overwrites them, so free an earlier result first.
  * - Thread safety: all functions are reentrant and hold no mutable global
- *   state. Immutable fold_tables instances may be shared across threads.
+ *   state. Tables may be shared across threads. Each call needs an output of
+ *   its own and an allocator that is private to the thread or safe to share.
  */
 
 #ifndef FOLD_H
@@ -61,18 +69,23 @@ extern "C" {
 #define FOLD_PROFILE_FULL (UINT32_C(1) << 0)
 #define FOLD_PROFILE_UNLICENSE_CORE (UINT32_C(1) << 1)
 
-typedef enum fold_status {
+/* Only FOLD_OK means success. Treat a value that is not listed here as a failure: later releases can add some. */
+typedef uint32_t fold_status;
+enum {
     FOLD_OK = 0,
     FOLD_INVALID_ARGUMENT = 1,
     FOLD_INVALID_TABLES = 2,
     FOLD_NO_ALLOCATOR = 3,
-    FOLD_NO_MEMORY = 4,
-    FOLD_CAPACITY = 5,
-    FOLD_OVERFLOW = 6,
-} fold_status;
+    FOLD_NO_MEMORY = 4, /* No storage, or a buffer that cannot grow further. */
+    FOLD_CAPACITY = 5, /* The text is longer than the result can describe. */
+    FOLD_OVERFLOW = 6, /* A size calculation does not fit in size_t. */
+};
 
 typedef struct fold_tables fold_tables;
 
+/* alloc and free are required together, and realloc may be NULL. Sizes and alignments are in bytes. Return aligned
+ * storage or NULL. realloc can receive a NULL ptr with old_size zero, and leaves the old storage alone when it fails.
+ * user must stay valid until the results are freed. */
 typedef struct fold_allocator {
     void *(*alloc)(void *user, size_t size, size_t align);
     void *(*realloc)(void *user, void *ptr, size_t old_size, size_t new_size, size_t align);
@@ -80,6 +93,8 @@ typedef struct fold_allocator {
     void *user;
 } fold_allocator;
 
+/* Caller storage for fold_arena_allocator. Freeing one allocation gives nothing back; fold_arena_reset ends the life
+ * of everything allocated from the arena. A failed call can use up space. */
 typedef struct fold_arena {
     unsigned char *buffer;
     size_t capacity;
@@ -90,7 +105,7 @@ enum {
     FOLD_MAX_CONVENTIONS = 256,
 };
 
-/* A set of conventions by id. */
+/* A set of conventions by id. Ids are below FOLD_MAX_CONVENTIONS in every 1.x release. */
 typedef struct fold_convention_set {
     uint64_t bits[FOLD_MAX_CONVENTIONS / 64];
 } fold_convention_set;
@@ -119,6 +134,9 @@ typedef struct fold_result {
     char *text;
     size_t text_len;
     size_t text_cap;
+    /* For each scalar of text, the position in the original text, in scalars from zero, of the letter it was read from.
+     * NULL when the function gives no map. Letters can share a position, and a combining mark may have none. A position
+     * marks where a letter begins: use the ranges of a token for both ends of a word. */
     uint32_t *src_index;
     size_t src_index_len;
     size_t src_index_cap;
@@ -129,11 +147,12 @@ typedef struct fold_all_result {
     fold_result *items;
     size_t count;
     size_t capacity;
+    bool complete; /* False when a limit left out readings, or may have. */
 } fold_all_result;
 
-/* A word of a text in one spelling. from and to number the places between words in text order. One token can come
- * after another only when its from is the other's to, so tokens that no reading has side by side never line up.
- * Tokens with equal from and to are spellings of the same words. */
+/* A word of a text in one spelling. from and to number the places between the words of this one text, in text order. A
+ * token can come after another when its from is the other's to, and both belong to one reading when fold_styles_agree
+ * says so. Tokens with equal from and to are spellings of the same words. */
 typedef struct fold_token {
     uint32_t text; /* Offset of the letters in the list's text. They have no terminating NUL. */
     uint32_t text_len;
@@ -143,9 +162,9 @@ typedef struct fold_token {
     uint32_t byte_end;
     uint32_t from;
     uint32_t to;
-    uint32_t kind; /* FOLD_TOKEN_* */
-    uint32_t conventions; /* See fold_token_conventions. */
-    uint64_t styles[2]; /* See fold_styles_agree. */
+    uint32_t kind; /* FOLD_TOKEN_* bits. Test the ones you know and ignore the rest. */
+    uint32_t conventions; /* Read it with fold_token_conventions. */
+    uint64_t styles[2]; /* Intersect these, and read the result with fold_styles_agree. */
 } fold_token;
 
 /* Every token of a text, sorted by from; the primary fold comes first among equals. */
@@ -160,21 +179,24 @@ typedef struct fold_token_list {
     size_t convention_count;
     size_t convention_cap;
     uint32_t last; /* The place after the last word. */
-    bool complete; /* False when a word had so many spellings, joined ones included, that some were left out. */
+    bool complete; /* False when the text had so many spellings, joined ones included, that some were left out. */
     bool ends_in_break; /* Whether a written break follows the last word. */
 } fold_token_list;
 
+/* How ambiguous the Chinese reading of a text is, with every convention chosen. A diagnostic: capped says nothing about
+ * whether fold_all or fold_tokens is complete. */
 typedef struct fold_census_info {
-    uint32_t positions;
-    uint64_t product;
-    uint32_t variants;
-    bool capped;
-    size_t alternate_scalars;
+    uint32_t positions; /* Places with a choice of reading. */
+    uint64_t product; /* Their combinations, at most UINT64_MAX. */
+    uint32_t variants; /* The combinations kept. */
+    bool capped; /* Whether some were left out. */
+    size_t alternate_scalars; /* Letters in all the alternate readings of the text, in any script. */
 } fold_census_info;
 
+/* The revision of the readings the engine produces, which is not the version of the package. */
 FOLD_API uint32_t fold_version(void);
-/* Changes whenever a function can return different bytes for the same input and options. Store it beside saved
- * output. fold_version covers the engine alone. 0 when the options or tables are invalid. */
+/* A key for saved output. It differs when the engine, the tables or the chosen conventions do. Store the kinds of token
+ * asked for beside it. 0 when the options or tables are invalid. */
 FOLD_API uint64_t fold_cache_signature(const fold_tables *tables, const fold_options *options);
 FOLD_API uint32_t fold_tables_profile_flags(const fold_tables *tables);
 
@@ -182,8 +204,9 @@ FOLD_API const fold_tables *fold_tables_default(void);
 FOLD_API size_t fold_tables_storage_size(void);
 FOLD_API size_t fold_tables_storage_align(void);
 
-/* Validate an MZFT byte buffer into caller storage; borrows data. An accepted buffer is safe to fold with.
- * Whether its readings make sense is the generator's responsibility. */
+/* Validate an MZFT byte buffer into caller storage of fold_tables_storage_size() bytes, aligned to
+ * fold_tables_storage_align(). Keep storage and data unchanged while the tables are in use, and release both yourself.
+ * An accepted buffer is safe to fold with. Whether its readings make sense is up to the generator. */
 FOLD_API fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                              const fold_tables **out);
 
@@ -212,15 +235,10 @@ static inline fold_convention_set fold_conventions_all(void) {
     return all;
 }
 
-/* Tokens belong to one coherent reading when they line up and the bitwise AND of their styles still agrees: each
- * script then has a style that all of them allow. Müller Müller has mueller mueller, but mueller muller mixes two. */
-static inline bool fold_styles_agree(const uint64_t styles[2]) {
-    uint64_t low = styles[0] | styles[0] >> 1;
-    uint64_t high = styles[1] | styles[1] >> 1;
-    low |= low >> 2;
-    high |= high >> 2;
-    return (low & high & UINT64_C(0x1111111111111111)) == UINT64_C(0x1111111111111111);
-}
+/* Tokens that line up belong to one reading when the bitwise AND of their styles still agrees: each script then has a
+ * style that all of them allow. Müller Müller has mueller mueller, but mueller muller mixes two. Compare the styles of
+ * one list only. */
+FOLD_API bool fold_styles_agree(const uint64_t styles[2]);
 
 /* The conventions a token's spelling uses; empty for the primary fold. */
 static inline fold_convention_set fold_token_conventions(const fold_token_list *list, const fold_token *token) {
@@ -260,8 +278,9 @@ FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocat
 FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
                               const fold_options *options, fold_all_result *out);
 
-/* The words of a text for a search index, of the kinds asked for. Joined and silent tokens also need the kind they
- * belong to. Every alternate appears however long the text is, unlike in fold_all. See docs/search.md. */
+/* The words of a text for a search index, however long. kinds needs one of SURFACE, CHARACTER, FOLD and READING, which
+ * JOINED and SILENT then add to. complete tells when a limit left out a spelling, and a joined spelling covers a short
+ * stretch only. See docs/search.md. */
 FOLD_API fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                  size_t src_len, uint32_t kinds, const fold_options *options, fold_token_list *out);
 

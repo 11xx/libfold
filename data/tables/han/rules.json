@@ -12,7 +12,7 @@
     "place_suffixes": "省市区县乡镇村"
   },
   "pairs": {
-    "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word. title_releases: a listed title ending in the first character leaves it to the word it begins with the second, as in 白蛇 传说.",
+    "_doc": "An erhua stem can take 儿 even when the stem's last character and 儿 also form a word. title_releases: a listed title ending in the first character can leave it to the word it begins with the second, as in 白蛇 传说. The reading with the whole title stays beside it.",
     "title_releases": {"传": "说奇书承统教授"},
     "original_word_alternate": {"發": "卡", "下": "頦"},
     "place_word_alternate": {"朝": "阳"},

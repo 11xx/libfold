@@ -334,12 +334,27 @@ static bool has_break(const fold_graph *g, const fold_out *out, fold_out_mark ma
            !fold_internal_is_unspaced_letter(g->tables, g->cps[source[word->index_begin]]);
 }
 
+/* Whether the mark after the letter at last is a typed geresh that this spelling reads, as ג' does for j. */
+static bool ends_in_geresh(const fold_graph *g, const char *text, size_t len, uint32_t last) {
+    fold_abjad_char letter;
+    if (fold_internal_rule_letter(g->tables, FOLD_LETTERS_ABJAD_TYPED_GERESH, g->cps[last + 1u]) == 0u ||
+        !fold_internal_abjad_char(g->tables, g->cps[last], &letter) || (letter.geresh & 0xFFu) == 0u) {
+        return false;
+    }
+    fold_str_view sound = fold_pool_view(g->tables, letter.geresh);
+    return sound.len <= len && memcmp(text + len - sound.len, sound.data, sound.len) == 0;
+}
+
 /* A word ends where the next begins, without the separators between them. */
-static uint32_t word_end(const fold_graph *g, const fold_out *out, size_t index, const fold_text_word *word,
+static uint32_t word_end(const fold_graph *g, const fold_out *out, fold_out_mark mark, const fold_text_word *word,
                          uint32_t begin, uint32_t limit) {
+    const uint32_t *source = out->src_index + mark.index;
     uint32_t last = begin;
     for (size_t i = word->index_begin; i < word->index_end; i++) {
-        last = out->src_index[index + i] > last ? out->src_index[index + i] : last;
+        last = source[i] > last ? source[i] : last;
+    }
+    if (last + 1u < limit && ends_in_geresh(g, out->text + mark.text + word->begin, word->end - word->begin, last)) {
+        ++last;
     }
     uint32_t end = limit;
     while (end > last + 1u && fold_internal_is_separator(g->cps[end - 1u])) {
@@ -407,7 +422,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
         more = fold_internal_next_word(g->tables, &scan, &next);
         uint32_t next_from = more ? word_begin(g, out, mark, &next) : end;
         next_from = next_from > word_from ? next_from : word_from;
-        uint32_t word_to = word_end(g, out, mark.index, &word, word_from, next_from);
+        uint32_t word_to = word_end(g, out, mark, &word, word_from, next_from);
         size_t text_begin = g->text_len;
         if (!append(g, scan.text + word.begin, word.end - word.begin)) {
             return true;
@@ -505,6 +520,14 @@ static void add_joined_path(join_walk *w, size_t steps, const uint64_t styles[2]
     g->styles[0] = kept[0];
     g->styles[1] = kept[1];
     w->added++;
+}
+
+bool fold_styles_agree(const uint64_t styles[2]) {
+    uint64_t low = styles[0] | styles[0] >> 1;
+    uint64_t high = styles[1] | styles[1] >> 1;
+    low |= low >> 2;
+    high |= high >> 2;
+    return (low & high & UINT64_C(0x1111111111111111)) == UINT64_C(0x1111111111111111);
 }
 
 static void walk_paths(join_walk *w, uint32_t node, size_t steps, const uint64_t styles[2]) {
