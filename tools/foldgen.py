@@ -901,6 +901,15 @@ class Generator:
         def load(stem: str) -> dict:
             unread.discard(stem)
             table = load_json(tables / f"{stem}.json")
+            if stem == "thai":
+                # Derive the prefix filter from the same words as the dictionary.
+                pairs = table["rules"]["pairs"]
+                starts: dict[str, set[str]] = {}
+                for word in table[pairs["word_starts"]]:
+                    if len(word) < 2:
+                        sys.exit(f"thai.json: expected at least two letters in {word!r}")
+                    starts.setdefault(word[0], set()).add(word[1])
+                pairs["word_starts"] = {k: "".join(sorted(v)) for k, v in starts.items()}
             if "rules" in table:
                 self.rules.load(stem, table["rules"])
             return table

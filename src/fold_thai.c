@@ -293,23 +293,36 @@ static bool ensure_keys(thai_parser *p) {
 
 static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_len) {
     const fold_tables *t = p->ctx->tables;
-    if (p->lao || t->thai_longest < 2u || p->count - i < 2u) {
+    if (p->lao || t->thai_longest < 2u || p->count - i < 2u ||
+        !fold_internal_rule_pair(t, FOLD_PAIRS_THAI_WORD_STARTS, p->letters[i].cp, p->letters[i + 1].cp)) {
         return false;
     }
     if (!ensure_keys(p)) {
         return false;
     }
     uint64_t lengths = fold_internal_word_lengths(t, &t->thai_words, t->thai_longest, p->keys, p->offsets, p->count, i);
-    size_t len = t->thai_longest;
-    while (len >= 2u && ((lengths >> len) & 1u) == 0u) {
-        --len;
-    }
-    if (len < 2u) {
-        return false;
-    }
-    *out_len = len;
+    size_t len = p->count - i < t->thai_longest ? p->count - i : t->thai_longest;
     size_t start = p->offsets[i];
-    return fold_internal_find_word(t, &t->thai_words, p->keys + start, p->offsets[i + len] - start, out_word);
+    for (; len >= 2u; --len) {
+        if (((lengths >> len) & 1u) == 0u) {
+            continue;
+        }
+        /* A stem's inherent short a can also be written explicitly. Other marks belong to a longer word. */
+        bool short_a = thai_at(p, i + len) == THAI_SARA_A;
+        if ((!short_a && is_nucleus_mark(p, i + len)) || role_at(p, i + len) == FOLD_THAI_SILENCER ||
+            !fold_internal_find_word(t, &t->thai_words, p->keys + start, p->offsets[i + len] - start, out_word)) {
+            continue;
+        }
+        if (short_a) {
+            fold_str_view v = fold_pool_view(t, out_word->value);
+            if (v.len == 0 || v.data[v.len - 1] != 'a') {
+                continue;
+            }
+        }
+        *out_len = len + (short_a ? 1u : 0u);
+        return true;
+    }
+    return false;
 }
 
 static bool starts_word(thai_parser *p, size_t i) {
@@ -726,12 +739,7 @@ static void thai_run(thai_parser *p) {
             ++i;
             continue;
         }
-        if (r == FOLD_THAI_LETTER) {
-            i = emit_vowel_letter(p, i);
-            thai_commit(p);
-            continue;
-        }
-        if (r != FOLD_THAI_CONSONANT && r != FOLD_THAI_PRE) {
+        if (r != FOLD_THAI_CONSONANT && r != FOLD_THAI_PRE && r != FOLD_THAI_LETTER) {
             ++i;
             continue;
         }
@@ -743,6 +751,11 @@ static void thai_run(thai_parser *p) {
         size_t wlen = emit_word(p, i);
         if (wlen > 0) {
             i += wlen;
+            thai_commit(p);
+            continue;
+        }
+        if (r == FOLD_THAI_LETTER) {
+            i = emit_vowel_letter(p, i);
             thai_commit(p);
             continue;
         }
