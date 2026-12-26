@@ -488,7 +488,7 @@ Motörhead	motorhead	motoerhead
 മലയാളം	മലയാളം	malayalam
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
 ලංකාව	ලංකාව	lankava
-မြန်မာ	မြန်မာ	myanma	mranma
+မြန်မာ	မြန်မာ	myanma	mranma	myanmar
 ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho	phnumpenh
 # Arabic keeps a normalized surface (no harakat or tatweel, one alef, one
 # yeh); readings: al- with u/i, then the first-syllable a, then el-/ou/ee/ah.
@@ -975,7 +975,7 @@ Cœur de Pirate	coeur de pirate
 မန္တလေး	မန္တလေး	mandalay	mantale
 မုဒုံ	မုဒုံ	mudon	mudun
 တောင်ကြီး	တောင်ကြီး	taunggyi	taungkri	taungkyee
-တိုက်ကြီး	တိုက်ကြီး	taikkyi	tokkri	tokkyee
+တိုက်ကြီး	တိုက်ကြီး	taikkyi	tokkri	tokkyee	taikgyi
 ကျိုက်လတ်	ကျိုက်လတ်	kyaiklat	kyoklat
 ကလော	ကလော	kalaw	kalau
 စစ်တွေ	စစ်တွေ	sittwe	chachtwe
@@ -988,7 +988,7 @@ Cœur de Pirate	coeur de pirate
 မှ	မှ	hma	mha
 ရှ	ရှ	sha	rha
 လှ	လှ	hla	lha
-သီချင်း	သီချင်း	thichin	sikhyang	seekhyang
+သီချင်း	သီချင်း	thichin	sikhyang	seekhyang	thachin
 # Khmer series, subscript inheritance, shifters and syllable endings.
 កា	កា	ka
 គា	គា	ka	kea
@@ -1410,7 +1410,7 @@ Cœur de Pirate	coeur de pirate
 ကန့်	ကန့်	kan
 ကန့်	ကန့်	kan
 ကန်	ကန်	kan
-ပွင့်	ပွင့်	pwin	pwang
+ပွင့်	ပွင့်	pwin	pwang	pwint
 ပွင်	ပွင်	pwin	pwang
 အောင့်	အောင့်	aung
 အောင်	အောင်	aung
@@ -2102,3 +2102,34 @@ Straẞe	strasse
 ដាស	ដាស	das	dasa	dah
 ចារ	ចារ	char	charo	cha
 ចារី	ចារី	chari	charee	chary
+
+မင်္ဂလာပါ	မင်္ဂလာပါ	mingalapa	manggalapa	mingalaba
+မြန်မာပြည်	မြန်မာပြည်	myanmapyi	mranmaprany	myanmapyany	myanmarpyi
+သစ္စာ	သစ္စာ	thachsa	sachcha	thitsar
+နေပြည်တော်	နေပြည်တော်	nepyitaw	nepranytau	nepyanytau	naypyitaw
+ဧရာဝတီ	ဧရာဝတီ	eyawati	erawati	erawatee	ayeyarwady
+အင်းစိန်	အင်းစိန်	insein	angchin
+သမ္မာ	သမ္မာ	thamma	samma
+ရွှေကုန်း	ရွှေကုန်း	shwekon	rwhekun	shwekone
+ကွတ်ခိုင်	ကွတ်ခိုင်	kwatkhaing	kwatkhong	kutkai
+ကွတ်	ကွတ်	kwat	kut
+မတ်	မတ်	mat
+ကျွန်း	ကျွန်း	kywan	kyun
+ကျွန်	ကျွန်	kywan	kyun
+မြွက်	မြွက်	mywet	mrwak	mywak
+ကျွဲ	ကျွဲ	kywe	kywai
+မွန်	မွန်	mwan	mon
+ပန်းတော	ပန်းတော	pandaw	pantau	pantaw
+အောင်မြင်	အောင်မြင်	aungmyin	aungmrang	aungmyang
+မြေကြီး	မြေကြီး	myekyi	mrekri	myekyee	myegyi
+ကြည့်	ကြည့်	kyi	krany	kyany
+ရန်ကုန်မြို့	ရန်ကုန်မြို့	yangonmyo	rankunmro	rankunmyo
+ရန်ကင်း	ရန်ကင်း	yangin	rankang	yankin
+မြန်မာနိုင်ငံ	မြန်မာနိုင်ငံ	myanmanaingngan	mranmanongngan	myanmanongngan	myanmarnaingngan
+မေတ္တာ	မေတ္တာ	metta
+သစ္စာရှိ	သစ္စာရှိ	thachsashi	sachcharhi	thitsarshi
+စက္ကူ	စက္ကူ	sakku	chakku	chakkoo
+ဥက္ကာ	ဥက္ကာ	ukka
+ပွတ်	ပွတ်	pwat	put
+ပွန်း	ပွန်း	pwan	pun
+ကွမ်း	ကွမ်း	kwan	kwam	kun
