@@ -33,6 +33,10 @@ Check the nearest section heading above the row. Put ordinary words
 under `# [words]`, where each word can take its second reading independently.
 Under `# [taiwan]`, the second readings go together across the text.
 For example, in 一骑当千 下颏, `yijidangqian` goes with `xiahai`.
+A single character here supplies the regional spelling everywhere its
+ordinary syllable occurs on that character, including inside longer words.
+Keep only the ordinary reading on those words under `# [words]` unless
+other syllables also vary. A conflicting alternate fails generation.
 
 Use `# [places]` for place names that can overlap a title. In 宁波市长春路,
 长 starts 长春 after 市. In 市长春运前, 长 ends the title 市长. Check

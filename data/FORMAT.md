@@ -150,6 +150,8 @@ share the Hong Kong word data with the customary Cantonese convention.
 - **Chinese (`CWRD`).** Readings use space-separated toneless pinyin.
   The prefix `place:` on `value` marks a place. The prefix `tw:` on
   `alternate` links that reading to the other Taiwan choices in the text.
+  A single-character Taiwan row also supplies the corresponding syllable
+  of a longer word with the same ordinary reading at that position.
 - **Japanese (`JWRD`, `JNAM`).** A leading digit on `value` counts source
   scalars in the first part. A vertical bar divides parts and a dot
   separates vowels. For example, 坂本龍一 has `2さかもと|りゅういち`.

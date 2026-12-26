@@ -677,6 +677,18 @@ class FoldHanDataTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, r"words.tsv:2: expected 2 or 3 tab-separated fields"):
                 foldgen.load_han_words(words, {})
 
+    def test_taiwan_characters_apply_to_longer_words(self):
+        with tempfile.TemporaryDirectory() as directory:
+            words = pathlib.Path(directory) / "words.tsv"
+            words.write_text("鑿鑿\tzáo záo\n# [places]\n石鑿\tshí záo\n# [taiwan]\n凿\tzáo\tzuò\n",
+                             encoding="utf-8")
+            self.assertEqual(foldgen.load_han_words(words, {"鑿": "凿"}), {
+                "凿": ("zao", "tw:zuo"), "凿凿": ("zao zao", "tw:zuo zuo"), "石凿": ("place:shi zao", "tw:shi zuo"),
+            })
+            words.write_text("石凿\tshí záo\tshí zhuó\n# [taiwan]\n凿\tzáo\tzuò\n", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "conflicts with the Taiwan reading"):
+                foldgen.load_han_words(words, {})
+
     def test_second_word_reading_is_checked_against_characters_and_cedict(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

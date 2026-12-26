@@ -293,6 +293,22 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
             )
         first_rows.setdefault(key, (word, line_number))
         words[key] = (existing[0], existing[1] if len(existing) == 2 else "")
+    # A single regional character applies both in running text and inside longer dictionary matches.
+    regional = {key: (value, other[3:]) for key, (value, other) in words.items()
+                if len(key) == 1 and other.startswith("tw:")}
+    for key, (value, alternate) in words.items():
+        if len(key) == 1 or not any(ch in regional for ch in key):
+            continue
+        ordinary = value.removeprefix("place:").split()
+        syllables = alternate[3:].split() if alternate.startswith("tw:") else ordinary.copy()
+        for i, ch in enumerate(key):
+            if ch not in regional or ordinary[i] != regional[ch][0]:
+                continue
+            if alternate and (not alternate.startswith("tw:") or syllables[i] != regional[ch][1]):
+                sys.exit(f"{path}:{first_rows[key][1]}: {key!r} conflicts with the Taiwan reading of {ch!r}")
+            syllables[i] = regional[ch][1]
+        if ordinary != syllables:
+            words[key] = (value, "tw:" + " ".join(syllables))
     return words
 
 
