@@ -2924,12 +2924,29 @@ static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *
 static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                    fold_out *out);
 
-/* A single unrecognized Han character rules out composing a Japanese reading for the entire run. */
+/* A character used only inside a listed spelling such as 深圳 can be read there without a standalone row. */
+static bool ja_covered_by_words(const fold_ctx *ctx, const ja_keys *jk, size_t unknown) {
+    for (size_t j = 0; j < jk->n;) {
+        fold_word word;
+        size_t len;
+        if (ja_find_longest_entry(ctx, jk, j, false, &word, &len)) {
+            j += len;
+            continue;
+        }
+        fold_ja_kanji k;
+        if (j >= unknown && !ja_lookup_kanji(ctx->tables, jk->cps[j], &k)) {
+            return false;
+        }
+        ++j;
+    }
+    return true;
+}
+
 static bool ja_can_compose(const fold_ctx *ctx, const ja_keys *jk) {
     for (size_t j = 0; j < jk->n; ++j) {
         fold_ja_kanji k;
         if (!ja_lookup_kanji(ctx->tables, jk->cps[j], &k)) {
-            return false;
+            return jk->n > 2u && ja_covered_by_words(ctx, jk, j);
         }
     }
     return true;

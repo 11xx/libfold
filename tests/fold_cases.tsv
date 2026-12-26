@@ -277,14 +277,14 @@ Motörhead	motorhead	motoerhead
 西安市長安區	西安市长安区	xianshichanganqu	xianshizhanganou	xianshizhanganqu	xianshichanganou	seianshichouanku	seianshichoanku
 上海市长	上海市长	shanghaishizhang
 台北市长安西路	台北市长安西路	taibeishichanganxilu	taibeishizhanganxilu
-臺北市長安東路	台北市长安东路	taibeishichangandonglu	taibeishizhangandonglu	daihokushichouandoumichi	daihokushichoandomichi	daihokushichouandouro	daihokushichoandoro
+臺北市長安東路	台北市长安东路	taibeishichangandonglu	taibeishizhangandonglu	taihokushichouandoumichi	taihokushichoandomichi	taipeishichouandouro	taipeishichoandoro	taipeishichouandoumichi	taipeishichoandomichi	taihokushichouandouro	taihokushichoandoro
 宁波市长春路	宁波市长春路	ningboshichangchunlu	ningboshizhangchunlu
 北京市长城	北京市长城	beijingshichangcheng
 上海市长江路	上海市长江路	shanghaishichangjianglu
 吉林省长春	吉林省长春	jilinshengchangchun	jilinxingzhangchun	jilinxingchangchun	jilinshengzhangchun
 湖南省長沙	湖南省长沙	hunanshengchangsha	hunaxingzhangsha	hunashengchangsha	hunanxingchangsha	hunanshengzhangsha	hunaxingchangsha	hunashengzhangsha	hunanxingzhangsha	konanshouchousa	konanshochosa
 山西省长治	山西省长治	shanxishengchangzhi	shanxixingzhangzhi	shanxixingchangzhi	shanxishengzhangzhi
-上海市長寧	上海市长宁	shanghaishichangning	shanghaishizhangning	joukaishichounei	jokaishichonei
+上海市長寧	上海市长宁	shanghaishichangning	shanghaishizhangning	shanhaishichounei	shanhaishichonei
 烟台市长岛	烟台市长岛	yantaishichangdao	yantaishizhangdao
 市长春运前	市长春运前	shizhangchunyunqian
 市长治理	市长治理	shizhangzhili
@@ -1112,13 +1112,13 @@ Cœur de Pirate	coeur de pirate
 林志玲	林志玲	linzhiling	rinshirei
 王菲	王菲	wangfei	wongfei
 九龍	九龙	jiulong	kowloon	kyuuryuu	kyuryu
-香港	香港	xianggang	hongkong	koukou	koko
-臺北	台北	taibei	taipei	daihoku
-台北市	台北市	taibeishi	taipeishi	daihokushi
+香港	香港	xianggang	hongkong	honkon
+臺北	台北	taibei	taipei	taihoku
+台北市	台北市	taibeishi	taipeishi	taihokushi
 新竹	新竹	xinzhu	hsinchu	shinchiku
 高雄	高雄	gaoxiong	kaohsiung	kouyuu	koyu
 荃灣	荃湾	quanwan	tsuenwan
-澳門	澳门	aomen	macau
+澳門	澳门	aomen	macau	makao
 王家衛	王家卫	wangjiawei	wongkarwai	oukaei	okaei
 梁朝偉	梁朝伟	liangchaowei	liangzhaowei	leungchiuwai	ryouchoui	ryochoi
 侯孝賢	侯孝贤	houxiaoxian	houhsiaohsien	koukouken	kokoken
@@ -2220,3 +2220,14 @@ Straẞe	strasse
 熱い	热i	atsui	rei
 熱気	热气	reqi	nekki
 古き良き	古ki良ki	furukiyoki	gukiliangki
+# Japanese place readings preserve all Chinese choices. Rare kanji need a covering word.
+北京	北京	beijing	pekin
+北京大学	北京大学	beijingdaxue	pekindaigaku
+上海	上海	shanghai	shanhai
+台北	台北	taibei	taipei	taihoku
+独逸	独逸	duyi	doitsu
+仏蘭西	佛兰西	folanxi	fulanxi	furansu
+英国	英国	yingguo	eikoku
+米国	米国	miguo	beikoku
+深圳大学	深圳大学	shenzhendaxue	shinsendaigaku
+圳大学	圳大学	zhendaxue
