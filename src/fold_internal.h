@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 23,
+    FOLD_PIPELINE_VERSION = 24,
     FOLD_MZFT_VERSION = 6,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
