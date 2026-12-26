@@ -97,7 +97,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `ABJB` | 12 (3 x u32) | `first`, `last`, `offset` into `ABJC`, sorted by `first` |
 | `ABJC` | 24 (6 x u32) | `role`, `value[3]`, `soft`, `geresh` |
 | `ABJK` | 56 (14 x u32) | Arabic article/waw/yeh/marbuta (3 each), Hebrew final he (2) |
-| `ABJW` | 12 (3 x u32) | Unpointed Arabic/Persian/Urdu name words (`key` primary-fold, `value` Arabic style 2, `alternate` Persian/Urdu style 3), sorted by UTF-8 `key` |
+| `ABJW` | 12 (3 x u32) | Arabic, Persian, Urdu and Hebrew words written without vowels (`key` as in the primary fold or, for a word its letters distinguish, as written; `value` formal reading, `alternate` common reading), sorted by UTF-8 `key` |
 | `BRHB` | 16 (4 x u32) | `first`, `last`, `offset`, `reading | (script_id << 8)`, sorted by `first` |
 | `BRHC` | 20 (5 x u32) | `role` (0 None .. 11 Geminate, 12 Silencer, 13 Shifter, 14 PreSign), `inherent`, `roman`, `alt`, `nukta` |
 | `BRHM` | 12 (3 x u32) | `first`, `second`, `roman` two-part vowel merges (NFD sign pairs and table overrides), sorted by `(first, second)` |
