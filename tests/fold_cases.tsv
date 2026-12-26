@@ -775,3 +775,20 @@ Cœur de Pirate	coeur de pirate
 女王	女王	joou	joo	nuwang
 赤々	赤々	akaaka	chichi
 両思い	两思i	ryouomoi	ryoomoi	liangsii	liangsaii
+# A noun spelling can also be the stem of a longer inflected word.
+支払	支拂	shiharai	zhifu
+支払う	支拂u	shiharau	zhifuu
+容易	容易	youi	yoi	rongyi
+容易い	容易i	tayasui	rongyii
+組合	组合	kumiai	zuhe	zuge
+組合わせ	组合wase	kumiawase	zuhewase	zugewase
+注意深い	注意深i	chuuibukai	chuibukai	zhuyisheni
+救急車	救急车	kyuukyuusha	kyukyusha	jiujiche	jiujiju
+統一	统一	touitsu	toitsu	tongyi
+# Compound counts retain numerical readings when a shorter form has a special sense.
+二人	二人	futari	erren
+二十一人	二十一人	nijuuichinin	nijuichinin	ershiyiren
+二十二日	二十二日	nijuuninichi	nijuninichi	ershierri
+四日	四日	yokka	siri
+十分間	十分间	juppunkan	shifenjian	jippunkan
+一時間の	一时间no	ichijikanno	yishijianno

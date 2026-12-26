@@ -1357,7 +1357,8 @@ static bool ja_find_longest_entry(const fold_ctx *ctx, const ja_keys *jk, size_t
     size_t avail = jk->n - j;
     size_t max_len = max_dict < avail ? (size_t)max_dict : avail;
     bool num_before = is_numeral_before(ctx, jk->cps, j);
-    for (size_t len = max_len; len >= 1u; --len) {
+    size_t minimum = num_before ? 1u : 2u;
+    for (size_t len = max_len; len >= minimum; --len) {
         if (ja_match_piece_exact(t, jk, j, len, num_before, num_before, use_raw, out_word)) {
             *out_len = len;
             return true;
@@ -2184,7 +2185,10 @@ static size_t ja_emit_count(const fold_ctx *ctx, const fold_unit *u, const ja_ke
     for (size_t pos = j; pos < end;) {
         fold_word w;
         size_t len = end - pos;
-        if (len <= t->japanese_counter_longest && ja_find_word_at_len(t, &t->ja_counters, jk, pos, len, false, &w)) {
+        bool standalone = pos > j && len == 2u &&
+                          fold_internal_rule_pair(t, FOLD_PAIRS_JA_STANDALONE_COUNTS, jk->cps[pos], jk->cps[pos + 1u]);
+        if (!standalone && len <= t->japanese_counter_longest &&
+            ja_find_word_at_len(t, &t->ja_counters, jk, pos, len, false, &w)) {
             ja_emit_word(ctx, u, jk, pos, len, w.value, w.alternate, style, run_start, out);
             break;
         }
@@ -2372,7 +2376,13 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     const fold_tables *t = ctx->tables;
     fold_word w;
     size_t len = 0;
-    if (ja_find_longest_entry(ctx, jk, j, true, &w, &len)) {
+    bool word = ja_find_longest_entry(ctx, jk, j, true, &w, &len);
+    ja_oku_match oku;
+    /* A dictionary noun can be the beginning of a longer inflected stem, as in 支払 and 支払う. */
+    bool can_extend =
+        word && len <= t->japanese_oku_stem_longest && j + len < jk->n && is_han_entry(u[j + len - 1u].entry);
+    bool inflected = (!word || can_extend) && ja_find_okurigana(t, u, jk, j, &oku);
+    if (word && (!inflected || oku.stem_len < len || oku.score_chars <= len)) {
         /* A kana continuation takes its own small tsu, as in 乗った. */
         if (len > 1u && j + len < jk->n && u[j + len - 1u].cp == U'っ' && is_kana_unit(&u[j + len])) {
             --len;
@@ -2388,8 +2398,7 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
         ja_emit_word(ctx, u, jk, j, 1u, prefix, k.reading, style, run_start, out);
         return 1u;
     }
-    ja_oku_match oku;
-    if (ja_find_okurigana(t, u, jk, j, &oku)) {
+    if (inflected) {
         fold_str chosen = ja_pick_reading(ctx, oku.entry.reading, oku.entry.alternate);
         len = ja_emit_okurigana(ctx, &oku, chosen, u, jk, j, style, run_start, out);
         if (ctx->graph != NULL && (oku.entry.alternate & 0xFFu) != 0u) {
