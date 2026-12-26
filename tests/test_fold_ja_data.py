@@ -66,6 +66,14 @@ class FoldJaDataTests(unittest.TestCase):
             if words:
                 self.assertFalse(words.isdisjoint(alone.split("\x1f")[1:]), (text, alone, marked))
 
+    def test_long_compounds_keep_sound_changes_across_buffer_growth(self) -> None:
+        output = subprocess.check_output(
+            [ROOT / "build/fold-cli", "--segments", "--conventions", "japanese-wapuro"],
+            text=True, input="哲" * 400 + "\n" + "鏡" * 400 + "\n",
+        ).splitlines()
+        self.assertEqual(output[0].split("\x1f")[-1], "tet" * 399 + "tetsu")
+        self.assertEqual(output[1].split("\x1f")[-1], "kyou" * 400)
+
     def test_valid_tables_offline(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ja_dir = write_ja_dir(

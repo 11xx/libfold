@@ -2175,15 +2175,14 @@ static bool ja_is_synth_kanji(const fold_tables *t, const fold_unit *u, const ja
     return ja_lookup_kanji(t, jk->cps[pos], &jkan);
 }
 
-static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
-                                        size_t run_start, fold_out *out) {
+/* Align sound changes with word boundaries, including when the full compound exceeds the stack buffer. */
+static size_t ja_compound_span(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j) {
     const fold_tables *t = ctx->tables;
     if (!ja_is_synth_kanji(t, u, jk, j)) {
         return 0;
     }
     size_t span = 1u;
-    /* Bound the lookahead too, so an unbroken run takes linear time. */
-    while (span < KANA_READING_CAP && j + span < jk->n && ja_is_synth_kanji(t, u, jk, j + span)) {
+    while (j + span < jk->n && ja_is_synth_kanji(t, u, jk, j + span)) {
         if (j + span + 1u < jk->n && is_iteration_mark(t, u[j + span + 1u].cp)) {
             break;
         }
@@ -2195,11 +2194,41 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
         }
         ++span;
     }
+    return span;
+}
+
+static bool ja_grow_compound(const fold_ctx *ctx, fold_unit **buf, size_t *capacity, size_t used, fold_out *out) {
+    if (*capacity > (SIZE_MAX / sizeof(fold_unit) - 1u) / 2u) {
+        out->status = FOLD_OVERFLOW;
+        return false;
+    }
+    /* Reserve one extra unit for the preceding stem's small tsu. */
+    size_t next = *capacity * 2u;
+    fold_unit *larger = fold_internal_alloc(ctx->alloc, (next + 1u) * sizeof *larger, alignof(fold_unit));
+    if (larger == NULL) {
+        out->status = FOLD_NO_MEMORY;
+        return false;
+    }
+    memcpy(larger, *buf, used * sizeof *larger);
+    if (*capacity > KANA_READING_CAP) {
+        fold_internal_free(ctx->alloc, *buf, (*capacity + 1u) * sizeof *larger, alignof(fold_unit));
+    }
+    *capacity = next;
+    *buf = larger;
+    return true;
+}
+
+static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
+                                        size_t run_start, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    size_t span = ja_compound_span(ctx, u, jk, j);
     if (span < 2u) {
         return 0;
     }
 
-    fold_unit kbuf[KANA_READING_CAP + 1];
+    fold_unit local[KANA_READING_CAP + 1];
+    fold_unit *kbuf = local;
+    size_t capacity = KANA_READING_CAP;
     size_t kana_len = 0;
     size_t prev_part_len = 0;
     for (size_t m = 0; m < span; ++m) {
@@ -2214,8 +2243,7 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
             prev_part_len = 0;
             continue;
         }
-        if (plen > KANA_READING_CAP - kana_len) {
-            span = m;
+        if (plen > capacity - kana_len && !ja_grow_compound(ctx, &kbuf, &capacity, kana_len, out)) {
             break;
         }
         if (m > 0 && prev_part_len >= 2u && kana_len > 0) {
@@ -2242,7 +2270,7 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
                 kbuf[kana_len - 1u].entry = fold_internal_entry_for(t, U'っ');
             }
         }
-        for (size_t r = 0; r < plen && kana_len < KANA_READING_CAP; ++r) {
+        for (size_t r = 0; r < plen; ++r) {
             kbuf[kana_len++] = (fold_unit){
                 .cp = part[r],
                 .entry = fold_internal_entry_for(t, part[r]),
@@ -2251,12 +2279,15 @@ static size_t ja_try_compound_synthesis(const fold_ctx *ctx, const fold_unit *u,
         }
         prev_part_len = plen;
     }
-    if (kana_len > 0) {
+    if (kana_len > 0 && out->status == FOLD_OK) {
         space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
         fold_out_mark at = fold_internal_out_mark(out);
         ja_read_units(ctx, u, j, kbuf, kana_len, style, out);
         ja_add_word(ctx, u, jk, j, span, at, out, false);
         end_token_space(out, mark);
+    }
+    if (kbuf != local) {
+        fold_internal_free(ctx->alloc, kbuf, (capacity + 1u) * sizeof *kbuf, alignof(fold_unit));
     }
     return span;
 }
@@ -2534,15 +2565,9 @@ static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, cons
 
 /* A single unrecognized Han character rules out composing a Japanese reading for the entire run. */
 static bool ja_can_compose(const fold_ctx *ctx, const ja_keys *jk) {
-    for (size_t j = 0; j < jk->n;) {
+    for (size_t j = 0; j < jk->n; ++j) {
         fold_ja_kanji k;
-        fold_word w;
-        size_t len;
-        if (ja_find_longest_entry(ctx, jk, j, false, &w, &len)) {
-            j += len;
-        } else if (ja_lookup_kanji(ctx->tables, jk->cps[j], &k)) {
-            ++j;
-        } else {
+        if (!ja_lookup_kanji(ctx->tables, jk->cps[j], &k)) {
             return false;
         }
     }
@@ -2600,6 +2625,14 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         ja_emit_person(ctx, u, jk, style, out)) {
         return;
     }
+    if (!ja_can_compose(ctx, jk)) {
+        fold_out_mark at = fold_internal_out_mark(out);
+        for (size_t k = 0; k < n; ++k) {
+            emit_surface(t, jk->cps[k], u[k].src, out);
+        }
+        ja_add_word(ctx, u, jk, 0, n, at, out, false);
+        return;
+    }
     uint32_t max_dict = ja_max_dict_len(t);
     bool reach_stack[HAN_STACK_CAP + 1];
     size_t next_stack[HAN_STACK_CAP + 1];
@@ -2640,15 +2673,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         }
     }
     if (!reachable[0]) {
-        if (ja_can_compose(ctx, jk)) {
-            emit_japanese_run_body(ctx, u, jk, style, out);
-            goto cleanup;
-        }
-        fold_out_mark at = fold_internal_out_mark(out);
-        for (size_t k = 0; k < n; ++k) {
-            emit_surface(t, jk->cps[k], u[k].src, out);
-        }
-        ja_add_word(ctx, u, jk, 0, n, at, out, false);
+        emit_japanese_run_body(ctx, u, jk, style, out);
         goto cleanup;
     }
     fold_out_mark mark = fold_internal_out_mark(out);
