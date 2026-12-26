@@ -2235,3 +2235,7 @@ Straẞe	strasse
 山上の歌	山上no歌	yamakaminouta	shanshangnoge	sanjounouta	sanjonouta	yamauenouta
 山上	山上	shanshang	yamakami	yamaue
 松井の家	松井no家	matsuinoie	songjingnojia	matsuinoka
+# A single given name takes its personal sound only after the family component.
+中村司	中村司	zhongcunsi	nakamuratsukasa
+佐藤保	佐藤保	zuotengbao	satoutamotsu	satotamotsu	satouyasushi	satoyasushi
+司	司	si	shi
