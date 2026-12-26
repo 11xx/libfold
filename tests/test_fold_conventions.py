@@ -40,6 +40,13 @@ class Conventions(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(SystemExit, message):
                 foldgen.load_conventions(table)
 
+    def test_cyrillic_languages_follow_the_national_rows(self) -> None:
+        row = {"script": "Cyrillic", "reading": 3, "languages": ["sr", "cnr"], "id": 101}
+        rows = [row, row | {"reading": 1, "id": 12}]
+        self.assertEqual(foldgen.cyrillic_languages(rows), {"sr": 101, "cnr": 101})
+        with self.assertRaisesRegex(SystemExit, "multiple national Cyrillic readings for sr"):
+            foldgen.cyrillic_languages(rows + [row | {"id": 115}])
+
     def test_retired_ids_are_numbers(self) -> None:
         with self.assertRaisesRegex(SystemExit, "retired is a list of ids"):
             foldgen.load_conventions(CONVENTIONS | {"retired": ["77"]})

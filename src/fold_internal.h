@@ -851,6 +851,7 @@ bool fold_internal_group_selected(const fold_selection *selection, fold_script g
 /* Ukrainian without a letter of its own is known by its words. */
 void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, size_t len, uint32_t mask,
                                      fold_selection *selection);
+void fold_internal_prepare_cyrillic(const fold_tables *t, const uint32_t *cps, size_t len, fold_selection *selection);
 bool fold_internal_cyrillic_join(const fold_tables *t, const uint32_t *cps, size_t len, size_t i);
 void fold_internal_emit_primary(const fold_tables *t, const fold_unit *unit, fold_out *out);
 int fold_internal_style_count(fold_script family);

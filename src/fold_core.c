@@ -1963,11 +1963,6 @@ static fold_status build_han_plan(all_folds_ctx *ac) {
     return prepare_choices(&ac->plan);
 }
 
-bool fold_internal_cyrillic_join(const fold_tables *t, const uint32_t *cps, size_t len, size_t i) {
-    return i + 1 < len && fold_internal_rule_has(t, FOLD_SET_CYRILLIC_APOSTROPHES, cps[i]) &&
-           fold_family_of(fold_script_of(fold_internal_entry_for(t, cps[i + 1]))) == FOLD_SCRIPT_CYRILLIC;
-}
-
 size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t len, size_t begin) {
     fold_script family = fold_family_of(fold_script_of(fold_internal_entry_for(t, cps[begin])));
     bool japanese = family == FOLD_SCRIPT_HAN || family == FOLD_SCRIPT_KANA;

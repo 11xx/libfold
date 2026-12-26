@@ -475,6 +475,17 @@ def load_conventions(table: dict) -> list[dict]:
     return sorted(rows, key=lambda row: row["id"])
 
 
+def cyrillic_languages(conventions: list[dict]) -> dict[str, int]:
+    national = {}
+    for row in conventions:
+        if row["script"] == "Cyrillic" and row["reading"] == 3:
+            for code in row["languages"]:
+                if code in national:
+                    sys.exit(f"conventions.json: multiple national Cyrillic readings for {code}")
+                national[code] = row["id"]
+    return national
+
+
 # UTF-8 string pool and MZFT binary writer.
 
 
@@ -914,6 +925,10 @@ class Generator:
             if letters.startswith("hangul_modern_vowels") and any(not 0x1161 <= vowel <= 0x1175 for _, vowel in rows):
                 sys.exit(f"hangul rules: letters.{letters.removeprefix('hangul_')}: a value is not a modern vowel letter")
         self.conventions = load_conventions(load("conventions"))
+        self.cyrillic_languages = cyrillic_languages(self.conventions)
+        codes = set(self.cyrillic["language_words"]) | set(self.cyrillic["rules"]["spellings"]["clues"].values())
+        if missing := codes - self.cyrillic_languages.keys():
+            sys.exit(f"cyrillic.json: no national convention for {sorted(missing)}")
         if unread:
             sys.exit(f"{tables}: no loader reads {', '.join(sorted(unread))}.json")
 
@@ -2325,7 +2340,12 @@ def main() -> None:
         for row in generator.conventions:
             key = row["name"].upper().replace("-", "_")
             names += f"    FOLD_ID_{key} = {row['id']},\n"
-        write_if_changed(args.rule_names, (names + "};\n").encode("ascii"))
+        names += "};\n\n#ifdef FOLD_DEFINE_CYRILLIC_LANGUAGES\n"
+        names += "static const struct {\n    char code[4];\n    uint32_t id;\n} languages[] = {\n"
+        for code, number in generator.cyrillic_languages.items():
+            names += f'    {{\n        .code = "{code}",\n        .id = {number},\n    }},\n'
+        names += "};\n#endif\n"
+        write_if_changed(args.rule_names, names.encode("ascii"))
     if not (args.binary or args.c_array):
         return
     data = generator.build()

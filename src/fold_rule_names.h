@@ -211,3 +211,43 @@ enum {
     FOLD_ID_TIBETAN_SPOKEN = 53,
     FOLD_ID_LAO_GEOGRAPHIC = 54,
 };
+
+#ifdef FOLD_DEFINE_CYRILLIC_LANGUAGES
+static const struct {
+    char code[4];
+    uint32_t id;
+} languages[] = {
+    {
+        .code = "uk",
+        .id = 36,
+    },
+    {
+        .code = "be",
+        .id = 37,
+    },
+    {
+        .code = "bg",
+        .id = 38,
+    },
+    {
+        .code = "mk",
+        .id = 39,
+    },
+    {
+        .code = "kk",
+        .id = 40,
+    },
+    {
+        .code = "uz",
+        .id = 41,
+    },
+    {
+        .code = "ru",
+        .id = 42,
+    },
+    {
+        .code = "sr",
+        .id = 43,
+    },
+};
+#endif
