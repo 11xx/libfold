@@ -829,8 +829,10 @@ static void test_tables_reject_bad_rules(void) {
     uint32_t count = get_u32(blob_section(blob, "RDIR") + last_count * 4u);
     CHECK(load_with_u32(blob, size, storage, "RDIR", last_count, count + 1u) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "RDIR", 0u, UINT32_MAX) == FOLD_INVALID_TABLES);
-    CHECK(load_with_u32(blob, size, storage, "UNSP", 0u, 0x80u) == FOLD_OK);
-    CHECK(load_with_u32(blob, size, storage, "UNSP", 0u, '0') == FOLD_INVALID_TABLES);
+    size_t ascii = blob_section(blob, "NFCI")[0] * 64u;
+    CHECK(load_with_u32(blob, size, storage, "NFCQ", ascii, 0u) == FOLD_OK);
+    CHECK(load_with_u32(blob, size, storage, "NFCQ", ascii, 1u << 9) == FOLD_INVALID_TABLES);
+    CHECK(load_with_u32(blob, size, storage, "NFCQ", ascii, 3u << 10) == FOLD_INVALID_TABLES);
     CHECK(load_with_u32(blob, size, storage, "META", 0u, FOLD_MAX_WORD_LENGTH) == FOLD_OK);
     CHECK(load_with_u32(blob, size, storage, "META", 0u, FOLD_MAX_WORD_LENGTH + 1) == FOLD_INVALID_TABLES);
 

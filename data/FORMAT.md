@@ -116,16 +116,17 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 | `CDEC` | 12 (3 x u32) | `cp`, `first`, `count` canonical decomposition slices into `CDCP` |
 | `CDCP` | 4 (u32) | decomposed Unicode scalars |
 | `CCMP` | 12 (3 x u32) | `first`, `second`, `composite` canonical composition pairs, sorted |
-| `UNSP` | 8 (2 x u32) | `first`, `last` sorted disjoint unspaced-script ranges for FTS5, none in ASCII |
-| `CEXT` | 12 (3 x u32) | `first`, `last`, `kind` (1 extend, 2 conjunct linker) sorted disjoint cluster-extension ranges for FTS5 |
 | `RDIR` | 8 (2 x u32) | `begin`, `count` of each named rule list in `RULE`, numbered as in `src/fold_rule_names.h` |
 | `RULE` | 8 (2 x u32) | rule records, see below |
 | `CONV` | 28 (7 x u32) | `id`, `script`, `reading`, `kind` (1 transliteration, 2 expansion, OR with 4 for opt-in), and `fold_str` `name`, `languages`, `summary`, sorted by `id` |
 
-The NFC lookup uses record `128 * NFCI[cp / 128] + cp % 128` of `NFCQ`.
+The scalar property lookup uses record `128 * NFCI[cp / 128] + cp % 128` of `NFCQ`.
 Identical pages share a page number. The loader requires 1 to 256 complete
 pages and checks every page number. Below U+0300 the class and flag are
-both zero, so the reader skips the lookup.
+both zero, so the NFC reader skips the lookup. Bit 9 marks a letter of
+an unspaced script and must be zero for ASCII. Bits 10 and 11 hold the
+cluster extension kind (0 none, 1 extend, 2 conjunct linker). The
+remaining bits must be zero.
 
 Every row in `conventions.json` requires a boolean `default`. The only
 valid `CONV` kinds are 1 and 2 for defaults and 5 and 6 for opt-in rows.

@@ -2265,36 +2265,6 @@ class Generator:
             role, sound = self.tibetan_info(cp)
             tibetan_records.append((TIBETAN_ROLES.index(role), ps(sound)))
 
-        # FTS5 unspaced script ranges and cluster extension ranges.
-        unspaced_records = merge_ranges(UNSPACED_SCRIPT_RANGES)
-        linker_cps = set(EXPLICIT_CEXT_LINKERS) | brahmic_virama_cps
-        for cp in range(0x110000):
-            if 0xD800 <= cp <= 0xDFFF:
-                continue
-            if ucd.combining(chr(cp)) == 9:
-                linker_cps.add(cp)
-        extend_cps: set[int] = {0x0E33, 0x0EB3, 0x200C, 0x200D}
-        extend_cps.update(range(0x1160, 0x1200))
-        extend_cps.update(range(0xD7B0, 0xD800))
-        extend_cps.update(range(0xFE00, 0xFE10))
-        extend_cps.update(range(0xE0100, 0xE01F0))
-        for cp in range(0x110000):
-            if 0xD800 <= cp <= 0xDFFF:
-                continue
-            if ucd.category(chr(cp)) in ("Mn", "Mc"):
-                extend_cps.add(cp)
-        extend_cps -= linker_cps
-        cext_items = sorted(
-            [(cp, CEXT_EXTEND) for cp in extend_cps] + [(cp, CEXT_LINKER) for cp in linker_cps]
-        )
-        cext_records: list[tuple[int, int, int]] = []
-        for cp, kind in cext_items:
-            if cext_records and cext_records[-1][1] == cp - 1 and cext_records[-1][2] == kind:
-                prev_lo, _, prev_kind = cext_records[-1]
-                cext_records[-1] = (prev_lo, cp, prev_kind)
-            else:
-                cext_records.append((cp, cp, kind))
-
         rule_directory, rule_records = self.rules.records(ps)
 
         # Assemble binary sections in data/FORMAT.md order.
@@ -2352,16 +2322,14 @@ class Generator:
         binary.u32("ALPH", alpha_records, 4)
         binary.u32("CYRS", cyr_style_records, 8)
         binary.u32("CYRW", cyr_word_records, 3)
-        add_normalization(binary)
-        binary.u32("UNSP", unspaced_records, 2)
-        binary.u32("CEXT", cext_records, 3)
+        add_normalization(binary, brahmic_virama_cps)
         binary.u32("CONV", convention_records, 7)
         binary.u32("RDIR", rule_directory, 2)
         binary.u32("RULE", rule_records, 2)
         return binary.render()
 
 
-def add_normalization(binary: Binary) -> None:
+def add_normalization(binary: Binary, viramas: set[int]) -> None:
     """Emit UAX #15 NFC tables with shared pages of 128 quick checks."""
     # Code points NFC can change, or that can join what precedes them.
     joining = {chr(cp) for cp in range(0x11A8, 0x11C3)} | {
@@ -2370,6 +2338,15 @@ def add_normalization(binary: Binary) -> None:
         if ucd.decomposition_pair(chr(cp)) and ucd.normalize("NFC", chr(cp)) == chr(cp)
     }
     checks = [0] * 0x110000
+    for first, last in merge_ranges(UNSPACED_SCRIPT_RANGES):
+        for cp in range(first, last + 1):
+            checks[cp] = 1 << 9
+    linkers = EXPLICIT_CEXT_LINKERS | viramas
+    extensions = {0x0E33, 0x0EB3, 0x200C, 0x200D}
+    extensions.update(range(0x1160, 0x1200))
+    extensions.update(range(0xD7B0, 0xD800))
+    extensions.update(range(0xFE00, 0xFE10))
+    extensions.update(range(0xE0100, 0xE01F0))
     decompositions: list[tuple[int, int, int]] = []
     decomposed: list[int] = []
     compositions: list[tuple[int, int, int]] = []
@@ -2379,7 +2356,12 @@ def add_normalization(binary: Binary) -> None:
         ch = chr(cp)
         nfd = ucd.normalize("NFD", ch)
         needs_check = ucd.normalize("NFC", ch) != ch or nfd[0] in joining
-        checks[cp] = ucd.combining(ch) | (int(needs_check) << 8)
+        cls = ucd.combining(ch)
+        checks[cp] |= cls | (int(needs_check) << 8)
+        if cls == 9 or cp in linkers:
+            checks[cp] |= CEXT_LINKER << 10
+        elif cp in extensions or ucd.category(ch) in ("Mn", "Mc"):
+            checks[cp] |= CEXT_EXTEND << 10
         if HANGUL_SYLLABLES[0] <= cp <= HANGUL_SYLLABLES[1]:
             continue
         if nfd != ch:

@@ -247,9 +247,10 @@ printf '%s\n' Müller | build/fold-cli --conventions de --explain
 
 ## Unicode and Unihan data
 
-The generator derives the NFC quick checks and combining classes from
-Unicode data. It packs identical groups of 128 code points into shared
-pages in both profiles. Regenerate both with `make tables`.
+The generator derives NFC quick checks and combining classes from
+Unicode data. The same lookup holds unspaced and cluster flags. It packs
+identical groups of 128 code points into shared pages in both profiles.
+Regenerate both with `make tables`.
 
 The generator reads the Unicode Character Database from the single version
 directory in `data/ucd/`. A release consists of `UnicodeData.txt`,

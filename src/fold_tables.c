@@ -70,8 +70,6 @@ typedef struct section_spec {
     X(CDEC, "CDEC", 12, 0, 0, cdec)                                                                                   \
     X(CDCP, "CDCP", 4, 0, 0, cdcp)                                                                                    \
     X(CCMP, "CCMP", 12, 0, 0, ccmp)                                                                                   \
-    X(UNSP, "UNSP", 8, 0, 0, unspaced_ranges)                                                                         \
-    X(CEXT, "CEXT", 12, 0, 0, cluster_ext)                                                                            \
     X(CONV, "CONV", 28, 0, 0, conventions)                                                                            \
     X(RDIR, "RDIR", 8, FOLD_RULE_COUNT, 0, rule_directory)                                                            \
     X(RULE, "RULE", 8, 0, 0, rules)
@@ -319,7 +317,7 @@ static bool validate_sorted_ranges(const fold_section *sec) {
     return true;
 }
 
-static bool validate_japanese_and_fts(const fold_tables *t) {
+static bool validate_japanese(const fold_tables *t) {
     if (t->chinese_longest > FOLD_MAX_WORD_LENGTH || t->japanese_word_longest > FOLD_MAX_WORD_LENGTH ||
         t->japanese_name_longest > FOLD_MAX_WORD_LENGTH || t->japanese_counter_longest > FOLD_MAX_WORD_LENGTH ||
         t->thai_longest > FOLD_MAX_WORD_LENGTH) {
@@ -338,19 +336,6 @@ static bool validate_japanese_and_fts(const fold_tables *t) {
             return false;
         }
         prev_var = cur;
-    }
-    /* The tokenizer passes ASCII without looking it up. */
-    if (t->unspaced_ranges.count > 0 && fold_read_u32(t->unspaced_ranges.data, 0) < 0x80u) {
-        return false;
-    }
-    if (!validate_sorted_ranges(&t->unspaced_ranges) || !validate_sorted_ranges(&t->cluster_ext)) {
-        return false;
-    }
-    for (uint32_t i = 0; i < t->cluster_ext.count; i++) {
-        uint32_t kind = fold_read_u32(t->cluster_ext.data, (size_t)i * 12u + 8u);
-        if (kind != FOLD_CEXT_EXTEND && kind != FOLD_CEXT_LINKER) {
-            return false;
-        }
     }
     return true;
 }
@@ -401,7 +386,7 @@ static bool validate_core_and_han(const fold_tables *t) {
             return false;
         }
     }
-    return validate_japanese_and_fts(t) && validate_decompositions(t) && validate_str_section(t, &t->pinyin, 0, 1) &&
+    return validate_japanese(t) && validate_decompositions(t) && validate_str_section(t, &t->pinyin, 0, 1) &&
            validate_str_section(t, &t->hangul_surnames, 0, 3) && validate_str_section(t, &t->hangul_given, 0, 3) &&
            validate_str_section(t, &t->ja_words, 0, 3) && validate_str_section(t, &t->ja_names, 0, 3) &&
            validate_str_section(t, &t->ja_okurigana, 0, 4) && validate_str_section(t, &t->ja_kanji, 1, 3) &&
@@ -538,6 +523,17 @@ fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void
     }
     for (size_t i = 0; i < parsed.nfc_index.count; i++) {
         if (parsed.nfc_index.data[i] >= pages) {
+            return FOLD_INVALID_TABLES;
+        }
+    }
+    for (size_t i = 0; i < parsed.nfc_checks.count; i++) {
+        if ((fold_read_u16(parsed.nfc_checks.data, i * 2) >> FOLD_CLUSTER_SHIFT) > FOLD_CEXT_LINKER) {
+            return FOLD_INVALID_TABLES;
+        }
+    }
+    /* The tokenizer passes ASCII without checking for unspaced letters. */
+    for (uint32_t cp = 0; cp < 0x80u; cp++) {
+        if (fold_internal_is_unspaced(&parsed, cp)) {
             return FOLD_INVALID_TABLES;
         }
     }
@@ -1114,16 +1110,11 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
 }
 
 bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp) {
-    uint32_t idx = 0;
-    return bsearch_range(&t->unspaced_ranges, cp, &idx);
+    return (fold_internal_properties(t, cp) & FOLD_UNSPACED_BIT) != 0u;
 }
 
 uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp) {
-    uint32_t idx = 0;
-    if (!bsearch_range(&t->cluster_ext, cp, &idx)) {
-        return FOLD_CEXT_NONE;
-    }
-    return fold_read_u32(t->cluster_ext.data, (size_t)idx * 12u + 8u);
+    return fold_internal_properties(t, cp) >> FOLD_CLUSTER_SHIFT;
 }
 
 static fold_alpha_range rule_range(const fold_tables *t, uint32_t id) {

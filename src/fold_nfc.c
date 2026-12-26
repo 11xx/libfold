@@ -299,6 +299,15 @@ typedef struct nfc_span {
 } nfc_span;
 
 static nfc_span find_nfc_span(const fold_tables *t, const uint32_t *cps, size_t len, size_t i) {
+    /* Plain starters can be copied together. Leave the last starter with any marks or partners that follow. */
+    size_t plain = i;
+    while (plain < len && (fold_internal_nfc_check(t, cps[plain]) & (FOLD_NFC_CHECK | 0xFFu)) == 0u) {
+        plain++;
+    }
+    if (plain == len || plain > i + 1) {
+        return (nfc_span){.end = plain == len ? len : plain - 1};
+    }
+
     nfc_span span = {.end = i};
     uint32_t prev_cls = 0;
     do {

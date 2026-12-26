@@ -27,6 +27,8 @@ enum {
     FOLD_MZFT_VERSION = 7,
     FOLD_NFC_PAGE_SIZE = 128,
     FOLD_NFC_CHECK = 256,
+    FOLD_UNSPACED_BIT = 512,
+    FOLD_CLUSTER_SHIFT = 10,
     FOLD_MAX_SEGMENTS = 128,
     FOLD_MAX_PINYIN_VARIANTS = 64,
     FOLD_MAX_JA_VARIANTS = 8,
@@ -452,8 +454,6 @@ struct fold_tables {
     fold_section cdec;
     fold_section cdcp;
     fold_section ccmp;
-    fold_section unspaced_ranges;
-    fold_section cluster_ext;
     fold_section conventions;
     fold_section rule_directory;
     fold_section rules;
@@ -761,12 +761,16 @@ static inline uint32_t fold_internal_entry_for(const fold_tables *t, uint32_t cp
 }
 
 fold_str_view fold_internal_decomp_of(const fold_tables *t, uint32_t cp);
-static inline uint32_t fold_internal_nfc_check(const fold_tables *t, uint32_t cp) {
-    if (cp < 0x0300u || cp > 0x10FFFFu) {
+static inline uint32_t fold_internal_properties(const fold_tables *t, uint32_t cp) {
+    if (cp > 0x10FFFFu) {
         return 0;
     }
     size_t page = t->nfc_index.data[cp / FOLD_NFC_PAGE_SIZE];
     return fold_read_u16(t->nfc_checks.data, (page * FOLD_NFC_PAGE_SIZE + cp % FOLD_NFC_PAGE_SIZE) * 2u);
+}
+
+static inline uint32_t fold_internal_nfc_check(const fold_tables *t, uint32_t cp) {
+    return cp < 0x300u ? 0u : fold_internal_properties(t, cp);
 }
 bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint32_t first, uint32_t second,
                              fold_alpha_rule *out);
