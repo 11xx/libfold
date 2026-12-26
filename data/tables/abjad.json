@@ -269,7 +269,7 @@
     ["النجار", "alnajjar", "alnajjar"], ["الحربي", "alharbi", "alharbi"], ["الشارقة", "alshariqa", "ashshariqah"],
     ["دبي", "dubai", "dubai"], ["الدمام", "aldammam", "dammam"], ["الطائف", "altaif", "taif"],
     ["الخبر", "alkhobar", "alkhubar"], ["أبوظبي", "abudhabi", "abudhabi"], ["ظبي", "dhabi", "dhabi"],
-    ["العين", "alain", "alain"], ["غزة", "ghazza", "gaza"], ["نابلس", "nablus", "nablus"],
+    ["العين", "alayn", "alain"], ["غزة", "ghazza", "gaza"], ["نابلس", "nablus", "nablus"],
     ["الخليل", "alkhalil", "alkhalil"], ["رام", "ram", "ram"], ["حيفا", "hayfa", "haifa"],
     ["الناصرة", "alnasira", "alnasira"], ["عكا", "akka", "akka"], ["إربد", "irbid", "irbid"],
     ["الزرقاء", "alzarqa", "alzarqa"], ["حمص", "hims", "homs"], ["حماة", "hama", "hama"],
@@ -721,11 +721,16 @@
   "rules": {
     "_doc": "`persian` replaces the spelling of a letter in the common readings of Persian text. Pattern rows give a whole word shape, a reading and an optional common reading. C stands for a consonant. Each digit copies the consonant at that position, counting from one. Prefixes and suffixes surround a known stem. A final tilde in a prefix represents the article consonant, which assimilates before a sun letter.",
     "letters": {
+      "catalogue": {
+        "ش": "s", "ث": "t", "ذ": "d", "خ": "k", "غ": "g", "چ": "c", "ژ": "z",
+        "ש": "s", "צ": "s", "ץ": "s", "ק": "q"
+      },
       "typed_geresh": {"'": "׳", "’": "׳"}
     },
     "sets": {
       "ezafe_yeh": "ی",
       "syriac_shared_dot": "ܼ",
+      "catalogue_he": "هہ",
       "word_joiners": "\u200c\u200d",
       "short_prefix": "הבלושכ",
       "short_suffix": "יیي",

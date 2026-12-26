@@ -210,8 +210,14 @@ point on waw or yudh in `syriac_carriers` uses the letter as the
 vowel carrier. The shared dot takes its sound from `syriac_dotted`.
 
 Thaana vowel marks and consonants can have two spellings. Give the
-Malé spelling first and the optional single-vowel spelling second.
+Malé spelling first and the single-vowel spelling second.
 A single string supplies both.
+
+The opt-in Arabic and Hebrew catalogue readings simplify a formal
+reading when the source contains the matching letter in `catalogue`.
+For example ش lets the reader fold sh to s as in a Latin š without
+its accent. The Arabic catalogue puts a space after the article al.
+Use `catalogue_he` for the Persian final eh to a change.
 
 ### Try a Greek rule
 

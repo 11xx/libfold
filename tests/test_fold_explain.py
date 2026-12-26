@@ -72,12 +72,26 @@ class Explain(unittest.TestCase):
         self.assertEqual(cli(*selected, text="ܫܠܳܡܳܐ"), "ܫܠܡܐ\x1fshlomo\n")
         self.assertIn("malka", cli(*selected, "--graph", text="ܡܠܟܐ"))
 
+    def test_catalogue_readings(self) -> None:
+        for convention, text, spelling in (("arabic-catalogue", "كتاب العين", "kitab al ayn"),
+                                            ("arabic-catalogue", "شاهنامه", "sahnama"),
+                                            ("arabic-catalogue", "شَمْس", "sams"),
+                                            ("hebrew-catalogue", "שלום", "salom"),
+                                            ("hebrew-catalogue", "שָׁלוֹם", "salom")):
+            with self.subTest(text=text):
+                selected = ("--conventions", convention)
+                self.assertEqual(cli(*selected, text=text).strip().split("\x1f")[1:], [spelling])
+                self.assertIn(spelling.split()[-1], cli(*selected, "--graph", text=text))
+        self.assertNotIn("sahnama", cli(text="شاهنامه"))
+        self.assertNotIn("salom", cli(text="שלום"))
+
     def test_thaana_names(self) -> None:
         for text, male, short in (("މާލެ", "maale", "male"), ("ޓޯކިޔޯ", "toakiyoa", "tokiyo"),
                                   ("އިބްރާހީމް", "ibraaheem", "ibrahim"), ("ބައްތި", "bahthi", "batti"),
                                   ("ދިވެހި", "dhivehi", "divehi"), ("އައްޕަ", "appa", "appa")):
             with self.subTest(text=text):
-                self.assertEqual(cli(text=text).splitlines()[0].split("\x1f")[1:], [male])
+                self.assertEqual(cli(text=text).splitlines()[0].split("\x1f")[1:], list(dict.fromkeys([male, short])))
+                self.assertEqual(cli("--conventions", "thaana-male", text=text).split("\x1f")[1].strip(), male)
                 selected = cli("--conventions", "thaana-short", text=text)
                 self.assertEqual(selected.splitlines()[0].split("\x1f")[1:], [short])
                 self.assertIn(short, cli("--conventions", "default,thaana-short", "--graph", text=text))

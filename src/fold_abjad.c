@@ -643,7 +643,95 @@ static bool joined_affixes(const fold_tables *t, const fold_unit *u, size_t n, i
     return used < n && try_affixes(t, compact, used, style, false, out);
 }
 
-void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
+    if (out->status != FOLD_OK || n < 3 || u[0].cp != 0x0627u || u[1].cp != 0x0644u || out->len - start.text <= 2 ||
+        memcmp(out->text + start.text, "al", 2) != 0) {
+        return;
+    }
+    size_t tail = out->len - start.text - 2;
+    if (out->with_index && out->idx_len - start.index != tail + 2) {
+        return;
+    }
+    if (!fold_internal_out_put_cp(out, ' ', u[1].src)) {
+        return;
+    }
+    char *at = out->text + start.text + 2;
+    memmove(at + 1, at, tail);
+    *at = ' ';
+    if (out->with_index) {
+        uint32_t *source = out->src_index + start.index + 2;
+        memmove(source + 1, source, tail * sizeof(*source));
+        *source = u[1].src;
+    }
+}
+
+/* Catalogue romanizations can lose the accents that distinguish a digraph from a single letter.
+   Only collapse a spelling when its source letter is present, in source order. */
+static void catalogue_reading(const fold_tables *t, const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
+    if (out->status != FOLD_OK || out->len <= start.text) {
+        return;
+    }
+    char *text = out->text + start.text;
+    size_t len = out->len - start.text;
+    for (size_t i = 0; i < len; ++i) {
+        if ((unsigned char)text[i] >= 128u) {
+            return;
+        }
+    }
+    size_t write = 0;
+    size_t at = 0;
+    for (size_t k = 0; k < n && at < len; ++k) {
+        uint32_t replacement = fold_internal_rule_letter(t, FOLD_LETTERS_ABJAD_CATALOGUE, u[k].cp);
+        fold_abjad_char c;
+        if (replacement == 0 || replacement > 127 || !fold_internal_abjad_char(t, u[k].cp, &c)) {
+            continue;
+        }
+        fold_str_view source = fold_pool_view(t, c.value[1]);
+        if (!source.len) {
+            continue;
+        }
+        size_t pos = at;
+        while (pos + source.len <= len && memcmp(text + pos, source.data, source.len) != 0) {
+            ++pos;
+        }
+        if (pos + source.len > len) {
+            break;
+        }
+        while (at < pos) {
+            text[write] = text[at];
+            if (out->with_index) {
+                out->src_index[start.index + write] = out->src_index[start.index + at];
+            }
+            ++at;
+            ++write;
+        }
+        text[write] = (char)replacement;
+        if (out->with_index) {
+            out->src_index[start.index + write] = out->src_index[start.index + at];
+        }
+        ++write;
+        at += source.len;
+    }
+    size_t tail = len - at;
+    if (write < at && tail) {
+        memmove(text + write, text + at, tail);
+        if (out->with_index) {
+            memmove(out->src_index + start.index + write, out->src_index + start.index + at, tail * sizeof(uint32_t));
+        }
+    }
+    write += tail;
+    if (n && write >= 2 && text[write - 2] == 'e' && text[write - 1] == 'h' &&
+        fold_internal_rule_has(t, FOLD_SET_ABJAD_CATALOGUE_HE, u[n - 1].cp)) {
+        text[write - 2] = 'a';
+        --write;
+    }
+    out->len = start.text + write;
+    if (out->with_index) {
+        out->idx_len = start.index + write;
+    }
+}
+
+static void arabic_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     if ((style == 3 && try_ezafe(ctx->tables, u, n, out)) || try_abjad_word(ctx->tables, u, n, style, true, out)) {
         return;
     }
@@ -664,6 +752,17 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     }
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, w, alloc_bytes, alignof(abjad_letter));
+    }
+}
+
+void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    if (style == 4) {
+        fold_out_mark start = fold_internal_out_mark(out);
+        arabic_reading(ctx, u, n, 2, out);
+        catalogue_reading(ctx->tables, u, n, start, out);
+        separate_article(u, n, start, out);
+    } else {
+        arabic_reading(ctx, u, n, style, out);
     }
 }
 
@@ -799,7 +898,7 @@ static void emit_hebrew_letters(const fold_tables *t, const abjad_letter *w, siz
     }
 }
 
-void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+static void hebrew_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     abjad_letter stack_buf[ABJAD_STACK_CAP];
     size_t alloc_bytes = 0;
     abjad_letter *w = alloc_letters(ctx, n, stack_buf, &alloc_bytes, out);
@@ -815,6 +914,16 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     }
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, w, alloc_bytes, alignof(abjad_letter));
+    }
+}
+
+void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    if (style == 3) {
+        fold_out_mark start = fold_internal_out_mark(out);
+        hebrew_reading(ctx, u, n, 2, out);
+        catalogue_reading(ctx->tables, u, n, start, out);
+    } else {
+        hebrew_reading(ctx, u, n, style, out);
     }
 }
 

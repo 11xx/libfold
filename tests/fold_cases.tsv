@@ -469,7 +469,7 @@ Motörhead	motorhead	motoerhead
 תּוֹרָה	תורה	tora	torah
 חיים	חיימ	chaym	haim
 ג׳ורג׳	ג'ורג'	jorj
-ދިވެހި	ދިވެހި	dhivehi
+ދިވެހި	ދިވެހި	dhivehi	divehi
 # Mro is phonetically mapped in other.json; Linear A remains native surface (Tier E).
 𖩀𖩁𖩂	tngy
 𐘀𐘁𐘂	𐘀𐘁𐘂
@@ -574,8 +574,8 @@ Motörhead	motorhead	motoerhead
 မြို့	မြို့	myo	mro
 မောင်	မောင်	maung
 # Thaana sukun gemination, Hebrew/Yiddish, and Persian/Urdu.
-ރާއްޖެ	ރާއްޖެ	raajje
-އައްޑޫ	އައްޑޫ	addoo
+ރާއްޖެ	ރާއްޖެ	raajje	rajje
+އައްޑޫ	އައްޑޫ	addoo	addu
 ބައްޕަ	ބައްޕަ	bappa
 תל אביב	תל אביב	tl aviv	tel aviv
 ייִדיש	יידיש	yidish
@@ -838,11 +838,11 @@ Cœur de Pirate	coeur de pirate
 צ'יפס	צ'יפס	chifs	chips
 א'ב	א'ב	a'b
 'שבת'	'שבת'	'shvt'	'shabbat'
-ވޭވަށް	ވޭވަށް	veyvah
-ކެރެއްދޫ	ކެރެއްދޫ	kerehdhoo
-ވަށްފުށި	ވަށްފުށި	vaffushi
-ޒިޔާރަތްފުށި	ޒިޔާރަތްފުށި	ziyaaraiyfushi
-ތަކު	ތަކު	thaku
+ވޭވަށް	ވޭވަށް	veyvah	vevas
+ކެރެއްދޫ	ކެރެއްދޫ	kerehdhoo	kereddu
+ވަށްފުށި	ވަށްފުށި	vaffushi	vasfusi
+ޒިޔާރަތްފުށި	ޒިޔާރަތްފުށި	ziyaaraiyfushi	ziyaratfusi
+ތަކު	ތަކު	thaku	taku
 # Original letters distinguish homographs. Pointing takes precedence over the name table.
 عبدالله	عبدالله	bdallh	abdullah	abdallah
 علي	علي	li	ali
@@ -1850,12 +1850,12 @@ Straẞe	strasse
 קרייתשמונה	קרייתשמונה	kraytshmona	kiryatshmona
 הבית	הבית	hvit	habayit
 יְרוּשָׁלַיִם	ירושלימ	yerushalayim
-# Malé Latin remains the default for Thaana
-މާލެ	މާލެ	maale
-އިބްރާހީމް	އިބްރާހީމް	ibraaheem
-ޓޯކިޔޯ	ޓޯކިޔޯ	toakiyoa
-ބައްތި	ބައްތި	bahthi
-ހުޅުމާލެ	ހުޅުމާލެ	hulhumaale
+# Malé Latin comes first in the default set
+މާލެ	މާލެ	maale	male
+އިބްރާހީމް	އިބްރާހީމް	ibraaheem	ibrahim
+ޓޯކިޔޯ	ޓޯކިޔޯ	toakiyoa	tokiyo
+ބައްތި	ބައްތި	bahthi	batti
+ހުޅުމާލެ	ހުޅުމާލެ	hulhumaale	hulumale
 އައްޕަ	އައްޕަ	appa
 # Syriac vowel points, carriers and final alaph
 ܫܠܵܡܵܐ	ܫܠܡܐ	shlama
@@ -1877,3 +1877,6 @@ Straẞe	strasse
 ܡܘܰ	ܡܘ	mwa
 ܒܵ	ܒ	ba
 ܒܳ	ܒ	bo
+# The national and simplified Thaana readings share the default set
+كتاب العين	كتاب العين	ktab alin	kitab alayn	kitab alain
+شاهنامه	شاهنامه	shahnamh	shahnameh

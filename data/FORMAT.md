@@ -147,7 +147,9 @@ generator checks that a reading fits the field and its script handler.
 - **Arabic script, Hebrew and Syriac (`ABJW`).** The key is the primary fold
   unless a `distinct_words` row preserves the original spelling. Reading 2
   uses `value` in all three scripts. Arabic-script reading 3 uses `alternate`
-  when present and falls back to `value`.
+  when present and falls back to `value`. Arabic-script reading 4 and
+  Hebrew reading 3 derive catalogue forms from reading 2, including
+  words composed from a known stem and affixes.
 - **Thai and Lao (`THWD`).** The `value` field holds space-separated
   columns for the standard, common, name and phrase readings. An empty
   column uses the standard spelling. An empty standard column makes the
