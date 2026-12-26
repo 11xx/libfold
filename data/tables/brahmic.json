@@ -526,11 +526,12 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese ra and wa select Assamese consonants. Shared spellings can also take an Assamese reading when no regional letter identifies the script. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Velar and palatal nasal letters before stops of the same class use n. Tamil spoken forms voice single stops after nasals and between vowels. The common spelling distinguishes dental th from retroflex t. Burmese spoken rhymes use spelling=reading. A tone mark before asat leaves the rhyme unchanged. Palatal onsets replace the base and first medial together. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
+    "_doc": "`bengali_vowels` lists independent diphthongs and signs with two unequal vowel letters. Bengali common spellings use o for the inherent vowel and retain it after a final conjunct. Assamese ra and wa select Assamese consonants. Shared spellings can also take an Assamese reading when no regional letter identifies the script. Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Velar and palatal nasal letters before stops of the same class use n. Tamil written and spoken forms voice stops after nasals. The spoken form also voices single stops between vowels. The common spelling distinguishes dental th from retroflex t. Burmese spoken rhymes use spelling=reading. A tone mark before asat leaves the rhyme unchanged. Palatal onsets replace the base and first medial together. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Khmer weak subscripts inherit the series of their base. Only coeng introduces a subscript. The common reading uses the short series before bantoc and the geographic spellings of independent vowels.",
     "sets": {
       "catalogue_short": "चछशषચછશષਚਛশষচছ",
-      "name_clues": "চছজঝযশষসടाआાਾੀੂीूીૂवਵવਂੰંਝਧਭਢ്छછਛවඟඳඬඹඦതഞമങനണதச",
+      "name_clues": "চছজঝযশষসടाआાਾੀੂीूીૂवਵવਂੰંਝਧਭਢ്छછਛවඟඳඬඹඦതഞമങനണ",
       "name_final": "शरीરਤजहमાીਘਡदथसलपतगમટજઈਪਰਲਗਜ",
+      "tamil_virama": "்",
       "regional_exclusions": "রৰৱ",
       "name_nasal": "ਂੰં",
       "single_aspirate": "ਝਧਭਢ",
@@ -2595,8 +2596,10 @@
       ]
     },
     "pairs": {
+      "tamil_alternative": {"ஞ": "ச", "ச": "ச", "த": "த"},
+      "tamil_short": {"ஞ": "ச"},
       "shared_nasal": {"ੰ": "ਮ"},
-      "common_nasal": {"ம": "ப", "ன": "ப"},
+      "common_nasal": {"ம": "ப", "ன": "ப", "ண": "ட"},
       "name_cluster": {"മ": "പ", "ങ": "ക", "ഞ": "ച", "ന": "ത", "ണ": "ട", "த": "த", "ச": "ச"},
       "indic_nasal": {
         "ङ": "कखगघ",

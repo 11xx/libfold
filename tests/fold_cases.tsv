@@ -472,14 +472,14 @@ Motörhead	motorhead	motoerhead
 ज़िंदगी	ज़िंदगी	zindagi	zindagee
 दीवाना	दीवाना	divana	deewana	deevana
 फूल	फूल	phul	phula	phool
-ज्ञान	ज्ञान	gyan	gyana	gyaan
+ज्ञान	ज्ञान	gyan	gyana	jnana	gyaan
 मित्र	मित्र	mitr	mitra
 दर्द है	दर्द है	dard hai	darda hai
 धर्म	धर्म	dharm	dharma
 सूर्य	सूर्य	sury	surya	soorya
 उम्र भर	उम्र भर	umr bhar	umra bhara	umra bhar
-कभी खुशी कभी ग़म	कभी खुशी कभी ग़म	kabhi khushi kabhi gham	kabhi khushi kabhi ghama	kabhee khushee kabhee gham
-বাংলা	বাংলা	bangla
+कभी खुशी कभी ग़म	कभी खुशी कभी ग़म	kabhi khushi kabhi gham	kabhi khushi kabhi ghama	kabhee khushee kabhee gham	kabhi khusi kabhi ghama
+বাংলা	বাংলা	bangla	banla
 রবীন্দ্রনাথ	রবীন্দ্রনাথ	rabindranath	rabindranatha	rabeendranath
 ਪੰਜਾਬੀ	ਪੰਜਾਬੀ	panjabi	panjabee
 வணக்கம்	வணக்கம்	vanakkam
@@ -489,7 +489,7 @@ Motörhead	motorhead	motoerhead
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
 ලංකාව	ලංකාව	lankava	lankawa
 မြန်မာ	မြန်မာ	myanma	mranma	myanmar
-ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho	phnumpenh
+ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho	phnumpenh	phnompen
 # Arabic keeps a normalized surface (no harakat or tatweel, one alef, one
 # yeh); readings: al- with u/i, then the first-syllable a, then el-/ou/ee/ah.
 مُحَمَّد	محمد	muhammad
@@ -608,13 +608,13 @@ Motörhead	motorhead	motoerhead
 བཛྲ་གུ་རུ་	བཛྲ་གུ་རུ་	badzraguru	padzraguru
 མནྟྲ་	མནྟྲ་	mantra
 # Khmer signs and Myanmar multi-part vowel merges.
-ស៊ីន ស៊ីសាមុត	ស៊ីន ស៊ីសាមុត	sin sisamut	sino sisamuta	seen seesamut	sin seesamut
+ស៊ីន ស៊ីសាមុត	ស៊ីន ស៊ីសាមុត	sin sisamut	sino sisamuta	seen seesamut	siin siisaamut	sin seesamut
 ហ៊ុន សែន	ហ៊ុន សែន	hun saen	huno saeno	hun sen
 ប៉ៃលិន	ប៉ៃលិន	pailin	pailino
-បាត់ដំបង	បាត់ដំបង	batdambang	batdambango	battambang
-កំពង់ចាម	កំពង់ចាម	kampongcham	kampongchamo
-ကိုကို	ကိုကို	koko
-မြို့	မြို့	myo	mro
+បាត់ដំបង	បាត់ដំបង	batdambang	batdambango	baatdambang	battambang
+កំពង់ចាម	កំពង់ចាម	kampongcham	kampongchamo	kampongcaam
+ကိုကို	ကိုကို	koko	kuikui
+မြို့	မြို့	myo	mro	mrui
 မောင်	မောင်	maung
 # Thaana sukun gemination, Hebrew/Yiddish, and Persian/Urdu.
 ރާއްޖެ	ރާއްޖެ	raajje	rajje
@@ -922,111 +922,111 @@ Cœur de Pirate	coeur de pirate
 उदयपुर	उदयपुर	udaypur	udayapura	udaipur
 रायगढ़	रायगढ़	raygarh	rayagarha	raigarh
 कानपुर	कानपुर	kanpur	kanapura
-श्रीनगर	श्रीनगर	shringar	shrinagara	shrinagar	shreenagar
+श्रीनगर	श्रीनगर	shringar	shrinagara	shrinagar	srinagara	shreenagar	srinagar
 मयूर	मयूर	mayur	mayura	mayoor
 गोरखपुर	गोरखपुर	gorakhpur	gorakhapura
 जयनगर	जयनगर	jayangar	jayanagara	jaynagar
 नगर	नगर	nagar	nagara
 गांधीनगर	गांधीनगर	gandhingar	gandhinagara	gandhinagar	gandheenagar
-અશોકનગર	અશોકનગર	ashokangar	ashokanagara	ashoknagar
+અશોકનગર	અશોકનગર	ashokangar	ashokanagara	ashoknagar	asokanagara	asokanagar
 ભાવનગર	ભાવનગર	bhavangar	bhavanagara	bhavnagar	bhawnagar
 જામનગર	જામનગર	jamangar	jamanagara	jamnagar
 ગાંધીનગર	ગાંધીનગર	gandhingar	gandhinagara	gandhinagar	gandheenagar
 અમદાવાદ	અમદાવાદ	amdavad	amadavada	amdawad	ahmedabad
-কৃষ্ণনগর	কৃষ্ণনগর	krishnangar	krishnanagara	krishnanagar
-চন্দননগর	চন্দননগর	chandanangar	chandananagara	chandannagar
+কৃষ্ণনগর	কৃষ্ণনগর	krishnangar	krishnanagara	krishnanagar	krsnanagara	krsnanagar
+চন্দননগর	চন্দননগর	chandanangar	chandananagara	chandannagar	candananagara	candananagar
 কলকাতা	কলকাতা	kalkata	kalakata	kolkata
 ਪੁਰ	ਪੁਰ	pur	pura
-ਚੰਡੀਗੜ੍ਹ	ਚੰਡੀਗੜ੍ਹ	chandigarh	chandigarha	chandeegarh
+ਚੰਡੀਗੜ੍ਹ	ਚੰਡੀਗੜ੍ਹ	chandigarh	chandigarha	chandeegarh	candigarha	candigarh
 ਬਠਿੰਡਾ	ਬਠਿੰਡਾ	bathinda
 ਬਹੁਤ	ਬਹੁਤ	bahut	bahuta
 ਬਿਰਾਟਨਗਰ	ਬਿਰਾਟਨਗਰ	biratangar	biratanagara	biratnagar
 बिराटनगर	बिराटनगर	biratangar	biratanagara	biratnagar
 କୋରାପୁଟ	କୋରାପୁଟ	koraput	koraputa
 ସମ୍ବଲପୁର	ସମ୍ବଲପୁର	sambalpur	sambalapura
-தாம்பரம்	தாம்பரம்	thambaram	tamparam	tambaram
-கும்பகோணம்	கும்பகோணம்	kumbagonam	kumpakonam	kumbakonam
-ஆம்பூர்	ஆம்பூர்	ambur	ampur	amboor
-காஞ்சிபுரம்	காஞ்சிபுரம்	kanjiburam	kanchipuram
-ஷங்கர்	ஷங்கர்	shangar	shankar
+தாம்பரம்	தாம்பரம்	thambaram	tambaram	tamparam
+கும்பகோணம்	கும்பகோணம்	kumbagonam	kumbakonam	kumpakonam
+ஆம்பூர்	ஆம்பூர்	ambur	amboor	ampur
+காஞ்சிபுரம்	காஞ்சிபுரம்	kanjiburam	kanjipuram	kanchipuram	kancipuram
+ஷங்கர்	ஷங்கர்	shangar	shankar	sankar
 நண்பன்	நண்பன்	nanpan	nanban
-வந்த	வந்த	vanda	vanta	vantha
+வந்த	வந்த	vanda	vantha	vanta
 வண்டி	வண்டி	vandi	vanti
 அன்பே	அன்பே	anbe	anpe
 அம்மா	அம்மா	amma
 கரூர்	கரூர்	karur	karoor
 கங்கை	கங்கை	kangai	kankai
 # Burmese medial ha, open vowels, closed rhymes and voicing after nasals.
-ကို	ကို	ko
-ကိုက်	ကိုက်	kaik	kok
-ကိုင်	ကိုင်	kaing	kong
+ကို	ကို	ko	kui
+ကိုက်	ကိုက်	kaik	kok	kuik
+ကိုင်	ကိုင်	kaing	kong	kuing
 ကင်	ကင်	kin	kang
 ကောင်	ကောင်	kaung
 ကော	ကော	kaw	kau
 ကောက်	ကောက်	kauk
 ကက်	ကက်	ket	kak
 ကတ်	ကတ်	kat
-ကစ်	ကစ်	kit	kach
+ကစ်	ကစ်	kit	kach	kac
 ကိမ်	ကိမ်	kein	kim
 ကိတ်	ကိတ်	keik	kit
-ကံ	ကံ	kan
-ကုံ	ကုံ	kon	kun
+ကံ	ကံ	kan	kam
+ကုံ	ကုံ	kon	kun	kum
 ရန်ကုန်	ရန်ကုန်	yangon	rankun
 မန္တလေး	မန္တလေး	mandalay	mantale
-မုဒုံ	မုဒုံ	mudon	mudun
+မုဒုံ	မုဒုံ	mudon	mudun	mudum
 တောင်ကြီး	တောင်ကြီး	taunggyi	taungkri	taungkyee
-တိုက်ကြီး	တိုက်ကြီး	taikkyi	tokkri	tokkyee	taikgyi
-ကျိုက်လတ်	ကျိုက်လတ်	kyaiklat	kyoklat
+တိုက်ကြီး	တိုက်ကြီး	taikkyi	tokkri	tokkyee	tuikkri	taikgyi
+ကျိုက်လတ်	ကျိုက်လတ်	kyaiklat	kyoklat	kyuiklat
 ကလော	ကလော	kalaw	kalau
-စစ်တွေ	စစ်တွေ	sittwe	chachtwe
-အောင်ဆန်း	အောင်ဆန်း	aungsan	aungchhan
+စစ်တွေ	စစ်တွေ	sittwe	chachtwe	cactwe
+အောင်ဆန်း	အောင်ဆန်း	aungsan	aungchhan	aunghcan
 မြိတ်	မြိတ်	myeik	mrit	myit
-ခင်	ခင်	khin	khang
-သင်္ကြန်မိုး	သင်္ကြန်မိုး	thingyanmoe	sangkranmo	sangkyanmo
+ခင်	ခင်	khin	khang	hkang
+သင်္ကြန်မိုး	သင်္ကြန်မိုး	thingyanmoe	sangkranmo	sangkyanmo	sangkranmui
 ဗမာ	ဗမာ	bama
 ရေ	ရေ	ye	re
 မှ	မှ	hma	mha
-ရှ	ရှ	sha	rha
+ရှ	ရှ	sha	rha	hra
 လှ	လှ	hla	lha
-သီချင်း	သီချင်း	thichin	sikhyang	seekhyang	thachin
+သီချင်း	သီချင်း	thichin	sikhyang	seekhyang	sihkyang	thachin
 # Khmer series, subscript inheritance, shifters and syllable endings.
-កា	កា	ka
-គា	គា	ka	kea
+កា	កា	ka	kaa
+គា	គា	ka	kea	kaa
 កុ	កុ	ku	ko
 គុ	គុ	ku
-កូ	កូ	ku	ko
-គូ	គូ	ku	koo
-កី	កី	ki	kei
-គី	គី	ki	kee
+កូ	កូ	ku	ko	kuu
+គូ	គូ	ku	koo	kuu
+កី	កី	ki	kei	kii
+គី	គី	ki	kee	kii
 កិ	កិ	ki	ke
 គិ	គិ	ki
 កៃ	កៃ	kai
 គៃ	គៃ	kai	key
-សា	សា	sa
-ស៊ី	ស៊ី	si	see
-ស៊ីន	ស៊ីន	sin	sino	seen
-ប៉ា	ប៉ា	pa
-ក្រា	ក្រា	kra
-គ្រា	គ្រា	kra	krea
+សា	សា	sa	saa
+ស៊ី	ស៊ី	si	see	sii
+ស៊ីន	ស៊ីន	sin	sino	seen	siin
+ប៉ា	ប៉ា	pa	paa
+ក្រា	ក្រា	kra	kraa
+គ្រា	គ្រា	kra	krea	kraa
 ក្រៃ	ក្រៃ	krai
 គ្រៃ	គ្រៃ	krai	krey
-ត្រា	ត្រា	tra
+ត្រា	ត្រា	tra	traa
 ព្រៃ	ព្រៃ	prai	prey
-ស្វាយ	ស្វាយ	svay	svayo
-ស្វាយរៀង	ស្វាយរៀង	svayorieng	svayoriengo	svayrieng
+ស្វាយ	ស្វាយ	svay	svayo	svaay
+ស្វាយរៀង	ស្វាយរៀង	svayorieng	svayoriengo	svayrieng	svaayorieng
 ព្រះ	ព្រះ	proh	preah
-ព្រះវិហារ	ព្រះវិហារ	prohvihar	prohviharo	preahvihar	preahvihear
-កោះកុង	កោះកុង	kohkung	kohkungo	kohkong
-ឆ្នាំង	ឆ្នាំង	chhnamng	chhnamngo	chhnang
-កំពង់ឆ្នាំង	កំពង់ឆ្នាំង	kampongchhnamng	kampongchhnamngo	kampongchhnang
-សៀមរាប	សៀមរាប	siemorab	siemoraba	siemreap
-ទុំទាវ	ទុំទាវ	tumtav	tumtavo	tumteav
+ព្រះវិហារ	ព្រះវិហារ	prohvihar	prohviharo	preahvihar	prohvihaar	preahvihear
+កោះកុង	កោះកុង	kohkung	kohkungo	kohkong	koohkung
+ឆ្នាំង	ឆ្នាំង	chhnamng	chhnamngo	chhnang	chnaamng
+កំពង់ឆ្នាំង	កំពង់ឆ្នាំង	kampongchhnamng	kampongchhnamngo	kampongchhnang	kampongchnaamng
+សៀមរាប	សៀមរាប	siemorab	siemoraba	siemreap	siemoraab
+ទុំទាវ	ទុំទាវ	tumtav	tumtavo	tumteav	tumtaav
 ព្រៃវែង	ព្រៃវែង	praivaeng	praivaengo	preyveng
 កំពត	កំពត	kampot	kampota
 កែប	កែប	kaeb	kaeba	kaep	kep
-ជ័យ	ជ័យ	chay	chayo	chey
-បន្ទាយមានជ័យ	បន្ទាយមានជ័យ	bantayomanochay	bantayomanochayo	banteaymeanchey
-សីហនុ	សីហនុ	sihanu	seihanu	sihanouk
+ជ័យ	ជ័យ	chay	chayo	chey	cay
+បន្ទាយមានជ័យ	បន្ទាយមានជ័យ	bantayomanochay	bantayomanochayo	banteaymeanchey	bantaayomaanocay
+សីហនុ	សីហនុ	sihanu	seihanu	siihanu	sihanouk
 # Japanese counters retain irregular units before ordinal and duration endings.
 三人	三人	sanren	sannin
 二人目	二人目	errenmu	futarime
@@ -1259,14 +1259,14 @@ Cœur de Pirate	coeur de pirate
 木兰传奇 เพชรบุรี	木兰传奇 เพชรบุรี
 # Khmer geographic vowels, clusters and marked silent endings
 ឥ	ឥ	i	e
-ឦ	ឦ	i	ei
+ឦ	ឦ	i	ei	ii
 ឧ	ឧ	u	o
-ឩ	ឩ	u	ou
+ឩ	ឩ	u	ou	uu
 ឪ	ឪ	uv	au
 ឫ	ឫ	ri	rue
-ឬ	ឬ	ri	rueu
+ឬ	ឬ	ri	rueu	rii
 ឭ	ឭ	li	lue
-ឮ	ឮ	li	lueu
+ឮ	ឮ	li	lueu	lii
 ឯ	ឯ	e	ae
 ឰ	ឰ	ai
 ឱ	ឱ	o	ao
@@ -1274,41 +1274,41 @@ Cœur de Pirate	coeur de pirate
 ឳ	ឳ	au	ov
 ឯក	ឯក	ek	eka	aek
 អក	អក	ak	aka
-ក្តី	ក្តី	kti	kdei
+ក្តី	ក្តី	kti	kdei	ktii
 កន្ត្រៃ	កន្ត្រៃ	kantrai
-កណ្តាល	កណ្តាល	kantal	kantalo	kandal
-កណ្ដាល	កណ្ដាល	kandal	kandalo
+កណ្តាល	កណ្តាល	kantal	kantalo	kandal	kantaal
+កណ្ដាល	កណ្ដាល	kandal	kandalo	kandaal
 ប្រទេស	ប្រទេស	brotes	brotesa	prates
 ប្រុស	ប្រុស	brus	brusa	pros
 បុរស	បុរស	buros	burosa	boros
 ព្រែក	ព្រែក	praek	praeka	preaek	prek
-ស្រី	ស្រី	sri	srei	srey
-បន្ទាយស្រី	បន្ទាយស្រី	bantayosri	banteaysrei
+ស្រី	ស្រី	sri	srei	srii	srey
+បន្ទាយស្រី	បន្ទាយស្រី	bantayosri	banteaysrei	bantaayosrii
 ស្ទឹងត្រែង	ស្ទឹងត្រែង	steungotraeng	steungotraengo	stuengtraeng	stungtreng
-ត្បូងឃ្មុំ	ត្បូងឃ្មុំ	tbungokhmum	tboungkhmum
-ដើមដូង	ដើមដូង	doemodung	doemodungo	daeumdoung	daemdoung
-កូន	កូន	kun	kuno	koun
-គូន	គូន	kun	kuno
+ត្បូងឃ្មុំ	ត្បូងឃ្មុំ	tbungokhmum	tboungkhmum	tbuungokhmum
+ដើមដូង	ដើមដូង	doemodung	doemodungo	daeumdoung	doemoduung	daemdoung
+កូន	កូន	kun	kuno	koun	kuun
+គូន	គូន	kun	kuno	kuun
 តឹង	តឹង	teung	teungo	toeng
 ទឹង	ទឹង	teung	teungo	tueng
 គឿ	គឿ	kya	koea
 កឿ	កឿ	kya	koea
 កើ	កើ	koe	kaeu
 គើ	គើ	koe	keu
-កោ	កោ	ko
-គោ	គោ	ko	kou
+កោ	កោ	ko	koo
+គោ	គោ	ko	kou	koo
 លំ	លំ	lom	lum
 ដំ	ដំ	dam
-មាត់	មាត់	mat	moat
-មាត	មាត	mat	mata	meat
-មាក់	មាក់	mak	meak
+មាត់	មាត់	mat	moat	maat
+មាត	មាត	mat	mata	meat	maat
+មាក់	មាក់	mak	meak	maak
 ម័ក	ម័ក	mak	maka	meak
 ម័ត	ម័ត	mat	mata	moat
-បាត់មក	បាត់មក	batmok	batmoka
-ភូមិ៍	ភូមិ៍	phu	phumi
-ភូមិ	ភូមិ	phumi	phum
-ពោធិ៍សាត់	ពោធិ៍សាត់	posat	pothisat	pousat	pursat
-រាមកេរ្តិ៍	រាមកេរ្តិ៍	ramoker	ramokerti	reamker
+បាត់មក	បាត់មក	batmok	batmoka	baatmok
+ភូមិ៍	ភូមិ៍	phu	phumi	phuu
+ភូមិ	ភូមិ	phumi	phuumi	phum
+ពោធិ៍សាត់	ពោធិ៍សាត់	posat	pothisat	pousat	poosaat	pursat
+រាមកេរ្តិ៍	រាមកេរ្តិ៍	ramoker	ramokerti	reamker	raamoker
 # Bengali and Assamese vowel, conjunct and glide readings
 কলম	কলম	kalam	kalama	kolom
 কালাম	কালাম	kalam	kalama
@@ -1320,7 +1320,7 @@ Cœur de Pirate	coeur de pirate
 আনন্দ	আনন্দ	anand	ananda	anondo
 অবাক	অবাক	abak	abaka	obak
 পদ্ম	পদ্ম	padm	padma	podmo
-চন্দ্র	চন্দ্র	chandr	chandra	chondro
+চন্দ্র	চন্দ্র	chandr	chandra	chondro	candra	candr
 গঙ্গা	গঙ্গা	ganga	gonga
 গান	গান	gan	gana
 পাঞ্জাব	পাঞ্জাব	panjab	panjaba	punjab
@@ -1331,30 +1331,30 @@ Cœur de Pirate	coeur de pirate
 দয়া	দয়া	daya	doya
 যদি	যদি	yadi	jodi	zodi
 যাত্রা	যাত্রা	yatra	jatra
-আকাশ	আকাশ	akash	akasha	akax
+আকাশ	আকাশ	akash	akasha	akasa	akax	akas
 সহজ	সহজ	sahaj	sahaja	sohoj	xohoz
 স্বামী	স্বামী	sbami	swami
 বাবা	বাবা	baba
-খুশি	খুশি	khushi	khuxi
+খুশি	খুশি	khushi	khusi	khuxi
 ছায়া	ছায়া	chhaya	chaya	saya
-চিঠি	চিঠি	chithi	sithi
+চিঠি	চিঠি	chithi	cithi	sithi
 কন্যা	কন্যা	kanya	konna
 বিদ্যা	বিদ্যা	bidya	bidda
 সত্য	সত্য	saty	satya	sotto	xotto
-বিশ্ব	বিশ্ব	bishb	bishba	bisso
-ক্ষমা	ক্ষমা	kshama	khoma
-রক্ষা	রক্ষা	raksha	roksha
-ঔষধ	ঔষধ	aushadh	aushadha	ousodh	ouxodh
+বিশ্ব	বিশ্ব	bishb	bishba	bisso	bisba	bisb
+ক্ষমা	ক্ষমা	kshama	khoma	ksama
+রক্ষা	রক্ষা	raksha	roksha	raksa
+ঔষধ	ঔষধ	aushadh	aushadha	ousodh	ausadha	ouxodh	ausadh
 ঐক্য	ঐক্য	aiky	aikya	oikyo
-কৌশল	কৌশল	kaushal	kaushala	kousol	kouxol
-বৈশাখ	বৈশাখ	baishakh	baishakha	boisakh	boixakh
-দাঁত	দাঁত	dant	danta	dat
+কৌশল	কৌশল	kaushal	kaushala	kousol	kausala	kouxol	kausal
+বৈশাখ	বৈশাখ	baishakh	baishakha	boisakh	baisakha	boixakh	baisakh
+দাঁত	দাঁত	dant	danta	dat	damta
 দান	দান	dan	dana
-শুভেচ্ছা	শুভেচ্ছা	shubhechchha	xubhechchha
-চাৰি	চাৰি	chari	sari
-চারি	চারি	chari
-চৌধুৰী	চৌধুৰী	chaudhuri	soudhuri	chowdhury
-চৌধুরী	চৌধুরী	chaudhuri	choudhuri	chowdhury
+শুভেচ্ছা	শুভেচ্ছা	shubhechchha	subheccha	xubhechchha
+চাৰি	চাৰি	chari	sari	cari
+চারি	চারি	chari	cari
+চৌধুৰী	চৌধুৰী	chaudhuri	soudhuri	caudhuri	chowdhury
+চৌধুরী	চৌধুরী	chaudhuri	choudhuri	caudhuri	chowdhury
 গুৱাহাটী	গুৱাহাটী	guvahati	guwahati
 গুয়াহাটি	গুয়াহাটি	guyahati	guwahati
 সাগৰ	সাগৰ	sagar	sagara	xagor
@@ -1363,48 +1363,48 @@ Cœur de Pirate	coeur de pirate
 হাজরিকা	হাজরিকা	hajrika	hajarika
 নগৰ	নগৰ	nagar	nagara	nogor
 নগর	নগর	nagar	nagara	nogor
-শিশুৰ	শিশুৰ	shishur	shishura	xixur
-শিশুর	শিশুর	shishur	shishura
+শিশুৰ	শিশুৰ	shishur	shishura	xixur	sisura	sisur
+শিশুর	শিশুর	shishur	shishura	sisura	sisur
 মৰম	মৰম	maram	marama	morom
 অৰ্থ	অৰ্থ	arth	artha	ortho
 ৰাজ্য	ৰাজ্য	rajy	rajya	rajyo
 শ্ৰী	শ্ৰী	shri	sri
-শ্রী	শ্রী	shri	sree
+শ্রী	শ্রী	shri	sree	sri
 জৰী	জৰী	jari	zori
 বতৰ	বতৰ	batar	batara	botor
-বছৰ	বছৰ	bachhar	bachhara	bosor
+বছৰ	বছৰ	bachhar	bachhara	bosor	bachara	bachar
 # Burmese medial clusters, aspirated initials and tone before asat
-ချို	ချို	cho	khyo
-ချောင်း	ချောင်း	chaung	khyaung
-ချစ်	ချစ်	chit	khyach
-ခြံ	ခြံ	chan	khran	khyan
-ခေါင်	ခေါင်	khaung
+ချို	ချို	cho	khyo	hkyui
+ချောင်း	ချောင်း	chaung	khyaung	hkyaung
+ချစ်	ချစ်	chit	khyach	hkyac
+ခြံ	ခြံ	chan	khran	khyan	hkram
+ခေါင်	ခေါင်	khaung	hkaung
 ကြာ	ကြာ	kya	kra
 ကျောင်း	ကျောင်း	kyaung
-အချိန်	အချိန်	achein	akhyin
-ရွှေ	ရွှေ	shwe	rwhe
-ရှေ	ရှေ	she	rhe
+အချိန်	အချိန်	achein	akhyin	ahkyin
+ရွှေ	ရွှေ	shwe	rwhe	hrwe
+ရှေ	ရှေ	she	rhe	hre
 ရွာ	ရွာ	ywa	rwa
 ဂျာ	ဂျာ	gya
 ဂျူ	ဂျူ	gyu	gyoo
 ဂါ	ဂါ	ga
-ဂြိုဟ်	ဂြိုဟ်	gyoh	groh
-ခွာ	ခွာ	khwa
-ချွေး	ချွေး	chway	khywe
+ဂြိုဟ်	ဂြိုဟ်	gyoh	groh	gruih
+ခွာ	ခွာ	khwa	hkwa
+ချွေး	ချွေး	chway	khywe	hkywe
 ရဲ	ရဲ	ye	rai
 အဲ	အဲ	e	ai
 ကွဲ	ကွဲ	kwe	kwai
 သင်္ဘော	သင်္ဘော	thinbaw	sangbhau
 ထ	ထ	hta	tha
-ထက်	ထက်	htet	thak
-ထိန်	ထိန်	htein	thin
+ထက်	ထက်	htet	thak	htak
+ထိန်	ထိန်	htein	thin	htin
 တိတ်	တိတ်	teik	tit
-ထိတ်	ထိတ်	hteik	thit
+ထိတ်	ထိတ်	hteik	thit	htit
 ဌေး	ဌေး	htay	the
 သီ	သီ	thi	si	see
 ဿ	ဿ	tha	ssa
-စာ	စာ	sa	cha
-စက်	စက်	set	chak
+စာ	စာ	sa	cha	ca
+စက်	စက်	set	chak	cak
 တင့်	တင့်	tin	tang
 တင်	တင်	tin	tang
 ကန့်	ကန့်	kan
@@ -1414,13 +1414,13 @@ Cœur de Pirate	coeur de pirate
 ပွင်	ပွင်	pwin	pwang
 အောင့်	အောင့်	aung
 အောင်	အောင်	aung
-လွှင့်	လွှင့်	hlwin	lwhang
-လွှင်	လွှင်	hlwin	lwhang
+လွှင့်	လွှင့်	hlwin	lwhang	hlwang
+လွှင်	လွှင်	hlwin	lwhang	hlwang
 မောင့်	မောင့်	maung
-လှည့်	လှည့်	hli	lhany
-လှည်	လှည်	hli	lhany
+လှည့်	လှည့်	hli	lhany	hlany
+လှည်	လှည်	hli	lhany	hlany
 မှာ	မှာ	hma	mha
-နှစ်	နှစ်	hnit	nhach
+နှစ်	နှစ်	hnit	nhach	hnac
 # Han-only runs keep Chinese readings first, followed by Japanese words and compounds.
 未来予想図	未来予想图	weilaiyuxiangtu	miraiyosouzu	miraiyosozu
 宇多田光	宇多田光	yuduotianguang	utadahikari	utadakou	utadako
@@ -2048,70 +2048,70 @@ Straẞe	strasse
 ಅಞ್ಜಲಿ	ಅಞ್ಜಲಿ	anjali
 അഞ്ജലി	അഞ്ജലി	anjali
 ഗംഗ	ഗംഗ	ganga
-മാങ്ങ	മാങ്ങ	manga
-മഞ്ഞ	മഞ്ഞ	manja
+മാങ്ങ	മാങ്ങ	manga	manna
+മഞ്ഞ	മഞ്ഞ	manja	manna
 മാമാങ്കം	മാമാങ്കം	mamankam	mamangam
 மாமாங்கம்	மாமாங்கம்	mamangam	mamankam
-அவசியம்	அவசியம்	avasiyam	avachiyam
-அரசன்	அரசன்	arasan	arachan
-இசை	இசை	isai	ichai
-சூர்யா	சூர்யா	surya	churya	soorya	choorya
-சென்னை	சென்னை	sennai	chennai
-பஞ்சாப்	பஞ்சாப்	panjap	panchap	punjab
-தங்கம்	தங்கம்	thangam	tankam
-செந்தில்	செந்தில்	sendil	chentil	senthil
+அவசியம்	அவசியம்	avasiyam	avachiyam	avaciyam
+அரசன்	அரசன்	arasan	arachan	aracan
+இசை	இசை	isai	ichai	icai
+சூர்யா	சூர்யா	surya	churya	soorya	curya
+சென்னை	சென்னை	sennai	chennai	cennai
+பஞ்சாப்	பஞ்சாப்	panjap	panchap	pancap	punjab
+தங்கம்	தங்கம்	thangam	tangam	tankam
+செந்தில்	செந்தில்	sendil	chendil	senthil	centil
 கார்த்திக்	கார்த்திக்	karttik	kartthik	karthik
-பச்சை	பச்சை	pacchai	pachai
+பச்சை	பச்சை	pacchai	paccai	pachai
 அக்கா	அக்கா	akka
 நாடு	நாடு	nadu	natu
 
-জ্যোতিপ্ৰসাদ আগৰৱালা	জ্যোতিপ্ৰসাদ আগৰৱালা	jyotiprasad agarvala	jyotiprasada agaravala	jyotiproxad agorowala	jyotiprasad agorowala	jyotiproxad agarwala	jyotiprasad agarwala
-আনন্দ চন্দ্ৰ আগৰৱালা	আনন্দ চন্দ্ৰ আগৰৱালা	anand chandr agarvala	ananda chandra agaravala	anondo sondro agorowala	ananda sondro agorowala	anondo chandra agorowala	ananda chandra agorowala	anondo sondro agarwala	ananda sondro agarwala	anondo chandra agarwala	ananda chandra agarwala
-আশার প্রদীপ	আশার প্রদীপ	ashar pradip	ashara pradipa	ashar prodip	ashar pradeep
+জ্যোতিপ্ৰসাদ আগৰৱালা	জ্যোতিপ্ৰসাদ আগৰৱালা	jyotiprasad agarvala	jyotiprasada agaravala	jyotiproxad agorowala	jyotiprasada agarawala	jyotiprasad agorowala	jyotiproxad agarwala	jyotiprasad agarwala
+আনন্দ চন্দ্ৰ আগৰৱালা	আনন্দ চন্দ্ৰ আগৰৱালা	anand chandr agarvala	ananda chandra agaravala	anondo sondro agorowala	ananda candra agarawala	ananda sondro agorowala	anondo chandra agorowala	ananda chandra agorowala	anondo sondro agarwala	ananda sondro agarwala	anondo chandra agarwala	ananda chandra agarwala	ananda candr agarawala
+আশার প্রদীপ	আশার প্রদীপ	ashar pradip	ashara pradipa	ashar prodip	asara pradipa	ashar pradeep	asar pradipa
 প্রদীপ	প্রদীপ	pradip	pradipa	prodip	pradeep
 প্রদীপের	প্রদীপের	pradiper	pradipera	prodiper
-আগৰৱালা	আগৰৱালা	agarvala	agaravala	agorowala	agarwala
-சந்திரசேகரன்	சந்திரசேகரன்	sandirasegaran	chantirachekaran	santhirachekaran	chandrasekaran
-சீனிவாசன்	சீனிவாசன்	sinivasan	chinivachan	seenivachan	srinivasan
+আগৰৱালা	আগৰৱালা	agarvala	agaravala	agorowala	agarawala	agarwala
+சந்திரசேகரன்	சந்திரசேகரன்	sandirasegaran	chandirachekaran	santhirachekaran	cantiracekaran	chandrasekaran
+சீனிவாசன்	சீனிவாசன்	sinivasan	chinivachan	seenivachan	cinivacan	srinivasan
 రెడ్డి	రెడ్డి	reddi	reddy
-शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	shiv dillee	shiw delhi	shiv delhi
+शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	siva dilli	shiv dillee	shiw delhi	shiv delhi	siv dilli
 안녕 दिल्ली	annyeong दिल्ली	annyeong dilli	annyeong dillee	annyong दिल्ली	ahnnyeong दिल्ली	annyong dilli	annyong dillee	ahnnyeong dilli	ahnnyeong dillee	annyeong delhi	annyong delhi	ahnnyeong delhi
 
 ខ្មែរ	ខ្មែរ	khmaer	khmaero	khmer
-ភូមិព្រែកកែវ	ភូមិព្រែកកែវ	phumipraekakaev	phumipraekakaevo	phumipreaekkaev	phumprekkeo
-ក្រុងសៀមរាប	ក្រុងសៀមរាប	krungosiemorab	krungosiemoraba	krongsiemreap
-ភូមិថ្មី	ភូមិថ្មី	phumithmi	phumithmei	phumthmei
-ខ្សាច់	ខ្សាច់	khsach
-កោះធំ	កោះធំ	kohthom	kohthum
-ធ្មេញ	ធ្មេញ	thmenh	thmenho
-សាលារៀន	សាលារៀន	salarien	salarieno	salearien	salarean
-ប្រាក់	ប្រាក់	brak	prak
-ប្រាប់	ប្រាប់	brab	prab
-ព្រៃកូន	ព្រៃកូន	praikun	praikuno	preykoun
+ភូមិព្រែកកែវ	ភូមិព្រែកកែវ	phumipraekakaev	phumipraekakaevo	phumipreaekkaev	phuumipraekakaev	phumprekkeo
+ក្រុងសៀមរាប	ក្រុងសៀមរាប	krungosiemorab	krungosiemoraba	krongsiemreap	krungosiemoraab
+ភូមិថ្មី	ភូមិថ្មី	phumithmi	phumithmei	phuumithmii	phumthmei
+ខ្សាច់	ខ្សាច់	khsach	khsaac
+កោះធំ	កោះធំ	kohthom	kohthum	koohthom
+ធ្មេញ	ធ្មេញ	thmenh	thmenho	thmen
+សាលារៀន	សាលារៀន	salarien	salarieno	salearien	saalaarien	salarean
+ប្រាក់	ប្រាក់	brak	prak	braak
+ប្រាប់	ប្រាប់	brab	prab	braab
+ព្រៃកូន	ព្រៃកូន	praikun	praikuno	preykoun	praikuun
 សរសេរ	សរសេរ	saroser	sarosero	sorser
 អរគុណ	អរគុណ	arokun	arokuno	orkun
 បឹងកក់	បឹងកក់	beungokak	boengokak	boeungkak
-គ្រួសារ	គ្រួសារ	kruasar	kruasaro	kruosa
-ឧត្តរមានជ័យ	ឧត្តរមានជ័យ	uttaromanochay	uttaromanochayo	ottaromeanchey	oddarmeanchey
-អាចារ្យ	អាចារ្យ	achary	acharyo
-ទឹកដោះគោ	ទឹកដោះគោ	teukadohko	tuekdohkou	teukdohko
-សុខាភិបាល	សុខាភិបាល	sukhaphibal	sukhaphibalo	sokhaphibal
+គ្រួសារ	គ្រួសារ	kruasar	kruasaro	kruasaar	kruosa
+ឧត្តរមានជ័យ	ឧត្តរមានជ័យ	uttaromanochay	uttaromanochayo	ottaromeanchey	uttaromaanocay	oddarmeanchey
+អាចារ្យ	អាចារ្យ	achary	acharyo	aacaary
+ទឹកដោះគោ	ទឹកដោះគោ	teukadohko	tuekdohkou	teukadoohkoo	teukdohko
+សុខាភិបាល	សុខាភិបាល	sukhaphibal	sukhaphibalo	sokhaphibal	sukhaaphibaal
 ថ្ម	ថ្ម	thm	thmo	thma
 ខ្វះ	ខ្វះ	khvoh	khvah
-នេសាទ	នេសាទ	nesat	nesato
-ដាស	ដាស	das	dasa	dah
-ចារ	ចារ	char	charo	cha
-ចារី	ចារី	chari	charee	chary
+នេសាទ	នេសាទ	nesat	nesato	nesaat
+ដាស	ដាស	das	dasa	daas	dah
+ចារ	ចារ	char	charo	caar	cha
+ចារី	ចារី	chari	charee	caarii	chary
 
 မင်္ဂလာပါ	မင်္ဂလာပါ	mingalapa	manggalapa	mingalaba
 မြန်မာပြည်	မြန်မာပြည်	myanmapyi	mranmaprany	myanmapyany	myanmarpyi
-သစ္စာ	သစ္စာ	thachsa	sachcha	thitsar
+သစ္စာ	သစ္စာ	thachsa	sachcha	sacca	thitsar
 နေပြည်တော်	နေပြည်တော်	nepyitaw	nepranytau	nepyanytau	naypyitaw
 ဧရာဝတီ	ဧရာဝတီ	eyawati	erawati	erawatee	ayeyarwady
-အင်းစိန်	အင်းစိန်	insein	angchin
+အင်းစိန်	အင်းစိန်	insein	angchin	angcin
 သမ္မာ	သမ္မာ	thamma	samma
-ရွှေကုန်း	ရွှေကုန်း	shwekon	rwhekun	shwekone
-ကွတ်ခိုင်	ကွတ်ခိုင်	kwatkhaing	kwatkhong	kutkai
+ရွှေကုန်း	ရွှေကုန်း	shwekon	rwhekun	hrwekun	shwekone
+ကွတ်ခိုင်	ကွတ်ခိုင်	kwatkhaing	kwatkhong	kwathkuing	kutkai
 ကွတ်	ကွတ်	kwat	kut
 မတ်	မတ်	mat
 ကျွန်း	ကျွန်း	kywan	kyun
@@ -2123,27 +2123,27 @@ Straẞe	strasse
 အောင်မြင်	အောင်မြင်	aungmyin	aungmrang	aungmyang
 မြေကြီး	မြေကြီး	myekyi	mrekri	myekyee	myegyi
 ကြည့်	ကြည့်	kyi	krany	kyany
-ရန်ကုန်မြို့	ရန်ကုန်မြို့	yangonmyo	rankunmro	rankunmyo
+ရန်ကုန်မြို့	ရန်ကုန်မြို့	yangonmyo	rankunmro	rankunmyo	rankunmrui
 ရန်ကင်း	ရန်ကင်း	yangin	rankang	yankin
-မြန်မာနိုင်ငံ	မြန်မာနိုင်ငံ	myanmanaingngan	mranmanongngan	myanmanongngan	myanmarnaingngan
+မြန်မာနိုင်ငံ	မြန်မာနိုင်ငံ	myanmanaingngan	mranmanongngan	myanmanongngan	mranmanuingngam	myanmarnaingngan
 မေတ္တာ	မေတ္တာ	metta
-သစ္စာရှိ	သစ္စာရှိ	thachsashi	sachcharhi	thitsarshi
-စက္ကူ	စက္ကူ	sakku	chakku	chakkoo
+သစ္စာရှိ	သစ္စာရှိ	thachsashi	sachcharhi	saccahri	thitsarshi
+စက္ကူ	စက္ကူ	sakku	chakku	chakkoo	cakku
 ဥက္ကာ	ဥက္ကာ	ukka
 ပွတ်	ပွတ်	pwat	put
 ပွန်း	ပွန်း	pwan	pun
 ကွမ်း	ကွမ်း	kwan	kwam	kun
 
-कुछ	कुछ	kuchh	kuchha	kuch
+कुछ	कुछ	kuchh	kuchha	kucha	kuch
 छाता	छाता	chhata	chata
-चाय	चाय	chay	chaya	chaay
+चाय	चाय	chay	chaya	caya	chaay	cay
 लगान	लगान	lagan	lagana	lagaan
 प्यार	प्यार	pyar	pyara	pyaar
 नवलपुर	नवलपुर	navalpur	navalapura	nawalpur
 भरत	भरत	bharat	bharata
 राजनगर	राजनगर	rajangar	rajanagara	rajnagar
 रामगंज	रामगंज	ramganj	ramaganja
-विश्वनाथ	विश्वनाथ	vishvanath	vishvanatha	wishwanath
+विश्वनाथ	विश्वनाथ	vishvanath	vishvanatha	wishwanath	visvanatha	visvanath
 गुरप्रीत	गुरप्रीत	guraprit	guraprita	gurapreet	gurpreet
 ਗੁਰਪ੍ਰੀਤ	ਗੁਰਪ੍ਰੀਤ	guraprit	guraprita	gurapreet	gurpreet
 ਗੁਰਦਾਸ	ਗੁਰਦਾਸ	gurdas	guradasa	gurdaas
@@ -2155,16 +2155,16 @@ Straẞe	strasse
 ਕਿੰਨਾ	ਕਿੰਨਾ	kinna
 ਅੰਮ੍ਰਿਤ	ਅੰਮ੍ਰਿਤ	ammrit	ammrita	amrit
 ਗੱਲ	ਗੱਲ	gall	galla
-ਕਾਂ	ਕਾਂ	kan	ka
+ਕਾਂ	ਕਾਂ	kan	kam	ka
 ਸਿੰਘ	ਸਿੰਘ	singh	singha
 ਗੁਰਦੀਪ	ਗੁਰਦੀਪ	gurdip	guradipa	gurdeep
 വീട്	വീട്	vit	veet	veedu
-മാമ്പഴം	മാമ്പഴം	mampazham	mambazham
+മാമ്പഴം	മാമ്പഴം	mampazham	mampalam	mambazham
 വണ്ടി	വണ്ടി	vanti	vandi
 കലം	കലം	kalam
 പാട്ട്	പാട്ട്	patt	paattu
 പാൽ	പാൽ	pal
-കുഞ്ഞ്	കുഞ്ഞ്	kunj
+കുഞ്ഞ്	കുഞ്ഞ്	kunj	kunn
 කඳු	කඳු	kandu	kadu
 වතුර	වතුර	vatura	watura
 ගඟ	ගඟ	ganga	gaga
@@ -2173,7 +2173,7 @@ Straẞe	strasse
 දවස	දවස	davasa	dawasa
 ਭੱਟ	ਭੱਟ	bhatt	bhatta
 દત્ત	દત્ત	datt	datta
-ভীষণ	ভীষণ	bhishan	bhishana	bhison	bhixon
+ভীষণ	ভীষণ	bhishan	bhishana	bhison	bhisana	bhixon	bhisan
 সংগঠন	সংগঠন	sangathan	sangathana	songothon	xongothon
 অসমীয়া	অসমীয়া	asmiya	asamiya	osmiya	axomiya
 ভাত	ভাত	bhat	bhata
@@ -2182,10 +2182,16 @@ Straẞe	strasse
 போதும்	போதும்	podhum	potum	pothum
 மாலை	மாலை	malai
 ਅੰਮ੍ਰਿਤਸਰ	ਅੰਮ੍ਰਿਤਸਰ	ammritsar	ammritasara	amritsar
-চলচ্চিত্র	চলচ্চিত্র	chalachchitr	chalachchitra	cholochchitro
+চলচ্চিত্র	চলচ্চিত্র	chalachchitr	chalachchitra	cholochchitro	calaccitra	calaccitr
 திரைப்படம்	திரைப்படம்	thiraippadam	tiraippatam
 মনের	মনের	maner	manera	moner
 মন	মন	man	mana	mon
 প্রীতম	প্রীতম	pritam	pritama	pritom
 
 राम	राम	ram	rama	raam
+
+தஞ்சாவூர்	தஞ்சாவூர்	thanjavur	tanjavur	tanchavoor	tancavur	tanchavur
+திண்டிவனம்	திண்டிவனம்	thindivanam	tindivanam	tintivanam
+ஜலகண்டாபுரம்	ஜலகண்டாபுரம்	jalagandaburam	jalakandapuram	jalakantapuram
+திருநெல்வேலி	திருநெல்வேலி	thirunelveli	tirunelveli
+சந்திரன்	சந்திரன்	sandiran	chandiran	santhiran	cantiran

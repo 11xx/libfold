@@ -271,6 +271,13 @@ static void emit_word(const fold_tables *t, brahmic_syllable *syl, size_t n, int
                       fold_out *out) {
     if (style == INDIC_NAME) {
         name_spelling(t, syl, n);
+        for (size_t k = 1; k < n; ++k) {
+            if (syl[k - 1].kind == BRAHMIC_VOWEL_NONE &&
+                fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_SHORT, syl[k - 1].base, syl[k].base)) {
+                style = 1;
+                break;
+            }
+        }
     }
     if (style != 2) {
         if (reading == FOLD_BRAHMIC_NORTH || reading == FOLD_BRAHMIC_BENGALI) {
@@ -375,7 +382,7 @@ static bool cluster_spelling(const fold_tables *t, uint32_t first, uint32_t seco
     if (style == INDIC_NAME && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_NAME_CLUSTER, first, second)) {
         return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_NAME_CLUSTER, first, spelling);
     }
-    if ((style == 1 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_NASAL, first, second)) ||
+    if (((style == 1 || style == 2) && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_NASAL, first, second)) ||
         (style == 3 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_COMMON_NASAL, first, second))) {
         return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_NASAL, first, spelling);
     }
@@ -1179,6 +1186,10 @@ static void name_variant(const fold_ctx *ctx, const fold_unit *u, size_t n, size
     if (split == n) {
         size_t k = 0;
         while (k < n && !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_NAME_CLUES, u[k].cp)) {
+            if (k > 0 && k + 1 < n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_TAMIL_VIRAMA, u[k].cp) &&
+                fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_ALTERNATIVE, u[k - 1].cp, u[k + 1].cp)) {
+                break;
+            }
             ++k;
         }
         if (k == n) {

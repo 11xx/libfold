@@ -274,9 +274,11 @@ For the South Asian scripts in `indic-scholarly`, list one independent vowel per
 `scholarly_scripts` in `brahmic.json`. Add exceptions to ordinary letters
 under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
 ज्ञान (`jnana`), and omit length and accent marks. For northern letters in
-`catalogue_short`, both final schwa spellings are available. Select this convention
-by name or use `--conventions default,indic-scholarly` to include both
-everyday and catalogue spellings. For Khmer, `khmer_letter` accompanies
+`catalogue_short`, both final schwa spellings are available. The default selection includes catalogue spellings. Choose
+`--conventions indic-scholarly` to test that reading alone. Tamil
+`indic-written` uses dental t and voices stops after a nasal, as in
+Tindivanam. Use `tamil_alternative` for clusters with a second common
+spelling and `tamil_short` to keep the vowels short in that spelling. For Khmer, `khmer_letter` accompanies
 doubled long vowels. For Burmese, edit `burmese_letter` and the paired
 vowel signs in `burmese_vowel`.
 
