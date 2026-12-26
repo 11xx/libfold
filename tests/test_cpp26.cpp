@@ -90,7 +90,9 @@ static std::string letters_of(const std::string_view text, std::uint32_t kinds) 
     std::string letters;
     for (const fold_token &token : std::span(list.items, list.count)) {
         letters.append(list.text + token.text, token.text_len).push_back(' ');
-        check(fold_styles_agree(token.styles), __LINE__);
+        check(token.styles <= list.style_count, __LINE__);
+        const auto styles = fold_token_styles(&list, &token);
+        check(fold_styles_agree(fold_styles_intersect(styles, styles)), __LINE__);
         const bool primary = (token.kind & FOLD_TOKEN_FOLD) != 0u;
         const fold_convention_set used = fold_token_conventions(&list, &token);
         check(!primary || fold_conventions_is_empty(&used), __LINE__);

@@ -33,11 +33,15 @@ enum {
 
 /* Readings per script handler, and the one that spells Han by pinyin. */
 enum {
-    FOLD_MAX_STYLES = 4,
+    FOLD_MAX_STYLES = 8,
     FOLD_LATIN_CHOICES = 6,
     FOLD_LATIN_OPTIONS = (1 << FOLD_LATIN_CHOICES) + 1,
     FOLD_MAX_WORD_LENGTH = 63, /* Letters in a dictionary word, so that a set of lengths fits 64 bits. */
     FOLD_HAN_PINYIN_STYLE = 3,
+    FOLD_HAN_WADE_GILES_STYLE = 4,
+    FOLD_HAN_JYUTPING_STYLE = 5,
+    FOLD_HAN_HONG_KONG_STYLE = 6,
+    FOLD_HAN_HOKKIEN_STYLE = 7,
     FOLD_CONVENTION_EXPANSION = 2,
 };
 
@@ -94,6 +98,20 @@ typedef enum fold_script {
 enum {
     FOLD_SCRIPT_COUNT = FOLD_SCRIPT_LATIN_VI_ALT + 1,
 };
+
+/* Each script owns a byte. Independent choices take the next fields. Only the words in use travel with an edge. */
+enum {
+    FOLD_STYLE_HAN_REGION = FOLD_SCRIPT_COUNT,
+    FOLD_STYLE_FIELDS,
+    FOLD_STYLE_WORDS = (FOLD_STYLE_FIELDS + 7) / 8,
+};
+static_assert(FOLD_STYLE_WORDS <= sizeof(fold_style_set) / sizeof(uint64_t), "token styles exceed public storage");
+static_assert((int)FOLD_PRESENT_STYLES <= (int)FOLD_MAX_STYLES, "script reading exceeds style capacity");
+static_assert(FOLD_MAX_STYLES == 8 && FOLD_HAN_HOKKIEN_STYLE < FOLD_MAX_STYLES, "style exceeds one field");
+
+typedef struct fold_edge_styles {
+    uint64_t bits[FOLD_STYLE_WORDS];
+} fold_edge_styles;
 
 typedef enum fold_kana_kind {
     FOLD_KANA_NONE = 0,
@@ -535,7 +553,7 @@ typedef struct fold_out {
 /* The caller's conventions, and which of them each script style stands for. */
 typedef struct fold_selection {
     fold_convention_set conventions;
-    fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_MAX_STYLES];
+    fold_convention_set styles[FOLD_SCRIPT_COUNT][FOLD_PRESENT_STYLES];
     uint8_t latin_ids[FOLD_LATIN_CHOICES];
     uint8_t latin_extra;
     uint32_t cyrillic_hint;
@@ -590,6 +608,7 @@ typedef struct fold_graph_node {
 typedef struct fold_graph_edge {
     fold_token token; /* from and to are nodes, begin and end composed scalars; kind 0 is a removed edge. */
     uint32_t next; /* The next edge from the same node. */
+    fold_edge_styles styles;
 } fold_graph_edge;
 
 /* First storage for a graph, so that a short text needs no allocation for it. */
@@ -621,7 +640,7 @@ typedef struct fold_graph {
     size_t convention_count;
     size_t convention_capacity;
     uint32_t kind; /* Of the reading being added, and the styles it allows. */
-    uint64_t styles[2];
+    fold_edge_styles styles;
     bool joins;
     bool is_literal; /* A break in the output being added is one that was written, if it is not beside a script
                       * without spaces. The handlers of those scripts divide words themselves. */

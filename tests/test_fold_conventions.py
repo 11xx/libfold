@@ -22,7 +22,7 @@ class Conventions(unittest.TestCase):
     def test_mistakes_are_refused(self) -> None:
         for change, message in (
             ({"default": 1}, "not a value of type bool"),
-            ({"reading": 4}, "does not fit the token style field"),
+            ({"reading": 8}, "does not fit the token style field"),
             ({"id": 0}, "repeated id"),
             ({"id": 256}, "id must be 0 to 255"),
             ({"id": 77}, "id 77 belonged to a retired convention"),

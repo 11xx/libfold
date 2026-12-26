@@ -78,6 +78,13 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
     bool has_joined = false;
     for (size_t i = 0; i < list.count; i++) {
         const fold_token *token = &list.items[i];
+        if (token->styles > list.style_count) {
+            return 97;
+        }
+        fold_style_set styles = fold_token_styles(&list, token);
+        if (!fold_styles_agree(fold_styles_intersect(styles, styles))) {
+            return 98;
+        }
         has_joined = has_joined || (token->from == 0 && token->to == list.last &&
                                     str_eq(list.text + token->text, token->text_len, "yinyue"));
     }

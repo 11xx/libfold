@@ -170,33 +170,41 @@ static bool append_token(fold_graph *g, const fold_token *token) {
 
 /* Whether one token can stand for both: their styles may differ in one script only, or the sum would also allow
  * pairs that neither has. */
-static bool styles_combine(const uint64_t a[2], const uint64_t b[2]) {
-    uint64_t low = a[0] ^ b[0];
-    uint64_t high = a[1] ^ b[1];
-    if (low != 0 && high != 0) {
-        return false;
+static bool styles_combine(const fold_edge_styles *a, const fold_edge_styles *b) {
+    uint64_t different = 0;
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        uint64_t bits = a->bits[i] ^ b->bits[i];
+        if (bits != 0) {
+            if (different != 0) {
+                return false;
+            }
+            different = bits;
+        }
     }
-    /* Collapse each four-bit style field to one bit, then test for at most one set bit. */
-    uint64_t different = low | high;
     different |= different >> 1;
     different |= different >> 2;
-    different &= UINT64_C(0x1111111111111111);
+    different |= different >> 4;
+    different &= UINT64_C(0x0101010101010101);
     return (different & (different - 1u)) == 0u;
 }
 
-static bool allows_all(const uint64_t styles[2], const uint64_t of[2]) {
-    return (of[0] & ~styles[0]) == 0u && (of[1] & ~styles[1]) == 0u;
+static bool allows_all(const fold_edge_styles *styles, const fold_edge_styles *of) {
+    uint64_t extra = 0;
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        extra |= of->bits[i] & ~styles->bits[i];
+    }
+    return extra == 0;
 }
 
 /* Whether an edge can stand for a token with the same letters. A step of a reading can stand for a joined word, but it
  * must not gain a style that only the joined word has: with it, the step would fit readings it is no part of. */
-static bool stands_for(const fold_token *known, const fold_token *token) {
-    bool known_joined = (known->kind & FOLD_TOKEN_JOINED) != 0u;
+static bool stands_for(const fold_graph_edge *edge, const fold_graph *g, const fold_token *token) {
+    bool known_joined = (edge->token.kind & FOLD_TOKEN_JOINED) != 0u;
     bool token_joined = (token->kind & FOLD_TOKEN_JOINED) != 0u;
     if (known_joined == token_joined) {
-        return styles_combine(known->styles, token->styles);
+        return styles_combine(&edge->styles, &g->styles);
     }
-    return known_joined ? allows_all(token->styles, known->styles) : allows_all(known->styles, token->styles);
+    return known_joined ? allows_all(&g->styles, &edge->styles) : allows_all(&edge->styles, &g->styles);
 }
 
 /* The conventions of both. A fold that is primary needs none. */
@@ -217,19 +225,21 @@ static void merge_conventions(fold_graph *g, fold_token *known, const fold_token
  * is a step of a reading is not marked as joined, whichever came first. */
 static uint32_t merge_edge(fold_graph *g, uint32_t from, uint32_t to, const fold_token *token) {
     for (uint32_t i = g->nodes[from].first_edge; i != 0; i = g->edges[i - 1].next) {
-        fold_token *known = &g->edges[i - 1].token;
+        fold_graph_edge *edge = &g->edges[i - 1];
+        fold_token *known = &edge->token;
         bool same_end = to != 0 ? known->to == to : g->nodes[known->to].inner;
         if (!same_end || known->kind == 0 || known->text_len != token->text_len || known->begin != token->begin ||
             known->end != token->end ||
             (token->text_len > 0 && memcmp(g->text + known->text, g->text + token->text, token->text_len) != 0) ||
-            !stands_for(known, token)) {
+            !stands_for(edge, g, token)) {
             continue;
         }
         merge_conventions(g, known, token);
         uint32_t joined = known->kind & token->kind & FOLD_TOKEN_JOINED;
         known->kind = ((known->kind | token->kind) & ~FOLD_TOKEN_JOINED) | joined;
-        known->styles[0] |= token->styles[0];
-        known->styles[1] |= token->styles[1];
+        for (size_t j = 0; j < FOLD_STYLE_WORDS; j++) {
+            edge->styles.bits[j] |= g->styles.bits[j];
+        }
         return known->to;
     }
     return 0;
@@ -256,7 +266,6 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
         .end = end,
         .from = from,
         .kind = kind,
-        .styles = {g->styles[0], g->styles[1]},
     };
     token.conventions = convention_index(g, used);
     if ((kind & FOLD_TOKEN_SURFACE) != 0u && is_as_written(g, &token)) {
@@ -278,7 +287,7 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
     if (g->status != FOLD_OK || !grow_edges(g, 1)) {
         return from;
     }
-    g->edges[g->edge_count++] = (fold_graph_edge){.token = token};
+    g->edges[g->edge_count++] = (fold_graph_edge){.token = token, .styles = g->styles};
     fold_graph_node *node = &g->nodes[from];
     if (node->first_edge == 0) {
         node->first_edge = (uint32_t)g->edge_count;
@@ -500,7 +509,7 @@ typedef struct join_walk {
     size_t added;
 } join_walk;
 
-static void add_joined_path(join_walk *w, size_t steps, const uint64_t styles[2]) {
+static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *styles) {
     fold_graph *g = w->g;
     size_t text_begin = g->text_len;
     fold_convention_set used = {0};
@@ -515,24 +524,38 @@ static void add_joined_path(join_walk *w, size_t steps, const uint64_t styles[2]
     }
     const fold_token first = g->edges[w->path[0] - 1].token;
     uint32_t end = g->edges[w->path[steps - 1] - 1].token.end;
-    uint64_t kept[2] = {g->styles[0], g->styles[1]};
-    g->styles[0] = styles[0];
-    g->styles[1] = styles[1];
+    fold_edge_styles kept = g->styles;
+    g->styles = *styles;
     (void)add_edge(g, first.from, w->to, text_begin, first.begin, end, end, g->kind | FOLD_TOKEN_JOINED, &used);
-    g->styles[0] = kept[0];
-    g->styles[1] = kept[1];
+    g->styles = kept;
     w->added++;
 }
 
-bool fold_styles_agree(const uint64_t styles[2]) {
-    uint64_t low = styles[0] | styles[0] >> 1;
-    uint64_t high = styles[1] | styles[1] >> 1;
-    low |= low >> 2;
-    high |= high >> 2;
-    return (low & high & UINT64_C(0x1111111111111111)) == UINT64_C(0x1111111111111111);
+/* A zero byte leaves its script without a possible spelling. */
+static bool has_empty_field(uint64_t word) {
+    return ((word - UINT64_C(0x0101010101010101)) & ~word & UINT64_C(0x8080808080808080)) != 0;
 }
 
-static void walk_paths(join_walk *w, uint32_t node, size_t steps, const uint64_t styles[2]) {
+bool fold_styles_agree(fold_style_set styles) {
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        if (has_empty_field(styles.bits[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool intersect_edge(const fold_edge_styles *a, const fold_edge_styles *b, fold_edge_styles *out) {
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        out->bits[i] = a->bits[i] & b->bits[i];
+        if (has_empty_field(out->bits[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edge_styles *styles) {
     const fold_graph *g = w->g;
     if (node == w->to) {
         if (steps >= 2) {
@@ -542,9 +565,9 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const uint64_t
     }
     for (uint32_t i = g->nodes[node].first_edge; i != 0 && i <= w->edge_limit; i = g->edges[i - 1].next) {
         const fold_token *token = &g->edges[i - 1].token;
-        uint64_t both[2] = {styles[0] & token->styles[0], styles[1] & token->styles[1]};
+        fold_edge_styles both;
         if (g->status != FOLD_OK || (token->kind & g->kind) == 0u || (token->kind & FOLD_TOKEN_JOINED) != 0u ||
-            !fold_styles_agree(both) || is_as_written(g, token)) {
+            !intersect_edge(styles, &g->edges[i - 1].styles, &both) || is_as_written(g, token)) {
             continue;
         }
         if (w->added >= FOLD_MAX_COMBINATIONS || steps >= MAX_JOIN_STEPS) {
@@ -552,7 +575,7 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const uint64_t
             return;
         }
         w->path[steps] = i;
-        walk_paths(w, token->to, steps + 1, both);
+        walk_paths(w, token->to, steps + 1, &both);
     }
 }
 
@@ -560,6 +583,6 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const uint64_t
 void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to) {
     if (g->status == FOLD_OK && g->joins) {
         join_walk walk = {.g = g, .to = to, .edge_limit = g->edge_count};
-        walk_paths(&walk, from, 0, g->styles);
+        walk_paths(&walk, from, 0, &g->styles);
     }
 }

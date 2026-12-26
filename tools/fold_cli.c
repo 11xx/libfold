@@ -37,7 +37,8 @@ static const struct {
     {"--primary", CLI_MODE_PRIMARY, "the primary fold"},
     {"--tokens", CLI_MODE_TOKENS, "each word to put in a search index, once"},
     {"--tokens-surface", CLI_MODE_TOKENS_SURFACE, "every word as written"},
-    {"--graph", CLI_MODE_GRAPH, "every token: places it joins, source scalars, kinds, letters, conventions"},
+    {"--graph", CLI_MODE_GRAPH,
+     "every token: places it joins, source scalars, kinds, letters, conventions, style index"},
     {"--explain", CLI_MODE_EXPLAIN, "each reading with its conventions and the characters it changed"},
     {"--census", CLI_MODE_CENSUS, "how many Chinese readings the text has"},
     {"--list-conventions", CLI_MODE_LIST_CONVENTIONS, "every convention with its languages"},
@@ -300,7 +301,7 @@ static void print_graph(const fold_token_list *list) {
             putchar('\t');
             print_convention_names(&used);
         }
-        putchar('\n');
+        printf("\tstyle=%" PRIu32 "\n", token->styles);
     }
     if (!list->complete) {
         puts("(more spellings than listed)");

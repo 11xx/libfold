@@ -378,7 +378,7 @@ static size_t put_word(char *letters, size_t len, const char *word, size_t word_
 }
 
 /* Collect the words of every coherent way through the graph. */
-static void follow(ways *w, uint32_t from, size_t len, const uint64_t styles[2]) {
+static void follow(ways *w, uint32_t from, size_t len, const fold_style_set *styles) {
     if (from == w->list->last) {
         CHECK(w->count < MAX_WAYS);
         w->found[w->count] = malloc(len + 1);
@@ -389,10 +389,16 @@ static void follow(ways *w, uint32_t from, size_t len, const uint64_t styles[2])
     }
     for (size_t i = 0; i < w->list->count; i++) {
         const fold_token *token = &w->list->items[i];
-        uint64_t both[2] = {styles[0] & token->styles[0], styles[1] & token->styles[1]};
-        if (token->from == from && (token->kind & FOLD_TOKEN_JOINED) == 0u && fold_styles_agree(both)) {
+        if (token->from != from || (token->kind & FOLD_TOKEN_JOINED) != 0u) {
+            continue;
+        }
+        fold_style_set both = fold_token_styles(w->list, token);
+        if (styles != NULL) {
+            both = fold_styles_intersect(*styles, both);
+        }
+        if (fold_styles_agree(both)) {
             CHECK(len + token->text_len + 1 < MAX_LETTERS);
-            follow(w, token->to, put_word(w->letters, len, w->list->text + token->text, token->text_len), both);
+            follow(w, token->to, put_word(w->letters, len, w->list->text + token->text, token->text_len), &both);
         }
     }
 }
@@ -426,7 +432,7 @@ static void check_ways_are_readings(const char *text) {
         ways *readings = calloc(1, sizeof *readings);
         CHECK(w != NULL && readings != NULL);
         w->list = &list;
-        follow(w, 0, 0, (const uint64_t[2]){UINT64_MAX, UINT64_MAX});
+        follow(w, 0, 0, NULL);
         for (size_t i = 0; i < all.count; i++) {
             fold_text_scan scan = {.text = all.items[i].text, .len = all.items[i].text_len};
             fold_text_word word;
@@ -453,6 +459,8 @@ static void check_ways_are_readings(const char *text) {
         const fold_token *token = &list.items[i];
         CHECK_MSG(i == 0 || token->from != token[-1].from || ((token->kind ^ token[-1].kind) & FOLD_TOKEN_BREAK) == 0u,
                   text);
+        CHECK(token->styles <= list.style_count);
+        CHECK(fold_styles_agree(fold_token_styles(&list, token)));
         CHECK(token->from < token->to && token->to <= list.last && token->begin < token->end);
         CHECK(token->byte_begin < token->byte_end && token->byte_end <= strlen(text));
         CHECK(i == 0 || token->from >= token[-1].from);
@@ -596,7 +604,9 @@ static void test_joined_words_keep_their_styles(void) {
     CHECK(ordinary != NULL);
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
         CHECK(tokyo != NULL);
-        const uint64_t both[2] = {ordinary->styles[0] & tokyo->styles[0], ordinary->styles[1] & tokyo->styles[1]};
+        CHECK(ordinary->styles != tokyo->styles);
+        fold_style_set both =
+            fold_styles_intersect(fold_token_styles(&list, ordinary), fold_token_styles(&list, tokyo));
         CHECK(!fold_styles_agree(both));
     }
     fold_tokens_free(NULL, &list);
@@ -702,7 +712,29 @@ static void test_tokens_arguments(void) {
     fold_tokens_free(NULL, NULL);
 }
 
+static void test_shared_style_sets(void) {
+    fold_token_list list = {0};
+    const char text[] = "Müller Müller";
+    CHECK(fold_tokens(NULL, NULL, text, sizeof text - 1, FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    CHECK(list.count == 6 && list.style_count == 3);
+    for (size_t i = 0; i < 3; i++) {
+        CHECK(list.items[i].styles == list.items[i + 3].styles);
+        fold_style_set a = fold_token_styles(&list, &list.items[i]);
+        for (size_t j = 0; j < 3; j++) {
+            fold_style_set b = fold_token_styles(&list, &list.items[j + 3]);
+            CHECK(fold_styles_agree(fold_styles_intersect(a, b)) == (i == j));
+        }
+    }
+    fold_tokens_free(NULL, &list);
+    CHECK(list.styles == NULL && list.style_count == 0 && list.style_cap == 0);
+    CHECK(fold_tokens(NULL, NULL, "a b", 3, FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    CHECK(list.style_count == 0 && list.items[0].styles == 0 && list.items[1].styles == 0);
+    CHECK(fold_styles_agree(fold_token_styles(&list, &list.items[0])));
+    fold_tokens_free(NULL, &list);
+}
+
 void test_tokens(void) {
+    test_shared_style_sets();
     test_tokens_of();
     test_tokens_of_latin();
     test_tokens_queries_find_their_text();

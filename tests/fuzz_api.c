@@ -130,7 +130,8 @@ static void check_tokens(const fold_token_list *list, size_t src_scalars, size_t
         require(token->text_len <= list->text_len && token->text <= list->text_len - token->text_len,
                 "token letters out of range");
         require(token->conventions <= list->convention_count, "convention set out of range");
-        require(fold_styles_agree(token->styles), "a token no reading has");
+        require(token->styles <= list->style_count, "style set out of range");
+        require(fold_styles_agree(fold_token_styles(list, token)), "a token no reading has");
     }
 }
 

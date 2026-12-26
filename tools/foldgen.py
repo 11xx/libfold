@@ -76,7 +76,7 @@ BRAHMIC_ROLES = [
 CONVENTION_KINDS = ["transliteration", "expansion"]
 MAX_CONVENTIONS = 256
 CONVENTION_OPT_IN = 4
-MAX_STYLES = 4  # One bit per style, including the primary fold, in a token style field.
+MAX_STYLES = 8  # One bit per style, including the primary fold, in a token style field.
 MAX_WORD_LENGTH = 63
 MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
@@ -2407,6 +2407,8 @@ def main() -> None:
     generator = Generator(args.tables, profile=args.profile)
     if args.rule_names:
         names = generator.rules.c_names() + "\nenum {\n"
+        columns = max(row["reading"] for row in generator.conventions) + 1
+        names += f"    FOLD_PRESENT_STYLES = {columns},\n"
         for row in generator.conventions:
             key = row["name"].upper().replace("-", "_")
             names += f"    FOLD_ID_{key} = {row['id']},\n"

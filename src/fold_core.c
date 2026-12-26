@@ -1462,7 +1462,7 @@ typedef struct all_folds_ctx {
     uint32_t mask;
     fold_pinyin_plan plan;
     size_t japanese_positions;
-    size_t hangul_positions[FOLD_MAX_STYLES];
+    size_t hangul_positions[FOLD_PRESENT_STYLES];
     size_t thai_positions;
     uint32_t word_mask;
     size_t word_variant;
@@ -2079,8 +2079,8 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         if (styles[FOLD_SCRIPT_TIBETAN] == 2) {
             return;
         }
-        unsigned shift = FOLD_SCRIPT_TIBETAN % 16u * FOLD_MAX_STYLES;
-        g->styles[FOLD_SCRIPT_TIBETAN / 16u] |= UINT64_C(1) << (shift + 2u);
+        unsigned shift = FOLD_SCRIPT_TIBETAN % 8u * FOLD_MAX_STYLES;
+        g->styles.bits[FOLD_SCRIPT_TIBETAN / 8u] |= UINT64_C(1) << (shift + 2u);
     }
     pass_spec spec = {
         .shared_wylie = shared,

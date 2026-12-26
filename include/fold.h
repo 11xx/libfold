@@ -20,7 +20,7 @@
  *   allocator (unavailable when built with FOLD_FREESTANDING). In freestanding
  *   builds, pass a caller allocator or fold_arena_allocator(). Free results
  *   with fold_result_free(), fold_all_free() or fold_tokens_free(), using the
- *   same allocator. The items, texts, maps and convention arrays of a list
+ *   same allocator. The items, texts, maps, style and convention arrays of a list
  *   belong to the list: do not free them alone or change its pointers, counts
  *   or capacities.
  * - Out-parameters: must be non-NULL and are left unchanged on failure. Success
@@ -153,6 +153,12 @@ typedef struct fold_all_result {
     bool complete; /* False when a limit left out readings, or may have. */
 } fold_all_result;
 
+/* An opaque set of compatible readings. The bits have no meaning to callers and their layout may change in
+ * each release. Compare sets only within one token list. */
+typedef struct fold_style_set {
+    uint64_t bits[8];
+} fold_style_set;
+
 /* A word of a text in one spelling. from and to number the places between the words of this one text, in text order. A
  * token can come after another when its from is the other's to, and both belong to one reading when fold_styles_agree
  * says so. Tokens with equal from and to are spellings of the same words. */
@@ -167,7 +173,7 @@ typedef struct fold_token {
     uint32_t to;
     uint32_t kind; /* FOLD_TOKEN_* bits. Test the ones you know and ignore the rest. */
     uint32_t conventions; /* Read it with fold_token_conventions. */
-    uint64_t styles[2]; /* Intersect these, and read the result with fold_styles_agree. */
+    uint32_t styles; /* Index for fold_token_styles. Equal indexes in a list need no intersection. */
 } fold_token;
 
 /* Every token of a text, sorted by from; the primary fold comes first among equals. */
@@ -181,6 +187,9 @@ typedef struct fold_token_list {
     fold_convention_set *conventions;
     size_t convention_count;
     size_t convention_cap;
+    fold_style_set *styles;
+    size_t style_count;
+    size_t style_cap;
     uint32_t last; /* The place after the last word. */
     bool complete; /* False when a limit left out spellings, or may have. */
     bool ends_in_break; /* Whether a written break follows the last word. */
@@ -239,10 +248,24 @@ static inline fold_convention_set fold_conventions_all(void) {
     return all;
 }
 
-/* Tokens that line up belong to one reading when the bitwise AND of their styles still agrees: each script then has a
- * style that all of them allow. Müller Müller has mueller mueller, but mueller muller mixes two. Compare the styles of
- * one list only. */
-FOLD_API bool fold_styles_agree(const uint64_t styles[2]);
+/* The set of styles that permit this token. Index zero places no restriction on another token. */
+static inline fold_style_set fold_token_styles(const fold_token_list *list, const fold_token *token) {
+    const fold_style_set any = {
+        {UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX}};
+    return token->styles == 0u ? any : list->styles[token->styles - 1u];
+}
+
+/* Keep the styles that permit both parts of a path through one token list. */
+static inline fold_style_set fold_styles_intersect(fold_style_set a, fold_style_set b) {
+    for (size_t i = 0; i < sizeof a.bits / sizeof a.bits[0]; i++) {
+        a.bits[i] &= b.bits[i];
+    }
+    return a;
+}
+
+/* True if the intersection still allows one spelling throughout the path. For Müller Müller, mueller mueller
+ * agrees, but mueller muller mixes the German spelling and the primary fold. */
+FOLD_API bool fold_styles_agree(fold_style_set styles);
 
 /* The conventions a token's spelling uses; empty for the primary fold. */
 static inline fold_convention_set fold_token_conventions(const fold_token_list *list, const fold_token *token) {

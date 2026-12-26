@@ -1030,17 +1030,15 @@ static uint32_t run_node(const fold_ctx *ctx, const fold_unit *u, size_t n, size
                : fold_internal_graph_node(g, u[k].src, g->nodes[g->run_from].rank + (uint32_t)k);
 }
 
-/* The last graph style field links the regional choice across separate Han runs. A regional reading takes
- * the first parse and the first choice everywhere else, including the full er spelling. */
+/* The regional choice links separate Han runs and requires the ordinary division and the full er spelling. */
 enum {
-    ZH_REGION_SLOT = FOLD_STYLE_ARRAY_LEN - 1,
-    ZH_REGION_SHIFT = (ZH_REGION_SLOT % 16) * FOLD_MAX_STYLES,
+    ZH_REGION_WORD = FOLD_STYLE_HAN_REGION / 8,
+    ZH_REGION_SHIFT = (FOLD_STYLE_HAN_REGION % 8) * FOLD_MAX_STYLES,
 };
-static_assert((int)FOLD_SCRIPT_COUNT <= (int)ZH_REGION_SLOT, "regional style overlaps a script");
 
 static uint64_t regional_style(uint64_t styles, bool taiwan) {
     uint64_t allowed = taiwan ? UINT64_C(2) : UINT64_C(1);
-    return styles & (~(UINT64_C(15) << ZH_REGION_SHIFT) | (allowed << ZH_REGION_SHIFT));
+    return styles & (~(UINT64_C(255) << ZH_REGION_SHIFT) | (allowed << ZH_REGION_SHIFT));
 }
 
 /* Add one way to read the segments between two nodes, with every choice each segment has. The places inside belong to
@@ -1070,21 +1068,21 @@ static void add_chinese_parse(const fold_ctx *ctx, const zh_run *run, const zh_s
             readings = own.count > 1u ? own.count : 1u;
         }
         bool regional = seg->has_word && readings > 1 && regional_word(ctx->tables, run, seg);
-        uint64_t styles = g->styles[ZH_REGION_SLOT / 16];
+        uint64_t styles = g->styles.bits[ZH_REGION_WORD];
         for (uint32_t choice = 0; choice < readings; ++choice) {
             if (regional || choice != 0) {
                 uint64_t selected = regional_style(styles, regional && choice != 0);
-                if ((selected >> ZH_REGION_SHIFT) == 0) {
+                if (((selected >> ZH_REGION_SHIFT) & 255u) == 0) {
                     continue;
                 }
-                g->styles[ZH_REGION_SLOT / 16] = selected;
+                g->styles.bits[ZH_REGION_WORD] = selected;
             }
             fold_out_mark mark = fold_internal_out_mark(out);
             emit_chinese_segment(ctx, run, seg, (uint8_t)choice, false, out);
             if (!fold_internal_graph_words(g, out, mark, from, next, src, src_end, g->kind, seg->has_word)) {
                 fold_internal_graph_silence(g, from, next, src, src_end);
             }
-            g->styles[ZH_REGION_SLOT / 16] = styles;
+            g->styles.bits[ZH_REGION_WORD] = styles;
         }
         from = next;
     }
@@ -1098,11 +1096,11 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
     size_t erhua_pos = 0;
     bool has_erhua = zh_find_erhua(ctx->tables, bwd, bwd_len, run->cps, run->simp_cps, &erhua_pos) ||
                      zh_find_erhua(ctx->tables, fwd, fwd_len, run->cps, run->simp_cps, &erhua_pos);
-    uint64_t styles = g->styles[ZH_REGION_SLOT / 16];
+    uint64_t styles = g->styles.bits[ZH_REGION_WORD];
     for (int mode = 0; mode <= (has_erhua ? 1 : 0); ++mode) {
         run->erhua_mode = mode == 1;
         uint64_t parse_styles = run->erhua_mode ? regional_style(styles, false) : styles;
-        g->styles[ZH_REGION_SLOT / 16] = parse_styles;
+        g->styles.bits[ZH_REGION_WORD] = parse_styles;
         g->own_nodes = run->erhua_mode;
         size_t first_edge = g->edge_count;
         uint32_t from = g->run_from;
@@ -1121,16 +1119,16 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
             uint32_t to = run_node(ctx, run->u, run->n, b_cut);
             add_chinese_parse(ctx, run, bwd, bi, b_end - bi, from, to, first_edge, out);
             if (!same_segment(&fwd[fi], &bwd[bi])) {
-                g->styles[ZH_REGION_SLOT / 16] = regional_style(styles, false);
+                g->styles.bits[ZH_REGION_WORD] = regional_style(styles, false);
                 add_chinese_parse(ctx, run, fwd, fi, f_end - fi, from, to, first_edge, out);
-                g->styles[ZH_REGION_SLOT / 16] = parse_styles;
+                g->styles.bits[ZH_REGION_WORD] = parse_styles;
             }
             from = to;
             fi = f_end;
             bi = b_end;
         }
     }
-    g->styles[ZH_REGION_SLOT / 16] = styles;
+    g->styles.bits[ZH_REGION_WORD] = styles;
     g->own_nodes = false;
     for (size_t begin = 0; begin < run->n; ++begin) {
         size_t end = begin;

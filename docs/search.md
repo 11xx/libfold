@@ -71,11 +71,15 @@ For Müller Müller, both `mueller mueller` and `mueller muller` follow a path.
 The first uses one spelling rule throughout. The second mixes the German
 spelling with the primary fold. Allow mixed paths if that's how people type.
 
-To require one style per script throughout a path, copy the first token's
-two `styles` values. For each next token, update both values by taking
-the bitwise AND of each with its counterpart. Pass the updated pair to
-`fold_styles_agree`. Reject the path if it returns false. Use styles from
-one list only and treat the bits as opaque apart from this intersection.
+To require one style per script throughout a path, start with
+`fold_token_styles(&list, first)`. For each next token, update the
+running set with `fold_styles_intersect(set, fold_token_styles(&list, next))`.
+Reject the path if `fold_styles_agree(set)` returns false. Consecutive
+tokens with the same `styles` index need no further intersection.
+
+A style index belongs to one list. The last column of `fold-cli --graph`
+shows this index. Zero permits every style. Treat the sets as opaque
+and never persist their bits, which can change between releases.
 
 ## SQLite FTS5
 

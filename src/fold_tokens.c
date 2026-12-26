@@ -79,15 +79,16 @@ bool fold_internal_is_break(const fold_tables *t, uint32_t cp) {
 /* Whether a letter belongs to a script written without spaces, or stands for letters of one, as \u337b does. */
 bool fold_internal_is_unspaced_letter(const fold_tables *t, uint32_t cp) {
     enum { FIRST_CJK = 0x2E80 }; /* No character before it stands for such letters. */
-    bool unspaced = is_unspaced_script_cp(t, cp);
-    if (unspaced || cp < FIRST_CJK) {
-        return unspaced;
+    if (cp < FIRST_CJK) {
+        return is_unspaced_script_cp(t, cp);
     }
     uint32_t entry = fold_internal_entry_for(t, cp);
     fold_script script = fold_script_of(entry);
-    if (script == FOLD_SCRIPT_HAN || script == FOLD_SCRIPT_KANA || script == FOLD_SCRIPT_HANGUL) {
+    if (script == FOLD_SCRIPT_HAN || script == FOLD_SCRIPT_KANA || script == FOLD_SCRIPT_HANGUL ||
+        is_unspaced_script_cp(t, cp)) {
         return true;
     }
+    bool unspaced = false;
     if (fold_kind_of(entry) != FOLD_KIND_EXPAND && fold_kind_of(entry) != FOLD_KIND_POOL) {
         return false;
     }
@@ -213,14 +214,26 @@ typedef struct style_choice {
     size_t at;
 } style_choice;
 
+/* Take one script from a nonempty mask, starting at the lowest bit so the order of readings stays stable. */
+static fold_script next_group(uint32_t *mask) {
+#if defined(__GNUC__) || defined(__clang__)
+    unsigned bit = (unsigned)__builtin_ctz(*mask);
+#else
+    unsigned bit = 0;
+    while (((*mask >> bit) & 1u) == 0u) {
+        bit++;
+    }
+#endif
+    *mask &= *mask - 1u;
+    return fold_internal_style_group(fold_family_of((fold_script)bit));
+}
+
 /* The scripts of a part that have more than one selected style. The first style of each is the primary fold. */
 static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_STYLE_ARRAY_LEN]) {
     size_t count = 0;
-    for (unsigned s = 0; s < FOLD_SCRIPT_COUNT; s++) {
-        if ((part->mask >> s & 1u) == 0u) {
-            continue;
-        }
-        fold_script group = fold_internal_style_group(fold_family_of((fold_script)s));
+    uint32_t remaining = part->mask;
+    while (remaining != 0u) {
+        fold_script group = next_group(&remaining);
         size_t known = 0;
         while (known < count && choices[known].group != group) {
             known++;
@@ -249,37 +262,35 @@ static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_S
     return count;
 }
 
-static void limit_style(uint64_t styles[2], fold_script group, unsigned style) {
-    unsigned shift = (unsigned)group % 16u * FOLD_MAX_STYLES;
-    styles[(unsigned)group / 16u] &= ~(UINT64_C(0xF) << shift) | (UINT64_C(1) << style) << shift;
+static void limit_style(fold_edge_styles *styles, fold_script group, unsigned style) {
+    unsigned shift = (unsigned)group % 8u * FOLD_MAX_STYLES;
+    styles->bits[(unsigned)group / 8u] &= ~(UINT64_C(0xFF) << shift) | (UINT64_C(1) << style) << shift;
 }
 
 /* Which styles the words of a part allow when it is read this way: any style of a script that is not in it. */
 static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
-    g->styles[0] = UINT64_MAX;
-    g->styles[1] = UINT64_MAX;
-    for (unsigned s = 0; s < FOLD_SCRIPT_COUNT; s++) {
-        if ((mask >> s & 1u) != 0u) {
-            fold_script group = fold_internal_style_group(fold_family_of((fold_script)s));
-            if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
-                if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= 3u) {
-                    /* The Latin letter classes have no readings of their own. Their three fields hold six
+    memset(&g->styles, 0xFF, sizeof g->styles);
+    uint32_t remaining = mask;
+    while (remaining != 0u) {
+        fold_script group = next_group(&remaining);
+        if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
+            if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= 3u) {
+                /* The Latin letter classes have no readings of their own. Their three fields hold six
                      * convention choices on paths through a proper subset of the combined Latin spelling. */
-                    unsigned subset = styles[group] - 2u;
-                    limit_style(g->styles, group, 3u);
-                    limit_style(g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
-                    limit_style(g->styles, FOLD_SCRIPT_LATIN_VI, (subset >> 2) & 3u);
-                    limit_style(g->styles, FOLD_SCRIPT_LATIN_VI_ALT, (subset >> 4) & 3u);
-                } else {
-                    limit_style(g->styles, group, styles[group]);
-                }
+                unsigned subset = styles[group] - 2u;
+                limit_style(&g->styles, group, 3u);
+                limit_style(&g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
+                limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI, (subset >> 2) & 3u);
+                limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI_ALT, (subset >> 4) & 3u);
+            } else {
+                limit_style(&g->styles, group, styles[group]);
             }
         }
     }
     /* Chinese leaves kana as the primary fold does, so a part without Han is not read again for it. */
     if (styles[FOLD_SCRIPT_HAN] == 0u && (mask & fold_mask_of(FOLD_SCRIPT_HAN)) == 0u) {
-        g->styles[FOLD_SCRIPT_HAN / 16u] |= UINT64_C(1)
-                                            << (FOLD_SCRIPT_HAN % 16u * FOLD_MAX_STYLES + FOLD_HAN_PINYIN_STYLE);
+        g->styles.bits[FOLD_SCRIPT_HAN / 8u] |= UINT64_C(1)
+                                                << (FOLD_SCRIPT_HAN % 8u * FOLD_MAX_STYLES + FOLD_HAN_PINYIN_STYLE);
     }
 }
 
@@ -369,8 +380,7 @@ static void limit_primary(fold_graph *g, size_t first_edge, uint32_t mask) {
     uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
     set_styles(g, mask, primary);
     for (size_t i = first_edge; i < g->edge_count; i++) {
-        g->edges[i].token.styles[0] = g->styles[0];
-        g->edges[i].token.styles[1] = g->styles[1];
+        g->edges[i].styles = g->styles;
     }
 }
 
@@ -636,9 +646,47 @@ static void place_token(const fold_graph *g, const fold_decoded *in, uint32_t sc
     }
 }
 
+/* Style indexes start at one. The all-styles set needs no storage, including on the ASCII fast paths. */
+static fold_status save_styles(const fold_allocator *alloc, fold_token_list *list, const fold_edge_styles *styles,
+                               uint32_t *index) {
+    for (size_t i = list->style_count; i > 0; i--) {
+        if (memcmp(list->styles[i - 1].bits, styles->bits, sizeof styles->bits) == 0) {
+            *index = (uint32_t)i;
+            return FOLD_OK;
+        }
+    }
+    uint64_t common = UINT64_MAX;
+    for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+        common &= styles->bits[i];
+    }
+    if (common == UINT64_MAX) {
+        *index = 0;
+        return FOLD_OK;
+    }
+    if (list->style_count == list->style_cap) {
+        size_t cap = list->style_cap == 0 ? 4u : 2 * list->style_cap;
+        if (cap <= list->style_cap || cap > SIZE_MAX / sizeof *list->styles || cap > UINT32_MAX) {
+            return FOLD_CAPACITY;
+        }
+        fold_style_set *sets = fold_internal_realloc(alloc, list->styles, list->style_cap * sizeof *sets,
+                                                     cap * sizeof *sets, alignof(fold_style_set));
+        if (sets == NULL) {
+            return FOLD_NO_MEMORY;
+        }
+        list->styles = sets;
+        list->style_cap = cap;
+    }
+    fold_style_set *added = &list->styles[list->style_count++];
+    memset(added, 0xFF, sizeof *added);
+    memcpy(added->bits, styles->bits, sizeof styles->bits);
+    *index = (uint32_t)list->style_count;
+    return FOLD_OK;
+}
+
 /* Copy the tokens asked for, in the order of the nodes they start from, and with places in the text as given. */
 static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t kinds, uint32_t last, sorting *s,
                                fold_token_list *list) {
+    fold_token_list result = {0};
     size_t count = 0;
     s->number[1] = 1;
     s->number[last] = 1;
@@ -649,6 +697,11 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
             g->nodes[token->from].after_break = true;
         }
         if (is_wanted(token, kinds)) {
+            fold_status status = save_styles(g->alloc, &result, &g->edges[i].styles, &token->styles);
+            if (status != FOLD_OK) {
+                fold_tokens_free(g->alloc, &result);
+                return status;
+            }
             s->number[token->from] = 1;
             s->number[token->to] = 1;
             count++;
@@ -657,17 +710,13 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
         }
     }
     uint32_t nodes = number_nodes(g, in->len, s);
-    fold_token_list result = {
-        .text_len = g->text_len,
-        .text_cap = g->text_len + 1,
-        .count = count,
-        .capacity = count,
-        .convention_count = g->convention_count,
-        .convention_cap = g->convention_count,
-        .last = s->number[last] - 1u,
-        .complete = g->complete,
-        .ends_in_break = g->nodes[last].after_break,
-    };
+    result.text_len = g->text_len;
+    result.text_cap = g->text_len + 1;
+    result.count = result.capacity = count;
+    result.convention_count = result.convention_cap = g->convention_count;
+    result.last = s->number[last] - 1u;
+    result.complete = g->complete;
+    result.ends_in_break = g->nodes[last].after_break;
     size_t convention_bytes = g->convention_count * sizeof *g->conventions;
     result.text = copy_out(g, g->text, g->text_len + 1, g->text_len, 1);
     result.conventions = copy_out(g, g->conventions, convention_bytes, convention_bytes, alignof(fold_convention_set));
@@ -800,7 +849,6 @@ static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *allo
             .from = node,
             .to = node + 1u,
             .kind = kind | (after_break ? FOLD_TOKEN_BREAK : 0u),
-            .styles = {UINT64_MAX, UINT64_MAX},
         };
         node++;
         after_break = false;
@@ -872,7 +920,6 @@ static fold_status single_ascii_word(const fold_allocator *alloc, const char *sr
         .byte_end = (uint32_t)len,
         .to = 1,
         .kind = kind,
-        .styles = {UINT64_MAX, UINT64_MAX},
     };
     *list = (fold_token_list){
         .text = text,
@@ -941,5 +988,6 @@ void fold_tokens_free(const fold_allocator *alloc, fold_token_list *list) {
     fold_internal_free(&resolved, list->items, list->capacity * sizeof *list->items, alignof(fold_token));
     fold_internal_free(&resolved, list->conventions, list->convention_cap * sizeof *list->conventions,
                        alignof(fold_convention_set));
+    fold_internal_free(&resolved, list->styles, list->style_cap * sizeof *list->styles, alignof(fold_style_set));
     *list = (fold_token_list){0};
 }

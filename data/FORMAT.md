@@ -125,7 +125,7 @@ An astral code point absent from `ASTR` is `Keep` with script `Han` inside an
 
 Every row in `conventions.json` requires a boolean `default`. The only
 valid `CONV` kinds are 1 and 2 for defaults and 5 and 6 for opt-in rows.
-A token style field holds four bits, including the primary fold. The
+A token style field holds eight bits, including the primary fold. The
 generator checks that a reading fits the field and its script handler.
 
 ## Word encodings

@@ -32,6 +32,9 @@ static convention_record convention_record_at(const fold_tables *t, uint32_t ind
 
 /* Han has one style of its own; its first two belong to Kana, which reads mixed Japanese text. */
 static bool has_style(fold_script script, uint32_t style) {
+    if (style >= FOLD_PRESENT_STYLES) {
+        return false;
+    }
     if (script == FOLD_SCRIPT_HAN) {
         return style == FOLD_HAN_PINYIN_STYLE;
     }
