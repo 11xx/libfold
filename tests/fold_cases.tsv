@@ -1395,3 +1395,12 @@ Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 読書家	读书家	dushujia	dokushoka	dokushoie
 映画人	映画人	yinghuaren	eigajin	eigahito	eiganin
 映画館	映画馆	yinghuaguan	eigakan
+# A municipal or station reading can differ from the bare surname.
+米原	米原	miyuan	yonehara
+米原市	米原市	miyuanshi	maibarashi
+小倉	小仓	xiaocang	ogura	kokura
+小倉駅	小仓驿	xiaocangyi	kokuraeki
+登米市	登米市	dengmishi	tomeshi
+四日市市	四日市市	sirishishi	yokkaichishi
+新函館北斗駅	新函馆北斗驿	xinhanguanbeidouyi	shinhakodatehokutoeki
+新神戸駅	新神户驿	xinshenhuyi	shinkoubeeki	shinkobeeki
