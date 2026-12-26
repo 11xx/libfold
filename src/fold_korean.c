@@ -171,7 +171,9 @@ static hangul_boundary spoken_boundary(int final_jamo, int initial, int vowel) {
         /* Remaining coda after ㅎ drops from ㄶ/ㅀ still assimilates normally. */
         c = remaining;
     }
-    if (initial == INIT_H && is_obstruent(c)) {
+    /* A cluster with a sonorant first still supplies its second consonant to the following h. */
+    if (initial == INIT_H && (is_obstruent(c) || LIAISON[final_jamo].carried == INIT_J ||
+                              LIAISON[final_jamo].carried == INIT_B || LIAISON[final_jamo].carried == INIT_T)) {
         hangul_liaison l = LIAISON[final_jamo];
         int onset = aspirated(l.carried < 0 ? INIT_H : l.carried);
         if ((vowel == VOWEL_I || vowel == VOWEL_YEO) && onset == INIT_T) {
@@ -205,6 +207,69 @@ static void put_initial(const fold_tables *t, const fold_hangul_style *st, int o
 
 static uint32_t syllable_cp(const hangul_syllable *s) {
     return 0xAC00u + (uint32_t)((s->initial * 21 + s->vowel) * 28 + s->final_jamo);
+}
+
+static bool marked_triple(const fold_tables *t, fold_rule_sequence list, const hangul_syllable *word) {
+    char key[12];
+    size_t len = 0;
+    for (size_t i = 0; i < 3; ++i) {
+        if (word[i].archaic) {
+            return false;
+        }
+        len += fold_internal_encode_utf8(syllable_cp(&word[i]), key + len);
+    }
+    uint32_t count = fold_internal_rule_count(t, list);
+    for (uint32_t i = 0; i < count; ++i) {
+        fold_str_view entry = fold_internal_rule_sequence(t, list, i);
+        if (entry.len == len && memcmp(entry.data, key, len) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static hangul_boundary word_boundary(const fold_tables *t, const hangul_syllable *word, size_t k, size_t n, bool mr) {
+    const hangul_syllable *left = word + k;
+    const hangul_syllable *right = left + 1;
+    int initial = right->initial;
+    int final = left->final_jamo;
+    if (final == 0 || left->archaic || right->archaic) {
+        return spoken_boundary(final, initial, right->vowel);
+    }
+    if (initial == INIT_NULL) {
+        uint32_t first = syllable_cp(left);
+        uint32_t second = syllable_cp(right);
+        if (fold_internal_rule_has(t, FOLD_SET_HANGUL_INSERT_N_BEFORE, second) ||
+            fold_internal_rule_pair(t, FOLD_PAIRS_HANGUL_INSERT_N, first, second) ||
+            (k + 2 < n && marked_triple(t, FOLD_SEQUENCE_HANGUL_N_COMPOUNDS, left))) {
+            initial = INIT_N;
+        } else if (fold_internal_rule_pair(t, FOLD_PAIRS_HANGUL_NEUTRALIZE, first, second) ||
+                   (k + 2 < n && marked_triple(t, FOLD_SEQUENCE_HANGUL_NEUTRAL_COMPOUNDS, left))) {
+            hangul_coda c = FINAL_CODA[final];
+            if (is_obstruent(c)) {
+                return (hangul_boundary){.coda = CODA_NONE,
+                                         .onset = c == CODA_K   ? INIT_G
+                                                  : c == CODA_T ? INIT_D
+                                                                : INIT_B};
+            }
+        }
+    } else if (initial == INIT_R && FINAL_CODA[final] == CODA_N && k > 0 &&
+               marked_triple(t, FOLD_SEQUENCE_HANGUL_NASAL_LIQUID, left - 1)) {
+        initial = INIT_N;
+    } else if (mr && initial == INIT_H &&
+               fold_internal_rule_pair(t, FOLD_PAIRS_HANGUL_MR_KEEP_H, syllable_cp(left), syllable_cp(right))) {
+        return written_boundary(final, initial);
+    }
+    return spoken_boundary(final, initial, right->vowel);
+}
+
+static bool mr_tense(const fold_tables *t, const hangul_syllable *word, size_t remaining) {
+    int onset = word[1].initial;
+    if (onset != INIT_G && onset != INIT_D && onset != INIT_B && onset != INIT_J) {
+        return false;
+    }
+    return fold_internal_rule_pair(t, FOLD_PAIRS_HANGUL_MR_VOICELESS, syllable_cp(word), syllable_cp(word + 1)) ||
+           (onset == INIT_B && remaining >= 3 && marked_triple(t, FOLD_SEQUENCE_HANGUL_MR_TENSE, word));
 }
 
 static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, size_t n, int style, fold_out *out);
@@ -251,7 +316,14 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
     bool voiced = false;
     for (size_t k = 0; k < n; ++k) {
         const hangul_syllable *s = &syl[k];
-        put_initial(t, &st, onset, voiced, s->src, out);
+        fold_str fricative = 0;
+        if (style == 2 && onset == INIT_S &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_MR_S_BEFORE_VOWEL,
+                                        JAMO_VOWEL_FIRST + (uint32_t)s->vowel, &fricative)) {
+            fold_internal_out_put_str(out, t, fricative, s->src);
+        } else {
+            put_initial(t, &st, onset, voiced, s->src, out);
+        }
         fold_internal_out_put_str(out, t, st.vowel[s->vowel], s->src);
         hangul_boundary b = {
             .coda = FINAL_CODA[s->final_jamo],
@@ -259,11 +331,15 @@ static void fold_hangul_word(const fold_ctx *ctx, const hangul_syllable *syl, si
         };
         if (k + 1 < n) {
             b = style == 0 ? written_boundary(s->final_jamo, syl[k + 1].initial)
-                           : spoken_boundary(s->final_jamo, syl[k + 1].initial, syl[k + 1].vowel);
+                           : word_boundary(t, syl, k, n, style == 2);
             onset = b.onset;
-            voiced = is_voiced_coda(b.coda);
+            voiced = is_voiced_coda(b.coda) && !(style == 2 && mr_tense(t, s, n - k));
         }
-        if (b.coda != CODA_NONE) {
+        if (style == 2 && b.coda == CODA_L && b.onset == INIT_H) {
+            fold_internal_out_put_str(out, t, st.initial[INIT_R], s->src);
+        } else if (style == 2 && b.coda == CODA_T && b.onset == INIT_S) {
+            fold_internal_out_put_str(out, t, st.initial[INIT_S], s->src);
+        } else if (b.coda != CODA_NONE) {
             fold_internal_out_put_str(out, t, st.coda[b.coda], s->src);
         }
     }

@@ -496,3 +496,46 @@ Cœur de Pirate	coeur de pirate
 ແກ້ວ	ແກ້ວ	kaeo	keo
 ລາວ	ລາວ	lao
 ດີໆ	ດີໆ	didi	deedee
+# A consonant carried across a Korean syllable can aspirate before h.
+앉히다	anhida	anchida
+얹히다	eonhida	eonchida	onchida
+밟히다	balhida	balpida	palpida
+넓히다	neolhida	neolpida	nolpida
+앉아	ana	anja
+밟아	bala	balba	palba
+# Compound joins distinguish insertion and neutralization from ordinary liaison.
+꽃잎	kkotip	kkonnip
+나뭇잎	namutip	namunnip
+연잎	yeonip	yeonnip	yonnip
+알약	alyak	allyak
+학여울	hakyeoul	hangnyeoul	hangnyoul
+색연필	saekyeonpil	saengnyeonpil	saengnyonpil
+한여름	hanyeoreum	hannyeoreum	hannyorum
+솜이불	somibul	somnibul
+웃어른	uteoreun	udeoreun	udorun
+웃어라	uteora	useora	usora
+값어치	gapeochi	gabeochi	kabochi
+생산량	saengsanryang	saengsannyang
+신문로	sinmunro	sinmunno	shinmunro
+의견란	uigyeonran	uigyeonnan	uigyonnan
+이원론	iwonron	iwonnon	leewonron
+난로	nanro	nallo
+대관령	daegwanryeong	daegwallyeong	taegwallyong
+# McCune-Reischauer follows the voiced or tense onset of a compound.
+태권도	taegwondo	taekwondo
+대궐	daegwol	taegwol
+전등	jeondeung	chondung
+손등	sondeung	sontung
+한자	hanja	hancha
+환자	hwanja
+물방울	mulbangul	mulpangul
+물방아	mulbanga
+속히	sokhi	soki
+못하다	mothada	motada
+곱하기	gophagi	gopagi	kophagi
+낙하산	nakhasan	nakasan
+발해	balhae	parhae
+쉽다	swipda	shwipta
+시장	sijang
+굳세다	gutseda	kusseda
+굳히다	guthida	guchida	kuchida

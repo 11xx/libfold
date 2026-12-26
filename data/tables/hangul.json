@@ -193,6 +193,23 @@
   },
   "rules": {
     "_doc": "Letters no longer written. `archaic_vowels_spoken` replaces a vowel in the readings by sound, where arae-a is a. A syllable that starts with a modern letter is read with the vowel that `modern_vowels` names, so that it joins its neighbours like any other; `modern_vowels_spoken` takes precedence in the readings by sound. Change a vowel in both places.",
+    "sets": {
+      "insert_n_before": "잎"
+    },
+    "pairs": {
+      "_doc": "Compound joins, keyed by the syllable on each side. Neutralization precedes liaison. MR retains some written h and uses voiceless stops in tense compounds.",
+      "insert_n": {"알": "약", "맨": "입", "막": "일"},
+      "neutralize": {"값": "어", "맛": "없", "헛": "웃"},
+      "mr_keep_h": {"속": "히", "못": "하", "곱": "하", "낙": "하"},
+      "mr_voiceless": {"태": "권", "손": "등", "한": "자"}
+    },
+    "sequences": {
+      "_doc": "Three-syllable compounds in which the last onset is nasal, and the marked joins with an intervening n or an unreleased final.",
+      "nasal_liquid": ["신문로", "의견란", "생산량", "이원론", "공권력", "결단력", "입원료", "구근류", "상견례", "동원령"],
+      "neutral_compounds": ["웃어른"],
+      "n_compounds": ["한여름", "학여울", "색연필", "솜이불"],
+      "mr_tense": ["물방울"]
+    },
     "letters": {
       "modern_vowels": {
         "ᆞ": "ᅩ",
@@ -203,6 +220,7 @@
       }
     },
     "spellings": {
+      "mr_s_before_vowel": {"ᅱ": "sh"},
       "archaic_initials": {
         "ᄓ": "ng",
         "ᄔ": "nn",
