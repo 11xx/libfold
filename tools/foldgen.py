@@ -1888,6 +1888,8 @@ class Generator:
                 ps(syllables[0]),
                 ps(syllables[1]) if len(syllables) == 2 else 0,
             ))
+        if both := sorted(set(names["given"]) & set(self.hangul["rules"]["spellings"]["name_variants"])):
+            sys.exit(f"hangul.json: given-name syllables with both a spelling and a variant: {both}")
         given_name_records = []
         for key in sorted(names["given"], key=lambda k: k.encode("utf-8")):
             if len(key) != 1 or not (0xAC00 <= ord(key) <= 0xD7A3):

@@ -1,5 +1,5 @@
 {
-  "_doc": "`rr` and `mr` spell the results of Korean syllable arithmetic and inter-syllable sound changes (liaison, nasalization, lateralization, aspiration, palatalization). `rr` is Revised Romanization; `mr` is McCune-Reischauer with breves and apostrophes dropped and plain stops voiced between voiced sounds. `names.surnames` maps one- or two-syllable family names to one conventional spelling per syllable; two-syllable entries take precedence at the start of each Hangul word. `names.given` maps common given-name syllables. `rules.spellings.name_variants` applies only to a two-syllable given name after a recognized surname. Unmapped name syllables use Revised Romanization as written.",
+  "_doc": "`rr` and `mr` spell the results of Korean syllable arithmetic and inter-syllable sound changes (liaison, nasalization, lateralization, aspiration, palatalization). `rr` is Revised Romanization; `mr` is McCune-Reischauer with breves and apostrophes dropped and plain stops voiced between voiced sounds. `names.surnames` maps one- or two-syllable family names to one conventional spelling per syllable; two-syllable entries take precedence at the start of each Hangul word. `names.given` maps common given-name syllables. `rules.spellings.name_variants` adds a second spelling in a two-syllable given name after a recognized surname, for syllables that `names.given` does not list. Unmapped name syllables use Revised Romanization as written.",
   "rr": {
     "initials": ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"],
     "vowels": ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"],
@@ -139,7 +139,6 @@
       "범": "bum",
       "빈": "bin",
       "상": "sang",
-      "석": "seok",
       "선": "sun",
       "성": "sung",
       "수": "soo",
@@ -174,7 +173,6 @@
       "나": "na",
       "원": "won",
       "용": "yong",
-      "건": "geon",
       "강": "kang",
       "권": "kwon",
       "만": "man",

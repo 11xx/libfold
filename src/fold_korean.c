@@ -343,27 +343,31 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
         char gkey[4];
         size_t glen = fold_internal_encode_utf8(syllable_cp(&syl[next]), gkey);
         fold_word given;
-        if (!syl[next].archaic && ((mix && fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_NAME_VARIANTS,
-                                                                       syllable_cp(&syl[next]), &given.value)) ||
-                                   fold_internal_find_word(t, &t->hangul_given, gkey, glen, &given))) {
+        fold_str variant = 0;
+        bool varies =
+            mix && !syl[next].archaic &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_NAME_VARIANTS, syllable_cp(&syl[next]), &variant);
+        if (varies || (!syl[next].archaic && fold_internal_find_word(t, &t->hangul_given, gkey, glen, &given))) {
+            fold_str customary = varies ? variant : given.value;
             if (mix) {
                 fold_out_mark mark = fold_internal_out_mark(out);
                 fold_hangul_word(ctx, &syl[next], 1, 0, out);
                 if (out->status != FOLD_OK) {
                     return;
                 }
-                fold_str_view customary = fold_pool_view(t, given.value);
-                if (out->len - mark.text == customary.len &&
-                    (customary.len == 0 || memcmp(out->text + mark.text, customary.data, customary.len) == 0)) {
+                fold_str_view text = fold_pool_view(t, customary);
+                if (out->len - mark.text == text.len &&
+                    (text.len == 0 || memcmp(out->text + mark.text, text.data, text.len) == 0)) {
                     continue;
                 }
-                if (alternate_at(ctx)) {
+                /* A given-name spelling comes before the written one, a variant after it. */
+                if (alternate_at(ctx) != varies) {
                     continue;
                 }
                 out->len = mark.text;
                 out->idx_len = mark.index;
             }
-            fold_internal_out_put_str(out, t, given.value, syl[next].src);
+            fold_internal_out_put_str(out, t, customary, syl[next].src);
         } else {
             fold_hangul_word(ctx, &syl[next], 1, 0, out);
         }
