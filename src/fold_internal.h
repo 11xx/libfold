@@ -570,6 +570,7 @@ typedef enum fold_plan_kind {
     FOLD_PLAN_CHINESE = 1,
     FOLD_PLAN_CHINESE_TIED = 2,
     FOLD_PLAN_JAPANESE = 3,
+    FOLD_PLAN_WORD_EDGES = 4,
 } fold_plan_kind;
 
 typedef struct fold_pinyin_plan {

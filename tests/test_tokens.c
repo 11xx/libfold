@@ -786,7 +786,7 @@ static void test_set_pool(void) {
     fold_internal_free(&alloc, pool.sets, pool.capacity * sizeof(fold_convention_set), alignof(uint64_t));
 }
 
-/* A run combines the spellings of seven places. Beyond them the list says that it is incomplete. */
+/* Independent Thai word edges have no seven-choice limit. Korean choices within one token still combine. */
 static void test_tokens_spelling_limit(void) {
     static const struct {
         const char *text;
@@ -805,14 +805,31 @@ static void test_tokens_spelling_limit(void) {
             strcat(text, runs[run].last);
             fold_token_list list = {0};
             CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds[extra >> 1], NULL, &list) == FOLD_OK);
-            CHECK_MSG(list.complete == ((extra & 1u) == 0u), text);
-            CHECK_MSG(run > 0 || (count_spelling(&list, "phetburee") > 0) == list.complete, text);
+            CHECK_MSG(list.complete == (run == 0 || (extra & 1u) == 0u), text);
+            CHECK_MSG(run > 0 || count_spelling(&list, "phetburee") > 0, text);
             fold_tokens_free(NULL, &list);
             fold_all_result all = {0};
             CHECK(fold_all(NULL, NULL, text, strlen(text), NULL, &all) == FOLD_OK && !all.complete);
             fold_all_free(NULL, &all);
         }
     }
+    char repeated[2048] = "";
+    for (size_t i = 0; i < 48; ++i) {
+        strcat(repeated, runs[0].text);
+    }
+    strcat(repeated, runs[0].last);
+    fold_token_list long_run = {0};
+    CHECK(fold_tokens(NULL, NULL, repeated, strlen(repeated), FOLD_TOKENS_INDEX, NULL, &long_run) == FOLD_OK);
+    CHECK(long_run.complete && count_spelling(&long_run, "ratburee") == 48 &&
+          count_spelling(&long_run, "phetburee") == 1 && long_run.count < 600);
+    fold_tokens_free(NULL, &long_run);
+    static const char repeat[] = "\u0e46";
+    repeated[0] = '\0';
+    strcat(repeated, runs[0].text);
+    strcat(repeated, repeat);
+    strcat(repeated, repeat);
+    strcat(repeated, runs[0].last);
+    check_ways_are_readings(repeated);
     fold_all_result all = {0};
     CHECK(fold_all(NULL, NULL, "M\u00fcller", 7, NULL, &all) == FOLD_OK && all.complete);
     fold_all_free(NULL, &all);

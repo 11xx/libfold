@@ -380,6 +380,15 @@ static void end_token(thai_parser *p, thai_space_mark mark) {
     }
 }
 
+/* Word edges with the same source boundaries combine independently in the graph. */
+static bool alternate_word(const fold_ctx *ctx) {
+    if (ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_WORD_EDGES) {
+        ++ctx->pinyin->cursor;
+        return ctx->variant != 0;
+    }
+    return fold_internal_word_alternate(ctx);
+}
+
 static size_t emit_word(thai_parser *p, size_t i) {
     fold_word w;
     size_t len = 0;
@@ -398,7 +407,7 @@ static size_t emit_word(thai_parser *p, size_t i) {
             reading.len -= pos + 1;
         }
     }
-    if (w.alternate != 0 && p->style == 1 && fold_internal_word_alternate(p->ctx)) {
+    if (w.alternate != 0 && p->style == 1 && alternate_word(p->ctx)) {
         reading = fold_pool_view(p->ctx->tables, w.alternate);
     }
     for (size_t r = 0; r < reading.len; ++r) {

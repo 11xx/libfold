@@ -282,7 +282,9 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
     if ((kind & FOLD_TOKEN_SURFACE) != 0u && is_as_written(g, &token)) {
         token.kind |= FOLD_TOKEN_CHARACTER;
     }
-    if (to == 0 && !g->own_nodes && next_cut > g->nodes[from].cut) {
+    /* A Thai repetition mark must inherit the spelling of the word on its own incoming path. */
+    if (to == 0 && !g->own_nodes && next_cut > g->nodes[from].cut &&
+        (next_cut >= g->len || g->cps[next_cut] != 0x0E46u)) {
         to = fold_internal_graph_cut(g, next_cut);
     }
     uint32_t known = merge_edge(g, from, to, &token);

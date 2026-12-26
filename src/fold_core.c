@@ -496,24 +496,32 @@ static bool has_word_choices(fold_script family, int style) {
 static void read_variable_words(const pass_spec *p, const unit_vec *units, const fold_ctx *ctx, fold_script family,
                                 uint32_t src, uint32_t end, bool joined, fold_out *out) {
     fold_graph *g = ctx->graph;
-    fold_pinyin_plan choices = {0};
+    /* Thai alternatives change a word's spelling without moving its boundaries. Two passes cover every edge.
+     * A short run with written spaces also needs its exact joined forms from the ordinary enumerator. */
+    bool edges = family == FOLD_SCRIPT_THAI && (joined || !g->joins || units->len > FOLD_MAX_JOINED_RUN);
+    fold_pinyin_plan choices = {.kind = edges ? FOLD_PLAN_WORD_EDGES : FOLD_PLAN_NONE};
     fold_ctx words = *ctx;
     words.pinyin = &choices;
     bool own_nodes = g->own_nodes;
     fold_out_mark mark = fold_internal_out_mark(out);
     bool any = false;
-    for (size_t variant = 0; variant < (1u << choices.cursor) && out->status == FOLD_OK; ++variant) {
+    for (size_t variant = 0, limit = 1; variant < limit && out->status == FOLD_OK; ++variant) {
         choices.cursor = 0;
         words.variant = variant;
         out->len = mark.text;
         out->idx_len = mark.index;
         dispatch_run(p->t, family, false, units, p->styles, &words, out);
-        g->own_nodes = own_nodes || choices.cursor != 0;
-        if (fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, end, g->kind, joined)) {
+        limit = edges ? (choices.cursor > 0 ? 2u : 1u) : 1u << choices.cursor;
+        g->own_nodes = own_nodes || (!edges && choices.cursor != 0);
+        bool join_pass = joined && (!edges || choices.cursor < 2);
+        if (fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, end, g->kind, join_pass)) {
             any = true;
         }
     }
     g->own_nodes = own_nodes;
+    if (edges && joined && choices.cursor >= 2 && out->status == FOLD_OK) {
+        fold_internal_graph_join(g, g->run_from, g->run_to);
+    }
     g->complete = g->complete && !choices.capped;
     if (!any) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, end);
