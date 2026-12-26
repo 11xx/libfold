@@ -695,6 +695,7 @@ typedef struct fold_graph {
     size_t text_len;
     size_t text_capacity;
     fold_set_pool conventions;
+    uint32_t last_set;
     uint32_t kind; /* Of the reading being added, and the styles it allows. */
     fold_edge_styles styles;
     bool joins;
@@ -859,8 +860,13 @@ bool fold_internal_brahmic_char_ex(const fold_tables *t, uint32_t cp, fold_brahm
 uint32_t fold_internal_brahmic_script_id(const fold_tables *t, uint32_t cp);
 bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, uint32_t first, uint32_t second,
                                 fold_str *out_roman);
-bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp);
-uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp);
+static inline bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp) {
+    return (fold_internal_properties(t, cp) & FOLD_UNSPACED_BIT) != 0u;
+}
+
+static inline uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp) {
+    return fold_internal_properties(t, cp) >> FOLD_CLUSTER_SHIFT;
+}
 
 bool fold_internal_valid_str(const fold_tables *t, fold_str s);
 
@@ -959,6 +965,7 @@ typedef struct fold_part {
     uint32_t to;
     uint32_t mask; /* The scripts in it. */
     uint32_t full_mask; /* The scripts in the text. */
+    bool written_primary;
     const fold_selection *selection;
 } fold_part;
 

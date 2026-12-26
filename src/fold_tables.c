@@ -1123,14 +1123,6 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
     return true;
 }
 
-bool fold_internal_is_unspaced(const fold_tables *t, uint32_t cp) {
-    return (fold_internal_properties(t, cp) & FOLD_UNSPACED_BIT) != 0u;
-}
-
-uint32_t fold_internal_cluster_ext(const fold_tables *t, uint32_t cp) {
-    return fold_internal_properties(t, cp) >> FOLD_CLUSTER_SHIFT;
-}
-
 static fold_alpha_range rule_range(const fold_tables *t, uint32_t id) {
     const unsigned char *p = t->rule_directory.data + (size_t)id * 8u;
     return (fold_alpha_range){.begin = fold_read_u32(p, 0), .count = fold_read_u32(p, 4)};

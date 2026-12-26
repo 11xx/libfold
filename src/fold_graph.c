@@ -145,6 +145,9 @@ static bool reserve_text(fold_graph *g, size_t len) {
     if (g->status != FOLD_OK) {
         return false;
     }
+    if (len <= g->text_capacity - g->text_len && len <= UINT32_MAX - g->text_len) {
+        return true;
+    }
     char *text = grow(g, g->text, g->space->text, &g->text_capacity, g->text_len, len, 1, 1);
     g->text = text != NULL ? text : g->text;
     return text != NULL;
@@ -279,7 +282,14 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
         .from = from,
         .kind = kind,
     };
-    token.conventions = convention_index(g, used);
+    /* Syllables and their join usually carry the same conventions. Pool numbers survive growth. */
+    if (g->last_set != 0 &&
+        memcmp((const fold_convention_set *)g->conventions.sets + g->last_set - 1, used, sizeof *used) == 0) {
+        token.conventions = g->last_set;
+    } else {
+        token.conventions = convention_index(g, used);
+        g->last_set = token.conventions;
+    }
     if ((kind & FOLD_TOKEN_SURFACE) != 0u && is_as_written(g, &token)) {
         token.kind |= FOLD_TOKEN_CHARACTER;
     }
@@ -298,7 +308,8 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
         token.to = fold_internal_graph_node(g, next_cut, g->nodes[from].rank);
         g->nodes[token.to].inner = true;
     }
-    if (g->status != FOLD_OK || !grow_edges(g, 1)) {
+    if (g->status != FOLD_OK ||
+        ((g->edge_count == g->edge_capacity || g->edge_count == UINT32_MAX) && !grow_edges(g, 1))) {
         return from;
     }
     g->edges[g->edge_count++] = (fold_graph_edge){.token = token, .styles = g->styles};

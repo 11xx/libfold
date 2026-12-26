@@ -192,9 +192,12 @@ bool fold_internal_next_word(const fold_tables *t, fold_text_scan *scan, fold_te
             uint32_t next = (unsigned char)scan->text[scan->pos];
             step = 1;
             if (!is_ascii_alnum(next)) {
+                if (next < 0x80u) {
+                    word->elided = next == '\'' && is_elision(t, scan, cp);
+                    break;
+                }
                 step = fold_internal_decode_utf8(scan->text, scan->len, scan->pos, &next);
                 if (fold_internal_is_separator(next) || is_unspaced_script_cp(t, next)) {
-                    word->elided = next == '\'' && is_elision(t, scan, cp);
                     break;
                 }
             }
@@ -385,11 +388,18 @@ static bool add_part(part_list *list, fold_graph *g, const fold_part *part) {
 }
 
 /* The primary fold allows the first style of each script in the part. Which those are shows only once it is read. */
-static void limit_primary(fold_graph *g, size_t first_edge, uint32_t mask) {
+static void limit_primary(fold_graph *g, size_t first_edge, const fold_part *part) {
     uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
-    set_styles(g, mask, primary);
+    set_styles(g, part->mask, primary);
     for (size_t i = first_edge; i < g->edge_count; i++) {
         g->edges[i].styles = g->styles;
+        if (part->written_primary) {
+            fold_token *token = &g->edges[i].token;
+            token->kind |= FOLD_TOKEN_SURFACE;
+            if (token->text_len > 0) {
+                token->kind |= FOLD_TOKEN_CHARACTER;
+            }
+        }
     }
 }
 
@@ -408,9 +418,30 @@ static bool is_unread_mark(const fold_tables *t, uint32_t cp) {
            fold_internal_cluster_ext(t, cp) == FOLD_CEXT_EXTEND;
 }
 
+/* A literal primary path already has every character and cut of the surface pass. Check both
+ * the output and its source positions, including the marks of a cluster and the Tibetan tsheg. */
+static bool written_primary(const fold_graph *g, const fold_part *part, const fold_out *out) {
+    uint32_t unspaced = fold_mask_of(FOLD_SCRIPT_TIBETAN) | fold_mask_of(FOLD_SCRIPT_THAI) |
+                        fold_mask_of(FOLD_SCRIPT_LAO) | fold_mask_of(FOLD_SCRIPT_HAN);
+    if ((part->mask & unspaced) == 0 || (part->mask & (part->mask - 1u)) != 0 || part->end != part->written_end ||
+        out->idx_len != part->end - part->begin || out->status != FOLD_OK) {
+        return false;
+    }
+    size_t pos = 0;
+    for (size_t i = 0; i < out->idx_len; ++i) {
+        uint32_t cp = 0;
+        pos += fold_internal_decode_utf8(out->text, out->len, pos, &cp);
+        if (cp != g->cps[part->begin + i] || out->src_index[i] != part->begin + i ||
+            !is_unspaced_script_cp(g->tables, cp)) {
+            return false;
+        }
+    }
+    return pos == out->len;
+}
+
 /* Divide the text into parts, and read each as the primary fold unless only the text as written is asked for. Returns
  * the scripts of the text and sets last to the node after it. */
-static uint32_t read_primary(fold_graph *g, const fold_decoded *in, bool folds, part_list *parts, uint32_t *last,
+static uint32_t read_primary(fold_graph *g, const fold_decoded *in, uint32_t kinds, part_list *parts, uint32_t *last,
                              fold_out *out) {
     const uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
     uint32_t mask = 0;
@@ -444,11 +475,13 @@ static uint32_t read_primary(fold_graph *g, const fold_decoded *in, bool folds, 
             .full_mask = mask,
         };
         size_t first_edge = g->edge_count;
-        if (!folds) {
+        if ((kinds & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) == 0) {
             part.mask = scripts_in(g, part.begin, part.end);
         } else if (g->status == FOLD_OK) {
             fold_internal_read_part(&part, primary, &part.mask, g, out);
-            limit_primary(g, first_edge, part.mask);
+            part.written_primary =
+                (kinds & (FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER)) != 0 && written_primary(g, &part, out);
+            limit_primary(g, first_edge, &part);
         }
         if (g->status == FOLD_OK) {
             (void)add_part(parts, g, &part);
@@ -467,8 +500,7 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
     parts.items = parts.first;
     parts.count = 0;
     parts.capacity = sizeof parts.first / sizeof parts.first[0];
-    bool folds = (kinds & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) != 0u;
-    uint32_t mask = read_primary(g, in, folds, &parts, last, out);
+    uint32_t mask = read_primary(g, in, kinds, &parts, last, out);
     if ((kinds & FOLD_TOKEN_READING) != 0u) {
         fold_selection selection;
         fold_internal_select(g->tables, options, &selection);
@@ -490,7 +522,8 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
         const uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};
         g->kind = FOLD_TOKEN_SURFACE;
         for (size_t i = 0; i < parts.count && g->status == FOLD_OK && out->status == FOLD_OK; i++) {
-            if ((kinds & FOLD_TOKEN_SURFACE) != 0u || has_unspaced(&parts.items[i], g)) {
+            if (!parts.items[i].written_primary &&
+                ((kinds & FOLD_TOKEN_SURFACE) != 0u || has_unspaced(&parts.items[i], g))) {
                 set_styles(g, parts.items[i].mask, primary);
                 read_surface(&parts.items[i], g, out);
             }
