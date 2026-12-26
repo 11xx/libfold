@@ -148,8 +148,11 @@ generator checks that a reading fits the field and its script handler.
   unless a `distinct_words` row preserves the original spelling. Reading 2
   uses `value` in both scripts. Arabic-script reading 3 uses `alternate`
   when present and falls back to `value`.
-- **Thai and Lao (`THWD`).** The `value` field holds one spelling or two
-  separated by a space. A third goes in `alternate`.
+- **Thai and Lao (`THWD`).** The `value` field holds space-separated
+  columns for the standard, common, name and phrase readings. An empty
+  column uses the standard spelling. An empty standard column makes the
+  word visible only in the specified readings. A second common spelling
+  goes in `alternate`.
 - **Cyrillic (`CYRW`).** The key is a lower-case word in NFC. The language
   code goes in `value`. A Ukrainian clue that applies only to the national
   reading has an empty `value` and the code `uk` in `alternate`.
@@ -179,7 +182,7 @@ Five groups of sequences use a different order.
 
 - Korean compounds sort by the two syllables at the join, followed by the
   spelling with the slash. The stored string for `서울/역` is `울역서울/역`.
-- Lao vowels use three spellings per vowel in Thai vowel table order.
+- Lao vowels use sound, French, geographic and phrase spellings in Thai vowel table order.
 - Tibetan spoken forms sort by key and store `key=reading`.
 - Burmese rhymes sort by the first two characters and keep source order
   within each group.

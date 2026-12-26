@@ -408,8 +408,8 @@ Motörhead	motorhead	motoerhead
 เขต	เขต	khet
 เมตตา	เมตตา	metta
 # Lao reads through the same parser: standard, then French-style.
-ວຽງຈັນ	ວຽງຈັນ	viangchan	wiangjan	viengchan
-ຫຼວງພະບາງ	ຫຼວງພະບາງ	luangphabang	louangphabang
+ວຽງຈັນ	ວຽງຈັນ	viangchan	wiangjan	viengchan	wiangchan
+ຫຼວງພະບາງ	ຫຼວງພະບາງ	luangphabang	louangphabang	luangprabang	luangphabaang
 ສະບາຍດີ	ສະບາຍດີ	sabaidi	sabaidee	sabaydy
 # Thai marks keep their written identity even where their Latin readings agree.
 ป๊อด	ป๊อด	pot	pod
@@ -748,17 +748,17 @@ Cœur de Pirate	coeur de pirate
 การ์ดใบนี้	การ์ดใบนี้	katbaini	kadbainee
 # Lao geographic spellings keep a separate vowel inventory and final values.
 ວັງວຽງ	ວັງວຽງ	vangviang	wangwiang	vangvieng
-ຜົ້ງສາລີ	ຜົ້ງສາລີ	phongsali	phongsalee	phongsaly
-ສີງ	ສີງ	sing	seeng
-ປາກອູ	ປາກອູ	paku	pakoo	pakou
-ພູກູດ	ພູກູດ	phukut	phookoot	phoukout
+ຜົ້ງສາລີ	ຜົ້ງສາລີ	phongsali	phongsalee	phongsaly	phongsaalii
+ສີງ	ສີງ	sing	seeng	siing
+ປາກອູ	ປາກອູ	paku	pakoo	pakou	paakuu
+ພູກູດ	ພູກູດ	phukut	phookoot	phoukout	phuukuut
 ແບ່ງ	ແບ່ງ	baeng	beng
 ເງິນ	ເງິນ	ngoen	ngeun
-ວຽງໄຊ	ວຽງໄຊ	viangsai	wiangxai	viengxay
-ຂວາ	ຂວາ	khva	khwa	khoua
+ວຽງໄຊ	ວຽງໄຊ	viangsai	wiangxai	viengxay	wiangsai
+ຂວາ	ຂວາ	khva	khwa	khoua	khwaa
 ແກ້ວ	ແກ້ວ	kaeo	keo
 ລາວ	ລາວ	lao
-ດີໆ	ດີໆ	didi	deedee
+ດີໆ	ດີໆ	didi	deedee	diidii
 # A consonant carried across a Korean syllable can aspirate before h.
 앉히다	anhida	anchida
 얹히다	eonhida	eonchida	onchida
@@ -1161,7 +1161,7 @@ Cœur de Pirate	coeur de pirate
 ພະ	ພະ	pha
 ຝຣັ່ງ	ຝຣັ່ງ	falang	farang
 ກຣາມ	ກຣາມ	kam	kram
-ຕາເວັນອອກ	ຕາເວັນອອກ	tavenok	tawenok
+ຕາເວັນອອກ	ຕາເວັນອອກ	tavenok	tawenok	taawenok
 ອອກ	ອອກ	ok
 ເມຍ	ເມຍ	mia	mie
 ເລີຍ	ເລີຍ	loei	leuy
@@ -1178,12 +1178,12 @@ Cœur de Pirate	coeur de pirate
 ເກືອ	ເກືອ	kuea	keua
 ຊື່	ຊື່	sue	xue	xu
 ກິນເຂົ້າ	ກິນເຂົ້າ	kinkhao
-ນ້ຳ	ນ້ໍາ	nam
-ນ້ໍາ	ນ້ໍາ	nam
-ນໍ້າ	ນໍ້າ	nam
+ນ້ຳ	ນ້ໍາ	nam	naam
+ນ້ໍາ	ນ້ໍາ	nam	naam
+ນໍ້າ	ນໍ້າ	nam	naam
 ນໍ	ນໍ	no
-ຈຳປາ	ຈໍາປາ	champa	jampa
-ຈໍາປາ	ຈໍາປາ	champa	jampa
+ຈຳປາ	ຈໍາປາ	champa	jampa	champaa
+ຈໍາປາ	ຈໍາປາ	champa	jampa	champaa
 น้ำ	น้ํา	nam
 น้ํา	น้ํา	nam
 นํ้า	นํ้า	nam
@@ -1564,3 +1564,15 @@ Straẞe	strasse
 ㉽	juui	chuui	jooui
 김(가)람	gim(ga)ram	kim(ka)ram
 우편	upyeon	upyon	woopyeon
+ສີແດງ	ສີແດງ	sidaeng	seedaeng	sideng	siidaeng
+ພອນ	ພອນ	phon	phone
+ສົມພອນ	ສົມພອນ	somphon	somphone
+ທອງສອນ	ທອງສອນ	thongson	thongsone
+ວັນຈັນ	ວັນຈັນ	vanchan	wanjan	vanhchanh	wanchan
+ວັງ	ວັງ	vang	wang
+ອາຫານ	ອາຫານ	ahan	aahaan
+ໄຊຍະບູລີ	ໄຊຍະບູລີ	sainyabuli	xaignaboolee	xayabouly	xayaboury	sainyabuulii
+ບໍ່	ບໍ່	bo	baw
+ກິນ	ກິນ	kin
+ມີ	ມີ	mi	mee	my	mii
+ສີແດງ ພອນ	ສີແດງ ພອນ	sidaeng phon	seedaeng phon	sideng phon	sideng phone	siidaeng phon

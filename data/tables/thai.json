@@ -189,6 +189,46 @@
   },
   "lao": {
     "_doc": "Traditional clusters in loans can retain r in formal spelling. Words give the spoken and written readings. Map spellings use the latter.",
+    "names": {
+      "ພອນ": "phone", "ສອນ": "sone", "ມອນ": "mone", "ຄອນ": "khone", "ທອນ": "thone", "ວອນ": "vone",
+      "ຈອນ": "chone", "ດອນ": "done", "ປອນ": "pone", "ໂພນ": "phone", "ໂຄນ": "khone", "ໂສນ": "sone",
+      "ຈັນ": "chanh", "ວັນ": "vanh", "ພັນ": "phanh", "ບັນ": "banh", "ສັນ": "sanh", "ທັນ": "thanh",
+      "ຂັນ": "khanh", "ນັນ": "nanh", "ກັນ": "kanh", "ດັນ": "danh", "ມັນ": "manh", "ຄັນ": "khanh",
+      "ພັນທະ": "phantha", "ຈັນທະ": "chantha", "ຈັນທາ": "chantha", "ບຸນ": "boun", "ບຸນມີ": "bounmy",
+      "ບຸນທັນ": "bounthanh", "ບຸນຍັງ": "bounnhang", "ບຸນຍາ": "bounnya", "ສົມ": "som", "ສົມພອນ": "somphone",
+      "ສົມບັດ": "sombath", "ສົມພັນ": "somphanh", "ສົມສັກ": "somsack", "ສົມສະຫວັນ": "somsavanh",
+      "ສົມໃຈ": "somchay", "ສົມຈິດ": "somchith", "ຄຳ": "kham", "ທອງ": "thong", "ວົງ": "vong", "ວົງສາ": "vongsa",
+      "ສີ": "si", "ສີສຸກ": "sisouk", "ສີສະຫວ່າງ": "sisavang", "ສີວິໄລ": "sivilay", "ສີສະຫວັນ": "sisavanh",
+      "ສັກ": "sack", "ສຸກ": "souk", "ສຸວັນ": "souvanh", "ສະຫວັນ": "savanh", "ສຸລິນ": "souline",
+      "ສຸລິຍາ": "souliya", "ສຸລິຍະ": "souliya", "ສະຫວ່າງ": "savang", "ສຸພັນ": "souphanh", "ຈິດ": "chith",
+      "ລິດ": "lith", "ວິດ": "vith", "ສິດ": "sith", "ສິນ": "sine", "ລິນ": "line", "ມະນີ": "many",
+      "ດວງ": "douang", "ຄູນ": "khoun", "ມູນ": "moune", "ພູນ": "phoune", "ບູນ": "boune", "ວິໄລ": "vilay",
+      "ໄລ": "lay", "ແກ້ວ": "keo", "ອິນ": "in", "ອິນທະ": "intha", "ລາດ": "lath", "ລາຊະ": "lasa", "ຣາຊະ": "rasa",
+      "ພົມ": "phom", "ພົງ": "phong", "ເພັດ": "pheth", "ສະຫວັດ": "savath", "ສະຫມອນ": "samone", "ຜົນ": "phone",
+      "ຂັດຕິຍະ": "khattiya", "ພິມ": "phim", "ຄຳພັນ": "khamphanh", "ໄຊ": "xay", "ໄຊຍະ": "xaya", "ຊຽງ": "xieng",
+      "ຊຽງຂວາງ": "xiengkhouang", "ອຸດົມໄຊ": "oudomxay", "ສາລະວັນ": "salavan", "ຈຳປາສັກ": "champasak",
+      "ຈຳປາ": "champa", "ສະຫວັນນະເຂດ": "savannakhet", "ບໍລິຄຳໄຊ": "bolikhamxay", "ບໍ່ແກ້ວ": "bokeo",
+      "ຜົ້ງສາລີ": "phongsaly", "ຫົວພັນ": "houaphanh", "ຫຼວງພະບາງ": "luangprabang", "ຫຼວງນ້ຳທາ": "luangnamtha",
+      "ວຽງຈັນ": "viengchan", "ວຽງ": "vieng", "ວັງວຽງ": "vangvieng", "ໄຊຍະບູລີ": "xayaboury",
+      "ຄຳມ່ວນ": "khammouane", "ເຊກອງ": "sekong", "ອັດຕະປື": "attapeu", "ໄຊສົມບູນ": "xaysomboun",
+      "ບູລີ": "boury", "ນະຄອນ": "nakhone", "ເມືອງ": "muang", "ຫຼວງ": "luang", "ຫລວງ": "luang",
+      "ພະບາງ": "prabang", "ປາກເຊ": "pakse", "ປາກຊັນ": "paksane", "ປາກຊ່ອງ": "paksong", "ຫ້ວຍຊາຍ": "houayxay",
+      "ຊຳເຫນືອ": "samneua", "ທ່າແຂກ": "thakhek", "ບ້ານ": "ban", "ຊັນ": "sane", "ຫີນ": "hine", "ພຽງ": "phieng",
+      "ປະທຸມ": "pathoum", "ພິນ": "phine", "ໄຊທານີ": "xaythany", "ສີໂຄດຕະບອງ": "sikhottabong",
+      "ສີສັດຕະນາກ": "sisattanak", "ຈັນທະບູລີ": "chanthabouly", "ໄຊເສດຖາ": "xaysettha", "ນາຊາຍທອງ": "naxaythong",
+      "ຫາດຊາຍຟອງ": "hadxayfong", "ສັງທອງ": "sangthong", "ປາກງື່ມ": "pakngum"
+    },
+    "phrases": {
+      "ສະບາຍດີ": "sabaidee", "ສະບາຍ": "sabai", "ຂອບໃຈ": "khopchai", "ກະລຸນາ": "kalunaa", "ຂໍໂທດ": "khawthot",
+      "ສະບາຍດີບໍ": "sabaideebaw", "ບໍ່": "baw", "ບໍ": "baw", "ຂໍ": "khaw", "ກໍ່": "kaw", "ພໍ່": "phaw",
+      "ແມ່": "mae", "ອ້າຍ": "aai", "ນ້ອງ": "nong", "ເອື້ອຍ": "euay", "ແມ່ນ": "maen", "ເຈົ້າ": "chao",
+      "ຂ້ອຍ": "khoy", "ເຂົາ": "khao", "ເພິ່ນ": "phen", "ຫຍັງ": "nyang", "ໃຫຍ່": "nyai", "ແນວໃດ": "nawdai",
+      "ເທົ່າໃດ": "thaodai", "ຢູ່": "yuu", "ເມື່ອ": "muea", "ເດືອນ": "deuan", "ເມືອງ": "meuang", "ມື້": "mue",
+      "ມື້ນີ້": "muenii", "ແລ້ວ": "laew", "ກິນເຂົ້າ": "kinkhao", "ເຂົ້າ": "khao", "ນ້ຳ": "naam", "ນຳ": "nam",
+      "ເງິນ": "ngoen", "ພາສາ": "phaasaa", "ລາວ": "lao", "ເວລາ": "welaa", "ປະເທດ": "pathet", "ອາຫານ": "aahaan",
+      "ສຸກ": "suk", "ວັນ": "wan", "ອາທິດ": "aathit", "ພຸດ": "phuut", "ພະຫັດ": "phahat", "ຊົ່ວໂມງ": "suamong",
+      "ນາທີ": "naathii"
+    },
     "words": {
       "ພຣະ": ["pha", "phra"], "ປຣະ": ["pa", "pra"], "ຝຣັ່ງ": ["falang", "farang"],
       "ກຣາມ": ["kam", "kram"], "ກຣາຟ": ["kap", "krap"]
@@ -219,18 +259,20 @@
     "_doc": "Consonants written together: `clusters` maps a first letter to the letters that may follow it in one onset, and `native_clusters` is the subset found in inherited words. In `silent_clusters` the second letter is written and not read.",
     "sequences": {
       "lao_vowels": {
-        "_doc": "Lao vowels by sound, French-style spelling and map spelling. The map reading also uses y for final long i.",
-        "A": ["a", "a", "a"], "I": ["i", "i", "i"], "II": ["i", "ee", "i"],
-        "UE": ["ue", "ue", "u"], "UEE": ["ue", "ue", "u"], "U": ["u", "u", "ou"],
-        "UU": ["u", "oo", "ou"], "E": ["e", "e", "e"], "AE": ["ae", "ae", "e"],
-        "O": ["o", "o", "o"], "OO": ["o", "o", "o"], "IA": ["ia", "ia", "ie"],
-        "UEA": ["uea", "uea", "eua"], "UA": ["ua", "ua", "oua"], "OE": ["oe", "oe", "eu"],
-        "OEI": ["oei", "oei", "euy"], "AI": ["ai", "ai", "ay"], "AO": ["ao", "ao", "ao"],
-        "AM": ["am", "am", "am"], "IMPLICIT_A": ["a", "a", "a"], "IMPLICIT_O": ["o", "o", "o"],
-        "RUE": ["rue", "rue", "ru"], "LUE": ["lue", "lue", "lu"], "RI": ["ri", "ri", "ri"]
+        "_doc": "Lao vowels by sound, French-style spelling, map spelling and phrase spelling. The map reading also uses y for final long i.",
+        "A": ["a", "a", "a", "a"], "I": ["i", "i", "i", "i"], "II": ["i", "ee", "i", "ii"],
+        "UE": ["ue", "ue", "u", "ue"], "UEE": ["ue", "ue", "u", "ue"], "U": ["u", "u", "ou", "u"],
+        "UU": ["u", "oo", "ou", "uu"], "E": ["e", "e", "e", "e"], "AE": ["ae", "ae", "e", "ae"],
+        "O": ["o", "o", "o", "o"], "OO": ["o", "o", "o", "o"], "IA": ["ia", "ia", "ie", "ia"],
+        "UEA": ["uea", "uea", "eua", "uea"], "UA": ["ua", "ua", "oua", "ua"], "OE": ["oe", "oe", "eu", "oe"],
+        "OEI": ["oei", "oei", "euy", "oei"], "AI": ["ai", "ai", "ay", "ai"], "AO": ["ao", "ao", "ao", "ao"],
+        "AM": ["am", "am", "am", "am"], "IMPLICIT_A": ["a", "a", "a", "a"], "IMPLICIT_O": ["o", "o", "o", "o"],
+        "RUE": ["rue", "rue", "ru", "rue"], "LUE": ["lue", "lue", "lu", "lue"], "RI": ["ri", "ri", "ri", "ri"]
       }
     },
     "spellings": {
+      "lao_phrase_initials": {"ວ": "w"},
+      "lao_phrase_vowels": {"າ": "aa"},
       "lao_i_finals": {"ວ": "u"},
       "lao_map_initials": {"ຊ": "x", "ຍ": "y"},
       "lao_map_finals": {"ຍ": "y", "ີ": "y"},

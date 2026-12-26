@@ -28,6 +28,8 @@
     {"id": 23, "name": "lao-standard", "script": "Lao", "reading": 1, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "by sound: viangchan"},
     {"id": 24, "name": "lao-french", "script": "Lao", "reading": 2, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "French-style letters: x for s, gn for ny"},
     {"id": 54, "name": "lao-geographic", "script": "Lao", "reading": 3, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "geographic spellings with ie, ou and final y: Vangvieng, Phongsaly"},
+    {"id": 68, "name": "lao-names", "script": "Lao", "reading": 4, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "customary Lao personal and place names with ou, nh and silent final e"},
+    {"id": 69, "name": "lao-phrases", "script": "Lao", "reading": 5, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "everyday Lao phrases with doubled long vowels and initial w"},
     {"id": 25, "name": "tibetan-wylie", "script": "Tibetan", "reading": 1, "default": true, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie, letter by letter"},
     {"id": 26, "name": "tibetan-plain", "script": "Tibetan", "reading": 2, "default": true, "kind": "transliteration", "languages": ["bo", "dz"], "summary": "Wylie without its apostrophes"},
     {"id": 53, "name": "tibetan-spoken", "script": "Tibetan", "reading": 3, "default": true, "kind": "transliteration", "languages": ["bo"], "summary": "common spoken spellings of Tibetan names and words: tashi, tenzin"},

@@ -45,6 +45,8 @@ typedef struct thai_parser {
     uint32_t style;
     bool lao;
     bool geographic;
+    bool names;
+    bool phrases;
     bool repeats;
     fold_out *out;
     size_t run_start;
@@ -80,7 +82,7 @@ static bool is_cluster_pair(const thai_parser *p, size_t first, size_t second) {
 static fold_str_view vowel_view(const thai_parser *p, uint32_t v) {
     if (p->lao) {
         const fold_tables *t = p->ctx->tables;
-        uint32_t choice = 3u * v + (p->geographic ? 2u : p->style);
+        uint32_t choice = 4u * v + (p->phrases ? 3u : p->geographic ? 2u : p->style);
         fold_rule_sequence vowels = FOLD_SEQUENCE_THAI_LAO_VOWELS;
         if (choice < fold_internal_rule_count(t, vowels)) {
             return fold_internal_rule_sequence(t, vowels, choice);
@@ -91,6 +93,11 @@ static fold_str_view vowel_view(const thai_parser *p, uint32_t v) {
 
 static fold_str_view initial_view(const thai_parser *p, size_t j) {
     fold_str spelling = 0;
+    if (p->lao && p->phrases &&
+        fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_PHRASE_INITIALS, p->letters[j].cp,
+                                    &spelling)) {
+        return fold_pool_view(p->ctx->tables, spelling);
+    }
     if (p->geographic &&
         fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_MAP_INITIALS, p->letters[j].cp, &spelling)) {
         return fold_pool_view(p->ctx->tables, spelling);
@@ -291,6 +298,30 @@ static bool ensure_keys(thai_parser *p) {
     return true;
 }
 
+/* A missing optional column inherits the standard spelling. A word confined to another column cannot
+ * change syllable boundaries in this reading. */
+static fold_str_view word_spelling(const thai_parser *p, fold_str value) {
+    fold_str_view v = fold_pool_view(p->ctx->tables, value);
+    unsigned column = p->phrases ? 3u : p->names ? 2u : p->geographic ? 1u : p->style;
+    fold_str_view first = {0};
+    for (unsigned k = 0; k <= column; ++k) {
+        const char *space = memchr(v.data, ' ', v.len);
+        size_t n = space != NULL ? (size_t)(space - v.data) : v.len;
+        if (k == 0) {
+            first = (fold_str_view){.data = v.data, .len = n};
+        }
+        if (k == column && n > 0) {
+            return (fold_str_view){.data = v.data, .len = n};
+        }
+        if (space == NULL) {
+            break;
+        }
+        v.data += n + 1;
+        v.len -= n + 1;
+    }
+    return first;
+}
+
 static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_len) {
     const fold_tables *t = p->ctx->tables;
     fold_rule_pairs starts = p->lao ? FOLD_PAIRS_THAI_LAO_WORD_STARTS : FOLD_PAIRS_THAI_WORD_STARTS;
@@ -314,11 +345,15 @@ static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_l
             !fold_internal_find_word(t, &t->thai_words, p->keys + start, p->offsets[i + len] - start, out_word)) {
             continue;
         }
-        if (short_a) {
-            fold_str_view v = fold_pool_view(t, out_word->value);
-            if (v.len == 0 || v.data[v.len - 1] != 'a') {
-                continue;
-            }
+        /* A name syllable ending in an open vowel cannot strand a bare final. */
+        if (p->lao && (p->names || p->phrases) &&
+            (role_at(p, i + len - 1) == FOLD_THAI_ABOVE || thai_at(p, i + len - 1) == THAI_SARA_AA) &&
+            is_final_consonant(p, i + len)) {
+            continue;
+        }
+        fold_str_view v = word_spelling(p, out_word->value);
+        if (v.len == 0 || (short_a && v.data[v.len - 1] != 'a')) {
+            continue;
         }
         *out_len = len + (short_a ? 1u : 0u);
         return true;
@@ -396,17 +431,7 @@ static size_t emit_word(thai_parser *p, size_t i) {
         return 0;
     }
     thai_space_mark mark = begin_token(p, p->letters[i].src);
-    fold_str_view reading = fold_pool_view(p->ctx->tables, w.value);
-    const char *space = reading.len > 0 ? memchr(reading.data, ' ', reading.len) : NULL;
-    if (space != NULL) {
-        size_t pos = (size_t)(space - reading.data);
-        if (p->style == 0u && !p->geographic) {
-            reading.len = pos;
-        } else {
-            reading.data += pos + 1;
-            reading.len -= pos + 1;
-        }
-    }
+    fold_str_view reading = word_spelling(p, w.value);
     if (w.alternate != 0 && p->style == 1 && alternate_word(p->ctx)) {
         reading = fold_pool_view(p->ctx->tables, w.alternate);
     }
@@ -649,6 +674,33 @@ static size_t parse_onset(thai_parser *p, size_t i, uint32_t pre, size_t *out_on
     return i;
 }
 
+static fold_str_view syllable_vowel(const thai_parser *p, thai_vowel_match vm, size_t i) {
+    fold_str_view spelled = vowel_view(p, vm.vowel);
+    if (p->lao && p->phrases && i > 0 && vm.vowel == FOLD_THAI_VOWEL_A) {
+        fold_str long_vowel = 0;
+        if (fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_PHRASE_VOWELS, p->letters[i - 1].cp,
+                                        &long_vowel)) {
+            spelled = fold_pool_view(p->ctx->tables, long_vowel);
+        }
+    }
+    if (p->geographic && vm.vowel == FOLD_THAI_VOWEL_II && i == p->count && i > 0) {
+        fold_str final = 0;
+        if (fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_MAP_FINALS, p->letters[i - 1].cp,
+                                        &final)) {
+            spelled = fold_pool_view(p->ctx->tables, final);
+        }
+    }
+    /* In map spellings the final y of ay and the next onset y share a letter. */
+    if (p->geographic && vm.vowel == FOLD_THAI_VOWEL_AI && thai_at(p, i) == THAI_YO &&
+        attaches_to_consonant(p, i + 1) && spelled.len > 0) {
+        fold_str_view next = initial_view(p, i);
+        if (next.len == 1 && spelled.data[spelled.len - 1] == next.data[0]) {
+            --spelled.len;
+        }
+    }
+    return spelled;
+}
+
 static size_t emit_syllable(thai_parser *p, size_t i) {
     thai_space_mark mark = begin_token(p, p->letters[i].src);
     uint32_t pre = 0;
@@ -686,22 +738,7 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
         return i;
     }
     skip_tones(p, &i);
-    fold_str_view spelled = vowel_view(p, vm.vowel);
-    if (p->geographic && vm.vowel == FOLD_THAI_VOWEL_II && i == p->count && i > 0) {
-        fold_str final = 0;
-        if (fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_MAP_FINALS, p->letters[i - 1].cp,
-                                        &final)) {
-            spelled = fold_pool_view(p->ctx->tables, final);
-        }
-    }
-    /* In map spellings the final y of ay and the next onset y share a letter. */
-    if (p->geographic && vm.vowel == FOLD_THAI_VOWEL_AI && thai_at(p, i) == THAI_YO &&
-        attaches_to_consonant(p, i + 1) && spelled.len > 0) {
-        fold_str_view next = initial_view(p, i);
-        if (next.len == 1 && spelled.data[spelled.len - 1] == next.data[0]) {
-            --spelled.len;
-        }
-    }
+    fold_str_view spelled = syllable_vowel(p, vm, i);
     thai_put(p, spelled, vm.src);
 
     /* A silent medial can stand between the vowel and the pronounced final of a loanword. */
@@ -868,7 +905,9 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         .count = count,
         .style = style == 2 ? 1u : 0u,
         .lao = count > 0 && letters[0].cp >= 0x0E80u,
-        .geographic = style == 3,
+        .geographic = style == 3 || style == 4,
+        .names = style == 4,
+        .phrases = style == 5,
         .repeats = repeats,
         .out = out,
         .run_start = out->len,

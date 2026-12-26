@@ -82,9 +82,8 @@ MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
-    "Georgian": {1}, "Hebrew": {1, 2},
-    "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3}, "Thai": {1, 2}, "Lao": {1, 2, 3},
-    "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
+    "Georgian": {1}, "Hebrew": {1, 2}, "Arabic": {1, 2, 3}, "Syriac": {1}, "Thaana": {1}, "Brahmic": {1, 2, 3},
+    "Thai": {1, 2}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3}, "Kana": {1, 2}, "Han": {3}, "Hangul": {1, 2, 3},
 }
 
 THAI_VOWELS = [
@@ -746,9 +745,9 @@ class Rules:
             if set(rows) != set(THAI_VOWELS):
                 sys.exit(f"{label}: expected the same vowel names as Thai")
             for name, readings in rows.items():
-                if not isinstance(readings, list) or len(readings) != 3 or not all(
+                if not isinstance(readings, list) or len(readings) != 4 or not all(
                         isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
-                    sys.exit(f"{label}: {name} needs sound, French and geographic spellings")
+                    sys.exit(f"{label}: {name} needs sound, French, geographic and phrase spellings")
             return [(v, 0) for name in THAI_VOWELS for v in rows[name]]
         if label.startswith("tibetan rules: sequences.spoken_"):
             rows = Rules._object(label, value)
@@ -991,7 +990,7 @@ class Generator:
                     starts: dict[str, set[str]] = {}
                     if pairs.get(name) != "words":
                         sys.exit(f"thai.json: {name} must refer to words")
-                    for word in lang[pairs[name]]:
+                    for word in lang[pairs[name]].keys() | lang.get("names", {}).keys() | lang.get("phrases", {}).keys():
                         if len(word) < 2:
                             sys.exit(f"thai.json: expected at least two letters in {word!r}")
                         starts.setdefault(word[0], set()).add(word[1])
@@ -2177,6 +2176,15 @@ class Generator:
                     isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
                 sys.exit(f"thai.json: {key!r} needs one to three Latin readings")
             thai_word_table[key] = (" ".join(readings[:2]), readings[2] if len(readings) == 3 else "")
+        for lang in (self.thai, self.thai["lao"]):
+            for column, group in enumerate(("names", "phrases"), 2):
+                for key, spelling in lang.get(group, {}).items():
+                    if not isinstance(spelling, str) or not re.fullmatch("[a-z]+", spelling):
+                        sys.exit(f"thai.json: {key!r} needs a Latin spelling in {group}")
+                    value, alternate = thai_word_table.get(key, ("", ""))
+                    fields = value.split(" ")
+                    fields.extend([""] * (column - len(fields)))
+                    thai_word_table[key] = (" ".join([*fields, spelling]), alternate)
         thai_word_records, thai_longest = build_word_records(thai_word_table)
 
         # Brahmic.
