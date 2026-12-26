@@ -2461,7 +2461,7 @@ static bool ja_name_component(const fold_tables *t, const ja_keys *jk, size_t j,
     return false;
 }
 
-/* A component may also be an independent word. Keep its ordinary sound after the two personal readings. */
+/* Keep a contextual reading after a component's primary and optional alternate reading. */
 static void ja_emit_component(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
                               fold_word part, fold_str ordinary, int style, size_t start, fold_out *out) {
     if ((ordinary & 0xFFu) != 0u && ordinary != part.value && ordinary != part.alternate) {
@@ -2775,7 +2775,19 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     }
     fold_ja_kanji jkan;
     if (is_han_entry(fold_internal_entry_for(t, jk->cps[j])) && ja_lookup_kanji(t, jk->cps[j], &jkan)) {
-        ja_emit_word(ctx, u, jk, j, 1u, jkan.reading, jkan.alternate, style, run_start, out);
+        /* An isolated kanji beside a longer word can be a compound affix, as in 映画人. */
+        bool adjacent = (j > 0 && is_han_entry(u[j - 1u].entry)) || (j + 1u < jk->n && is_han_entry(u[j + 1u].entry));
+        fold_word part = {.value = jkan.reading, .alternate = jkan.alternate};
+        fold_str extra = adjacent ? jkan.on_reading : 0;
+        if (j > 0 && is_han_entry(u[j - 1u].entry) && (extra & 0xFFu) != 0u &&
+            fold_internal_rule_has(t, FOLD_SET_JA_COMPOUND_ENDINGS, jk->cps[j])) {
+            part.value = extra;
+            extra = jkan.reading;
+            if (part.alternate == part.value) {
+                part.alternate = 0;
+            }
+        }
+        ja_emit_component(ctx, u, jk, j, 1u, part, extra, style, run_start, out);
         return 1u;
     }
     bool kana = is_kana_unit(&u[j]);

@@ -317,7 +317,7 @@ Motörhead	motorhead	motoerhead
 區瑞強	区瑞强	ouruiqiang	kuzuikyou	kuzuikyo
 查良錚	查良铮	zhaliangzheng
 曾参	曾参	zengshen	sousan	sosan
-曾参加	曾参加	cengcanjia	sosanka
+曾参加	曾参加	cengcanjia	sosanka	sousanka
 曾经	曾经	cengjing
 朴智星	朴智星	piaozhixing	puzhixing	bokuchisei
 种师中	种师中	chongshizhong
@@ -628,7 +628,7 @@ Cœur de Pirate	coeur de pirate
 一下儿	一下儿	yixiaer	yixiar
 孙女儿	孙女儿	sunnuer	sunnur
 外孫女兒	外孙女儿	waisunnuer	waisunnur	gaisonjoji
-髮小兒	发小儿	faxiaoer	faxiaor	hasshouji	hasshoji
+髮小兒	发小儿	faxiaoer	faxiaor	kamishouni	kamishoni	hatsushouni	hatsushoni
 打小儿	打小儿	daxiaoer	daxiaor
 起小儿	起小儿	qixiaoer	qixiaor
 小儿科	小儿科	xiaoerke
@@ -1367,7 +1367,7 @@ Cœur de Pirate	coeur de pirate
 နှစ်	နှစ်	hnit	nhach
 # Han-only runs keep Chinese readings first, followed by Japanese words and compounds.
 未来予想図	未来予想图	weilaiyuxiangtu	miraiyosouzu	miraiyosozu
-宇多田光	宇多田光	yuduotianguang	utadahikari
+宇多田光	宇多田光	yuduotianguang	utadahikari	utadakou	utadako
 三日月光	三日月光	sanriyueguang	mikkagekkou	mikkagekko	mikazukihikari
 葉	叶	ye	xie	ha
 神	神	shen	kami	shin
@@ -1388,3 +1388,10 @@ Tchaikovsky Chaikovski Schmidt Schmitt Nguyễn Nguyen	tchaikovsky chaikovski sc
 Bell Abel Lala Rara Anpa Ampa	bell abel lala rara anpa ampa
 김선호 김수현 김선호	gimseonho gimsuhyeon gimseonho	kimsonho kimsuhyon kimsonho	kimsunho kimsoohyun kimsunho	kimseonho kimsoohyun kimsunho	kimsunho kimsuhyun kimsunho	kimseonho kimsuhyun kimsunho	kimsunho kimsoohyeon kimsunho	kimseonho kimsoohyeon kimsunho	kimsunho kimsuhyeon kimsunho	kimseonho kimsuhyeon kimsunho	kimsunho kimsoohyun kimseonho	kimseonho kimsoohyun kimseonho	kimsunho kimsuhyun kimseonho	kimseonho kimsuhyun kimseonho	kimsunho kimsoohyeon kimseonho	kimseonho kimsoohyeon kimseonho	kimsunho kimsuhyeon kimseonho	kimseonho kimsuhyeon kimseonho
 김선호 김가람 김가람	gimseonho gimgaram gimgaram	kimsonho kimgaram kimgaram	kimsunho kimgaram kimgaram	kimseonho kimgaram kimgaram
+# Lexical compounds, inflected spelling and productive final readings.
+蜘蛛	蜘蛛	zhizhu	kumo
+田植	田植	tianzhi	taue
+田植え	田植e	taue	tianzhie
+読書家	读书家	dushujia	dokushoka	dokushoie
+映画人	映画人	yinghuaren	eigajin	eigahito	eiganin
+映画館	映画馆	yinghuaguan	eigakan
