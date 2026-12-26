@@ -526,13 +526,18 @@
     "roles": {"𑓅": "Anusvara"}
   },
   "rules": {
-    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones.",
+    "_doc": "Place stems drop vowels independently. A final glide before pur or garh can close the stem in ai. Tamil nasal pairs use the spoken reading for voiced stops and the common reading for simplified nasals. Burmese spoken rhymes are written as spelling=reading. Longer endings precede shorter ones. Khmer first and second series list dependent vowels whose common spellings differ from the default. Weak subscripts inherit the series of their base.",
     "sets": {
       "place_final": "रढ़ढ़ਰਹরરઢର",
       "tamil_voiced": "மநணன",
       "glide_ending": "पगপપગਪਗପ",
       "burmese_base": "ကခဂဃငစဆဇဈညဉဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအ",
-      "burmese_ha": "ှ"
+      "burmese_ha": "ှ",
+      "khmer_internal_finals": "កងចញតនបមយរលវ",
+      "khmer_weak_subscript": "ងញណនមយរលវស",
+      "khmer_nasal_final": "ង",
+      "khmer_series_base": "កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវឝឞសហឡអ",
+      "khmer_nasal_sign": "ា"
     },
     "sequences": {
       "place_endings": [
@@ -588,6 +593,7 @@
       ]
     },
     "pairs": {
+      "khmer_short_glide": {"័": "យ"},
       "tamil_nasal": {
         "ம": "ப",
         "ங": "க",
@@ -630,6 +636,27 @@
       },
       "burmese_with_ha": {
         "ရ": "sh"
+      },
+      "khmer_glide": {"័": "e"},
+      "khmer_first": {
+        "ិ": "e",
+        "ី": "ei",
+        "ុ": "o",
+        "ូ": "o",
+        "ើ": "aeu",
+        "ួ": "uo",
+        "ៅ": "au"
+      },
+      "khmer_second": {
+        "ា": "ea",
+        "ៃ": "ey",
+        "ែ": "e",
+        "ៅ": "ou",
+        "័": "oa",
+        "ះ": "ea"
+      },
+      "khmer_final": {
+        "ប": "p"
       }
     }
   }
