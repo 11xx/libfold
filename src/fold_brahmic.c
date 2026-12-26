@@ -1084,7 +1084,8 @@ static void scholarly(const fold_ctx *ctx, const brahmic_unit *u, size_t n, fold
         fold_brahmic_char c;
         if (!fold_internal_rule_has(t, FOLD_SET_BRAHMIC_SCHOLARLY_SCRIPTS, cp & ~UINT32_C(127)) ||
             !letter_at(&u[k], &c)) {
-            fold_internal_out_put_cp(out, cp, src);
+            fold_unit unit = {.cp = cp, .entry = fold_internal_entry_for(t, cp), .src = src};
+            fold_internal_emit_primary(t, &unit, out);
             continue;
         }
         if (c.role == FOLD_BRAHMIC_GEMINATE) {

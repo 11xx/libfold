@@ -1227,6 +1227,7 @@ static void test_indic_choices(void) {
     check_chosen("កា គី យូ", "indic-scholarly", "កា គី យូ|kaa kii yuu");
     check_chosen("ခန့် သစ် ကို", "indic-scholarly", "ခန့် သစ် ကို|hkan sac kui");
     check_chosen("မြန်မာ", "indic-scholarly", "မြန်မာ|mranma");
+    check_chosen("ᬓᭀ", "indic-scholarly", "ᬓᭀ");
     check_chosen("প্রদীপ", "indic-common", "প্রদীপ|prodip|pradeep");
     check_chosen("প্রদীপ", "indic-spoken", "প্রদীপ|pradip");
     const char *text = "প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ প্রদীপ";
