@@ -1149,6 +1149,39 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
     }
 }
 
+static bool different_boundary(const fold_tables *t, const zh_segment *left, const zh_segment *right) {
+    fold_str_view a = fold_pool_view(t, left->word.value);
+    fold_str_view b = fold_pool_view(t, right->word.value);
+    size_t begin = a.len;
+    while (begin > 0 && a.data[begin - 1] != ' ') {
+        begin--;
+    }
+    size_t first = place_reading(b) ? 6u : 0u;
+    const char *end = memchr(b.data + first, ' ', b.len - first);
+    return end != NULL && ((size_t)(end - (b.data + first)) != a.len - begin ||
+                           memcmp(a.data + begin, b.data + first, a.len - begin) != 0);
+}
+
+/* Two words compete for one character at a boundary, as in 音乐 和 or 音 乐和.
+ * A shorter word inside a longer one does not count as a crossing. */
+static bool crossing_words(const fold_tables *t, const zh_segment *a, size_t na, const zh_segment *b, size_t nb) {
+    size_t i = 0;
+    size_t j = 0;
+    while (i < na && j < nb) {
+        size_t stop_a = a[i].first + a[i].length;
+        size_t stop_b = b[j].first + b[j].length;
+        if (a[i].length > 1 && b[j].length > 1) {
+            if ((stop_a == b[j].first + 1 && different_boundary(t, &a[i], &b[j])) ||
+                (stop_b == a[i].first + 1 && different_boundary(t, &b[j], &a[i]))) {
+                return true;
+            }
+        }
+        i += stop_a <= stop_b;
+        j += stop_b <= stop_a;
+    }
+    return false;
+}
+
 static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_segment *fwd, size_t fwd_len,
                                   const zh_segment *bwd, size_t bwd_len, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -1163,6 +1196,18 @@ static void emit_chinese_plan_run(const fold_ctx *ctx, zh_run *run, const zh_seg
     bool choose_fwd =
         fwd_len < bwd_len ||
         (fwd_len == bwd_len && (fwd_singles < bwd_singles || (fwd_singles == bwd_singles && fwd_funcs > bwd_funcs)));
+
+    if (!tied && crossing_words(t, fwd, fwd_len, bwd, bwd_len)) {
+        tied = true;
+        if (choose_fwd) {
+            const zh_segment *other = bwd;
+            size_t other_len = bwd_len;
+            bwd = fwd;
+            bwd_len = fwd_len;
+            fwd = other;
+            fwd_len = other_len;
+        }
+    }
 
     if (ctx->graph != NULL) {
         const zh_segment *backward = tied || !choose_fwd ? bwd : fwd;
