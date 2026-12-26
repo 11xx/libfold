@@ -2492,6 +2492,16 @@ static bool ja_grow_compound(const fold_ctx *ctx, fold_unit **buf, size_t *capac
     return true;
 }
 
+static bool ja_geminates(const fold_tables *t, uint32_t last, uint32_t next) {
+    if (last == U'く') {
+        return fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, next);
+    }
+    return (last == U'つ' || last == U'ち') &&
+           (fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, next) || fold_internal_rule_has(t, FOLD_SET_JA_S_ROW, next) ||
+            fold_internal_rule_has(t, FOLD_SET_JA_T_ROW, next) || fold_internal_rule_has(t, FOLD_SET_JA_P_ROW, next) ||
+            fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, next));
+}
+
 static size_t ja_emit_compound(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t span,
                                int style, size_t run_start, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -2522,11 +2532,7 @@ static size_t ja_emit_compound(const fold_ctx *ctx, const fold_unit *u, const ja
         if (m > 0 && prev_part_len >= 2u && kana_len > 0) {
             uint32_t plast = kbuf[kana_len - 1u].cp;
             uint32_t nfirst = part[0];
-            if ((plast == U'つ' || plast == U'ち') && (fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, nfirst) ||
-                                                       fold_internal_rule_has(t, FOLD_SET_JA_S_ROW, nfirst) ||
-                                                       fold_internal_rule_has(t, FOLD_SET_JA_T_ROW, nfirst) ||
-                                                       fold_internal_rule_has(t, FOLD_SET_JA_P_ROW, nfirst) ||
-                                                       fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, nfirst))) {
+            if (ja_geminates(t, plast, nfirst)) {
                 kbuf[kana_len - 1u].cp = U'っ';
                 kbuf[kana_len - 1u].entry = fold_internal_entry_for(t, U'っ');
                 if (fold_internal_rule_has(t, FOLD_SET_JA_H_ROW, nfirst)) {
@@ -2538,9 +2544,6 @@ static size_t ja_emit_compound(const fold_ctx *ctx, const fold_unit *u, const ja
                 } else if (fold_internal_rule_has(t, FOLD_SET_JA_B_AFTER_N, jk->cps[j + m])) {
                     part[0] = nfirst + 1u;
                 }
-            } else if (plast == U'く' && fold_internal_rule_has(t, FOLD_SET_JA_K_ROW, nfirst)) {
-                kbuf[kana_len - 1u].cp = U'っ';
-                kbuf[kana_len - 1u].entry = fold_internal_entry_for(t, U'っ');
             }
         }
         for (size_t r = 0; r < plen; ++r) {
@@ -2899,6 +2902,16 @@ static void ja_person_sound_word(const fold_ctx *ctx, const fold_unit *u, const 
     }
 }
 
+/* A private boundary prevents a prefix of one parse from taking the suffix of another. */
+static void ja_name_path(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t split, uint32_t *nodes,
+                         ja_keys *path) {
+    path->nodes = nodes;
+    nodes[0] = jk->nodes[0];
+    nodes[jk->n] = jk->nodes[jk->n];
+    nodes[split] =
+        fold_internal_graph_node(ctx->graph, u[split].src, ctx->graph->nodes[nodes[0]].rank + (uint32_t)split);
+}
+
 /* The ordinary reading stays available. Its internal cuts cannot mix with the cuts in this name. */
 static void ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out_mark mark,
                              fold_out *out) {
@@ -2909,11 +2922,7 @@ static void ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
     ja_keys path = *jk;
     uint32_t nodes[7] = {0};
     if (ctx->graph != NULL) {
-        path.nodes = nodes;
-        nodes[0] = jk->nodes[0];
-        nodes[jk->n] = jk->nodes[jk->n];
-        nodes[name.split] = fold_internal_graph_node(ctx->graph, u[name.split].src,
-                                                     ctx->graph->nodes[nodes[0]].rank + (uint32_t)name.split);
+        ja_name_path(ctx, u, jk, name.split, nodes, &path);
     } else {
         if (ctx->pinyin != NULL) {
             ctx->pinyin->cursor++;
@@ -3025,6 +3034,67 @@ static void ja_emit_longer_prefix(const fold_ctx *ctx, const fold_unit *u, const
     ja_emit_word(ctx, u, jk, last, 1u, tail.reading, tail.alternate, style, start, out);
 }
 
+/* A suffix such as 花園 in 百花園 can conceal the small tsu at the first boundary. */
+static bool ja_geminated_prefix(const fold_tables *t, const ja_keys *jk) {
+    fold_ja_kanji left, right;
+    fold_word suffix;
+    if (!ja_may_match(t, jk, 1u, jk->n - 1u) ||
+        !ja_match_piece_exact(t, jk, 1u, jk->n - 1u, false, false, false, &suffix) ||
+        !ja_lookup_kanji(t, jk->cps[0], &left) || !ja_lookup_kanji(t, jk->cps[1], &right)) {
+        return false;
+    }
+    uint32_t a[KANA_READING_CAP], b, initial;
+    size_t n = ja_decode_kana_str(t, left.on_reading, a, KANA_READING_CAP);
+    return n >= 2u && ja_decode_kana_str(t, right.on_reading, &b, 1u) > 0 &&
+           ja_decode_kana_str(t, suffix.value, &initial, 1u) > 0 && b != initial && ja_geminates(t, a[n - 1u], b);
+}
+
+/* Keep the dictionary parse beside a compound or a two-kanji surname with an on reading. */
+static void ja_competing_compound(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
+                                  fold_out_mark mark, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    size_t n = jk->n;
+    if (n < 3u || n > 6u || (ctx->graph == NULL && ctx->pinyin == NULL)) {
+        return;
+    }
+    fold_word noun, given;
+    bool person = n >= 4u && ja_may_match(t, jk, 0, 2u) &&
+                  ja_find_word_at_len(t, &t->ja_words, jk, 0, 2u, false, &noun) &&
+                  ja_name_component(t, jk, 2u, n - 2u, 'G', &given);
+    if (!person && !ja_geminated_prefix(t, jk)) {
+        return;
+    }
+    size_t span = person ? 2u : n;
+    for (size_t i = 0; i < span; ++i) {
+        if (!ja_is_synth_kanji(t, u, jk, i)) {
+            return;
+        }
+    }
+    if (ctx->graph == NULL) {
+        ctx->pinyin->cursor++;
+        bool compound = fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u;
+        if (person) {
+            given.value = ja_pick_reading(ctx, given.value, given.alternate);
+            given.alternate = 0;
+        }
+        if (!compound) {
+            return;
+        }
+        out->len = mark.text;
+        out->idx_len = mark.index;
+    }
+    ja_keys path = *jk;
+    uint32_t nodes[7] = {0};
+    if (person && ctx->graph != NULL) {
+        ja_name_path(ctx, u, jk, span, nodes, &path);
+    }
+    size_t start = out->len;
+    (void)ja_emit_compound(ctx, u, &path, 0, span, style, start, out);
+    if (person) {
+        ja_emit_word(ctx, u, &path, span, n - span, given.value, given.alternate, style, start, out);
+    }
+}
+
 static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                    fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -3096,6 +3166,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         fold_out_mark original = fold_internal_out_mark(out);
         emit_japanese_run_body(ctx, u, jk, style, out);
         if (out->status == FOLD_OK && (ctx->graph == NULL || ctx->graph->status == FOLD_OK)) {
+            ja_competing_compound(ctx, u, jk, style, original, out);
             ja_emit_inferred(ctx, u, jk, style, original, out);
         }
         goto cleanup;
