@@ -970,12 +970,10 @@ fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, 
     if (src_len >= UINT32_MAX) {
         return FOLD_CAPACITY;
     }
-    if ((kinds & FOLD_TOKEN_SOUND) == 0u) {
-        return ordinary_tokens(t, &resolved, src, src_len, kinds, options, out);
-    }
-    fold_token_list list = {0};
-    st = ordinary_tokens(t, &resolved, src, src_len, kinds & ~FOLD_TOKEN_SOUND, options, &list);
-    if (st != FOLD_OK) {
+    bool sound = (kinds & FOLD_TOKEN_SOUND) != 0u;
+    fold_token_list list;
+    st = ordinary_tokens(t, &resolved, src, src_len, kinds & ~FOLD_TOKEN_SOUND, options, sound ? &list : out);
+    if (!sound || st != FOLD_OK) {
         return st;
     }
     st = fold_internal_add_sounds(t, &resolved, kinds, &list);
