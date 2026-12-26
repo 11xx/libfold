@@ -520,6 +520,10 @@ static bool same_segment(const zh_segment *a, const zh_segment *b) {
     return a->first == b->first && a->length == b->length;
 }
 
+static bool taiwan_reading(fold_str_view reading) {
+    return reading.len >= 3 && memcmp(reading.data, "tw:", 3) == 0;
+}
+
 static bool prefer_word_alternate(const fold_tables *t, const zh_run *run, const zh_segment *seg) {
     if (seg->length != 2 || (seg->word.alternate & 0xFFu) == 0u) {
         return false;
@@ -554,7 +558,7 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
         size_t m = 0;
         bool alternate = (choice != 0u) != prefer_word_alternate(t, run, seg);
         fold_str_view reading = fold_pool_view(t, alternate ? seg->word.alternate : seg->word.value);
-        size_t pos = 0;
+        size_t pos = alternate && taiwan_reading(reading) ? 3u : 0u;
         for (;;) {
             const char *space = pos < reading.len ? memchr(reading.data + pos, ' ', reading.len - pos) : NULL;
             size_t next = space != NULL ? (size_t)(space - reading.data) : reading.len;
@@ -605,10 +609,8 @@ static void emit_chinese_segment(const fold_ctx *ctx, const zh_run *run, const z
 }
 
 static bool regional_word(const fold_tables *t, const zh_run *run, const zh_segment *seg) {
-    const uint32_t *key = run->simp_cps + seg->first;
     /* A spelling that already prefers the regional form keeps its ordinary alternative independent. */
-    return seg->length >= 2 && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TAIWAN_PREFIXES, key[0], key[1]) &&
-           !prefer_word_alternate(t, run, seg);
+    return taiwan_reading(fold_pool_view(t, seg->word.alternate)) && !prefer_word_alternate(t, run, seg);
 }
 
 /* Alternate parses enumerate independent choices only. The main parse supplies the regional reading. */

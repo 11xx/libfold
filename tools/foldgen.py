@@ -163,18 +163,24 @@ def load_json(path: pathlib.Path) -> dict:
         return json.load(f, object_pairs_hook=reject_duplicates)
 
 
-def tsv_rows(path: pathlib.Path, columns: int | tuple[int, ...]):
+def tsv_rows(path: pathlib.Path, columns: int | tuple[int, ...], *, sections: tuple[str, ...] = ()):
     accepted = (columns,) if isinstance(columns, int) else columns
     expected = " or ".join(str(count) for count in accepted)
+    section = sections[0] if sections else None
     with open(path, encoding="utf-8") as f:
         for line_number, line in enumerate(f, 1):
             line = line.rstrip("\n")
+            if sections and line.startswith("# ["):
+                section = line[3:-1]
+                if not line.endswith("]") or section not in sections:
+                    sys.exit(f"{path}:{line_number}: invalid section {line!r}")
+                continue
             if not line.strip() or line.startswith("#"):
                 continue
             fields = line.split("\t")
             if len(fields) not in accepted:
                 sys.exit(f"{path}:{line_number}: expected {expected} tab-separated fields")
-            yield line_number, fields
+            yield (line_number, fields, section) if sections else (line_number, fields)
 
 
 def toneless_pinyin(reading: str) -> Optional[str]:
@@ -233,7 +239,7 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
     words: dict[str, tuple[str, str]] = {}
     spellings: dict[str, int] = {}
     first_rows: dict[str, tuple[str, int]] = {}
-    for line_number, fields in tsv_rows(path, (2, 3)):
+    for line_number, fields, section in tsv_rows(path, (2, 3), sections=("words", "taiwan")):
         word, *reading_fields = fields
         if not word or any(not is_han(ord(ch)) for ch in word):
             sys.exit(f"{path}:{line_number}: word must contain only Han ideographs")
@@ -256,11 +262,17 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
                     sys.exit(f"{path}:{line_number}: {label}invalid tone-marked Hanyu Pinyin syllable {syllable!r}")
                 plain.append(reading)
             plain_readings.append(" ".join(plain))
+        if section == "taiwan":
+            if len(plain_readings) != 2 or plain_readings[0] == plain_readings[1]:
+                sys.exit(f"{path}:{line_number}: a Taiwan variant needs two distinct toneless readings")
+            plain_readings[1] = "tw:" + plain_readings[1]
         if word in spellings:
             sys.exit(f"{path}:{line_number}: duplicate Han word {word!r}; first listed at {path}:{spellings[word]}")
         spellings[word] = line_number
         key = "".join(simplified.get(ch, ch) for ch in word)
         existing = [reading for reading in words.get(key, ()) if reading]
+        if existing and (section == "taiwan" or existing[-1].startswith("tw:")) and existing != plain_readings:
+            sys.exit(f"{path}:{line_number}: conflicting Taiwan readings for simplified key {key!r}")
         for reading in plain_readings:
             if reading not in existing:
                 existing.append(reading)
