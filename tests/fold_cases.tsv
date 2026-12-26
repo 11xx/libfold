@@ -279,7 +279,7 @@ Motörhead	motorhead	motoerhead
 坂本龍一	坂本龙一	sakamotoryuuichi	sakamotoryuichi	banbenlongyi
 久石譲	久石让	hisaishijou	hisaishijo	jiushirang	jiudanrang
 細野晴臣	细野晴臣	hosonoharuomi	xiyeqingchen
-環境音楽	环境音乐	kankyouongaku	kankyongaku	huanjingyinyue
+環境音楽	环境音乐	kankyouongaku	kankyoongaku	huanjingyinyue
 交響曲	交响曲	koukyoukyoku	kokyokyoku	jiaoxiangqu
 世界一のネコ姫さま	世界一noneko姬sama	sekaiichinonekohimesama	shijieyinonekojisama
 桜	樱	sakura	ying
@@ -764,3 +764,14 @@ Cœur de Pirate	coeur de pirate
 井上陽水	井上阳水	inoueyousui	inoueyosui	jingshangyangshui
 大塚愛	大冢爱	ootsukaai	otsukaai	dazhongai	daizhongai
 郷ひろみ	乡hiromi	gouhiromi	gohiromi	xianghiromi
+# Spoken particles in Hepburn, literal sound in a word, and boundaries between adjacent vowels.
+学校へ行く	学校he行ku	gakkouheiku	gakkoeiku	xuexiaohexingku	xuexiaohehangku	xuexiaohehengku	gakkouheyuku	gakkoeyuku
+東京へ	东京he	toukyouhe	tokyoe	dongjinghe
+こんにちは	konnichiha	konnichiwa
+母は花が好き	母ha花ga好ki	hahahahanagasuki	hahawahanagasuki	muhahuagahaoki
+はととりんご	hatotoringo
+へや	heya
+君たちはどう生きるか	君tachihadou生kiruka	kimitachihadouikiruka	kimitachiwadoikiruka	juntachihadoushengkiruka
+女王	女王	joou	joo	nuwang
+赤々	赤々	akaaka	chichi
+両思い	两思i	ryouomoi	ryoomoi	liangsii	liangsaii

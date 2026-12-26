@@ -1,4 +1,5 @@
-# key<TAB>reading[<TAB>alternate]
+# key<TAB>reading[<TAB>alternate[<TAB>parts]]
+# A dot in key:reading separates vowels. A vertical bar separates two key:reading tokens.
 # Pure-Unlicense Japanese multi-character word, place, and music compound readings in hiragana.
 #
 # Core golden and required compounds
@@ -17,7 +18,7 @@
 鎌倉	かまくら
 富士山	ふじさん
 音楽	おんがく
-環境音楽	かんきょうおんがく
+環境音楽	かんきょうおんがく		環境:かんきょう|音楽:おんがく
 交響曲	こうきょうきょく
 協奏曲	きょうそうきょく
 夜想曲	やそうきょく
@@ -583,7 +584,7 @@
 友情	ゆうじょう
 恋心	こいごころ
 片思い	かたおもい
-両思い	りょうおもい
+両思い	りょうおもい		両思い:りょう.おもい
 失恋	しつれん
 恋愛	れんあい
 結婚	けっこん
@@ -955,7 +956,7 @@
 王子	おうじ
 王女	おうじょ
 皇帝	こうてい
-女王	じょおう
+女王	じょおう		女王:じょ.おう
 勇者	ゆうしゃ
 魔王	まおう
 賢者	けんじゃ
@@ -2808,7 +2809,7 @@
 繁々	しげしげ
 長々	ながなが
 荒々しい	あらあらしい
-赤々	あかあか
+赤々	あかあか		赤々:あか.あか
 〆日	しめび
 〆切日	しめきりび
 〆高	しめだか

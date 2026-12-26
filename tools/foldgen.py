@@ -275,16 +275,16 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
     return words
 
 
-def ja_name_parts(key: str, reading: str, parts: str) -> str:
-    """A leading digit counts family-name scalars. A dot keeps adjacent vowels in separate syllables."""
+def ja_word_parts(key: str, reading: str, parts: str) -> str:
+    """A leading digit counts the source scalars of the first part. A dot keeps adjacent vowels in separate syllables."""
     pairs = [part.split(":") for part in parts.split("|")]
     if len(pairs) > 2 or any(len(pair) != 2 or not pair[0] or not all(pair[1].split(".")) for pair in pairs):
-        raise ValueError("expected family:reading|given:reading or one name with a vowel break")
+        raise ValueError("expected key:reading|key:reading or one word with a vowel break")
     keys, readings = zip(*pairs)
     if "".join(keys) != key or "".join(readings).replace(".", "") != reading:
-        raise ValueError("name parts must spell the complete key and reading")
+        raise ValueError("parts must spell the complete key and reading")
     if len(keys[0]) > 9 or (len(keys) == 1 and "." not in readings[0]):
-        raise ValueError("expected a family name of at most nine letters or a vowel break")
+        raise ValueError("expected an initial part of at most nine letters or a vowel break")
     if any(y.count(".") >= len(x) for x, y in pairs):
         raise ValueError("a vowel break requires another source character")
     return str(len(keys[0])) + "|".join(readings)
@@ -296,14 +296,14 @@ def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
     if not path.exists():
         return entries
     seen: dict[str, int] = {}
-    columns = (2, 3, 4) if path.name == "names.tsv" else (2, 3)
+    columns = (2, 3, 4) if path.name in ("names.tsv", "words.tsv") else (2, 3)
     for line_number, fields in tsv_rows(path, columns):
         key = fields[0]
         reading = fields[1]
         alternate = fields[2] if len(fields) >= 3 else ""
         if len(fields) == 4:
             try:
-                reading = ja_name_parts(key, reading, fields[3])
+                reading = ja_word_parts(key, reading, fields[3])
             except ValueError as exc:
                 sys.exit(f"{path}:{line_number}: {exc}")
         if not key or not reading:

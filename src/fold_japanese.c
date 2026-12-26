@@ -1839,8 +1839,8 @@ static fold_str ja_pick_reading(const fold_ctx *ctx, fold_str primary, fold_str 
     return choice == 1u ? alternate : primary;
 }
 
-/* The source ranges on the name parts also constrain highlighting in the uninterrupted spelling. */
-static void ja_emit_name_part(const fold_ctx *ctx, const fold_unit *u, size_t j, size_t len, const uint32_t *reading,
+/* The source ranges on the parts also constrain highlighting in the uninterrupted spelling. */
+static void ja_emit_word_part(const fold_ctx *ctx, const fold_unit *u, size_t j, size_t len, const uint32_t *reading,
                               size_t count, int style, fold_out *out) {
     size_t begin = 0;
     for (size_t i = 0; i < count; ++i) {
@@ -1870,15 +1870,15 @@ static void ja_emit_lexeme(const fold_ctx *ctx, const fold_unit *u, size_t j, si
     }
     if (split >= n || family >= len) {
         if (n > 1u) {
-            ja_emit_name_part(ctx, u, j, len, cps + 1, n - 1u, style, out);
+            ja_emit_word_part(ctx, u, j, len, cps + 1, n - 1u, style, out);
         }
         return;
     }
-    ja_emit_name_part(ctx, u, j, family, cps + 1, split - 1u, style, out);
+    ja_emit_word_part(ctx, u, j, family, cps + 1, split - 1u, style, out);
     if (ctx->token_spaces) {
         fold_internal_out_put_cp(out, ' ', u[j + family].src);
     }
-    ja_emit_name_part(ctx, u, j + family, len - family, cps + split + 1, n - split - 1u, style, out);
+    ja_emit_word_part(ctx, u, j + family, len - family, cps + split + 1, n - split - 1u, style, out);
 }
 
 /* Write the reading of a dictionary word: the one the plan picks, or for a graph each of them. */
@@ -2325,6 +2325,47 @@ cleanup:
     }
 }
 
+/* A change of script marks a word boundary. Within hiragana a pronoun, noun ending or particle must precede it. */
+static bool ja_particle_context(const fold_tables *t, const fold_unit *u, size_t start, size_t pos, size_t end) {
+    if (pos == 0 || ja_match_kana_rule(t, u, end, pos, FOLD_SEQUENCE_JA_PARTICLE_EXCEPTIONS) > 0) {
+        return false;
+    }
+    uint32_t before = u[pos - 1u].cp;
+    if (is_han_entry(u[pos - 1u].entry) || (before >= U'ァ' && before <= U'ヺ')) {
+        return true;
+    }
+    if (start == 0 && ja_match_kana_rule(t, u, pos + 1u, start, FOLD_SEQUENCE_JA_PARTICLE_PHRASES) == pos + 1u) {
+        return true;
+    }
+    uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_JA_PARTICLE_TAILS);
+    for (uint32_t i = 0; i < count; ++i) {
+        fold_str_view tail = fold_internal_rule_sequence(t, FOLD_SEQUENCE_JA_PARTICLE_TAILS, i);
+        size_t len = tail.len / 3u;
+        if (len > 0 && len <= pos && ja_match_kana(t, u, pos, pos - len, tail) == len) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void ja_emit_kana_run(const fold_ctx *ctx, const fold_unit *u, size_t j, size_t len, int style, fold_out *out) {
+    size_t begin = j;
+    if (style == 2) {
+        for (size_t k = j; k < j + len; ++k) {
+            fold_str spoken;
+            if (u[k].cp < U'ぁ' || u[k].cp > U'ん' ||
+                !fold_internal_rule_spelling(ctx->tables, FOLD_SPELLING_JA_SPOKEN_PARTICLES, u[k].cp, &spoken) ||
+                !ja_particle_context(ctx->tables, u, j, k, j + len)) {
+                continue;
+            }
+            fold_internal_kana(ctx, u + begin, k - begin, style, out);
+            emit_kana_reading(ctx, spoken, u, k, 1u, style, out);
+            begin = k + 1u;
+        }
+    }
+    fold_internal_kana(ctx, u + begin, j + len - begin, style, out);
+}
+
 /* Read the word at j. Returns its length in letters. */
 static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
                                     size_t run_start, fold_out *out) {
@@ -2380,7 +2421,7 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     fold_out_mark at = fold_internal_out_mark(out);
     space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
     if (kana) {
-        fold_internal_kana(ctx, u + j, len, style, out);
+        ja_emit_kana_run(ctx, u, j, len, style, out);
     } else {
         emit_surface(t, jk->cps[j], u[j].src, out);
     }

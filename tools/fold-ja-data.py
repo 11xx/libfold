@@ -6,7 +6,7 @@
   - `okurigana.tsv`: `stem<TAB>okurigana<TAB>reading[<TAB>alternate[<TAB>verb_class]]` (3, 4, or 5 columns)
   - `variants.tsv`: `variant<TAB>modern` (2 columns)
   - `counters.tsv`: `key<TAB>reading[<TAB>alternate]` (2 or 3 columns)
-  - `words.tsv`: `key<TAB>reading[<TAB>alternate]` (2 or 3 columns)
+  - `words.tsv`: `key<TAB>reading[<TAB>alternate[<TAB>parts]]` (2 to 4 columns)
   - `names.tsv`: `key<TAB>reading[<TAB>alternate[<TAB>parts]]` (2 to 4 columns)
 
 Structural checks always run, including under `--offline`. When reference
@@ -745,17 +745,17 @@ def check_tables(
             counter_rows.append((line_number, key, reading, alternate))
         stats["counters"] = len(counter_rows)
 
-    # 5. Words and names. Explicit name parts must agree with the unsplit entry.
+    # 5. Words and names. Explicit parts must agree with the unsplit entry.
     for filename, path, bucket in (("words.tsv", words_path, word_rows), ("names.tsv", names_path, name_rows)):
         if not path.exists():
             continue
         seen_keys: dict[str, int] = {}
         for line_number, _, fields in iter_tsv_lines(path):
-            if filename == "names.tsv" and len(fields) == 4:
+            if len(fields) == 4 and fields[3]:
                 try:
-                    foldgen.ja_name_parts(fields[0], fields[1], fields[3])
+                    foldgen.ja_word_parts(fields[0], fields[1], fields[3])
                 except ValueError as exc:
-                    findings.append((filename, line_number, fields[0], "name-parts", fields[3], str(exc)))
+                    findings.append((filename, line_number, fields[0], "word-parts", fields[3], str(exc)))
                 fields = fields[:3]
             if len(fields) not in (2, 3):
                 findings.append((

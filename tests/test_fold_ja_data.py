@@ -94,7 +94,7 @@ class FoldJaDataTests(unittest.TestCase):
                     if parts.startswith("山崎:やまざき"):
                         self.assertEqual(findings, [])
                     else:
-                        self.assertIn("name-parts", {item[3] for item in findings})
+                        self.assertIn("word-parts", {item[3] for item in findings})
                         with self.assertRaises(SystemExit):
                             fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")
 
