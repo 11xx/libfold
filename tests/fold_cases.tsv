@@ -339,7 +339,7 @@ Motörhead	motorhead	motoerhead
 乐清地区	乐清地区	yueqingdiqu	leqingdequ	leqingdiqu	yueqingdequ
 著床	著床	zhuchuang	zhechuang	zhuochuang	zhaochuang
 朝阳地区	朝阳地区	zhaoyangdiqu	chaoyangdequ	chaoyangdiqu	zhaoyangdequ
-都会传奇	都会传奇	douhuichuanqi	duhuizhuanji	duhuichuanqi	douhuizhuanqi	douhuichuanji	duhuizhuanqi	duhuichuanji	douhuizhuanji
+都会传奇	都会传奇	douhuichuanqi	duhuichuanqi
 湮没之音	湮没之音	yanmozhiyin
 音樂	音乐	ongaku	yinyue
 宿舍	宿舍	sushe
@@ -1189,3 +1189,10 @@ Cœur de Pirate	coeur de pirate
 นํ้า	นํ้า	nam
 ໄຊຍະ	ໄຊຍະ	sainya	xaigna	xaya
 ໄຊ	ໄຊ	sai	xai	xay
+# A listed title leaves its last letter to the word that begins there.
+白蛇传说	白蛇传说	baishechuanshuo	baiyichuanshuo
+木兰传奇	木兰传奇	mulanchuanqi
+柳毅传书	柳毅传书	liuyichuanshu
+射雕英雄传奇	射雕英雄传奇	shediaoyingxiongchuanqi
+水浒传人物	水浒传人物	shuihuzhuanrenwu
+宣传说明	宣传说明	xuanchuanshuoming

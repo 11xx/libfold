@@ -447,6 +447,14 @@ static bool place_shape(const fold_tables *t, const uint32_t *cp, size_t n, cons
     return false;
 }
 
+/* A listed title of three letters or more gives its last one back when that and the next begin another word. */
+static void release_title_final(size_t longest, size_t k, uint64_t *lengths) {
+    size_t reach = longest - 1u < k ? longest - 1u : k;
+    for (size_t back = 2; back <= reach; ++back) {
+        lengths[k - back] &= ~(UINT64_C(1) << (back + 1u));
+    }
+}
+
 static void chinese_word_lengths(const fold_tables *t, const char *keys, const size_t *offsets, const uint32_t *cps,
                                  const uint32_t *simp, size_t n, uint64_t *lengths) {
     const uint64_t pair = UINT64_C(1) << 2;
@@ -455,6 +463,9 @@ static void chinese_word_lengths(const fold_tables *t, const char *keys, const s
         if (k > 0 && k + 1 < n && (lengths[k] & pair) && is_erhua(t, cps[k + 1]) &&
             fold_internal_rule_pair(t, FOLD_PAIRS_ZH_ERHUA_STEMS, simp[k - 1], simp[k])) {
             lengths[k] &= ~pair;
+        }
+        if (k > 0 && k + 1 < n && fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
+            release_title_final(t->chinese_longest, k, lengths);
         }
         if (k == 0 || k + 1 >= n || !(lengths[k - 1] & pair) ||
             !fold_internal_rule_has(t, FOLD_SET_ZH_TITLE_FINALS, simp[k])) {
