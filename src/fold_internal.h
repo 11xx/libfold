@@ -550,6 +550,7 @@ typedef struct fold_out {
     size_t idx_len;
     size_t idx_cap;
     bool with_index;
+    bool hebrew_variant; /* A common reading encountered a second spelling. */
     fold_convention_set conventions;
     fold_status status;
 } fold_out;

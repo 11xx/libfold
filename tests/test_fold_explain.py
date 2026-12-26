@@ -131,6 +131,16 @@ class Explain(unittest.TestCase):
         self.assertEqual(cli(*selected, text="ܫܠܳܡܳܐ"), "ܫܠܡܐ\x1fshlomo\n")
         self.assertIn("malka", cli(*selected, "--graph", text="ܡܠܟܐ"))
 
+    def test_hebrew_variant_shares_only_identical_readings(self) -> None:
+        graph = cli("--graph", text="שלום שר")
+        self.assertIn("shalom\thebrew-common, hebrew-variant\tstyle=3", graph)
+        self.assertIn("sar\thebrew-common\tstyle=4", graph)
+        self.assertIn("shar\thebrew-variant\tstyle=5", graph)
+        self.assertNotIn("hebrew-common", cli("--conventions", "hebrew-variant", "--graph", text="שלום"))
+        self.assertNotIn("hebrew-variant", cli("--conventions", "hebrew-common", "--graph", text="שלום"))
+        self.assertIn("sharim shalom", cli("--segments", text="שרים שלום"))
+        self.assertIn("shalom bob", cli("--segments", text="שלום בוב"))
+
     def test_hebrew_common_variants(self) -> None:
         for source, first, second in (("שר", "sar", "shar"), ("בסוף", "besof", "basof"), ("לה", "la", "lah"),
                                       ("בוב", "buv", "bob"), ("שלום", "shalom", "shalom"), ("שָׁר", "shar", "shar")):

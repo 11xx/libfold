@@ -310,6 +310,7 @@ static void read_alternates(const fold_part *part, fold_graph *g, fold_out *out)
     }
     style_choice choices[FOLD_STYLE_ARRAY_LEN];
     size_t count = collect_choices(part, choices);
+    bool shared_hebrew = false;
     size_t read = 0;
     for (size_t at = 0; at < count;) {
         /* Count up, the first script fastest. */
@@ -327,9 +328,16 @@ static void read_alternates(const fold_part *part, fold_graph *g, fold_out *out)
         for (size_t c = 0; c < count; c++) {
             fold_internal_assign_style(styles, choices[c].group, choices[c].styles[choices[c].at], &unused);
         }
+        if (shared_hebrew && styles[FOLD_SCRIPT_HEBREW] == 4) {
+            continue;
+        }
         set_styles(g, part->mask, styles);
         uint32_t seen = 0;
         fold_internal_read_part(part, styles, &seen, g, out);
+        if (styles[FOLD_SCRIPT_HEBREW] == 2 && !out->hebrew_variant &&
+            (part->mask & ~fold_mask_of(FOLD_SCRIPT_INHERITED)) == fold_mask_of(FOLD_SCRIPT_HEBREW)) {
+            shared_hebrew = true;
+        }
         if (g->status != FOLD_OK || out->status != FOLD_OK) {
             return;
         }

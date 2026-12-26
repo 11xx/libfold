@@ -287,6 +287,7 @@ typedef struct pass_spec {
     size_t word_variant;
     bool token_spaces;
     bool shared_wylie;
+    bool *hebrew_variant;
     fold_runs *runs; /* NULL when no other reading will share this one's runs. */
     fold_graph *graph;
 } pass_spec;
@@ -931,6 +932,9 @@ static fold_status fold_pass(const pass_spec *p, const uint32_t *cps, size_t len
         fold_internal_out_deinit(&buf);
         return pinyin->status;
     }
+    if (p->hebrew_variant != NULL) {
+        *p->hebrew_variant = buf.hebrew_variant;
+    }
     fold_status st = fold_internal_out_take(&buf, out);
     if (st == FOLD_OK && with_index && src_map != NULL) {
         for (size_t k = 0; k < out->src_index_len; k++) {
@@ -1557,6 +1561,7 @@ typedef struct all_folds_ctx {
     size_t group_count;
     size_t additional_groups[FOLD_STYLE_ARRAY_LEN];
     size_t additional_count;
+    bool hebrew_variant;
     bool han_solo[FOLD_MAX_SEGMENTS];
     fold_runs *runs; /* Points at shared_runs once several readings will share runs. */
     fold_runs shared_runs;
@@ -1565,8 +1570,8 @@ typedef struct all_folds_ctx {
     fold_status status;
 } all_folds_ctx;
 
-static fold_status fold_reading(const all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN],
-                                fold_pinyin_plan *plan, size_t variant, fold_result *out) {
+static fold_status fold_reading(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_pinyin_plan *plan,
+                                size_t variant, fold_result *out) {
     fold_pinyin_plan words = {0};
     pass_spec spec = {
         .words = &words,
@@ -1581,13 +1586,14 @@ static fold_status fold_reading(const all_folds_ctx *ac, const uint8_t styles[FO
         .variant = variant,
         .token_spaces = ac->token_spaces,
         .runs = ac->runs,
+        .hebrew_variant = styles[FOLD_SCRIPT_HEBREW] == 2 ? &ac->hebrew_variant : NULL,
     };
     uint32_t seen = 0;
     return fold_pass(&spec, ac->cps, ac->len, ac->src_map, ac->with_index, &seen, out);
 }
 
 /* Read the text once to count the positions where a reading branches. */
-static fold_status count_choices(const all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN],
+static fold_status count_choices(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN],
                                  fold_pinyin_plan *plan) {
     fold_result probe = {0};
     plan->counting = true;
@@ -1728,12 +1734,16 @@ static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
     for (size_t gi = 0; gi < ac->group_count && ac->status == FOLD_OK; gi++) {
         script_group *g = &ac->groups[gi];
         bool seen[FOLD_MAX_SEGMENTS] = {true};
+        ac->hebrew_variant = true; /* A variant selected alone always runs. */
         g->distinct[g->distinct_len++] = 0;
         /* Additional Han spellings follow the pinyin variants, whose number depends on the text. */
         int extra =
             g->group == FOLD_SCRIPT_HAN && (ac->mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u ? FOLD_HAN_EXTRA_COUNT : 0;
         for (int at = 1; at < g->count + extra && ac->status == FOLD_OK; at++) {
             int k = at < g->count ? at : FOLD_HAN_EXTRA_OPTION + at - g->count;
+            if (g->group == FOLD_SCRIPT_HEBREW && k == 4 && !ac->hebrew_variant) {
+                continue;
+            }
             /* The two Japanese styles follow the tied Chinese readings on Han-only input. */
             if ((han_only && k < FOLD_HAN_PINYIN_STYLE) || !fold_internal_group_selected(ac->selection, g->group, k)) {
                 continue;
@@ -2228,9 +2238,22 @@ static void join_chinese_part(const fold_part *part, const uint8_t styles[FOLD_S
     }
 }
 
+/* A single Hebrew part has one pending edge. A common reading without a second spelling credits the variant too. */
+static void credit_hebrew_variant(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_graph *g,
+                                  fold_out *out) {
+    if (styles[FOLD_SCRIPT_HEBREW] == 2 &&
+        (part->mask & ~fold_mask_of(FOLD_SCRIPT_INHERITED)) == fold_mask_of(FOLD_SCRIPT_HEBREW) &&
+        fold_internal_selected(part->selection, FOLD_SCRIPT_HEBREW, 4)) {
+        unsigned shift = FOLD_SCRIPT_HEBREW % 8u * FOLD_MAX_STYLES;
+        g->styles.bits[FOLD_SCRIPT_HEBREW / 8u] |= UINT64_C(1) << (shift + 4u);
+        fold_internal_conventions_join(&out->conventions, &part->selection->styles[FOLD_SCRIPT_HEBREW][4]);
+    }
+}
+
 void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t *mask,
                              fold_graph *g, fold_out *out) {
     bool shared = shares_wylie(part, g, styles[FOLD_SCRIPT_TIBETAN]);
+    out->hebrew_variant = false;
     if (shared) {
         if (styles[FOLD_SCRIPT_TIBETAN] == 2) {
             return;
@@ -2269,6 +2292,9 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         }
         if (g->status != FOLD_OK || out->status != FOLD_OK) {
             return;
+        }
+        if (g->at != part->to && !out->hebrew_variant) {
+            credit_hebrew_variant(part, styles, g, out);
         }
         if (g->at != part->to &&
             !fold_internal_graph_words(g, out, g->pending, g->at, part->to, g->at_source, part->end, g->kind, false)) {

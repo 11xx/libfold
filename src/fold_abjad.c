@@ -326,6 +326,9 @@ static bool try_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, i
     if (style < 2 || t->abjad_words.count == 0u || !find_abjad_word(t, u, n, exact, &word)) {
         return false;
     }
+    if (!exact && word.value != word.alternate && (word.alternate & 0xffu)) {
+        out->hebrew_variant = true;
+    }
     return put_word(t, u, n, style, word, out);
 }
 
@@ -333,6 +336,7 @@ typedef struct abjad_affix {
     size_t letters;
     fold_str_view spelling;
     bool arabic_only;
+    bool variant;
 } abjad_affix;
 
 static fold_str_view affix_rows(const fold_tables *t, fold_rule_sequence group, uint32_t cp) {
@@ -381,7 +385,8 @@ static bool match_affix(const fold_tables *t, fold_str_view row, const fold_unit
     while (pos < row.len && row.data[pos] != '/') {
         ++pos;
     }
-    if (style == 3 && pos < row.len) {
+    part->variant = pos < row.len;
+    if (style == 3 && part->variant) {
         start = pos + 1;
         pos = row.len;
     }
@@ -425,6 +430,9 @@ static bool known_stem(const fold_tables *t, const fold_unit *u, size_t n, int s
     size_t len = n - prefix.letters - suffix.letters;
     if (!find_abjad_word(t, u + prefix.letters, len, !hebrew, &word)) {
         return false;
+    }
+    if (hebrew && (prefix.variant || suffix.variant || (word.value != word.alternate && (word.alternate & 0xffu)))) {
+        out->hebrew_variant = true;
     }
     put_prefix(t, u, prefix, out);
     bool article = prefix.spelling.len && prefix.spelling.data[prefix.spelling.len - 1] == '~';
@@ -559,6 +567,10 @@ static bool pattern_in(const fold_tables *t, const abjad_letter *w, size_t n, in
         while (next_rule(&rows, &row)) {
             fold_str_view spelling;
             if (match_shape(language == FOLD_SEQUENCE_ABJAD_HEBREW_PATTERNS, row, w, n, style == 3, &spelling)) {
+                if (language == FOLD_SEQUENCE_ABJAD_HEBREW_PATTERNS &&
+                    spelling.data + spelling.len < row.data + row.len) {
+                    out->hebrew_variant = true;
+                }
                 spell_pattern(t, w, n, language, spelling, out);
                 return true;
             }
