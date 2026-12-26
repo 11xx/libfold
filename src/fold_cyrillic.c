@@ -23,6 +23,7 @@ typedef struct cyrillic_word {
     bool bulgarian;
     bool belarusian;
     uint64_t letters;
+    bool central;
     bool map_glide;
     bool zgh;
     bool serbian_override;
@@ -76,7 +77,9 @@ static void cyrillic_record(const fold_tables *t, cyrillic_word *w, uint32_t cp,
     }
     if (cp > 0x044Fu && fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_CLUES, cp, &tag)) {
         uint32_t id = cyrillic_code(t, tag);
-        if (w->clue != FOLD_ID_CYRILLIC_UZBEK) {
+        w->central |= fold_internal_rule_has(t, FOLD_SET_CYRILLIC_CENTRAL_LETTERS, cp);
+        if (!w->clue || w->clue == FOLD_ID_CYRILLIC_KAZAKH || id == FOLD_ID_CYRILLIC_TAJIK ||
+            id == FOLD_ID_CYRILLIC_VOLGA_LATIN || id == FOLD_ID_CYRILLIC_OSSETIAN || id == FOLD_ID_CYRILLIC_CHECHEN) {
             w->clue = id;
         }
     }
@@ -165,15 +168,18 @@ static uint32_t cyrillic_hint(const fold_tables *t, const cyrillic_word *w, bool
     if (w->clue == FOLD_ID_CYRILLIC_KAZAKH && (w->letters & rule_keys(t, FOLD_SET_CYRILLIC_KK_CONTRAST)) != 0) {
         return w->clue;
     }
-    if (w->belarusian || (dotted_i && (w->letters & rule_keys(t, FOLD_SET_CYRILLIC_BE_CONTRAST)) != 0)) {
-        return FOLD_ID_CYRILLIC_BELARUSIAN;
-    }
     uint32_t ending =
         w->len < sizeof w->key && fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_ENDING_CANDIDATES, w->prev, w->last)
             ? cyrillic_ending(t, w)
             : 0;
     if (w->clue == FOLD_ID_CYRILLIC_KAZAKH && ending != FOLD_ID_CYRILLIC_UZBEK) {
         return (w->letters & rule_keys(t, FOLD_SET_CYRILLIC_UZ_CONTRAST)) != 0 ? FOLD_ID_CYRILLIC_UZBEK : 0;
+    }
+    if (ending == FOLD_ID_CYRILLIC_KAZAKH) {
+        return ending;
+    }
+    if (w->belarusian || (dotted_i && (w->letters & rule_keys(t, FOLD_SET_CYRILLIC_BE_CONTRAST)) != 0)) {
+        return FOLD_ID_CYRILLIC_BELARUSIAN;
     }
     if (ending != 0) {
         *national_only = ending == FOLD_ID_CYRILLIC_UKRAINIAN && !dotted_i;
@@ -227,6 +233,70 @@ static uint32_t selected_language(const fold_convention_set *national, bool *aut
     return selected;
 }
 
+typedef struct map_evidence {
+    uint64_t letters;
+    bool glide;
+    bool bulgarian;
+    bool ukrainian;
+    bool belarusian;
+    bool central;
+} map_evidence;
+
+static bool kyrgyz_word(const fold_tables *t, const cyrillic_word *word) {
+    if (word->len >= sizeof word->key || !fold_internal_rule_has(t, FOLD_SET_CYRILLIC_KY_INITIALS, word->first)) {
+        return false;
+    }
+    uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_CYRILLIC_KY_WORDS);
+    for (uint32_t i = 0; i < count; i++) {
+        fold_str_view key = fold_internal_rule_sequence(t, FOLD_SEQUENCE_CYRILLIC_KY_WORDS, i);
+        if (key.len == word->len && !memcmp(key.data, word->key, key.len)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void note_maps(const fold_tables *t, const cyrillic_word *word, uint32_t hint, map_evidence *evidence) {
+    evidence->central |= word->central || hint == FOLD_ID_CYRILLIC_KAZAKH || (!hint && kyrgyz_word(t, word));
+    evidence->bulgarian |=
+        hint == FOLD_ID_CYRILLIC_BULGARIAN && word->bulgarian && (word->letters & letter_bit(CYRILLIC_HARD_SIGN));
+    evidence->letters |= word->letters;
+    evidence->glide |= word->map_glide;
+    if (!hint && word->len >= 6) {
+        if ((word->letters & rule_keys(t, FOLD_SPELLING_CYRILLIC_UK_MAP)) &&
+            fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_UK_LOCAL, word->prev, word->last)) {
+            evidence->ukrainian |= has_ending(t, word, FOLD_SEQUENCE_CYRILLIC_UK_LOCAL);
+        }
+        if (fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_BE_LOCAL, word->prev, word->last)) {
+            evidence->belarusian |= has_ending(t, word, FOLD_SEQUENCE_CYRILLIC_BE_LOCAL);
+        }
+    }
+    evidence->ukrainian |= hint == FOLD_ID_CYRILLIC_UKRAINIAN;
+    evidence->belarusian |= hint == FOLD_ID_CYRILLIC_BELARUSIAN;
+}
+
+static void select_maps(const fold_tables *t, fold_selection *selection, const map_evidence *evidence, bool conflict) {
+    bool neutral = !selection->cyrillic_companion;
+    fold_convention_set *maps = selection->styles[FOLD_SCRIPT_CYRILLIC];
+    if (!evidence->central && !evidence->glide && !(evidence->letters & rule_keys(t, FOLD_SPELLING_CYRILLIC_RU_MAP))) {
+        maps[4] = (fold_convention_set){0};
+    }
+    if (conflict ||
+        (!evidence->ukrainian && !(neutral && (evidence->letters & rule_keys(t, FOLD_SET_CYRILLIC_UK_POSSIBLE))))) {
+        maps[5] = (fold_convention_set){0};
+    }
+    if (conflict ||
+        (!evidence->belarusian && !(neutral && (evidence->letters & rule_keys(t, FOLD_SET_CYRILLIC_BE_POSSIBLE))))) {
+        maps[6] = (fold_convention_set){0};
+    }
+    if (!evidence->bulgarian) {
+        fold_conventions_remove(&maps[7], FOLD_ID_CYRILLIC_BULGARIAN_LEGACY);
+    }
+    if (evidence->bulgarian || !evidence->central) {
+        fold_conventions_remove(&maps[7], FOLD_ID_CYRILLIC_CENTRAL_ASIAN);
+    }
+}
+
 /* One selected language wins, otherwise words, letters and spelling patterns supply clues in that order.
  * A national_only clue preserves the common spelling. A covered word already has the national form there,
  * unless a serbian_override letter requires a different Latin spelling in the national reading. */
@@ -240,11 +310,7 @@ void fold_internal_prepare_cyrillic(const fold_tables *t, const uint32_t *cps, s
     }
     uint64_t starts = rule_keys(t, FOLD_SET_CYRILLIC_PAIR_STARTS);
     uint64_t glides = rule_keys(t, FOLD_SET_CYRILLIC_MAP_GLIDES);
-    uint64_t letters = 0;
-    bool glide = false;
-    bool bulgarian = false;
-    bool ukrainian = false;
-    bool belarusian = false;
+    map_evidence evidence = {0};
     bool any = false;
     bool conflict = false;
     bool russian_spelling = false;
@@ -260,20 +326,7 @@ void fold_internal_prepare_cyrillic(const fold_tables *t, const uint32_t *cps, s
         i = read_word(t, cps, len, i, &word, starts, glides);
         bool national_only = false;
         uint32_t hint = cyrillic_hint(t, &word, &national_only);
-        bulgarian |= word.bulgarian && (word.letters & letter_bit(CYRILLIC_HARD_SIGN));
-        letters |= word.letters;
-        glide |= word.map_glide;
-        if (!hint && word.len >= 6) {
-            if ((word.letters & rule_keys(t, FOLD_SPELLING_CYRILLIC_UK_MAP)) &&
-                fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_UK_LOCAL, word.prev, word.last)) {
-                ukrainian |= has_ending(t, &word, FOLD_SEQUENCE_CYRILLIC_UK_LOCAL);
-            }
-            if (fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_BE_LOCAL, word.prev, word.last)) {
-                belarusian |= has_ending(t, &word, FOLD_SEQUENCE_CYRILLIC_BE_LOCAL);
-            }
-        }
-        ukrainian |= hint == FOLD_ID_CYRILLIC_UKRAINIAN;
-        belarusian |= hint == FOLD_ID_CYRILLIC_BELARUSIAN;
+        note_maps(t, &word, hint, &evidence);
         if (words++ == 0) {
             selection->cyrillic_hint = hint;
             selection->cyrillic_national_only = national_only;
@@ -310,20 +363,7 @@ void fold_internal_prepare_cyrillic(const fold_tables *t, const uint32_t *cps, s
     any |= companion && selection->cyrillic_companion != 0 &&
            fold_conventions_has(national, selection->cyrillic_companion);
     if (automatic) {
-        bool neutral = !selection->cyrillic_companion;
-        fold_convention_set *maps = selection->styles[FOLD_SCRIPT_CYRILLIC];
-        if (!glide && !(letters & rule_keys(t, FOLD_SPELLING_CYRILLIC_RU_MAP))) {
-            maps[4] = (fold_convention_set){0};
-        }
-        if (conflict || (!ukrainian && !(neutral && (letters & rule_keys(t, FOLD_SET_CYRILLIC_UK_POSSIBLE))))) {
-            maps[5] = (fold_convention_set){0};
-        }
-        if (conflict || (!belarusian && !(neutral && (letters & rule_keys(t, FOLD_SET_CYRILLIC_BE_POSSIBLE))))) {
-            maps[6] = (fold_convention_set){0};
-        }
-        if (!bulgarian) {
-            maps[7] = (fold_convention_set){0};
-        }
+        select_maps(t, selection, &evidence, conflict);
     }
     if (!any) {
         *national = (fold_convention_set){0};
@@ -373,6 +413,17 @@ static bool national_spelling(const fold_tables *t, uint32_t id, uint32_t prev, 
     case FOLD_ID_CYRILLIC_SERBIAN:
         spellings = FOLD_SPELLING_CYRILLIC_SR;
         break;
+    case FOLD_ID_CYRILLIC_MONGOLIAN:
+        spellings = FOLD_SPELLING_CYRILLIC_MN;
+        break;
+    case FOLD_ID_CYRILLIC_VOLGA_LATIN:
+        spellings = FOLD_SPELLING_CYRILLIC_VOLGA;
+        break;
+    case FOLD_ID_CYRILLIC_CHECHEN:
+        spellings = FOLD_SPELLING_CYRILLIC_CE;
+        break;
+    case FOLD_ID_CYRILLIC_OSSETIAN:
+    case FOLD_ID_CYRILLIC_TAJIK:
     case FOLD_ID_CYRILLIC_KAZAKH:
         spellings = FOLD_SPELLING_CYRILLIC_KK;
         break;
@@ -425,6 +476,17 @@ static bool cyrillic_letter(const fold_tables *t, fold_alpha_range range, uint32
     return false;
 }
 
+static bool regional_pair(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t next, fold_str *text) {
+    if (id == FOLD_ID_CYRILLIC_OSSETIAN) {
+        return fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_OS_PAIR, cp, next) &&
+               fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_OS_PAIR, cp, text);
+    }
+    return (fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_CE_PAIR, cp, next) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_CE_PAIR, cp, text)) ||
+           (fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_CE_STICK, cp, next) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_CE_STICK, cp, text));
+}
+
 static void cyrillic_national(const fold_ctx *ctx, const fold_unit *u, size_t n, uint32_t id, fold_out *out) {
     const fold_tables *t = ctx->tables;
     fold_alpha_range table = {0};
@@ -461,6 +523,13 @@ static void cyrillic_national(const fold_ctx *ctx, const fold_unit *u, size_t n,
         }
         uint32_t next = j < n ? u[j].cp : 0;
         fold_str text;
+        if ((id == FOLD_ID_CYRILLIC_CHECHEN || id == FOLD_ID_CYRILLIC_OSSETIAN) &&
+            regional_pair(t, id, cp, next, &text)) {
+            fold_internal_out_put_str(out, t, text, u[i].src);
+            i = j;
+            prev = next;
+            continue;
+        }
         if (national_spelling(t, id, prev, cp, next, j + 1 == n, &text) ||
             (table.count != 0 && cyrillic_letter(t, table, cp, prev == 0, &text))) {
             fold_internal_out_put_str(out, t, text, u[i].src);
@@ -471,9 +540,15 @@ static void cyrillic_national(const fold_ctx *ctx, const fold_unit *u, size_t n,
     }
 }
 
-static void cyrillic_map(const fold_tables *t, const fold_unit *u, size_t n, int style, fold_out *out) {
+static void cyrillic_map(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     static const fold_rule_spelling maps[] = {FOLD_SPELLING_CYRILLIC_RU_MAP, FOLD_SPELLING_CYRILLIC_UK_MAP,
                                               FOLD_SPELLING_CYRILLIC_BE_COMMON, FOLD_SPELLING_CYRILLIC_BG_LEGACY};
+    fold_rule_spelling spelling = maps[style - 4];
+    if (style == 7 &&
+        fold_conventions_has(&ctx->selection->styles[FOLD_SCRIPT_CYRILLIC][7], FOLD_ID_CYRILLIC_CENTRAL_ASIAN)) {
+        spelling = FOLD_SPELLING_CYRILLIC_CENTRAL;
+    }
     uint32_t prev = 0;
     for (size_t i = 0; i < n; i++) {
         uint32_t cp = u[i].cp;
@@ -489,7 +564,7 @@ static void cyrillic_map(const fold_tables *t, const fold_unit *u, size_t n, int
         fold_str text;
         if ((style == 4 && fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_RU_MAP_INITIAL, cp, &text) &&
              (prev == 0 || fold_internal_rule_has(t, FOLD_SET_CYRILLIC_RU_YE_AFTER, prev))) ||
-            fold_internal_rule_spelling(t, maps[style - 4], cp, &text)) {
+            fold_internal_rule_spelling(t, spelling, cp, &text)) {
             fold_internal_out_put_str(out, t, text, u[i].src);
         } else {
             fold_internal_emit_primary(t, &u[i], out);
@@ -501,7 +576,7 @@ static void cyrillic_map(const fold_tables *t, const fold_unit *u, size_t n, int
 void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     if (style >= 4) {
-        cyrillic_map(t, u, n, style, out);
+        cyrillic_map(ctx, u, n, style, out);
         return;
     }
     uint32_t id = style == 2 ? 0 : cyrillic_language(ctx, u, n, style);
@@ -542,7 +617,9 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
             fold_internal_emit_primary(t, &u[k], out);
             continue;
         }
-        if (style >= 1 && u[k].cp == CYRILLIC_HARD_SIGN) {
+        if (style >= 1 && u[k].cp == CYRILLIC_HARD_SIGN &&
+            ctx->selection->cyrillic_companion != FOLD_ID_CYRILLIC_OSSETIAN &&
+            ctx->selection->cyrillic_companion != FOLD_ID_CYRILLIC_CHECHEN) {
             size_t next = k + 1;
             while (next < n && fold_script_of(u[next].entry) == FOLD_SCRIPT_INHERITED) {
                 ++next;

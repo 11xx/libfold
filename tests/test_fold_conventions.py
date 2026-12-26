@@ -25,7 +25,7 @@ class Conventions(unittest.TestCase):
             ({"reading": 8}, "does not fit the token style field"),
             ({"id": 0}, "repeated id"),
             ({"id": 256}, "id must be 0 to 255"),
-            ({"id": 77}, "id 77 belonged to a retired convention"),
+            ({"id": 254}, "id 254 belonged to a retired convention"),
             ({"name": "Spanish"}, "a name is"),
             ({"script": "Latin"}, "script must be one of"),
             ({"reading": 3}, "LatinAlt has no reading 3; it has 1, 2"),
@@ -37,7 +37,7 @@ class Conventions(unittest.TestCase):
             ({"script": "Greek"}, "only Latin conventions can share a reading"),
         ):
             table = copy.deepcopy(CONVENTIONS)
-            table["retired"] = [77]
+            table["retired"] = [254]
             table["conventions"].append(EXAMPLE | change)
             with self.subTest(change=change), self.assertRaisesRegex(SystemExit, message):
                 foldgen.load_conventions(table)
@@ -57,7 +57,7 @@ class Conventions(unittest.TestCase):
 
     def test_retired_ids_are_numbers(self) -> None:
         with self.assertRaisesRegex(SystemExit, "retired is a list of ids"):
-            foldgen.load_conventions(CONVENTIONS | {"retired": ["77"]})
+            foldgen.load_conventions(CONVENTIONS | {"retired": ["254"]})
 
     def test_every_reading_needs_a_name(self) -> None:
         table = copy.deepcopy(CONVENTIONS)

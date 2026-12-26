@@ -1260,6 +1260,13 @@ static void test_choosing_conventions(void) {
     check_chosen("Ђорђе", "cyrillic-serbian", "djordje|dorde");
     check_chosen("Қордай", "cyrillic-kazakh", "qordai|qorday");
     check_chosen("Хива", "uz", "khiva|xiva");
+    check_chosen("Дзӕуджыхъӕу", "os", "dzaeudzhykhaeu|dzaeujyqaeu");
+    check_chosen("Кхетам", "ce", "kkhetam|qetam");
+    check_chosen("Ҡыҙыл", "ba", "qydhyl|qizil");
+    check_chosen("Чаллы", "tt", "chally|calli");
+    check_chosen("Шайдон", "tg", "shaidon|shaydon");
+    check_chosen("Монголын", "mn", "mongolyn|mongolin");
+    check_chosen("Жалал-Абад", "ky", "zhalal-abad|jalal-abad");
     check_chosen("Сергей", "cyrillic-russian", "sergei|sergey");
 
     static const char thai[] = "สวัสดี";

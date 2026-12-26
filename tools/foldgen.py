@@ -491,7 +491,10 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
         if not all(isinstance(code, str) and re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
             sys.exit(f"{label}: languages are ISO 639 codes")
-        shared = row["script"] == "LatinAlt" or (row["script"] in ("Greek", "Cyrillic") and row["reading"] == 3)
+        shared = row["script"] == "LatinAlt" or (
+            row["script"] in ("Greek", "Cyrillic") and row["reading"] == 3
+            or row["script"] == "Cyrillic" and row["reading"] == 7
+        )
         if not shared and sum(
                 (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:
             sys.exit(f"{label}: only Latin conventions can share a reading outside the designated shared styles")
@@ -1430,7 +1433,7 @@ class Generator:
             return S["Latin"]
         if n.startswith("GREEK ") and "LETTER" in n:
             return S["Greek"]
-        if n.startswith("CYRILLIC ") and "LETTER" in n:
+        if n.startswith("CYRILLIC ") and ("LETTER" in n or composed in self.cyrillic_letters):
             lang = self.language_of.get(composed)
             return S[{"uk": "CyrillicUk", "be": "CyrillicBe", "sr": "CyrillicSr"}[lang]] if lang else S["Cyrillic"]
         return S["None"]

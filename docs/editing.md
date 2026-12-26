@@ -244,7 +244,9 @@ settings keep their meaning.
 For a Latin spelling, add a matching key under `alternates` in
 [latin.json](../data/tables/latin.json) and map lower-case letters to
 spellings. Latin conventions can share a reading. Greek and Cyrillic
-each use reading 3 for several conventions. A new spelling rule needs
+each use reading 3 for several conventions. Cyrillic reading 7 serves older
+Bulgarian and Central Asian spellings. The `ky_words` list, gated by
+`ky_initials`, activates a Central Asian spelling without voting for Kazakh. A new spelling rule needs
 a reader that implements it.
 
 Rebuild and test as above. Run `build/fold-cli --list-conventions` and

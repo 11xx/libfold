@@ -154,7 +154,8 @@ generator checks that a reading fits the field and its script handler.
   code goes in `value`. A Ukrainian clue that applies only to the national
   reading has an empty `value` and the code `uk` in `alternate`.
   The `uk_local` and `be_local` sequences and their same-named final pairs
-  enable map readings without providing a language vote.
+  enable map readings without providing a language vote. The `ky_words`
+  sequence holds whole words whose first letter belongs to `ky_initials`.
 
 ## Rule Lists (`RDIR`, `RULE`)
 
