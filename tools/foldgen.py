@@ -290,6 +290,18 @@ def ja_word_parts(key: str, reading: str, parts: str) -> str:
     return str(len(keys[0])) + "|".join(readings)
 
 
+def ja_word_metadata(filename: str, key: str, reading: str, field: str) -> tuple[str, str]:
+    """Only a pair of name components can use the internal F and G dictionary keys."""
+    role, _, parts = field.partition(" ")
+    if filename != "names.tsv" or role not in ("family", "given"):
+        return "", ja_word_parts(key, reading, field)
+    if not (2 if role == "family" else 1) <= len(key) <= 4 or not re.fullmatch("[一-鿿][一-鿿々]*", key):
+        raise ValueError("expected a family of two to four kanji or a given name of one to four kanji")
+    if "|" in parts:
+        raise ValueError("a name component cannot include another component")
+    return ("F" if role == "family" else "G"), ja_word_parts(key, reading, parts) if parts else reading
+
+
 def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
     """Load Japanese word or name readings: key<TAB>reading[<TAB>alternate]."""
     entries: dict[str, tuple[str, str]] = {}
@@ -301,9 +313,10 @@ def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
         key = fields[0]
         reading = fields[1]
         alternate = fields[2] if len(fields) >= 3 else ""
+        role = ""
         if len(fields) == 4:
             try:
-                reading = ja_word_parts(key, reading, fields[3])
+                role, reading = ja_word_metadata(path.name, key, reading, fields[3])
             except ValueError as exc:
                 sys.exit(f"{path}:{line_number}: {exc}")
         if not key or not reading:
@@ -311,7 +324,10 @@ def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
         if key in seen:
             sys.exit(f"{path}:{line_number}: duplicate Japanese entry {key!r}; first at line {seen[key]}")
         seen[key] = line_number
-        entries[key] = (reading, alternate)
+        if role:
+            entries[role + key] = (reading, alternate)
+        if role != "G":
+            entries[key] = (reading, alternate)
     return entries
 
 

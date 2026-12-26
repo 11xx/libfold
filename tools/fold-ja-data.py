@@ -7,7 +7,7 @@
   - `variants.tsv`: `variant<TAB>modern` (2 columns)
   - `counters.tsv`: `key<TAB>reading[<TAB>alternate]` (2 or 3 columns)
   - `words.tsv`: `key<TAB>reading[<TAB>alternate[<TAB>parts]]` (2 to 4 columns)
-  - `names.tsv`: `key<TAB>reading[<TAB>alternate[<TAB>parts]]` (2 to 4 columns)
+  - `names.tsv`: `key<TAB>reading[<TAB>alternate[<TAB>role or parts]]` (2 to 4 columns)
 
 Structural checks always run, including under `--offline`. When reference
 archives (`kanjidic2.xml.gz`, `JMdict_e.gz`, `JMnedict.xml.gz`) are cached
@@ -751,9 +751,10 @@ def check_tables(
             continue
         seen_keys: dict[str, int] = {}
         for line_number, _, fields in iter_tsv_lines(path):
+            role = ""
             if len(fields) == 4 and fields[3]:
                 try:
-                    foldgen.ja_word_parts(fields[0], fields[1], fields[3])
+                    role, _ = foldgen.ja_word_metadata(filename, fields[0], fields[1], fields[3])
                 except ValueError as exc:
                     findings.append((filename, line_number, fields[0], "word-parts", fields[3], str(exc)))
                 fields = fields[:3]
@@ -767,7 +768,7 @@ def check_tables(
             validate_field_basics(findings, filename, line_number, key, fields)
             if not key or not all(is_valid_key_char(ch) for ch in key):
                 findings.append((filename, line_number, key, "key", clean_tsv(key), "Han/Kana"))
-            elif len(key) < 2:
+            elif len(key) < 2 and role != "G":
                 findings.append((filename, line_number, key, "key-length", clean_tsv(key), ">=2"))
             if key in seen_keys:
                 findings.append((filename, line_number, key, "duplicate", key, f"line {seen_keys[key]}"))

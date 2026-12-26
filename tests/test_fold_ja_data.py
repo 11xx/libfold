@@ -98,6 +98,21 @@ class FoldJaDataTests(unittest.TestCase):
                         with self.assertRaises(SystemExit):
                             fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")
 
+    def test_name_roles_require_a_complete_pair(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            names = "佐藤\tさとう\t\tfamily\n健\tけん\tたける\tgiven\n"
+            ja_dir = write_ja_dir(pathlib.Path(tmp), names=names)
+            table = fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")
+            self.assertEqual(table["佐藤"], table["F佐藤"])
+            self.assertEqual(table["G健"], ("けん", "たける"))
+            self.assertNotIn("健", table)
+            self.assertEqual(fold_ja_data.check_tables(ja_dir, offline=True)[0], [])
+            for row in ("林\tはやし\t\tfamily", "はな\tはな\t\tgiven", "佐藤\tさとう\t\tother"):
+                ja_dir = write_ja_dir(pathlib.Path(tmp), names=row + "\n")
+                with self.assertRaises(SystemExit):
+                    fold_ja_data.foldgen.load_ja_words(ja_dir / "names.tsv")
+                self.assertIn("word-parts", {item[3] for item in fold_ja_data.check_tables(ja_dir, offline=True)[0]})
+
     def test_missing_files_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             empty_dir = pathlib.Path(tmp) / "empty"

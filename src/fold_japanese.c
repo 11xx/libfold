@@ -2225,6 +2225,50 @@ static bool ja_emit_suffixed(const fold_ctx *ctx, const fold_unit *u, const ja_k
     return true;
 }
 
+/* F and G keys come only from rows marked as family and given names. Neither can match an ordinary word. */
+static bool ja_name_component(const fold_tables *t, const ja_keys *jk, size_t j, size_t len, char role,
+                              fold_word *word) {
+    char key[1u + 4u * FOLD_MAX_WORD_LENGTH];
+    key[0] = role;
+    const char *forms[] = {jk->raw_keys, jk->keys, jk->raw_var_keys, jk->var_keys};
+    const size_t *offsets[] = {jk->raw_off, jk->offsets, jk->raw_var_off, jk->var_off};
+    for (size_t i = 0; i < sizeof forms / sizeof forms[0]; ++i) {
+        if (forms[i] != NULL) {
+            size_t start = offsets[i][j];
+            size_t bytes = offsets[i][j + len] - start;
+            if (bytes < sizeof key) {
+                memcpy(key + 1, forms[i] + start, bytes);
+                if (fold_internal_find_word(t, &t->ja_names, key, bytes + 1u, word)) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+/* Require two complete components. One-character surnames provide too little evidence for Japanese. */
+static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    size_t n = jk->n;
+    size_t limit = t->japanese_name_longest;
+    if (n < 3u || n >= 2u * limit) {
+        return false;
+    }
+    for (size_t split = n < limit ? n - 1u : limit - 1u; split >= 2u && n - split < limit; --split) {
+        fold_word family;
+        fold_word given;
+        if (ja_may_match(t, jk, 0, split) && ja_name_component(t, jk, 0, split, 'F', &family) &&
+            ja_name_component(t, jk, split, n - split, 'G', &given)) {
+            size_t start = out->len;
+            ja_emit_word(ctx, u, jk, 0, split, family.value, family.alternate, style, start, out);
+            ja_emit_word(ctx, u, jk, split, n - split, given.value, given.alternate, style, start, out);
+            return true;
+        }
+    }
+    return false;
+}
+
 static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                           fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -2260,7 +2304,8 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         return;
     }
 
-    if (ja_emit_count(ctx, u, jk, 0, style, run_start, out) || ja_emit_suffixed(ctx, u, jk, style, out)) {
+    if (ja_emit_count(ctx, u, jk, 0, style, run_start, out) || ja_emit_suffixed(ctx, u, jk, style, out) ||
+        ja_emit_person(ctx, u, jk, style, out)) {
         return;
     }
     uint32_t max_dict = ja_max_dict_len(t);
@@ -2442,6 +2487,11 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
 static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                    fold_out *out) {
     size_t run_start = out->len;
+    fold_word whole;
+    if (jk->raw_keys != NULL && !ja_match_piece_exact(ctx->tables, jk, 0, jk->n, false, false, true, &whole) &&
+        ja_emit_person(ctx, u, jk, style, out)) {
+        return;
+    }
     if (jk->nodes == NULL) {
         for (size_t j = 0; j < jk->n;) {
             j += emit_japanese_word_at(ctx, u, jk, j, style, run_start, out);

@@ -1,4 +1,6 @@
-# key<TAB>reading[<TAB>alternate[<TAB>family:reading|given:reading]]
+# key<TAB>reading[<TAB>alternate[<TAB>role or family:reading|given:reading]]
+# A family is also a standalone entry. A given requires a preceding family and completes the name.
+# A role may precede a vowel break specification, separated by a space.
 # The parts concatenate to the key and the primary reading. A dot separates vowels within a part.
 # Factual CC0 Japanese artist, composer, band, director, and author name readings in hiragana.
 #
@@ -346,178 +348,178 @@
 山本耀司	やまもとようじ		山本:やまもと|耀司:ようじ
 川久保玲	かわくぼれい
 # Common standalone Japanese surnames and given names for multi-part matching
-佐藤	さとう
-鈴木	すずき
-高橋	たかはし
-田中	たなか
-伊藤	いとう
-渡辺	わたなべ
-山本	やまもと
-中村	なかむら
-小林	こばやし
-加藤	かとう
-吉田	よしだ
-山田	やまだ
-佐々木	ささき
-山口	やまぐち
-松本	まつもと
-井上	いのうえ		井上:いの.うえ
-木村	きむら
-斎藤	さいとう
-清水	しみず
-山崎	やまざき
-池田	いけだ
-橋本	はしもと
-阿部	あべ
-石川	いしかわ
-山下	やました
-中島	なかじま
-石井	いしい
-小川	おがわ
-前田	まえだ
-岡田	おかだ
-長谷川	はせがわ
-藤田	ふじた
-後藤	ごとう
-近藤	こんどう
-村上	むらかみ
-遠藤	えんどう
-青木	あおき
-坂本	さかもと
-斉藤	さいとう
-福田	ふくだ
-太田	おおた
-西村	にしむら
-藤井	ふじい
-金子	かねこ
-岡本	おかもと
-藤原	ふじわら
-三浦	みうら
-中野	なかの
-原田	はらだ
-小野	おの
-田村	たむら
-竹内	たけうち
-中川	なかがわ
-中山	なかやま
-石田	いしだ
-上田	うえだ
-森田	もりた
-柴田	しばた
-酒井	さかい
-工藤	くどう
-横山	よこやま
-宮崎	みやざき
-宮本	みやもと
-内田	うちだ
-高木	たかぎ
-安藤	あんどう
-島田	しまだ
-谷口	たにぐち
-大野	おおの
-高田	たかだ
-丸山	まるやま
-今井	いまい
-河野	こうの	かわの
-藤本	ふじもと
-村田	むらた
-武田	たけだ
-上野	うえの
-杉山	すぎやま
-増田	ますだ
-平野	ひらの
-大塚	おおつか
-千葉	ちば
-久保	くぼ
-松井	まつい
-小島	こじま
-岩崎	いわさき
-桜井	さくらい
-野口	のぐち
-松尾	まつお
-野村	のむら
-木下	きのした
-菊地	きくち
-佐野	さの
-大西	おおにし
-杉本	すぎもと
-新井	あらい
-浜田	はまだ
-菅原	すがわら
-市川	いちかわ
-吉村	よしむら
-小松	こまつ
-水野	みずの
-吉川	よしかわ
-山内	やまうち
-西田	にしだ
-西川	にしかわ
-北村	きたむら
-古川	ふるかわ
-浜崎	はまさき
-安室	あむろ
-倉木	くらき
-中森	なかもり
-松田	まつだ
-美空	みそら
-北島	きたじま
-平井	ひらい
-福山	ふくやま
-奥田	おくだ
-小沢	おざわ
-角松	かどまつ
-矢野	やの
-戸川	とがわ
-浅川	あさかわ
-沢田	さわだ
-青葉	あおば
-大滝	おおたき
-筒美	つつみ
-小室	こむろ
-武満	たけみつ
-冨田	とみた
-菅野	かんの
-澤野	さわの
-梶浦	かじうら
-植松	うえまつ
-光田	みつだ
-下村	しもむら
-牛尾	うしお
-川井	かわい
-鷺巣	さぎす
-伊福部	いふくべ
-小澤	おざわ
-上原	うえはら
-福居	ふくい
-細野	ほその
-大貫	おおぬき
-松任谷	まつとうや
-荒井	あらい
-椎名	しいな
-米津	よねづ
-星野	ほしの
-小田	おだ
-桑田	くわた
-尾崎	おざき
-玉置	たまき
-矢沢	やざわ
-長渕	ながぶち
-新海	しんかい
-押井	おしい
-庵野	あんの
-大友	おおとも
-手塚	てづか
-黒澤	くろさわ
-小津	おづ
-溝口	みぞぐち
-是枝	これえだ
-北野	きたの
-夏目	なつめ
-宮沢	みやざわ
-太宰	だざい
-芥川	あくたがわ
-三島	みしま
-川端	かわばた
+佐藤	さとう		family
+鈴木	すずき		family
+高橋	たかはし		family
+田中	たなか		family
+伊藤	いとう		family
+渡辺	わたなべ		family
+山本	やまもと		family
+中村	なかむら		family
+小林	こばやし		family
+加藤	かとう		family
+吉田	よしだ		family
+山田	やまだ		family
+佐々木	ささき		family
+山口	やまぐち		family
+松本	まつもと		family
+井上	いのうえ		family 井上:いの.うえ
+木村	きむら		family
+斎藤	さいとう		family
+清水	しみず		family
+山崎	やまざき		family
+池田	いけだ		family
+橋本	はしもと		family
+阿部	あべ		family
+石川	いしかわ		family
+山下	やました		family
+中島	なかじま		family
+石井	いしい		family
+小川	おがわ		family
+前田	まえだ		family
+岡田	おかだ		family
+長谷川	はせがわ		family
+藤田	ふじた		family
+後藤	ごとう		family
+近藤	こんどう		family
+村上	むらかみ		family
+遠藤	えんどう		family
+青木	あおき		family
+坂本	さかもと		family
+斉藤	さいとう		family
+福田	ふくだ		family
+太田	おおた		family
+西村	にしむら		family
+藤井	ふじい		family
+金子	かねこ		family
+岡本	おかもと		family
+藤原	ふじわら		family
+三浦	みうら		family
+中野	なかの		family
+原田	はらだ		family
+小野	おの		family
+田村	たむら		family
+竹内	たけうち		family
+中川	なかがわ		family
+中山	なかやま		family
+石田	いしだ		family
+上田	うえだ		family
+森田	もりた		family
+柴田	しばた		family
+酒井	さかい		family
+工藤	くどう		family
+横山	よこやま		family
+宮崎	みやざき		family
+宮本	みやもと		family
+内田	うちだ		family
+高木	たかぎ		family
+安藤	あんどう		family
+島田	しまだ		family
+谷口	たにぐち		family
+大野	おおの		family
+高田	たかだ		family
+丸山	まるやま		family
+今井	いまい		family
+河野	こうの	かわの	family
+藤本	ふじもと		family
+村田	むらた		family
+武田	たけだ		family
+上野	うえの		family
+杉山	すぎやま		family
+増田	ますだ		family
+平野	ひらの		family
+大塚	おおつか		family
+千葉	ちば		family
+久保	くぼ		family
+松井	まつい		family
+小島	こじま		family
+岩崎	いわさき		family
+桜井	さくらい		family
+野口	のぐち		family
+松尾	まつお		family
+野村	のむら		family
+木下	きのした		family
+菊地	きくち		family
+佐野	さの		family
+大西	おおにし		family
+杉本	すぎもと		family
+新井	あらい		family
+浜田	はまだ		family
+菅原	すがわら		family
+市川	いちかわ		family
+吉村	よしむら		family
+小松	こまつ		family
+水野	みずの		family
+吉川	よしかわ		family
+山内	やまうち		family
+西田	にしだ		family
+西川	にしかわ		family
+北村	きたむら		family
+古川	ふるかわ		family
+浜崎	はまさき		family
+安室	あむろ		family
+倉木	くらき		family
+中森	なかもり		family
+松田	まつだ		family
+美空	みそら		family
+北島	きたじま		family
+平井	ひらい		family
+福山	ふくやま		family
+奥田	おくだ		family
+小沢	おざわ		family
+角松	かどまつ		family
+矢野	やの		family
+戸川	とがわ		family
+浅川	あさかわ		family
+沢田	さわだ		family
+青葉	あおば		family
+大滝	おおたき		family
+筒美	つつみ		family
+小室	こむろ		family
+武満	たけみつ		family
+冨田	とみた		family
+菅野	かんの		family
+澤野	さわの		family
+梶浦	かじうら		family
+植松	うえまつ		family
+光田	みつだ		family
+下村	しもむら		family
+牛尾	うしお		family
+川井	かわい		family
+鷺巣	さぎす		family
+伊福部	いふくべ		family
+小澤	おざわ		family
+上原	うえはら		family
+福居	ふくい		family
+細野	ほその		family
+大貫	おおぬき		family
+松任谷	まつとうや		family
+荒井	あらい		family
+椎名	しいな		family
+米津	よねづ		family
+星野	ほしの		family
+小田	おだ		family
+桑田	くわた		family
+尾崎	おざき		family
+玉置	たまき		family
+矢沢	やざわ		family
+長渕	ながぶち		family
+新海	しんかい		family
+押井	おしい		family
+庵野	あんの		family
+大友	おおとも		family
+手塚	てづか		family
+黒澤	くろさわ		family
+小津	おづ		family
+溝口	みぞぐち		family
+是枝	これえだ		family
+北野	きたの		family
+夏目	なつめ		family
+宮沢	みやざわ		family
+太宰	だざい		family
+芥川	あくたがわ		family
+三島	みしま		family
+川端	かわばた		family
 髭男	ひげだん
 # All 47 Japanese prefectures (full and short forms)
 北海道	ほっかいどう
@@ -783,178 +785,178 @@
 会津若松	あいづわかまつ
 喜多方	きたかた
 # Additional top Japanese surnames for multi-part matching
-和田	わだ
-小山	こやま	おやま
-渡部	わたなべ	わたべ
-高野	たかの
-菊池	きくち
-安田	やすだ
-中田	なかた	なかだ
-川口	かわぐち
-平田	ひらた
-川崎	かわさき
-飯田	いいだ
-熊谷	くまがい
-中西	なかにし
-本田	ほんだ
-服部	はっとり
-福島	ふくしま
-樋口	ひぐち
-川上	かわかみ
-永井	ながい
-松岡	まつおか
-田口	たぐち
-山中	やまなか
-森本	もりもと
-秋山	あきやま
-土屋	つちや
-石原	いしはら
-松下	まつした
-馬場	ばば
-大橋	おおはし
-吉岡	よしおか
-小池	こいけ
-浅野	あさの
-大久保	おおくぼ
-荒木	あらき
-野田	のだ
-川村	かわむら
-広瀬	ひろせ
-大谷	おおたに
-黒田	くろだ
-田辺	たなべ
-松村	まつむら
-望月	もちづき
-内藤	ないとう
-西山	にしやま
-大島	おおしま
-岩田	いわた
-片山	かたやま
-本間	ほんま
-早川	はやかわ
-横田	よこた
-岡崎	おかざき
-鎌田	かまた	かまだ
-成田	なりた
-宮田	みやた
-石橋	いしばし
-篠原	しのはら
-須藤	すどう
-萩原	はぎわら
-高山	たかやま
-関口	せきぐち
-大森	おおもり
-奥村	おくむら
-片岡	かたおか
-栗原	くりはら
-白井	しらい
-伊東	いとう
-福井	ふくい
-堀内	ほりうち
-北川	きたがわ
-吉本	よしもと
-宇野	うの
-神谷	かみや
-神田	かんだ
-米田	よねだ
-富田	とみた
-根本	ねもと
-三宅	みやけ
-黒木	くろき
-戸田	とだ
-村松	むらまつ
-大竹	おおたけ
-長田	ながた	おさだ
-森下	もりした
-津田	つだ
-宮下	みやした
-小西	こにし
-金井	かない
-相沢	あいざわ
-瀬川	せがわ
-五十嵐	いがらし
-久保田	くぼた
-小笠原	おがさわら
-白石	しらいし
-黒川	くろかわ
-赤松	あかまつ
-青柳	あおやぎ
-緑川	みどりかわ
-金城	かねしろ	きんじょう
-比嘉	ひが
-新垣	あらがき	しんがき
-玉城	たまき	たまぐすく
-大城	おおしろ
-宮城	みやぎ
-島袋	しまぶくろ
-知念	ちねん
-具志堅	ぐしけん
-与那嶺	よなみね
-平良	たいら
-柳沢	やなぎさわ
-柳田	やなぎだ	やなぎた
-榊原	さかきばら
-桐山	きりやま
-榎本	えのもと
-梶原	かじわら
-杉浦	すぎうら
-松原	まつばら
-竹田	たけだ
-竹本	たけもと
-梅原	うめはら
-梅田	うめだ
-桜田	さくらだ
-花田	はなだ
-草野	くさの
-荻野	おぎの
-芦田	あしだ
-藤村	ふじむら
-藤森	ふじもり
-藤川	ふじかわ
-進藤	しんどう
-江藤	えとう
-武藤	むとう
-鬼頭	きとう
-日高	ひだか
-日下	くさか
-日下部	くさかべ
-長沢	ながさわ
-深沢	ふかざわ
-中沢	なかざわ
-吉沢	よしざわ
-滝沢	たきざわ
-黒沢	くろさわ
-芹沢	せりざわ
-塩沢	しおざわ
-北沢	きたざわ
-高柳	たかやなぎ
-高瀬	たかせ
-高島	たかしま
-高見	たかみ
-高倉	たかくら
-高松	たかまつ
-高梨	たかなし
-小鳥遊	たかなし
-月見里	やまなし
-四月一日	わたぬき
-八月一日	ほずみ
-東海林	しょうじ
-庄司	しょうじ
-東海	とうかい
-西園寺	さいおんじ
-薬師丸	やくしまる
-宇都宮	うつのみや
-伊達	だて
-真田	さなだ
-上杉	うえすぎ
-北条	ほうじょう
-毛利	もうり
-島津	しまづ
-長宗我部	ちょうそかべ
-明智	あけち
-豊臣	とよとみ
-徳川	とくがわ
-織田	おだ
+和田	わだ		family
+小山	こやま	おやま	family
+渡部	わたなべ	わたべ	family
+高野	たかの		family
+菊池	きくち		family
+安田	やすだ		family
+中田	なかた	なかだ	family
+川口	かわぐち		family
+平田	ひらた		family
+川崎	かわさき		family
+飯田	いいだ		family
+熊谷	くまがい		family
+中西	なかにし		family
+本田	ほんだ		family
+服部	はっとり		family
+福島	ふくしま		family
+樋口	ひぐち		family
+川上	かわかみ		family
+永井	ながい		family
+松岡	まつおか		family
+田口	たぐち		family
+山中	やまなか		family
+森本	もりもと		family
+秋山	あきやま		family
+土屋	つちや		family
+石原	いしはら		family
+松下	まつした		family
+馬場	ばば		family
+大橋	おおはし		family
+吉岡	よしおか		family
+小池	こいけ		family
+浅野	あさの		family
+大久保	おおくぼ		family
+荒木	あらき		family
+野田	のだ		family
+川村	かわむら		family
+広瀬	ひろせ		family
+大谷	おおたに		family
+黒田	くろだ		family
+田辺	たなべ		family
+松村	まつむら		family
+望月	もちづき		family
+内藤	ないとう		family
+西山	にしやま		family
+大島	おおしま		family
+岩田	いわた		family
+片山	かたやま		family
+本間	ほんま		family
+早川	はやかわ		family
+横田	よこた		family
+岡崎	おかざき		family
+鎌田	かまた	かまだ	family
+成田	なりた		family
+宮田	みやた		family
+石橋	いしばし		family
+篠原	しのはら		family
+須藤	すどう		family
+萩原	はぎわら		family
+高山	たかやま		family
+関口	せきぐち		family
+大森	おおもり		family
+奥村	おくむら		family
+片岡	かたおか		family
+栗原	くりはら		family
+白井	しらい		family
+伊東	いとう		family
+福井	ふくい		family
+堀内	ほりうち		family
+北川	きたがわ		family
+吉本	よしもと		family
+宇野	うの		family
+神谷	かみや		family
+神田	かんだ		family
+米田	よねだ		family
+富田	とみた		family
+根本	ねもと		family
+三宅	みやけ		family
+黒木	くろき		family
+戸田	とだ		family
+村松	むらまつ		family
+大竹	おおたけ		family
+長田	ながた	おさだ	family
+森下	もりした		family
+津田	つだ		family
+宮下	みやした		family
+小西	こにし		family
+金井	かない		family
+相沢	あいざわ		family
+瀬川	せがわ		family
+五十嵐	いがらし		family
+久保田	くぼた		family
+小笠原	おがさわら		family
+白石	しらいし		family
+黒川	くろかわ		family
+赤松	あかまつ		family
+青柳	あおやぎ		family
+緑川	みどりかわ		family
+金城	かねしろ	きんじょう	family
+比嘉	ひが		family
+新垣	あらがき	しんがき	family
+玉城	たまき	たまぐすく	family
+大城	おおしろ		family
+宮城	みやぎ		family
+島袋	しまぶくろ		family
+知念	ちねん		family
+具志堅	ぐしけん		family
+与那嶺	よなみね		family
+平良	たいら		family
+柳沢	やなぎさわ		family
+柳田	やなぎだ	やなぎた	family
+榊原	さかきばら		family
+桐山	きりやま		family
+榎本	えのもと		family
+梶原	かじわら		family
+杉浦	すぎうら		family
+松原	まつばら		family
+竹田	たけだ		family
+竹本	たけもと		family
+梅原	うめはら		family
+梅田	うめだ		family
+桜田	さくらだ		family
+花田	はなだ		family
+草野	くさの		family
+荻野	おぎの		family
+芦田	あしだ		family
+藤村	ふじむら		family
+藤森	ふじもり		family
+藤川	ふじかわ		family
+進藤	しんどう		family
+江藤	えとう		family
+武藤	むとう		family
+鬼頭	きとう		family
+日高	ひだか		family
+日下	くさか		family
+日下部	くさかべ		family
+長沢	ながさわ		family
+深沢	ふかざわ		family
+中沢	なかざわ		family
+吉沢	よしざわ		family
+滝沢	たきざわ		family
+黒沢	くろさわ		family
+芹沢	せりざわ		family
+塩沢	しおざわ		family
+北沢	きたざわ		family
+高柳	たかやなぎ		family
+高瀬	たかせ		family
+高島	たかしま		family
+高見	たかみ		family
+高倉	たかくら		family
+高松	たかまつ		family
+高梨	たかなし		family
+小鳥遊	たかなし		family
+月見里	やまなし		family
+四月一日	わたぬき		family
+八月一日	ほずみ		family
+東海林	しょうじ		family
+庄司	しょうじ		family
+東海	とうかい		family
+西園寺	さいおんじ		family
+薬師丸	やくしまる		family
+宇都宮	うつのみや		family
+伊達	だて		family
+真田	さなだ		family
+上杉	うえすぎ		family
+北条	ほうじょう		family
+毛利	もうり		family
+島津	しまづ		family
+長宗我部	ちょうそかべ		family
+明智	あけち		family
+豊臣	とよとみ		family
+徳川	とくがわ		family
+織田	おだ		family
 源氏	げんじ
 平家	へいけ
 # Additional Japanese musicians, composers, authors, directors, and cultural figures
@@ -1248,3 +1250,1435 @@
 やまだ豊	やまだゆたか
 久石	ひさいし
 郷ひろみ	ごうひろみ		郷:ごう|ひろみ:ひろみ
+# Family names
+上坂	うえさか	こうさか	family
+堀江	ほりえ		family
+岡村	おかむら		family
+稲葉	いなば		family
+西城	さいじょう		family
+森山	もりやま		family
+花澤	はなざわ		family
+花沢	はなざわ		family
+川島	かわしま		family
+石塚	いしづか		family
+石黒	いしぐろ		family
+大石	おおいし		family
+大山	おおやま		family
+大川	おおかわ		family
+大井	おおい		family
+大沢	おおさわ		family
+大崎	おおさき		family
+大田	おおた		family
+小倉	おぐら	こくら	family
+小坂	こさか		family
+小泉	こいずみ		family
+小野寺	おのでら		family
+小田切	おだぎり		family
+小栗	おぐり		family
+小原	おはら	こはら	family
+小出	こいで		family
+小森	こもり		family
+中井	なかい		family
+中原	なかはら		family
+中尾	なかお		family
+仲村	なかむら		family
+中谷	なかたに		family
+中嶋	なかじま		family
+仲田	なかだ	なかた	family
+永田	ながた		family
+長谷	はせ		family
+長野	ながの		family
+永野	ながの		family
+長尾	ながお		family
+藤澤	ふじさわ		family
+藤木	ふじき		family
+藤岡	ふじおか		family
+藤野	ふじの		family
+藤山	ふじやま		family
+藤崎	ふじさき		family
+藤島	ふじしま		family
+藤谷	ふじたに		family
+石崎	いしざき		family
+石山	いしやま		family
+石丸	いしまる		family
+石野	いしの		family
+荻原	おぎわら	おぎはら	family
+岡野	おかの		family
+岡部	おかべ		family
+岡島	おかじま		family
+岡山	おかやま		family
+池上	いけがみ		family
+池内	いけうち		family
+池谷	いけがや	いけたに	family
+池本	いけもと		family
+飯島	いいじま		family
+飯野	いいの		family
+飯沼	いいぬま		family
+伊沢	いざわ		family
+伊原	いはら		family
+伊勢	いせ		family
+伊賀	いが		family
+井口	いぐち		family
+井川	いがわ		family
+井田	いだ		family
+井本	いもと		family
+井出	いで		family
+井原	いはら		family
+今村	いまむら		family
+今田	いまだ		family
+今野	こんの		family
+今川	いまがわ		family
+青山	あおやま		family
+青田	あおた		family
+青野	あおの		family
+青井	あおい		family
+赤井	あかい		family
+赤坂	あかさか		family
+赤木	あかぎ		family
+赤尾	あかお		family
+赤石	あかいし		family
+秋田	あきた		family
+秋元	あきもと		family
+秋本	あきもと		family
+秋野	あきの		family
+朝倉	あさくら		family
+浅田	あさだ		family
+朝日	あさひ		family
+浅井	あさい		family
+浅見	あさみ		family
+安井	やすい		family
+安部	あべ		family
+安達	あだち		family
+安西	あんざい		family
+安川	やすかわ		family
+阿久津	あくつ		family
+山岸	やまぎし		family
+山形	やまがた		family
+山村	やまむら		family
+山根	やまね		family
+山川	やまかわ		family
+山野	やまの		family
+山岡	やまおか		family
+山城	やましろ		family
+山路	やまじ		family
+山名	やまな		family
+森川	もりかわ		family
+森岡	もりおか		family
+森島	もりしま		family
+森永	もりなが		family
+森崎	もりさき		family
+森井	もりい		family
+森谷	もりや	もりたに	family
+松山	まつやま		family
+松島	まつしま		family
+松浦	まつうら		family
+松崎	まつざき		family
+松永	まつなが		family
+松野	まつの		family
+松川	まつかわ		family
+松木	まつき		family
+松沢	まつざわ		family
+松倉	まつくら		family
+松坂	まつざか	まつさか	family
+松橋	まつはし		family
+松波	まつなみ		family
+松元	まつもと		family
+松葉	まつば		family
+松嶋	まつしま		family
+坂井	さかい		family
+坂口	さかぐち		family
+坂田	さかた		family
+坂東	ばんどう		family
+坂下	さかした		family
+坂上	さかがみ	さかうえ	family
+坂野	さかの		family
+桐谷	きりたに		family
+北山	きたやま		family
+北原	きたはら		family
+北田	きただ		family
+喜多	きた		family
+木原	きはら		family
+木島	きじま		family
+木内	きうち		family
+木本	きもと		family
+木戸	きど		family
+木田	きだ		family
+河合	かわい		family
+河上	かわかみ		family
+河原	かわはら	かわら	family
+河本	こうもと	かわもと	family
+河村	かわむら		family
+川田	かわだ	かわた	family
+川野	かわの		family
+川本	かわもと		family
+川原	かわはら		family
+川瀬	かわせ		family
+川合	かわい		family
+川西	かわにし		family
+上村	うえむら	かみむら	family
+上山	うえやま	かみやま	family
+上川	かみかわ		family
+上島	うえしま		family
+上松	うえまつ		family
+渡邊	わたなべ		family
+渡邉	わたなべ		family
+齋藤	さいとう		family
+齊藤	さいとう		family
+櫻井	さくらい		family
+澤田	さわだ		family
+大澤	おおさわ		family
+福原	ふくはら		family
+福本	ふくもと		family
+福岡	ふくおか		family
+福永	ふくなが		family
+福沢	ふくざわ		family
+福村	ふくむら		family
+福地	ふくち		family
+福川	ふくかわ		family
+福士	ふくし		family
+宮川	みやがわ		family
+宮内	みやうち		family
+宮野	みやの		family
+宮島	みやじま		family
+宮原	みやはら		family
+宮澤	みやざわ		family
+宮坂	みやさか		family
+宮地	みやじ		family
+宮尾	みやお		family
+水谷	みずたに		family
+水田	みずた		family
+水島	みずしま		family
+水原	みずはら		family
+水口	みずぐち	みなくち	family
+水川	みずかわ		family
+水上	みずかみ	みなかみ	family
+三好	みよし		family
+三木	みき		family
+三上	みかみ		family
+三谷	みたに		family
+三田	みた	さんだ	family
+三村	みむら		family
+三輪	みわ		family
+三井	みつい		family
+三枝	さえぐさ		family
+吉野	よしの		family
+吉井	よしい		family
+吉原	よしはら	よしわら	family
+吉永	よしなが		family
+吉見	よしみ		family
+吉崎	よしざき		family
+吉木	よしき		family
+横井	よこい		family
+横川	よこかわ		family
+横尾	よこお		family
+横溝	よこみぞ		family
+横内	よこうち		family
+横浜	よこはま		family
+野崎	のざき		family
+野中	のなか		family
+野上	のがみ		family
+野沢	のざわ		family
+野本	のもと		family
+野島	のじま		family
+野原	のはら		family
+西野	にしの		family
+西尾	にしお		family
+西岡	にしおか		family
+西原	にしはら		family
+西本	にしもと		family
+西沢	にしざわ		family
+西島	にしじま		family
+西谷	にしたに		family
+楠本	くすもと		family
+江口	えぐち		family
+江川	えがわ		family
+江原	えはら		family
+江田	えだ		family
+江崎	えざき		family
+南野	みなみの		family
+南部	なんぶ		family
+南川	みなみかわ		family
+田代	たしろ		family
+田島	たじま		family
+田畑	たばた		family
+田原	たはら		family
+田上	たがみ	たのうえ	family
+田崎	たざき		family
+谷川	たにがわ		family
+谷本	たにもと		family
+谷村	たにむら		family
+谷山	たにやま		family
+谷田	たにだ		family
+高井	たかい		family
+高原	たかはら		family
+高津	たかつ		family
+高石	たかいし		family
+高崎	たかさき		family
+竹中	たけなか		family
+竹下	たけした		family
+竹村	たけむら		family
+竹山	たけやま		family
+竹井	たけい		family
+竹原	たけはら		family
+竹島	たけしま		family
+武井	たけい		family
+武内	たけうち		family
+滝口	たきぐち		family
+滝川	たきがわ		family
+滝本	たきもと		family
+滝田	たきた		family
+原口	はらぐち		family
+原野	はらの		family
+平山	ひらやま		family
+平岡	ひらおか		family
+平松	ひらまつ		family
+平川	ひらかわ		family
+平尾	ひらお		family
+平沢	ひらさわ		family
+林田	はやしだ		family
+東野	ひがしの		family
+東山	ひがしやま		family
+東田	ひがしだ		family
+東條	とうじょう		family
+堀田	ほった		family
+堀川	ほりかわ		family
+堀口	ほりぐち		family
+堀井	ほりい		family
+堀越	ほりこし		family
+本多	ほんだ		family
+本郷	ほんごう		family
+本橋	もとはし		family
+本山	もとやま		family
+本村	もとむら		family
+浜口	はまぐち		family
+浜野	はまの		family
+濱田	はまだ		family
+濱口	はまぐち		family
+浜本	はまもと		family
+浜松	はままつ		family
+関根	せきね		family
+関谷	せきや		family
+須田	すだ		family
+須賀	すが		family
+須永	すなが		family
+菅田	すがた		family
+菅沼	すがぬま		family
+菅井	すがい		family
+杉田	すぎた		family
+杉原	すぎはら		family
+杉野	すぎの		family
+杉村	すぎむら		family
+杉崎	すぎさき		family
+村井	むらい		family
+村山	むらやま		family
+村川	むらかわ		family
+村瀬	むらせ		family
+村木	むらき		family
+村岡	むらおか		family
+村本	むらもと		family
+古賀	こが		family
+古谷	ふるや	ふるたに	family
+古田	ふるた		family
+古屋	ふるや		family
+古沢	ふるさわ		family
+古市	ふるいち		family
+古山	ふるやま		family
+近田	ちかだ		family
+近江	おうみ		family
+近野	こんの		family
+橋口	はしぐち		family
+橋田	はしだ		family
+橋爪	はしづめ		family
+岩井	いわい		family
+岩本	いわもと		family
+岩瀬	いわせ		family
+岩下	いわした		family
+岩松	いわまつ		family
+岩城	いわき		family
+岩村	いわむら		family
+奥山	おくやま		family
+奥野	おくの		family
+奥井	おくい		family
+奥川	おくがわ		family
+# Given names
+太郎	たろう		given
+一郎	いちろう		given
+次郎	じろう		given
+二郎	じろう		given
+三郎	さぶろう		given
+四郎	しろう		given
+五郎	ごろう		given
+六郎	ろくろう		given
+七郎	しちろう		given
+八郎	はちろう		given
+九郎	くろう		given
+十郎	じゅうろう		given
+健	けん	たける	given
+健太	けんた		given
+健一	けんいち		given
+健二	けんじ		given
+健司	けんじ		given
+健治	けんじ		given
+健人	けんと		given
+健太郎	けんたろう		given
+健吾	けんご		given
+健介	けんすけ		given
+健斗	けんと		given
+健也	けんや		given
+健作	けんさく		given
+健一郎	けんいちろう		given
+健三	けんぞう		given
+健雄	たけお		given
+翔	しょう	かける	given
+翔太	しょうた		given
+翔平	しょうへい		given
+翔大	しょうた	しょうだい	given
+翔也	しょうや		given
+翔吾	しょうご		given
+翔馬	しょうま		given
+翔真	しょうま		given
+翔一	しょういち		given
+翔子	しょうこ		given
+拓也	たくや		given
+拓哉	たくや		given
+拓海	たくみ		given
+拓真	たくま		given
+拓人	たくと		given
+拓郎	たくろう		given
+拓実	たくみ		given
+匠	たくみ		given
+巧	たくみ	こう	given
+大輔	だいすけ		given
+大介	だいすけ		given
+大樹	だいき	ひろき	given
+大地	だいち		given
+大和	やまと		given
+大翔	ひろと	はると	given
+大貴	だいき	ひろき	given
+大輝	だいき	ひろき	given
+大智	だいち	たいち	given
+大河	たいが		given
+大成	たいせい		given
+大吾	だいご		given
+大志	たいし		given
+大也	だいや		given
+大空	そら		given
+誠	まこと		given
+亮	りょう	あきら	given
+亮太	りょうた		given
+亮介	りょうすけ		given
+亮平	りょうへい		given
+亮一	りょういち		given
+涼	りょう	すず	given
+涼太	りょうた		given
+涼介	りょうすけ		given
+涼子	りょうこ		given
+涼平	りょうへい		given
+勇	いさむ	ゆう	given
+勇人	はやと	ゆうと	given
+勇太	ゆうた		given
+勇一	ゆういち		given
+勇二	ゆうじ		given
+勇気	ゆうき		given
+勇介	ゆうすけ		given
+雄一	ゆういち		given
+雄二	ゆうじ		given
+雄太	ゆうた		given
+雄大	ゆうだい		given
+雄介	ゆうすけ		given
+雄也	ゆうや		given
+雄輔	ゆうすけ		given
+優	ゆう	まさる	given
+優太	ゆうた		given
+優斗	ゆうと		given
+優希	ゆうき		given
+優人	ゆうと		given
+優一	ゆういち		given
+優作	ゆうさく		given
+優介	ゆうすけ		given
+優樹	ゆうき		given
+悠	ゆう	はるか	given
+悠人	ゆうと	はると	given
+悠斗	ゆうと	はると	given
+悠太	ゆうた		given
+悠真	ゆうま	はるま	given
+悠介	ゆうすけ		given
+悠一	ゆういち		given
+悠希	ゆうき		given
+悠馬	ゆうま		given
+裕	ひろし	ゆたか	given
+裕一	ゆういち		given
+裕二	ゆうじ		given
+裕司	ゆうじ		given
+裕介	ゆうすけ		given
+裕太	ゆうた		given
+裕也	ゆうや		given
+裕樹	ゆうき	ひろき	given
+裕之	ひろゆき		given
+裕貴	ゆうき		given
+裕輔	ゆうすけ		given
+裕人	ひろと	ゆうと	given
+祐介	ゆうすけ		given
+祐一	ゆういち		given
+祐二	ゆうじ		given
+祐太	ゆうた		given
+祐樹	ゆうき		given
+祐輔	ゆうすけ		given
+佑介	ゆうすけ		given
+佑樹	ゆうき		given
+佑太	ゆうた		given
+直樹	なおき		given
+直人	なおと		given
+直也	なおや		given
+直哉	なおや		given
+直之	なおゆき		given
+直輝	なおき		given
+直紀	なおき		given
+直幸	なおゆき		given
+直行	なおゆき		given
+浩	ひろし		given
+浩一	こういち		given
+浩二	こうじ		given
+浩司	こうじ		given
+浩之	ひろゆき		given
+浩平	こうへい		given
+浩介	こうすけ		given
+浩樹	ひろき		given
+浩太	こうた		given
+浩史	ひろし		given
+博	ひろし	はく	given
+博之	ひろゆき		given
+博文	ひろふみ		given
+博史	ひろし		given
+博昭	ひろあき		given
+博幸	ひろゆき		given
+博明	ひろあき		given
+博美	ひろみ		given
+宏	ひろし		given
+宏一	こういち		given
+宏之	ひろゆき		given
+弘	ひろし		given
+弘之	ひろゆき		given
+弘樹	ひろき		given
+広	ひろし		given
+広樹	ひろき		given
+広大	こうだい		given
+寛	ひろし	かん	given
+和也	かずや		given
+和彦	かずひこ		given
+和夫	かずお		given
+和雄	かずお		given
+和子	かずこ		given
+和美	かずみ		given
+和久	かずひさ		given
+和人	かずと	かずひと	given
+和博	かずひろ		given
+和弘	かずひろ		given
+和樹	かずき		given
+和輝	かずき		given
+和真	かずま		given
+和馬	かずま		given
+和幸	かずゆき		given
+和明	かずあき		given
+一	はじめ	かず	given
+一男	かずお		given
+一夫	かずお		given
+一雄	かずお		given
+一也	かずや		given
+一樹	かずき	いつき	given
+一輝	かずき	いっき	given
+一平	いっぺい		given
+一成	かずなり	いっせい	given
+一真	かずま		given
+一朗	いちろう		given
+正	まさし	ただし	given
+正男	まさお		given
+正夫	まさお		given
+正雄	まさお		given
+正一	しょういち	まさかず	given
+正二	しょうじ		given
+正人	まさと		given
+正樹	まさき		given
+正和	まさかず		given
+正幸	まさゆき		given
+正義	まさよし		given
+正明	まさあき		given
+正彦	まさひこ		given
+正志	まさし		given
+正治	まさはる	しょうじ	given
+正弘	まさひろ		given
+正博	まさひろ		given
+正行	まさゆき		given
+正輝	まさき		given
+雅人	まさと		given
+雅也	まさや		given
+雅彦	まさひこ		given
+雅之	まさゆき		given
+雅史	まさし		given
+雅弘	まさひろ		given
+雅俊	まさとし		given
+雅樹	まさき		given
+雅治	まさはる		given
+政治	まさはる		given
+政夫	まさお		given
+昌弘	まさひろ		given
+昌彦	まさひこ		given
+昌也	まさや		given
+昌平	しょうへい		given
+昌子	まさこ		given
+隆	たかし	りゅう	given
+隆一	りゅういち		given
+隆二	りゅうじ		given
+隆之	たかゆき		given
+隆史	たかし	たかふみ	given
+隆太	りゅうた		given
+隆夫	たかお		given
+隆雄	たかお		given
+隆行	たかゆき		given
+貴	たかし		given
+貴之	たかゆき		given
+貴史	たかし		given
+貴弘	たかひろ		given
+貴博	たかひろ		given
+貴志	たかし		given
+貴大	たかひろ		given
+崇	たかし		given
+孝	たかし	こう	given
+孝一	こういち		given
+孝之	たかゆき		given
+孝雄	たかお		given
+孝夫	たかお		given
+孝明	たかあき		given
+孝太郎	こうたろう		given
+光	ひかる	こう	given
+光一	こういち		given
+光二	こうじ		given
+光雄	みつお		given
+光男	みつお		given
+光夫	みつお		given
+光彦	みつひこ		given
+光太郎	こうたろう		given
+光輝	こうき	みつき	given
+晃	あきら	こう	given
+晃一	こういち		given
+明	あきら	めい	given
+明彦	あきひこ		given
+明夫	あきお		given
+昭	あきら		given
+昭夫	あきお		given
+昭雄	あきお		given
+昭男	あきお		given
+淳	じゅん	あつし	given
+淳一	じゅんいち		given
+淳二	じゅんじ		given
+純	じゅん		given
+純一	じゅんいち		given
+純二	じゅんじ		given
+純平	じゅんぺい		given
+純也	じゅんや		given
+潤	じゅん		given
+潤一	じゅんいち		given
+順一	じゅんいち		given
+順平	じゅんぺい		given
+新	あらた	しん	given
+真	まこと	しん	given
+真一	しんいち		given
+真二	しんじ		given
+真司	しんじ		given
+真治	しんじ		given
+真也	しんや	まさや	given
+真吾	しんご		given
+真太郎	しんたろう		given
+慎一	しんいち		given
+慎也	しんや		given
+慎吾	しんご		given
+慎太郎	しんたろう		given
+信一	しんいち		given
+信二	しんじ		given
+信夫	のぶお		given
+信雄	のぶお		given
+信之	のぶゆき		given
+信彦	のぶひこ		given
+伸一	しんいち		given
+伸二	しんじ		given
+伸行	のぶゆき		given
+達也	たつや		given
+達雄	たつお		given
+達郎	たつろう		given
+達夫	たつお		given
+竜也	たつや		given
+龍也	たつや		given
+龍一	りゅういち		given
+竜一	りゅういち		given
+竜	りゅう	たつ	given
+龍	りゅう	たつ	given
+龍太郎	りゅうたろう		given
+龍馬	りょうま		given
+竜馬	りょうま		given
+太一	たいち		given
+太陽	たいよう		given
+太朗	たろう		given
+太輔	たいすけ		given
+陽一	よういち		given
+陽介	ようすけ		given
+陽太	ようた	ひなた	given
+陽平	ようへい		given
+陽向	ひなた		given
+陽翔	はると		given
+洋	よう	ひろし	given
+洋一	よういち		given
+洋二	ようじ		given
+洋介	ようすけ		given
+洋平	ようへい		given
+洋輔	ようすけ		given
+洋司	ようじ		given
+修	おさむ	しゅう	given
+修一	しゅういち		given
+修二	しゅうじ		given
+修平	しゅうへい		given
+秀一	しゅういち		given
+秀二	しゅうじ		given
+秀雄	ひでお		given
+秀夫	ひでお		given
+秀樹	ひでき		given
+秀明	ひであき		given
+秀和	ひでかず		given
+秀幸	ひでゆき		given
+秀彦	ひでひこ		given
+英一	えいいち		given
+英二	えいじ		given
+英雄	ひでお		given
+英夫	ひでお		given
+英樹	ひでき		given
+英明	ひであき		given
+英和	ひでかず		given
+俊介	しゅんすけ		given
+俊輔	しゅんすけ		given
+俊一	しゅんいち		given
+俊彦	としひこ		given
+俊夫	としお		given
+俊雄	としお		given
+俊之	としゆき		given
+俊明	としあき		given
+俊也	としや		given
+俊	しゅん	たかし	given
+俊太	しゅんた		given
+駿	しゅん	はやと	given
+隼人	はやと		given
+隼	はやと	しゅん	given
+哲也	てつや		given
+哲夫	てつお		given
+哲郎	てつろう		given
+哲	てつ	さとし	given
+哲平	てっぺい		given
+哲史	てつし		given
+哲男	てつお		given
+徹	とおる	てつ	given
+透	とおる		given
+亨	とおる		given
+亮輔	りょうすけ		given
+良太	りょうた		given
+良一	りょういち		given
+良平	りょうへい		given
+良介	りょうすけ		given
+聡	さとし		given
+智	さとし	とも	given
+智也	ともや		given
+智之	ともゆき		given
+智彦	ともひこ		given
+智樹	ともき		given
+智久	ともひさ		given
+智弘	ともひろ		given
+智明	ともあき		given
+友也	ともや		given
+友和	ともかず		given
+友樹	ともき		given
+勝	まさる	かつ	given
+勝彦	かつひこ		given
+勝也	かつや		given
+勝利	かつとし	しょうり	given
+勝男	かつお		given
+勝夫	かつお		given
+勝雄	かつお		given
+勝美	かつみ		given
+克己	かつみ		given
+克也	かつや		given
+克彦	かつひこ		given
+茂	しげる		given
+実	みのる		given
+稔	みのる		given
+清	きよし		given
+清志	きよし		given
+昇	のぼる		given
+登	のぼる		given
+進	すすむ		given
+学	まなぶ		given
+勉	つとむ		given
+努	つとむ		given
+務	つとむ		given
+治	おさむ		given
+豊	ゆたか		given
+幸雄	ゆきお		given
+幸男	ゆきお		given
+幸夫	ゆきお		given
+幸一	こういち		given
+幸二	こうじ		given
+幸治	こうじ		given
+幸平	こうへい		given
+剛	つよし	ごう	given
+剛志	つよし		given
+毅	つよし		given
+強	つよし		given
+武	たけし	たける	given
+猛	たけし		given
+武史	たけし		given
+武夫	たけお		given
+武雄	たけお		given
+武志	たけし		given
+章	あきら		given
+薫	かおる		given
+薫子	かおるこ		given
+康夫	やすお		given
+康雄	やすお		given
+康二	こうじ		given
+康平	こうへい		given
+康介	こうすけ		given
+康弘	やすひろ		given
+康之	やすゆき		given
+蓮	れん		given
+陸	りく		given
+樹	いつき	たつき	given
+蒼	あおい	そう	given
+碧	あおい	あお	given
+湊	みなと		given
+空	そら		given
+海	かい	うみ	given
+翼	つばさ		given
+歩	あゆむ	あゆみ	given
+奏	かなで	そう	given
+凛	りん		given
+凜	りん		given
+楓	かえで	ふう	given
+颯	はやて	そう	given
+颯太	そうた		given
+颯真	そうま		given
+颯斗	はやと		given
+颯汰	そうた		given
+蒼真	そうま		given
+颯人	はやと		given
+陽	はる	よう	given
+遥	はるか		given
+遼	りょう		given
+遼太	りょうた		given
+遼太郎	りょうたろう		given
+琉生	るい		given
+琉斗	りゅうと		given
+翔斗	しょうと		given
+海斗	かいと		given
+海翔	かいと		given
+海人	かいと		given
+快	かい		given
+春樹	はるき		given
+春人	はると		given
+晴人	はると		given
+晴斗	はると		given
+晴翔	はると		given
+悠翔	ゆうと	はると	given
+花子	はなこ		given
+花	はな		given
+華	はな	か	given
+華子	はなこ		given
+花音	かのん	かおん	given
+花奈	かな	はな	given
+花梨	かりん		given
+花菜	かな	はな	given
+桜	さくら		given
+桜子	さくらこ		given
+咲	さき	えみ	given
+咲良	さくら	さら	given
+咲希	さき		given
+咲子	さきこ		given
+美咲	みさき		given
+美月	みづき	みつき	given
+美優	みゆ	みゆう	given
+美穂	みほ		given
+美香	みか		given
+美佳	みか		given
+美加	みか		given
+美花	みか		given
+美華	みか		given
+美和	みわ		given
+美紀	みき		given
+美樹	みき		given
+美貴	みき		given
+美希	みき		given
+美輝	みき		given
+美由紀	みゆき		given
+美幸	みゆき		given
+美雪	みゆき		given
+美奈	みな		given
+美奈子	みなこ		given
+美菜	みな		given
+美里	みさと		given
+美沙	みさ		given
+美佐子	みさこ		given
+美鈴	みすず		given
+美緒	みお		given
+美央	みお		given
+美帆	みほ		given
+美保	みほ		given
+美智子	みちこ		given
+美紀子	みきこ		given
+美代子	みよこ		given
+美恵子	みえこ		given
+美智代	みちよ		given
+美春	みはる		given
+美琴	みこと		given
+美羽	みう	みはね	given
+美紅	みく		given
+美結	みゆ	みゆう	given
+美桜	みお		given
+美音	みおん		given
+美波	みなみ		given
+美玲	みれい		given
+美香子	みかこ		given
+美晴	みはる		given
+美絵	みえ		given
+美恵	みえ		given
+美枝子	みえこ		given
+結衣	ゆい		given
+結愛	ゆあ	ゆい	given
+結菜	ゆいな	ゆな	given
+結花	ゆか	ゆいか	given
+結子	ゆうこ	ゆいこ	given
+結月	ゆづき		given
+結香	ゆか		given
+結	ゆい		given
+結希	ゆき		given
+結実	ゆみ		given
+結里	ゆり		given
+結夏	ゆいか		given
+愛	あい	まな	given
+愛子	あいこ		given
+愛美	まなみ	あいみ	given
+愛菜	まな	あいな	given
+愛莉	あいり		given
+愛理	あいり		given
+愛梨	あいり		given
+愛佳	あいか	まなか	given
+愛華	あいか		given
+愛奈	あいな		given
+愛香	あいか	まなか	given
+愛実	まなみ		given
+愛花	あいか		given
+愛海	まなみ		given
+陽子	ようこ		given
+陽菜	ひな	はるな	given
+陽葵	ひまり	ひなた	given
+陽香	はるか		given
+日向	ひなた		given
+日菜	ひな		given
+日和	ひより		given
+日菜子	ひなこ		given
+日奈	ひな		given
+日奈子	ひなこ		given
+光子	みつこ		given
+光代	みつよ		given
+光希	みつき	こうき	given
+優子	ゆうこ		given
+優奈	ゆうな	ゆな	given
+優花	ゆうか		given
+優香	ゆうか		given
+優美	ゆうみ	ゆみ	given
+優衣	ゆい		given
+優佳	ゆうか		given
+優里	ゆうり	ゆり	given
+優菜	ゆうな		given
+優梨	ゆうり		given
+優愛	ゆあ		given
+優月	ゆづき		given
+由美	ゆみ		given
+由美子	ゆみこ		given
+由紀	ゆき		given
+由紀子	ゆきこ		given
+由佳	ゆか		given
+由香	ゆか		given
+由加	ゆか		given
+由香里	ゆかり		given
+由加里	ゆかり		given
+由貴	ゆき		given
+由希	ゆき		given
+由衣	ゆい		given
+由利子	ゆりこ		given
+由里	ゆり		given
+由梨	ゆり		given
+由子	ゆうこ	よしこ	given
+由実	ゆみ		given
+由依	ゆい		given
+由奈	ゆな		given
+由華	ゆか		given
+由佳子	ゆかこ		given
+裕子	ゆうこ	ひろこ	given
+裕美	ひろみ	ゆみ	given
+裕香	ゆか		given
+裕佳	ゆか		given
+祐子	ゆうこ		given
+祐実	ゆみ		given
+祐里	ゆり		given
+悠子	ゆうこ		given
+悠里	ゆうり		given
+有希	ゆき		given
+有紀	ゆき		given
+有美	ゆみ		given
+有香	ゆか		given
+有里	ゆり		given
+有沙	ありさ		given
+有紗	ありさ		given
+有華	ゆか		given
+有子	ゆうこ		given
+有希子	ゆきこ		given
+有菜	ゆうな		given
+友美	ともみ		given
+友子	ともこ		given
+友香	ゆか	ともか	given
+友紀	ゆき	ともき	given
+友里	ゆり		given
+友梨	ゆり		given
+友理	ゆり		given
+友佳	ゆか		given
+友恵	ともえ		given
+智子	ともこ		given
+智美	ともみ		given
+智恵	ちえ	ともえ	given
+智恵子	ちえこ		given
+智代	ともよ		given
+智佳	ちか		given
+真由	まゆ		given
+真由美	まゆみ		given
+真由子	まゆこ		given
+真弓	まゆみ		given
+真美	まみ		given
+真希	まき		given
+真紀	まき		given
+真理	まり		given
+真理子	まりこ		given
+真奈	まな		given
+真奈美	まなみ		given
+真央	まお		given
+真帆	まほ		given
+真子	まこ		given
+真衣	まい		given
+真琴	まこと		given
+真澄	ますみ		given
+真里	まり		given
+真実	まみ		given
+真優	まゆ		given
+真菜	まな		given
+真緒	まお		given
+真夏	まなつ		given
+真珠	しんじゅ		given
+麻衣	まい		given
+麻美	あさみ	まみ	given
+麻里	まり		given
+麻子	あさこ		given
+麻由	まゆ		given
+麻友	まゆ		given
+麻耶	まや		given
+麻紀	まき		given
+麻理子	まりこ		given
+麻衣子	まいこ		given
+麻希	まき		given
+麻奈	まな		given
+茉莉	まり		given
+茉莉奈	まりな		given
+茉優	まゆ		given
+茉由	まゆ		given
+舞	まい		given
+舞子	まいこ		given
+舞衣	まい		given
+舞香	まいか		given
+彩	あや	さい	given
+彩香	あやか	さやか	given
+彩花	あやか	さいか	given
+彩乃	あやの		given
+彩子	あやこ		given
+彩夏	あやか		given
+彩華	あやか		given
+彩音	あやね	あやの	given
+彩佳	あやか		given
+彩美	あやみ		given
+彩奈	あやな		given
+彩芽	あやめ		given
+彩織	さおり		given
+綾	あや		given
+綾子	あやこ		given
+綾乃	あやの		given
+綾香	あやか		given
+綾花	あやか		given
+綾美	あやみ		given
+綾音	あやね		given
+絢	あや	じゅん	given
+絢子	あやこ		given
+文子	ふみこ		given
+文	ふみ	あや	given
+文香	ふみか	あやか	given
+恵	めぐみ	けい	given
+恵子	けいこ		given
+恵美	えみ	めぐみ	given
+恵理	えり		given
+恵里	えり		given
+恵梨	えり		given
+恵美子	えみこ		given
+恵理子	えりこ		given
+恵里子	えりこ		given
+恵奈	えな		given
+慶子	けいこ		given
+慶	けい		given
+慶太	けいた		given
+慶一	けいいち		given
+圭	けい		given
+圭子	けいこ		given
+圭太	けいた		given
+圭介	けいすけ		given
+圭一	けいいち		given
+圭吾	けいご		given
+啓子	けいこ		given
+啓介	けいすけ		given
+啓太	けいた		given
+啓一	けいいち		given
+絵里	えり		given
+絵理	えり		given
+絵梨	えり		given
+絵美	えみ		given
+絵里子	えりこ		given
+絵理子	えりこ		given
+絵梨香	えりか		given
+絵麻	えま		given
+絵奈	えな		given
+英子	えいこ		given
+英美	えみ		given
+栄子	えいこ		given
+栄一	えいいち		given
+映子	えいこ		given
+江里	えり		given
+江梨子	えりこ		given
+笑子	えみこ		given
+笑美	えみ		given
+里美	さとみ		given
+里奈	りな		given
+里菜	りな		given
+里香	りか		given
+里佳	りか		given
+里子	さとこ		given
+里穂	りほ		given
+里沙	りさ		given
+里帆	りほ		given
+里緒	りお		given
+里紗	りさ		given
+里依紗	りいさ		given
+理恵	りえ		given
+理沙	りさ		given
+理子	りこ		given
+理香	りか		given
+理佳	りか		given
+理奈	りな		given
+理央	りお		given
+理紗	りさ		given
+理穂	りほ		given
+莉子	りこ		given
+莉奈	りな		given
+莉花	りか		given
+莉緒	りお		given
+莉央	りお		given
+莉沙	りさ		given
+莉乃	りの		given
+梨花	りか		given
+梨沙	りさ		given
+梨紗	りさ		given
+梨奈	りな		given
+梨香	りか		given
+梨央	りお		given
+梨緒	りお		given
+璃子	りこ		given
+璃奈	りな		given
+璃音	りおん		given
+明子	あきこ		given
+明美	あけみ	あきみ	given
+明日香	あすか		given
+明香	あすか	さやか	given
+明菜	あきな		given
+明里	あかり		given
+明莉	あかり		given
+明奈	あきな		given
+明穂	あきほ		given
+亜紀	あき		given
+亜希	あき		given
+亜美	あみ		given
+亜矢	あや		given
+亜子	あこ		given
+亜由美	あゆみ		given
+亜沙美	あさみ		given
+亜衣	あい		given
+亜里沙	ありさ		given
+亜弥	あや		given
+静香	しずか		given
+静	しずか		given
+静子	しずこ		given
+静江	しずえ		given
+香織	かおり		given
+香	かおり	かおる	given
+香里	かおり		given
+香奈	かな		given
+香菜	かな		given
+香澄	かすみ		given
+香子	きょうこ	かおるこ	given
+香帆	かほ		given
+香苗	かなえ		given
+佳子	よしこ	かこ	given
+佳代	かよ		given
+佳代子	かよこ		given
+佳奈	かな		given
+佳美	よしみ		given
+佳織	かおり		given
+佳穂	かほ		given
+佳菜	かな		given
+加奈	かな		given
+加奈子	かなこ		given
+加代子	かよこ		given
+加織	かおり		given
+可奈	かな		given
+可菜	かな		given
+可憐	かれん		given
+夏子	なつこ		given
+夏美	なつみ		given
+夏希	なつき		given
+夏樹	なつき		given
+夏帆	かほ		given
+夏海	なつみ		given
+夏菜	なつな	かな	given
+夏実	なつみ		given
+菜々子	ななこ		given
+菜月	なつき		given
+菜摘	なつみ		given
+菜穂	なほ		given
+菜々	なな		given
+菜奈	なな		given
+奈々	なな		given
+奈々子	ななこ		given
+奈緒	なお		given
+奈央	なお		given
+奈美	なみ		given
+奈津子	なつこ		given
+奈津美	なつみ		given
+奈月	なつき		given
+奈穂	なほ		given
+沙織	さおり		given
+沙羅	さら		given
+沙希	さき		given
+沙紀	さき		given
+沙耶	さや		given
+沙也加	さやか		given
+沙季	さき		given
+沙知	さち		given
+紗季	さき		given
+紗希	さき		given
+紗織	さおり		given
+紗也香	さやか		given
+紗英	さえ		given
+紗良	さら		given
+紗奈	さな		given
+紗菜	さな		given
+紗耶	さや		given
+紗枝	さえ		given
+早紀	さき		given
+早苗	さなえ		given
+早織	さおり		given
+早希	さき		given
+早智子	さちこ		given
+早百合	さゆり		given
+千春	ちはる		given
+千夏	ちなつ		given
+千尋	ちひろ		given
+千鶴	ちづる		given
+千恵	ちえ		given
+千里	ちさと		given
+千秋	ちあき		given
+千代	ちよ		given
+千代子	ちよこ		given
+千佳	ちか		given
+千穂	ちほ		given
+千晶	ちあき		given
+千絵	ちえ		given
+知子	ともこ		given
+知美	ともみ		given
+知恵	ちえ		given
+知佳	ちか		given
+知里	ちさと		given
+知香	ちか		given
+幸子	さちこ	ゆきこ	given
+幸恵	さちえ	ゆきえ	given
+幸美	ゆきみ		given
+幸代	ゆきよ	さちよ	given
+雪	ゆき		given
+雪子	ゆきこ		given
+雪乃	ゆきの		given
+雪美	ゆきみ		given
+幸	さち	ゆき	given
+久美	くみ		given
+久美子	くみこ		given
+久子	ひさこ		given
+久恵	ひさえ		given
+久代	ひさよ		given
+久枝	ひさえ		given
+久雄	ひさお		given
+久夫	ひさお		given
+久志	ひさし		given
+京子	きょうこ		given
+恭子	きょうこ		given
+今日子	きょうこ		given
+響	ひびき		given
+響子	きょうこ		given
+弘子	ひろこ		given
+浩子	ひろこ		given
+宏子	ひろこ		given
+寛子	ひろこ		given
+博子	ひろこ		given
+広美	ひろみ		given
+直子	なおこ		given
+直美	なおみ		given
+直実	なおみ		given
+尚子	なおこ		given
+尚美	なおみ		given
+尚也	なおや		given
+尚人	なおと		given
+尚樹	なおき		given
+尚	なお	たかし	given
+洋子	ようこ		given
+洋美	ひろみ		given
+葉子	ようこ		given
+葉月	はづき		given
+順子	じゅんこ		given
+淳子	じゅんこ		given
+純子	じゅんこ		given
+純奈	じゅんな		given
+潤子	じゅんこ		given
+典子	のりこ		given
+紀子	のりこ	きこ	given
+法子	のりこ		given
+則子	のりこ		given
+典代	のりよ		given
+信子	のぶこ		given
+伸子	のぶこ		given
+忍	しのぶ		given
+桃子	ももこ		given
+桃	もも		given
+桃花	ももか		given
+桃香	ももか		given
+桃華	ももか		given
+百花	ももか		given
+百合	ゆり		given
+百合子	ゆりこ		given
+小百合	さゆり		given
+小春	こはる		given
+小雪	こゆき		given
+小夜子	さよこ		given
+小夜	さよ		given
+小町	こまち		given
+葵	あおい		given
+茜	あかね		given
+菫	すみれ		given
+蘭	らん		given
+杏	あん	あんず	given
+杏奈	あんな		given
+杏子	きょうこ	あんず	given
+菜緒	なお		given
+若菜	わかな		given
+若葉	わかば		given
+若子	わかこ		given
+萌	もえ		given
+萌香	もえか		given
+萌子	もえこ		given
+萌絵	もえ		given
+萌花	もえか		given
+芽衣	めい		given
+芽生	めい	めばえ	given
+芽依	めい		given
+望	のぞみ		given
+希	のぞみ		given
+希美	のぞみ		given
+未来	みらい	みく	given
+夢	ゆめ		given
+夢乃	ゆめの		given
+夢香	ゆめか		given
+愛依	めい		given
+心	こころ		given
+心愛	ここあ		given
+心春	こはる		given
+心結	みゆ		given
+紬	つむぎ		given
+琴音	ことね		given
+琴美	ことみ		given
+琴子	ことこ		given
+詩	うた	し	given
+詩織	しおり		given
+栞	しおり		given
+史織	しおり		given
+紫	ゆかり	むらさき	given
+泉	いずみ		given
+緑	みどり		given
+翠	みどり	すい	given
+瞳	ひとみ		given
+瞳子	とうこ		given
+瞳美	ひとみ		given
+麗	れい	うらら	given
+麗子	れいこ		given
+玲	れい	あきら	given
+玲子	れいこ		given
+玲奈	れな	れいな	given
+玲香	れいか		given
+玲央	れお		given
+怜	れい	さとし	given
+怜奈	れな		given
+怜子	れいこ		given
+礼子	れいこ		given
+礼奈	れな		given
+礼香	れいか		given
+遥香	はるか		given
+遥菜	はるな		given
+春香	はるか		given
+春菜	はるな		given
+春子	はるこ		given
+春美	はるみ		given
+春奈	はるな		given
+晴香	はるか		given
+晴美	はるみ		given
+晴子	はるこ		given
+晴菜	はるな		given
+晴奈	はるな		given
+晴夏	はるか		given
+悠香	はるか		given
+遥花	はるか		given
+遥華	はるか		given
+雅子	まさこ		given
+正子	まさこ		given
+貴子	たかこ		given
+孝子	たかこ		given
+隆子	たかこ		given
+清子	きよこ		given
+敏子	としこ		given
+敏夫	としお		given
+敏雄	としお		given
+敏明	としあき		given
+敏之	としゆき		given
+敏彦	としひこ		given
+俊子	としこ		given
+富子	とみこ		given
+節子	せつこ		given
+悦子	えつこ		given
+康子	やすこ		given
+泰子	やすこ		given
+泰之	やすゆき		given
+泰弘	やすひろ		given
+泰雄	やすお		given
+安子	やすこ		given
+安奈	あんな		given

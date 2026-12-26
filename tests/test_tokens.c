@@ -276,9 +276,9 @@ static void test_silent_letters_have_sources(void) {
     }
 }
 
-static void test_name_sources(void) {
+static void check_name_sources(const char *name, const char *surname, const char *personal, const char *joined,
+                               uint32_t split, uint32_t end) {
     /* The surname and personal name cover disjoint spans, and the uninterrupted name covers both. */
-    const char *name = "山崎まさよし";
     fold_token_list names = {0};
     CHECK(fold_tokens(NULL, NULL, name, strlen(name), FOLD_TOKENS_INDEX, NULL, &names) == FOLD_OK);
     const fold_token *family = NULL;
@@ -287,20 +287,27 @@ static void test_name_sources(void) {
     for (size_t i = 0; i < names.count; ++i) {
         const fold_token *token = &names.items[i];
         const char *letters = names.text + token->text;
-        if (token->text_len == 8 && memcmp(letters, "yamazaki", 8) == 0) {
+        if (token->text_len == strlen(surname) && memcmp(letters, surname, token->text_len) == 0) {
             family = token;
-        } else if (token->text_len == 9 && memcmp(letters, "masayoshi", 9) == 0 &&
+        } else if (token->text_len == strlen(personal) && memcmp(letters, personal, token->text_len) == 0 &&
                    (token->kind & FOLD_TOKEN_READING) != 0u) {
             given = token;
-        } else if (token->text_len == 17 && memcmp(letters, "yamazakimasayoshi", 17) == 0) {
+        } else if (token->text_len == strlen(joined) && memcmp(letters, joined, token->text_len) == 0) {
             whole = token;
         }
     }
     CHECK(family != NULL && given != NULL && whole != NULL);
-    CHECK(family->begin == 0 && family->end == 2 && given->begin == 2 && given->end == 6);
+    CHECK(family->begin == 0 && family->end == split && given->begin == split && given->end == end);
     CHECK(family->from == whole->from && family->to == given->from && given->to == whole->to);
-    CHECK(whole->begin == 0 && whole->end == 6);
+    CHECK(whole->begin == 0 && whole->end == end);
     fold_tokens_free(NULL, &names);
+}
+
+static void test_name_sources(void) {
+    check_name_sources("山崎まさよし", "yamazaki", "masayoshi", "yamazakimasayoshi", 2, 6);
+    check_name_sources("山田花子", "yamada", "hanako", "yamadahanako", 2, 4);
+    check_name_sources("佐藤健", "satou", "takeru", "satoutakeru", 2, 3);
+    check_name_sources("佐々木美咲", "sasaki", "misaki", "sasakimisaki", 3, 5);
 }
 
 static void test_tokens_have_sources(void) {
