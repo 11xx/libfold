@@ -1664,7 +1664,7 @@ Straẞe	strasse
 استقبال	استقبال	astqbal	istiqbal
 استخراج	استخراج	astkhraj	istikhraj
 استخدم	استخدم	astkhdm	istakhdam
-مستقبل	مستقبل	mstqbl	mustaqbil	mustaqbal
+مستقبل	مستقبل	mstqbl	mustaqbal	mustaqbil
 مستحيل	مستحيل	msthil	mustahil	mostahil
 ميدان	ميدان	midan	maydan
 مهاجر	مهاجر	mhajr	muhajir	mohajer
@@ -1681,18 +1681,18 @@ Straẞe	strasse
 شاهدة	شاهده	shahda	shahida	shaheda
 سامح	سامح	samh	samih	sameh
 جالس	جالس	jals	jalis	jales
-جبال	جبال	jbal	jabal	jibal
+جبال	جبال	jbal	jibal	gibal
 مداد	مداد	mdad	madad	midad
 رشيد	رشيد	rshid	rashid
 جدود	جدود	jdud	judud	jadud
 طينة	طينه	tina	teenah
 قصيدة	قصيده	qsida	qasida	ghasideh
-عملية	عمليه	mlia	amliya	amaliya
-رسالة	رساله	rsala	risala	rasala
+عملية	عمليه	mlia	amaliya	amaliyya
+رسالة	رساله	rsala	risala	resala
 فلاح	فلاح	flah	falah	filah
 سلطان	سلطان	sltan	sultan	soltan
 نيل	نيل	nil	nayl
-ضوء	ضوء	du	dou
+ضوء	ضوء	du	daw	dou
 نظر	نظر	nzr	nazr	nazar
 مسافر	مسافر	msafr	musafir	mosafer
 تسجيل	تسجيل	tsjil	tasjil	tasjeel
@@ -1714,16 +1714,16 @@ Straẞe	strasse
 پلنگ	پلنگ	plng	palnag	pelnag
 کشیدن	كشيدن	kshidn	kashidan	keshidan
 خریدن	خريدن	khridn	kharidan	kheridan
-گفتن	گفتن	gftn	gaftan	goftan
+گفتن	گفتن	gftn	goftan
 آسمان	اسمان	asman	aseman	aasman
 کیسه	كيسه	kish	kiseh	kise
 خرید	خريد	khrid	kharid	kherid
-یکتا	يكتا	ykta
+یکتا	يكتا	ykta	yekta
 کھل	كهل	khl	khal
 بھرت	بهرت	bhrt	bhart	bharat
 پردہ	پرده	prdh	parda	parada
-چہرہ	چهره	chhrh	chahra	chahara
-پڑھنا	پڑهنا	prhna	parhna	parahna
+چہرہ	چهره	chhrh	chehra
+پڑھنا	پڑهنا	prhna	parhna	padhna
 چلنا	چلنا	chlna	chalna
 گھڑی	گهڑي	ghri	ghari	gharee
 מלך	מלכ	mlkh	melech
@@ -1735,7 +1735,7 @@ Straẞe	strasse
 בוקר	בוקר	bokr	boker
 שומר	שומר	shomr	shomer
 סיפור	סיפור	sifor	sipur
-עמוד	עמוד	amod
+עמוד	עמוד	amod	amud
 חלום	חלומ	chlom	halom
 מגדל	מגדל	mgdl	migdal
 לכתוב	לכתוב	lkhtov	likhtov
@@ -1744,25 +1744,25 @@ Straẞe	strasse
 שדות	שדות	shdot	shadot
 בִּירָה	בירה	bira	birah
 رفيق	رفيق	rfiq	rafiq	rafique
-مجلس	مجلس	mjls	majlas	mujlis
-مصنع	مصنع	msn	masna	musni
+مجلس	مجلس	mjls	majlis	magles
+مصنع	مصنع	msn	masna
 منزل	منزل	mnzl	manzal	munzil
 مرسم	مرسم	mrsm	marsam	mursim
 مزرعة	مزرعه	mzra	mazraa	mazraah
 مدخل	مدخل	mdkhl	madkhal	mudkhil
 جريدة	جريده	jrida	jarida	jareeda
-أبيض	ابيض	abid	abeed
+أبيض	ابيض	abid	abyad
 رحلة	رحله	rhla	rahla	rihla
 خدمة	خدمه	khdma	khadma	khidma
 إبريق	ابريق	ibriq	ibreeq
 عضوية	عضويه	duya	aduya	adouyah
 رياضة	رياضه	ryada	ryadah
-حربية	حربيه	hrbia	harbiya	harabiya
+حربية	حربيه	hrbia	harbiya	harbiyya
 كاتب	كاتب	katb	katib	kateb
 داعية	داعيه	daya	dayah
 مجهول	مجهول	mjhul	majhul	majhoul
 أعمال	اعمال	amal
-کبوتر	كبوتر	kbutr	kabutr	kaboutr
+کبوتر	كبوتر	kbutr	kabutar	kabootar
 شکستن	شكستن	shkstn	shakstn
 گذر	گذر	gdhr	gazr	gazar
 گوهر	گوهر	guhr	gouhr
@@ -1785,16 +1785,16 @@ Straẞe	strasse
 רובע	רובע	rova	roba
 קודש	קודש	kodsh	kodesh
 לזכור	לזכור	lzkhor	lizkhor
-לחשוב	לחשוב	lchshov	lihshov
+לחשוב	לחשוב	lchshov	lachshov
 דיבור	דיבור	divor	divur
-חוף	חופ	chof	huf
+חוף	חופ	chof	hof
 חוט	חוט	chot	hut
-חוק	חוק	chok	huk
+חוק	חוק	chok	hok
 # Known stems, bound articles and written Persian links
 الكتاب	الكتاب	alktab	alkitab	elkitab
 بالكتاب	بالكتاب	balktab	bilkitab
 بالكتابين	بالكتابين	balktabin	bilkitabin	bilkitabeen
-الكاتب	الكاتب	alkatb	elkatb
+الكاتب	الكاتب	alkatb	alkatib	elkatib
 والكتاب	والكتاب	walktab	walkitab
 والشمس	والشمس	walshms	walshams	washshams
 بالشمس	بالشمس	balshms	bilshams	bishshams
@@ -1880,3 +1880,62 @@ Straẞe	strasse
 # The national and simplified Thaana readings share the default set
 كتاب العين	كتاب العين	ktab alin	kitab alayn	kitab alain
 شاهنامه	شاهنامه	shahnamh	shahnameh
+# Unwritten vowels in common words, months, names and places
+موسيقى	موسيقي	musiqa	musighi
+تاريخ	تاريخ	tarikh
+موسيقي	موسيقي	musiqi	musiqa	musighi
+فبراير	فبراير	fbrayr	fibrayir	febrayir
+حزيران	حزيران	hziran	haziran
+الخميس	الخميس	alkhmis	alkhamis
+ملعب	ملعب	mlb	malab
+فيلم	فيلم	film	filim
+مسجد	مسجد	msjd	masjid	masjed
+فلسطين	فلسطين	flstin	filastin	felestin
+الجزائر	الجزاير	aljzar	aljazair	aljazayer
+المغرب	المغرب	almghrb	almaghrib	almaghreb
+حركة	حركه	hrka	haraka
+سحر	سحر	shr	sahar	sehar
+مسقط	مسقط	msqt	masqat	masghat
+جواد	جواد	jwad	jawad	javad
+بابل	بابل	babl	babil	babol
+أين	اين	ayn	ayna	ein
+این	اين	ayn	in
+آمل	امل	aml	amol
+أمل	امل	aml	amal
+گوش	گوش	gush	goush
+تابستان	تابستان	tabstan	tabestan
+اردیبهشت	ارديبهشت	ardibhsht	ordibehesht
+آزاده	ازاده	azadh	azada	azadeh
+دختر	دختر	dkhtr	dokhtar
+پدر	پدر	pdr	pedar
+جمعه	جمعه	jmh	jomeh	jome
+جمعہ	جمعه	jmh	jumma	jummah
+کتابیں	كتابيں	ktabin	kitaben	kitabein
+دل	دل	dl	del	dil
+شادی	شادي	shadi
+لاہور	لاهور	lahur	lahore
+کہانی	كهاني	khani	kahani
+بچہ	بچه	bchh	bacha	bachcha
+بچه	بچه	bchh	bacheh
+شکریہ	شكريه	shkrih	shukriya
+کیونکہ	كيونكه	kiwnkh	kyunki	kyunke
+پاکستانی	پاكستاني	pakstani	pakistani
+عدنان	عدنان	dnan	adnan
+میرے	ميرے	mire	mere
+آواز	اواز	awaz	avaz
+موسیقی	موسيقي	musiqi	musiqa	musighi
+تاریخ	تاريخ	tarikh
+מסע	מסע	msa	masa
+כתיבה	כתיבה	ktiva
+זיכרונות	זיכרונות	zikhronot
+גיטרה	גיטרה	gitra	gitara
+ירח	ירח	yrch	yareah
+חברים	חברימ	chvrim	haverim
+הילדים	הילדימ	hildim	hayeladim
+סופרת	סופרת	sofrt	soferet
+אלוהים	אלוהימ	alohim	elohim
+הסרט	הסרט	hsrt	haseret
+ימים	ימימ	ymim	yamim
+שמים	שמימ	shmim	shamayim
+שבת	שבת	shvt	shabbat
+שבוע	שבוע	shvoa	shavua
