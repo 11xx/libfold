@@ -273,10 +273,11 @@ def load_han_words(path: pathlib.Path, simplified: dict[str, str]) -> dict[str, 
         spellings[word] = line_number
         key = "".join(simplified.get(ch, ch) for ch in word)
         existing = [reading for reading in words.get(key, ()) if reading]
-        if existing and (section == "places") != existing[0].startswith("place:"):
-            sys.exit(f"{path}:{line_number}: conflicting place tags for simplified key {key!r}")
-        if existing and (section == "taiwan" or existing[-1].startswith("tw:")) and existing != plain_readings:
-            sys.exit(f"{path}:{line_number}: conflicting Taiwan readings for simplified key {key!r}")
+        if existing and existing != plain_readings:
+            if section == "places" or existing[0].startswith("place:"):
+                sys.exit(f"{path}:{line_number}: conflicting place readings for simplified key {key!r}")
+            if section == "taiwan" or existing[-1].startswith("tw:"):
+                sys.exit(f"{path}:{line_number}: conflicting Taiwan readings for simplified key {key!r}")
         for reading in plain_readings:
             if reading not in existing:
                 existing.append(reading)
