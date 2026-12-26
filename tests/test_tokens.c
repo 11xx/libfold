@@ -501,6 +501,19 @@ static void test_ways_are_readings(void) {
     fold_convention_set extended = fold_conventions_default(NULL);
     fold_conventions_add(&extended, FOLD_ID_INDIC_SCHOLARLY);
     check_selected_ways("शिव প্রদীপ పంచతంత్రం", &(fold_options){.conventions = &extended});
+    /* The same optional final vowel at the stack limit and on the general path. */
+    char indic[3 * 65 + 1];
+    for (size_t k = 0; k < 65; k++) {
+        memcpy(indic + k * 3, "श", 3);
+    }
+    indic[3 * 65] = 0;
+    check_ways_are_readings(indic);
+    indic[3 * 64] = 0;
+    check_ways_are_readings(indic);
+    check_ways_are_readings("शिवabcপ্রদীপ");
+    check_ways_are_readings("ត្បូងឃ្មុំ သင်္ကြန် तिरु");
+    check_ways_are_readings("प्रदीप சூர்யா");
+
     FILE *cases = fopen(FOLD_CASES_PATH, "rb");
     CHECK(cases != NULL);
     char line[4096];

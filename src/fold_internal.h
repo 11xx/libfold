@@ -123,6 +123,11 @@ typedef struct fold_edge_styles {
     uint64_t bits[FOLD_STYLE_WORDS];
 } fold_edge_styles;
 
+static inline void fold_internal_limit_style(fold_edge_styles *styles, unsigned group, unsigned style) {
+    unsigned shift = group % 8u * FOLD_MAX_STYLES;
+    styles->bits[group / 8u] &= ~(UINT64_C(0xFF) << shift) | (UINT64_C(1) << style) << shift;
+}
+
 typedef enum fold_kana_kind {
     FOLD_KANA_NONE = 0,
     FOLD_KANA_SYLLABLE = 1,
@@ -961,6 +966,7 @@ void fold_internal_georgian(const fold_tables *t, const fold_unit *u, size_t n, 
 void fold_internal_armenian(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_latin_alt(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
+bool fold_internal_brahmic_graph(const fold_part *part, fold_graph *g, fold_out *out);
 void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);
 void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out);

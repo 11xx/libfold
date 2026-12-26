@@ -1128,10 +1128,6 @@ static bool rule_record(const fold_tables *t, uint32_t id, uint32_t first, uint3
     return bsearch_pair_key(&t->rules, range.begin, range.count, first, second, &idx);
 }
 
-bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp) {
-    return rule_record(t, (uint32_t)set, cp, 0u);
-}
-
 bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second) {
     return rule_record(t, (uint32_t)pairs, first, second);
 }
@@ -1154,6 +1150,11 @@ static bool rule_value(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t 
     }
     *out = fold_read_u32(rows, (size_t)lo * 8u + 4u);
     return true;
+}
+
+bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp) {
+    uint32_t value = 0;
+    return rule_value(t, (uint32_t)set, cp, &value) && value == 0u;
 }
 
 /* The letter read in place of cp, or 0. */

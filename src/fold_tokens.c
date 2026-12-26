@@ -269,11 +269,6 @@ static size_t collect_choices(const fold_part *part, style_choice choices[FOLD_S
     return count;
 }
 
-static void limit_style(fold_edge_styles *styles, unsigned group, unsigned style) {
-    unsigned shift = (unsigned)group % 8u * FOLD_MAX_STYLES;
-    styles->bits[(unsigned)group / 8u] &= ~(UINT64_C(0xFF) << shift) | (UINT64_C(1) << style) << shift;
-}
-
 /* Which styles the words of a part allow when it is read this way: any style of a script that is not in it. */
 static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
     memset(&g->styles, 0xFF, sizeof g->styles);
@@ -282,18 +277,19 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
         fold_script group = next_group(&remaining);
         if (group == FOLD_SCRIPT_HAN || fold_internal_style_count(group) > 1) {
             if (group == FOLD_SCRIPT_HAN && styles[group] > FOLD_HAN_PINYIN_STYLE) {
-                limit_style(&g->styles, group, FOLD_HAN_WADE_GILES_STYLE);
-                limit_style(&g->styles, FOLD_STYLE_HAN_SPELLING, styles[group] - FOLD_HAN_WADE_GILES_STYLE);
+                fold_internal_limit_style(&g->styles, group, FOLD_HAN_WADE_GILES_STYLE);
+                fold_internal_limit_style(&g->styles, FOLD_STYLE_HAN_SPELLING,
+                                          styles[group] - FOLD_HAN_WADE_GILES_STYLE);
             } else if (group == FOLD_SCRIPT_LATIN_ALT && styles[group] >= FOLD_LATIN_SUBSETS) {
                 /* The Latin letter classes have no readings of their own. Their three fields hold six
                  * convention choices on paths through a proper subset of the combined Latin spelling. */
                 unsigned subset = styles[group] - (FOLD_LATIN_SUBSETS - 1u);
-                limit_style(&g->styles, group, FOLD_LATIN_SUBSETS);
-                limit_style(&g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
-                limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI, (subset >> 2) & 3u);
-                limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI_ALT, (subset >> 4) & 3u);
+                fold_internal_limit_style(&g->styles, group, FOLD_LATIN_SUBSETS);
+                fold_internal_limit_style(&g->styles, FOLD_SCRIPT_LATIN, subset & 3u);
+                fold_internal_limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI, (subset >> 2) & 3u);
+                fold_internal_limit_style(&g->styles, FOLD_SCRIPT_LATIN_VI_ALT, (subset >> 4) & 3u);
             } else {
-                limit_style(&g->styles, group, styles[group]);
+                fold_internal_limit_style(&g->styles, group, styles[group]);
             }
         }
     }
@@ -306,6 +302,9 @@ static void set_styles(fold_graph *g, uint32_t mask, const uint8_t styles[FOLD_S
 
 /* Read a part in every combination of the styles of its scripts other than the primary fold. */
 static void read_alternates(const fold_part *part, fold_graph *g, fold_out *out) {
+    if (part->mask == fold_mask_of(FOLD_SCRIPT_BRAHMIC) && fold_internal_brahmic_graph(part, g, out)) {
+        return;
+    }
     style_choice choices[FOLD_STYLE_ARRAY_LEN];
     size_t count = collect_choices(part, choices);
     size_t read = 0;

@@ -10,6 +10,38 @@ enum {
     BRAHMIC_VOWEL_CAP = 16,
 };
 
+/* All readings of a token share its letters, including the lookahead for vowel signs and stacked consonants. */
+typedef struct brahmic_unit {
+    uint32_t cp;
+    uint32_t src;
+    fold_brahmic_char letter;
+    fold_brahmic_reading reading;
+    bool known;
+    bool merges;
+    fold_str merged;
+} brahmic_unit;
+
+static void prepare_unit(const fold_tables *t, brahmic_unit *u, uint32_t cp, uint32_t src) {
+    u->cp = cp;
+    u->src = src;
+    u->known = fold_internal_brahmic_char(t, cp, &u->letter, &u->reading);
+}
+
+static void prepare_vowels(const fold_tables *t, brahmic_unit *u, size_t n) {
+    for (size_t k = 0; k < n; k++) {
+        u[k].merges = u[k].known && u[k].letter.role == FOLD_BRAHMIC_SIGN && k + 1 < n &&
+                      fold_internal_brahmic_pair(t, &t->brahmic_merges, u[k].cp, u[k + 1].cp, &u[k].merged);
+    }
+}
+
+static bool letter_at(const brahmic_unit *u, fold_brahmic_char *c) {
+    if (!u->known) {
+        return false;
+    }
+    *c = u->letter;
+    return true;
+}
+
 typedef enum brahmic_vowel_kind {
     BRAHMIC_VOWEL_INHERENT = 0,
     BRAHMIC_VOWEL_WRITTEN = 1,
@@ -335,7 +367,7 @@ static void flush_pre_sign(const fold_tables *t, brahmic_pre_sign *pre, brahmic_
     pre->active = false;
 }
 
-static size_t apply_consonant_vowel(const fold_tables *t, const fold_unit *u, size_t n, size_t k, bool has_next,
+static size_t apply_consonant_vowel(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k, bool has_next,
                                     const fold_brahmic_char *next, uint32_t inherent, brahmic_pre_sign *pre,
                                     brahmic_syllable *s) {
     if (has_next && next->role == FOLD_BRAHMIC_SIGN) {
@@ -350,8 +382,8 @@ static size_t apply_consonant_vowel(const fold_tables *t, const fold_unit *u, si
                 append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, pre->roman));
                 pre->active = false;
             }
-            if (k + 1 < n && fold_internal_brahmic_pair(t, &t->brahmic_merges, u[k].cp, u[k + 1].cp, &merged)) {
-                vowel_str = merged;
+            if (k + 1 < n && u[k].merges) {
+                vowel_str = u[k].merged;
                 ++k;
             }
             append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, vowel_str));
@@ -400,7 +432,7 @@ static bool ends_in_nasal(const brahmic_syllable *s) {
 }
 
 /* Canonical mark order puts the low tone between a coda consonant and its killer. */
-static size_t burmese_skip_tone(const fold_tables *t, const fold_unit *u, size_t n, size_t at) {
+static size_t burmese_skip_tone(const fold_tables *t, const brahmic_unit *u, size_t n, size_t at) {
     if (at + 1 < n && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_BURMESE_TONE_ASAT, u[at].cp, u[at + 1].cp)) {
         return at + 1;
     }
@@ -423,7 +455,7 @@ static uint32_t first_prefix(const fold_tables *t, fold_rule_sequence list, cons
     return lo;
 }
 
-static size_t match_word(const fold_tables *t, fold_rule_sequence list, const fold_unit *u, size_t n,
+static size_t match_word(const fold_tables *t, fold_rule_sequence list, const brahmic_unit *u, size_t n,
                          fold_str_view *reading) {
     if (n < 2) {
         return 0;
@@ -457,7 +489,7 @@ static size_t match_word(const fold_tables *t, fold_rule_sequence list, const fo
 }
 
 /* A closed rhyme includes its final consonant and killer. Match before merging vowel signs. */
-static size_t burmese_rhyme(const fold_tables *t, const fold_unit *u, size_t n, size_t k, brahmic_syllable *s) {
+static size_t burmese_rhyme(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k, brahmic_syllable *s) {
     if (n - k < 3) {
         return k;
     }
@@ -527,7 +559,7 @@ static void burmese_onset(const fold_tables *t, uint32_t base, uint32_t first, u
 }
 
 /* A stacked stop closes the preceding syllable. A medial w rounds a following closed a to u. */
-static size_t burmese_syllable(const fold_tables *t, const fold_unit *u, size_t n, size_t start, size_t k,
+static size_t burmese_syllable(const fold_tables *t, const brahmic_unit *u, size_t n, size_t start, size_t k,
                                fold_brahmic_char *next, const brahmic_syllable *prev, brahmic_syllable *s,
                                fold_str_view sound, int style) {
     bool local = style == BURMESE_LOCAL;
@@ -558,17 +590,17 @@ static size_t burmese_syllable(const fold_tables *t, const fold_unit *u, size_t 
 }
 
 /* A weak subscript borrows the series from its base. A shifter on the cluster has the final say. */
-static uint32_t khmer_series(const fold_tables *t, const fold_unit *u, size_t k, uint32_t inherent) {
+static uint32_t khmer_series(const fold_tables *t, const brahmic_unit *u, size_t k, uint32_t inherent) {
     fold_brahmic_char base;
     if (k >= 2 && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_WEAK_SUBSCRIPT, u[k].cp) &&
-        fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_COENG, u[k - 1].cp) &&
-        fold_internal_brahmic_char(t, u[k - 2].cp, &base, NULL) && base.role == FOLD_BRAHMIC_CONSONANT) {
+        fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_COENG, u[k - 1].cp) && letter_at(&u[k - 2], &base) &&
+        base.role == FOLD_BRAHMIC_CONSONANT) {
         return base.inherent;
     }
     return inherent;
 }
 
-static void khmer_onset(const fold_tables *t, const fold_unit *u, size_t n, size_t k, brahmic_syllable *s) {
+static void khmer_onset(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k, brahmic_syllable *s) {
     fold_str spelling;
     if (k + 1 < n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_COENG, u[k + 1].cp)) {
         s->khmer_cluster = fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_CLUSTER_ONSETS, u[k].cp);
@@ -584,7 +616,7 @@ static void khmer_onset(const fold_tables *t, const fold_unit *u, size_t n, size
     append_view(s->consonant, &s->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, spelling));
 }
 
-static void khmer_vowel(const fold_tables *t, const fold_unit *u, size_t n, size_t k, uint32_t inherent,
+static void khmer_vowel(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k, uint32_t inherent,
                         fold_brahmic_char *next, brahmic_syllable *s) {
     if (next->role != FOLD_BRAHMIC_SIGN && next->role != FOLD_BRAHMIC_VISARGA && next->role != FOLD_BRAHMIC_ANUSVARA) {
         return;
@@ -651,7 +683,7 @@ static void local_khmer(const fold_tables *t, brahmic_syllable *word, size_t n) 
     }
 }
 
-static void close_khmer_syllables(const fold_tables *t, const fold_unit *u, size_t n, brahmic_syllable *word,
+static void close_khmer_syllables(const fold_tables *t, const brahmic_unit *u, size_t n, brahmic_syllable *word,
                                   size_t len, bool local) {
     if (n == 0 ||
         (len > 0 && word[0].has_consonant && !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_SERIES_BASE, u[0].cp))) {
@@ -688,11 +720,11 @@ static void shift_series(uint32_t shifter_cp, uint32_t base_cp, uint32_t *inhere
     }
 }
 
-static fold_str_view joined_sound(const fold_tables *t, const fold_unit *u, size_t k, int style, brahmic_syllable *prev,
-                                  fold_str_view sound) {
+static fold_str_view joined_sound(const fold_tables *t, const brahmic_unit *u, size_t k, int style,
+                                  brahmic_syllable *prev, fold_str_view sound) {
     for (size_t back = k; back-- > 0;) {
         fold_brahmic_char c;
-        if (!fold_internal_brahmic_char(t, u[back].cp, &c, NULL)) {
+        if (!letter_at(&u[back], &c)) {
             break;
         }
         if (c.role == FOLD_BRAHMIC_CONSONANT) {
@@ -727,9 +759,9 @@ static fold_str_view single_stop(const fold_tables *t, uint32_t base, int style,
     return fold_internal_rule_spelling(t, list, base, &spelling) ? fold_pool_view(t, spelling) : sound;
 }
 
-static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n, size_t k, const fold_brahmic_char *c,
-                              int style, fold_brahmic_reading reading, bool *geminate_next, brahmic_pre_sign *pre,
-                              brahmic_syllable *word, size_t *word_len) {
+static size_t parse_consonant(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k,
+                              const fold_brahmic_char *c, int style, fold_brahmic_reading reading, bool *geminate_next,
+                              brahmic_pre_sign *pre, brahmic_syllable *word, size_t *word_len) {
     uint32_t base_cp = u[k].cp;
     uint32_t inherent = c->inherent;
     brahmic_syllable s = {
@@ -740,17 +772,17 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
     };
     fold_str_view sound = fold_pool_view(t, style == 3 ? c->alt : c->roman);
     fold_brahmic_char next;
-    bool has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+    bool has_next = k + 1 < n && letter_at(&u[k + 1], &next);
     if (has_next && next.role == FOLD_BRAHMIC_NONE && reading == FOLD_BRAHMIC_PLAIN &&
         burmese_skip_tone(t, u, n, k + 1) != k + 1) {
         ++k;
-        has_next = fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        has_next = letter_at(&u[k + 1], &next);
     }
     if (has_next && next.role == FOLD_BRAHMIC_NUKTA) {
         s.nukta = true;
         sound = fold_pool_view(t, c->nukta);
         ++k;
-        has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        has_next = k + 1 < n && letter_at(&u[k + 1], &next);
     }
     if (*word_len > 0 && word[*word_len - 1].kind == BRAHMIC_VOWEL_NONE && word[*word_len - 1].has_consonant && k > 0) {
         sound = joined_sound(t, u, k, style, &word[*word_len - 1], sound);
@@ -773,7 +805,7 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
         append_view(s.consonant, &s.consonant_len, BRAHMIC_CONS_CAP,
                     fold_pool_view(t, style == 2 ? next.alt : next.roman));
         ++k;
-        has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        has_next = k + 1 < n && letter_at(&u[k + 1], &next);
     }
     if ((style == 1 || style == BURMESE_LOCAL) && reading == FOLD_BRAHMIC_PLAIN &&
         fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_BASE, base_cp)) {
@@ -792,7 +824,7 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
     }
     if (has_next && next.role == FOLD_BRAHMIC_SHIFTER) {
         shift_series(u[++k].cp, base_cp, &inherent, &s);
-        has_next = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        has_next = k + 1 < n && letter_at(&u[k + 1], &next);
     }
     if (khmer && has_next) {
         khmer_vowel(t, u, n, k, inherent, &next, &s);
@@ -819,7 +851,7 @@ static size_t parse_consonant(const fold_tables *t, const fold_unit *u, size_t n
     return k;
 }
 
-static size_t find_ending(const fold_tables *t, const fold_unit *u, size_t n, fold_rule_sequence list) {
+static size_t find_ending(const fold_tables *t, const brahmic_unit *u, size_t n, fold_rule_sequence list) {
     fold_rule_set finals =
         list == FOLD_SEQUENCE_BRAHMIC_PLACE_ENDINGS ? FOLD_SET_BRAHMIC_PLACE_FINAL : FOLD_SET_BRAHMIC_NAME_FINAL;
     if (n < 4 || !fold_internal_rule_has(t, finals, u[n - 1].cp)) {
@@ -846,7 +878,7 @@ static size_t find_ending(const fold_tables *t, const fold_unit *u, size_t n, fo
         if (end == 0 && k < n &&
             fold_internal_brahmic_script_id(t, u[0].cp) == fold_internal_brahmic_script_id(t, u[k].cp)) {
             fold_brahmic_char prev;
-            if (fold_internal_brahmic_char(t, u[k - 1].cp, &prev, NULL) && prev.role != FOLD_BRAHMIC_VIRAMA &&
+            if (letter_at(&u[k - 1], &prev) && prev.role != FOLD_BRAHMIC_VIRAMA &&
                 !(prev.role == FOLD_BRAHMIC_SIGN &&
                   fold_internal_rule_has(t, FOLD_SET_BRAHMIC_GLIDE_ENDING, u[k].cp))) {
                 return k;
@@ -856,7 +888,7 @@ static size_t find_ending(const fold_tables *t, const fold_unit *u, size_t n, fo
     return n;
 }
 
-static void close_place_stem(const fold_tables *t, const fold_unit *u, size_t n, uint32_t ending,
+static void close_place_stem(const fold_tables *t, const brahmic_unit *u, size_t n, uint32_t ending,
                              brahmic_syllable *word, size_t len) {
     if (len < 2 || word[len - 1].kind != BRAHMIC_VOWEL_INHERENT) {
         return;
@@ -876,7 +908,7 @@ static void close_place_stem(const fold_tables *t, const fold_unit *u, size_t n,
     }
 }
 
-static bool retain_nasal(const fold_tables *t, const fold_unit *u, size_t n, size_t k, int style,
+static bool retain_nasal(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k, int style,
                          fold_brahmic_reading reading) {
     if (style == INDIC_NAME) {
         if (k + 1 == n) {
@@ -884,14 +916,14 @@ static bool retain_nasal(const fold_tables *t, const fold_unit *u, size_t n, siz
         }
         fold_brahmic_char next;
         return !(k + 2 < n && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_SHARED_NASAL, u[k].cp, u[k + 1].cp) &&
-                 fold_internal_brahmic_char(t, u[k + 2].cp, &next, NULL) && next.role == FOLD_BRAHMIC_VIRAMA);
+                 letter_at(&u[k + 2], &next) && next.role == FOLD_BRAHMIC_VIRAMA);
     }
     return !(style == 3 && reading == FOLD_BRAHMIC_KHMER && k > 0 && k + 1 < n &&
              fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_NASAL_SIGN, u[k - 1].cp) &&
              fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_NASAL_FINAL, u[k + 1].cp));
 }
 
-static void read_part(const fold_tables *t, const fold_unit *u, size_t n, int style, uint32_t ending,
+static void read_part(const fold_tables *t, const brahmic_unit *u, size_t n, int style, uint32_t ending,
                       brahmic_syllable *word, fold_out *out) {
     bool local = style == BRAHMIC_LOCAL;
     if (local) {
@@ -903,8 +935,11 @@ static void read_part(const fold_tables *t, const fold_unit *u, size_t n, int st
     brahmic_pre_sign pre_sign = {0};
     for (size_t k = 0; k < n; ++k) {
         fold_brahmic_char c;
-        if (!fold_internal_brahmic_char(t, u[k].cp, &c, k == 0 ? &reading : NULL)) {
+        if (!letter_at(&u[k], &c)) {
             continue;
+        }
+        if (k == 0) {
+            reading = u[k].reading;
         }
         switch ((fold_brahmic_role)c.role) {
         case FOLD_BRAHMIC_PRE_SIGN:
@@ -989,22 +1024,22 @@ static void read_part(const fold_tables *t, const fold_unit *u, size_t n, int st
 }
 
 /* In a letter transcription, medial h precedes the consonant and the killer suppresses the written a. */
-static void burmese_letters(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out) {
+static void burmese_letters(const fold_tables *t, const brahmic_unit *u, size_t n, fold_out *out) {
     for (size_t k = 0; k < n; ++k) {
         fold_brahmic_char c;
-        if (!fold_internal_brahmic_char(t, u[k].cp, &c, NULL)) {
+        if (!letter_at(&u[k], &c)) {
             continue;
         }
         size_t end = k + 1;
         fold_brahmic_char next;
-        bool follows = end < n && fold_internal_brahmic_char(t, u[end].cp, &next, NULL);
+        bool follows = end < n && letter_at(&u[end], &next);
         if (c.role == FOLD_BRAHMIC_CONSONANT) {
             while (follows && next.role == FOLD_BRAHMIC_MEDIAL) {
                 if (fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_HA, u[end].cp)) {
                     fold_internal_out_put_bytes(out, "h", 1, u[k].src);
                 }
                 ++end;
-                follows = end < n && fold_internal_brahmic_char(t, u[end].cp, &next, NULL);
+                follows = end < n && letter_at(&u[end], &next);
             }
         }
         fold_str roman;
@@ -1024,8 +1059,7 @@ static void burmese_letters(const fold_tables *t, const fold_unit *u, size_t n, 
         if (c.role == FOLD_BRAHMIC_CONSONANT) {
             for (size_t j = k + 1; j < end; ++j) {
                 fold_brahmic_char medial;
-                if (fold_internal_brahmic_char(t, u[j].cp, &medial, NULL) &&
-                    !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_HA, u[j].cp)) {
+                if (letter_at(&u[j], &medial) && !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_HA, u[j].cp)) {
                     v = fold_pool_view(t, medial.alt);
                     fold_internal_out_put_bytes(out, v.data, v.len, u[j].src);
                 }
@@ -1040,7 +1074,7 @@ static void burmese_letters(const fold_tables *t, const fold_unit *u, size_t n, 
 }
 
 /* Catalogue forms preserve conjunct letters. Each explicit vowel replaces the inherent vowel of its consonant. */
-static void scholarly(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
+static void scholarly(const fold_ctx *ctx, const brahmic_unit *u, size_t n, fold_out *out, fold_out_mark *shorter) {
     const fold_tables *t = ctx->tables;
     bool distinct = false;
     bool double_next = false;
@@ -1049,7 +1083,7 @@ static void scholarly(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_ou
         uint32_t src = u[k].src;
         fold_brahmic_char c;
         if (!fold_internal_rule_has(t, FOLD_SET_BRAHMIC_SCHOLARLY_SCRIPTS, cp & ~UINT32_C(127)) ||
-            !fold_internal_brahmic_char(t, cp, &c, NULL)) {
+            !letter_at(&u[k], &c)) {
             fold_internal_out_put_cp(out, cp, src);
             continue;
         }
@@ -1059,7 +1093,7 @@ static void scholarly(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_ou
         }
         fold_str spelling = c.roman;
         fold_brahmic_char next;
-        bool follows = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+        bool follows = k + 1 < n && letter_at(&u[k + 1], &next);
         bool nukta = follows && next.role == FOLD_BRAHMIC_NUKTA;
         distinct = distinct || fold_internal_rule_has(t, FOLD_SET_BRAHMIC_CATALOGUE_SHORT, cp);
         if (nukta) {
@@ -1067,7 +1101,7 @@ static void scholarly(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_ou
                 spelling = c.nukta;
             }
             ++k;
-            follows = k + 1 < n && fold_internal_brahmic_char(t, u[k + 1].cp, &next, NULL);
+            follows = k + 1 < n && letter_at(&u[k + 1], &next);
         } else {
             fold_str alt;
             if (fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_SCHOLARLY, cp, &alt)) {
@@ -1093,7 +1127,11 @@ static void scholarly(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_ou
         if (c.role == FOLD_BRAHMIC_CONSONANT &&
             (!follows || (next.role != FOLD_BRAHMIC_VIRAMA && next.role != FOLD_BRAHMIC_SIGN)) &&
             !(nukta && k + 1 == n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_CATALOGUE_FINAL, cp))) {
-            if (k + 1 < n || !distinct || n == 1 || !fold_internal_word_alternate(ctx)) {
+            bool optional = k + 1 == n && distinct && n > 1;
+            if (optional && shorter != NULL) {
+                *shorter = fold_internal_out_mark(out);
+            }
+            if (!optional || shorter != NULL || !fold_internal_word_alternate(ctx)) {
                 fold_internal_out_put_cp(out, c.inherent, src);
             }
         }
@@ -1111,23 +1149,22 @@ static bool khmer_start(const fold_tables *t, uint32_t cp) {
            fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_KHMER_INDEPENDENT, cp, &roman);
 }
 
-static bool word_start(const fold_tables *t, const fold_unit *u, size_t n, size_t k) {
+static bool word_start(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k) {
     if (k + 1 < n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_BASE, u[k].cp)) {
         fold_brahmic_char next;
         size_t after = burmese_skip_tone(t, u, n, k + 1);
-        if (fold_internal_brahmic_char(t, u[after].cp, &next, NULL) && next.role == FOLD_BRAHMIC_VIRAMA) {
+        if (letter_at(&u[after], &next) && next.role == FOLD_BRAHMIC_VIRAMA) {
             return false;
         }
     }
     fold_brahmic_char c;
     return (k == 0 || (!fold_internal_rule_has(t, FOLD_SET_BRAHMIC_KHMER_COENG, u[k - 1].cp) &&
                        !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_STACK, u[k - 1].cp))) &&
-           fold_internal_brahmic_char(t, u[k].cp, &c, NULL) &&
-           (c.role == FOLD_BRAHMIC_CONSONANT || c.role == FOLD_BRAHMIC_VOWEL);
+           letter_at(&u[k], &c) && (c.role == FOLD_BRAHMIC_CONSONANT || c.role == FOLD_BRAHMIC_VOWEL);
 }
 
 /* A dictionary boundary also closes an unknown neighbor. A match cannot detach a mark from its base. */
-static void local_run(const fold_tables *t, fold_rule_sequence list, const fold_unit *u, size_t n,
+static void local_run(const fold_tables *t, fold_rule_sequence list, const brahmic_unit *u, size_t n,
                       brahmic_syllable *word, fold_out *out) {
     size_t start = 0;
     int style = list == FOLD_SEQUENCE_BRAHMIC_BURMESE_WORDS ? BURMESE_LOCAL : BRAHMIC_LOCAL;
@@ -1151,15 +1188,20 @@ static void local_run(const fold_tables *t, fold_rule_sequence list, const fold_
 }
 
 /* Count a second path only when its text differs. The text and source positions move together. */
-static void choose_local(const fold_ctx *ctx, fold_out_mark begin, fold_out_mark regular, fold_out *out) {
+static void choose_local(const fold_ctx *ctx, fold_out_mark begin, fold_out_mark regular, fold_out *out,
+                         fold_out_mark *second) {
     if (out->status != FOLD_OK) {
         return;
     }
     size_t len = out->len - regular.text;
     size_t indices = out->idx_len - regular.index;
-    if (len > 0 &&
-        (len != regular.text - begin.text || memcmp(out->text + begin.text, out->text + regular.text, len) != 0) &&
-        fold_internal_word_alternate(ctx)) {
+    bool differs = len > 0 && (len != regular.text - begin.text ||
+                               memcmp(out->text + begin.text, out->text + regular.text, len) != 0);
+    if (differs && second != NULL) {
+        *second = regular;
+        return;
+    }
+    if (differs && fold_internal_word_alternate(ctx)) {
         memmove(out->text + begin.text, out->text + regular.text, len);
         if (indices > 0) {
             memmove(out->src_index + begin.index, out->src_index + regular.index, indices * sizeof *out->src_index);
@@ -1172,8 +1214,8 @@ static void choose_local(const fold_ctx *ctx, fold_out_mark begin, fold_out_mark
     }
 }
 
-static void name_variant(const fold_ctx *ctx, const fold_unit *u, size_t n, size_t place, brahmic_syllable *word,
-                         fold_out_mark begin, fold_out *out) {
+static void name_variant(const fold_ctx *ctx, const brahmic_unit *u, size_t n, size_t place, brahmic_syllable *word,
+                         fold_out_mark begin, fold_out *out, fold_out_mark *second) {
     const fold_tables *t = ctx->tables;
     if (fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_BASE, u[0].cp)) {
         for (size_t i = 0; i < n; ++i) {
@@ -1206,36 +1248,22 @@ static void name_variant(const fold_ctx *ctx, const fold_unit *u, size_t n, size
     } else {
         read_part(t, u, n, INDIC_NAME, 0, word, out);
     }
-    choose_local(ctx, begin, regular, out);
+    choose_local(ctx, begin, regular, out, second);
 }
 
-void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+static void read_run(const fold_ctx *ctx, const brahmic_unit *u, size_t n, int style, brahmic_syllable *word,
+                     fold_out *out, fold_out_mark *second) {
     const fold_tables *t = ctx->tables;
     if (style == BRAHMIC_SCHOLARLY && n > 0 && !khmer_start(t, u[0].cp)) {
         if (burmese_start(t, u[0].cp)) {
             burmese_letters(t, u, n, out);
         } else {
-            scholarly(ctx, u, n, out);
+            scholarly(ctx, u, n, out, second);
         }
         return;
     }
-    brahmic_syllable stack_buf[BRAHMIC_STACK_CAP];
-    brahmic_syllable *word = stack_buf;
-    size_t alloc_bytes = 0;
-    if (n > BRAHMIC_STACK_CAP) {
-        if (n > SIZE_MAX / sizeof *word) {
-            out->status = FOLD_OVERFLOW;
-            return;
-        }
-        alloc_bytes = n * sizeof *word;
-        word = fold_internal_alloc(ctx->alloc, alloc_bytes, alignof(brahmic_syllable));
-        if (word == NULL) {
-            out->status = FOLD_NO_MEMORY;
-            return;
-        }
-    }
-
-    bool choices = style == 3 && n >= 2 && ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE;
+    bool choices =
+        style == 3 && n >= 2 && (second != NULL || (ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE));
     fold_str_view reading;
     bool burmese = choices && burmese_start(t, u[0].cp);
     if (choices && (burmese || khmer_start(t, u[0].cp))) {
@@ -1244,7 +1272,7 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
         fold_out_mark regular = fold_internal_out_mark(out);
         local_run(t, burmese ? FOLD_SEQUENCE_BRAHMIC_BURMESE_WORDS : FOLD_SEQUENCE_BRAHMIC_KHMER_WORDS, u, n, word,
                   out);
-        choose_local(ctx, begin, regular, out);
+        choose_local(ctx, begin, regular, out, second);
     } else {
         choices = choices && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_SCHOLARLY_SCRIPTS, u[0].cp & ~UINT32_C(127));
         fold_out_mark begin = fold_internal_out_mark(out);
@@ -1258,12 +1286,107 @@ void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *u, size_t n, in
         if (choices && match_word(t, FOLD_SEQUENCE_BRAHMIC_INDIC_WORDS, u, n, &reading) == n) {
             fold_out_mark regular = fold_internal_out_mark(out);
             fold_internal_out_put_bytes(out, reading.data, reading.len, u[0].src);
-            choose_local(ctx, begin, regular, out);
+            choose_local(ctx, begin, regular, out, second);
         } else if (choices) {
-            name_variant(ctx, u, n, split, word, begin, out);
+            name_variant(ctx, u, n, split, word, begin, out, second);
         }
     }
+}
+
+void fold_internal_brahmic(const fold_ctx *ctx, const fold_unit *input, size_t n, int style, fold_out *out) {
+    if (n == 0) {
+        return;
+    }
+    brahmic_unit letters[BRAHMIC_STACK_CAP];
+    brahmic_unit *u = letters;
+    brahmic_syllable stack_buf[BRAHMIC_STACK_CAP];
+    brahmic_syllable *word = stack_buf;
+    size_t alloc_bytes = 0;
+    if (n > BRAHMIC_STACK_CAP) {
+        if (n > SIZE_MAX / (sizeof *word + sizeof *u)) {
+            out->status = FOLD_OVERFLOW;
+            return;
+        }
+        alloc_bytes = n * (sizeof *word + sizeof *u);
+        word = fold_internal_alloc(ctx->alloc, alloc_bytes, alignof(brahmic_syllable));
+        if (word == NULL) {
+            out->status = FOLD_NO_MEMORY;
+            return;
+        }
+        static_assert(alignof(brahmic_unit) <= alignof(brahmic_syllable), "letter alignment");
+        u = (void *)(word + n);
+    }
+    for (size_t k = 0; k < n; ++k) {
+        prepare_unit(ctx->tables, &u[k], input[k].cp, input[k].src);
+    }
+    prepare_vowels(ctx->tables, u, n);
+    read_run(ctx, u, n, style, word, out, NULL);
     if (alloc_bytes > 0) {
         fold_internal_free(ctx->alloc, word, alloc_bytes, alignof(brahmic_syllable));
     }
+}
+
+static void graph_reading(const fold_part *part, fold_graph *g, const fold_out *out, fold_out_mark begin) {
+    if (!fold_internal_graph_words(g, out, begin, part->from, part->to, part->begin, part->end, g->kind, false)) {
+        if (g->status == FOLD_OK && out->status == FOLD_OK) {
+            fold_internal_graph_silence(g, part->from, part->to, part->begin, part->end);
+        }
+    }
+}
+
+/* A single run has at most one independent choice per style. Emit both ranges from the same parse.
+ * Expansions, mixed parts and long runs go through the general pass. */
+bool fold_internal_brahmic_graph(const fold_part *part, fold_graph *g, fold_out *out) {
+    size_t n = part->end - part->begin;
+    if (n == 0 || n > BRAHMIC_STACK_CAP) {
+        return false;
+    }
+    brahmic_unit u[BRAHMIC_STACK_CAP];
+    for (uint32_t i = part->begin; i < part->end; ++i) {
+        uint32_t cp = g->cps[i];
+        uint32_t e = fold_internal_entry_for(g->tables, cp);
+        if (fold_script_of(e) != FOLD_SCRIPT_BRAHMIC || fold_has_decomp(e)) {
+            return false;
+        }
+        prepare_unit(g->tables, &u[i - part->begin], cp, i);
+    }
+    prepare_vowels(g->tables, u, n);
+    brahmic_syllable word[BRAHMIC_STACK_CAP];
+    const fold_ctx ctx = {.tables = g->tables, .alloc = g->alloc, .selection = part->selection};
+    for (int style = 1; style < fold_internal_style_count(FOLD_SCRIPT_BRAHMIC); ++style) {
+        if (!fold_internal_selected(part->selection, FOLD_SCRIPT_BRAHMIC, style)) {
+            continue;
+        }
+        memset(&g->styles, 0xff, sizeof g->styles);
+        fold_internal_limit_style(&g->styles, FOLD_SCRIPT_BRAHMIC, (unsigned)style);
+        out->conventions = part->selection->styles[FOLD_SCRIPT_BRAHMIC][style];
+        out->len = 0;
+        out->idx_len = 0;
+        fold_out_mark other = {.text = SIZE_MAX};
+        read_run(&ctx, u, n, style, word, out, &other);
+        if (out->status != FOLD_OK) {
+            break;
+        }
+        fold_out_mark end = fold_internal_out_mark(out);
+        if (other.text != SIZE_MAX && style != BRAHMIC_SCHOLARLY) {
+            out->len = other.text;
+            out->idx_len = other.index;
+        }
+        graph_reading(part, g, out, (fold_out_mark){0});
+        if (other.text != SIZE_MAX && g->status == FOLD_OK) {
+            if (style == BRAHMIC_SCHOLARLY) {
+                out->len = other.text;
+                out->idx_len = other.index;
+                other = (fold_out_mark){0};
+            } else {
+                out->len = end.text;
+                out->idx_len = end.index;
+            }
+            graph_reading(part, g, out, other);
+        }
+        if (g->status != FOLD_OK) {
+            break;
+        }
+    }
+    return true;
 }
