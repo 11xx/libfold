@@ -179,7 +179,7 @@ typedef struct fold_token_list {
     size_t convention_count;
     size_t convention_cap;
     uint32_t last; /* The place after the last word. */
-    bool complete; /* False when the text had so many spellings, joined ones included, that some were left out. */
+    bool complete; /* False when a limit left out spellings, or may have. */
     bool ends_in_break; /* Whether a written break follows the last word. */
 } fold_token_list;
 

@@ -76,6 +76,7 @@ BRAHMIC_ROLES = [
 CONVENTION_KINDS = ["transliteration", "expansion"]
 MAX_CONVENTIONS = 256
 MAX_WORD_LENGTH = 63
+MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2}, "Greek": {1, 2, 3}, "Cyrillic": {1, 2, 3}, "Armenian": {1, 2, 3}, "Hebrew": {1, 2},
@@ -317,6 +318,15 @@ def ja_word_metadata(filename: str, key: str, reading: str, field: str) -> tuple
     if "|" in parts:
         raise ValueError("a name component cannot include another component")
     return ("F" if role == "family" else "G"), ja_word_parts(key, reading, parts) if parts else reading
+
+
+def check_han_reading_counts(lists: dict[str, list[str]], single: dict[str, str], partners: dict[str, str]) -> None:
+    """The reader joins the readings of a character and of its simplified form, in a list of fixed size."""
+    for ch in sorted(lists.keys() | partners.keys()):
+        both = [ch, partners.get(ch, ch)]
+        readings = {reading for part in both for reading in [*lists.get(part, []), single.get(part, "")] if reading}
+        if len(readings) > MAX_HAN_READINGS:
+            sys.exit(f"{ch}: {len(readings)} toneless readings with its simplified form, at most {MAX_HAN_READINGS} fit")
 
 
 def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
@@ -962,7 +972,8 @@ class Generator:
         self.brahmic = load("brahmic")
         self.abjad = load("abjad")
         self.tibetan = load("tibetan")
-        self.rules.load("zh", load_json(tables / "han" / "rules.json"))
+        han_rules = load_json(tables / "han" / "rules.json")
+        self.rules.load("zh", han_rules)
         self.rules.load("ja", load_json(tables / "ja" / "rules.json"))
         for letters, rows in self.rules.lists["letters"]:
             if letters.startswith("hangul_modern_vowels") and any(not 0x1161 <= vowel <= 0x1175 for _, vowel in rows):
@@ -1117,6 +1128,8 @@ class Generator:
             self.simplified = resolve_simplification_chains(self.simplified)
         except ValueError as exc:
             sys.exit(str(exc))
+        check_han_reading_counts(self.han_readings, self.han_pinyin,
+                                 han_rules["letters"]["reading_variants"] | self.simplified)
 
         self.chinese_words = load_han_words(tables / "han" / "words.tsv", self.simplified)
         ja_dir = tables / "ja"

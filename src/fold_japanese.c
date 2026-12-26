@@ -5,7 +5,7 @@ enum {
     KANA_READING_CAP = 256,
     HAN_STACK_CAP = 64,
     HAN_JOINED_STRETCH = 4, /* Letters of a stretch whose readings are joined too: names and short titles. */
-    HAN_MAX_CHAR_READINGS = 16,
+    HAN_MAX_CHAR_READINGS = 16, /* The generator refuses more. */
     JA_OKU_MAX_KANA = 16,
     PINYIN_MAX_SPAN_OPTIONS = 64,
     PINYIN_MAX_WEIGHTED_ATTEMPTS = 256,
@@ -497,22 +497,41 @@ static size_t segment_chinese_forward(const fold_tables *t, const char *keys, co
     return count;
 }
 
-/* The last letter of a listed title of three letters or more can begin the next word instead, as in 白蛇 传说. Take
- * such titles out of lengths, and return whether there were any. */
-static bool release_titles(const fold_tables *t, const uint32_t *simp, size_t n, uint64_t *lengths) {
+/* The last letter of a listed title of three letters or more can begin the next word instead, as in 白蛇 传说. Returns
+ * where the longest such title that ends at k begins, or k. */
+static size_t title_start(const fold_tables *t, const uint32_t *simp, size_t n, const uint64_t *lengths, size_t k) {
+    if (k + 1 >= n || !fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
+        return k;
+    }
+    size_t reach = t->chinese_longest - 1u < k ? t->chinese_longest - 1u : k;
+    for (size_t back = reach; back >= 2; --back) {
+        if (((lengths[k - back] >> (back + 1u)) & 1u) != 0u) {
+            return k - back;
+        }
+    }
+    return k;
+}
+
+/* Take out the words that run into such a title. Returns whether there is any title. */
+static bool protect_titles(const fold_tables *t, const uint32_t *simp, size_t n, uint64_t *lengths) {
     bool any = false;
     for (size_t k = 2; k + 1 < n; ++k) {
-        if (!fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
-            continue;
-        }
-        size_t reach = t->chinese_longest - 1u < k ? t->chinese_longest - 1u : k;
-        for (size_t back = 2; back <= reach; ++back) {
-            uint64_t title = UINT64_C(1) << (back + 1u);
-            any = any || (lengths[k - back] & title) != 0u;
-            lengths[k - back] &= ~title;
+        size_t start = title_start(t, simp, n, lengths, k);
+        any = any || start < k;
+        for (size_t back = 1; start < k && back <= start && back < t->chinese_longest; ++back) {
+            lengths[start - back] &= (UINT64_C(2) << back) - 1u;
         }
     }
     return any;
+}
+
+static void release_titles(const fold_tables *t, const uint32_t *simp, size_t n, uint64_t *lengths) {
+    for (size_t k = 2; k + 1 < n; ++k) {
+        for (size_t start = title_start(t, simp, n, lengths, k); start < k;
+             start = title_start(t, simp, n, lengths, k)) {
+            lengths[start] &= ~(UINT64_C(1) << (k - start + 1u));
+        }
+    }
 }
 
 /* Take the longest word that ends at each position, from the end. */
@@ -1235,8 +1254,11 @@ static void fold_chinese_han(const fold_ctx *ctx, const fold_unit *u, size_t n, 
     bwd[0] = fwd[0];
     if (n > t->chinese_longest || !fold_internal_find_word(t, &t->zh_words, keys, key_len, &fwd[0].word)) {
         chinese_word_lengths(t, keys, offsets, cps, simp_cps, n, lengths);
+        both = protect_titles(t, simp_cps, n, lengths);
         fwd_len = segment_chinese_forward(t, keys, offsets, n, lengths, fwd);
-        both = release_titles(t, simp_cps, n, lengths);
+        if (both) {
+            release_titles(t, simp_cps, n, lengths);
+        }
         bwd_len = segment_chinese_backward(t, keys, offsets, n, lengths, bwd);
     } else {
         bwd[0].word = fwd[0].word;

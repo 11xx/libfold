@@ -1890,7 +1890,8 @@ static void run_word_alternates(all_folds_ctx *ac, uint8_t hangul, bool thai) {
         ac->word_mask |= fold_mask_of(FOLD_SCRIPT_THAI);
     }
     size_t limit = 1u << positions;
-    ac->capped = ac->capped || limit > FOLD_MAX_SEGMENTS;
+    /* The second way to divide Chinese text is not combined with these. */
+    ac->capped = ac->capped || limit > FOLD_MAX_SEGMENTS || ac->plan.has_tied_span;
     for (size_t v = 1;
          v < limit && v < FOLD_MAX_SEGMENTS && ac->folds.count < FOLD_MAX_SEGMENTS && ac->status == FOLD_OK; ++v) {
         ac->word_variant = v;

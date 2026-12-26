@@ -1197,6 +1197,10 @@ Cœur de Pirate	coeur de pirate
 水浒传人物	水浒传人物	shuihuzhuanrenwu
 宣传说明	宣传说明	xuanchuanshuoming
 白蛇传书评	白蛇传书评	baishechuanshuping	baiyichuanshuping	baishezhuanshuping
+看了悟空传书评	看了悟空传书评	kanlewukongchuanshuping	kanliaowukongchuanshuping	kanlewukongzhuanshuping	kanliaowukongzhuanshuping
+# Two ways to divide Chinese text beside a name or a word with two spellings.
+音樂觀 박근혜	音乐观 bakgeunhye
+木兰传奇 เพชรบุรี	木兰传奇 เพชรบุรี
 # Khmer geographic vowels, clusters and marked silent endings
 ឥ	ឥ	i	e
 ឦ	ឦ	i	ei

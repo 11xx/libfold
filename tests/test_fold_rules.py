@@ -48,6 +48,14 @@ class RuleLists(unittest.TestCase):
         self.assertIn("FOLD_PAIRS_XX_LIST", as_pairs.c_names())
         self.assertNotIn("FOLD_PAIRS_XX_LIST", as_sequences.c_names())
 
+    def test_han_readings_fit_the_reader(self) -> None:
+        syllables = [first + "a" for first in "bpmfdtnlgkhjqxzcs"]
+        foldgen.check_han_reading_counts({"甲": syllables[:16]}, {"甲": syllables[0]}, {})
+        foldgen.check_han_reading_counts({"甲": syllables[:9], "乙": syllables[2:16]}, {}, {"甲": "乙"})
+        for lists, partners in (({"甲": syllables}, {}), ({"甲": syllables[:9], "乙": syllables[8:]}, {"甲": "乙"})):
+            with self.subTest(partners=partners), self.assertRaisesRegex(SystemExit, "^甲: 17 toneless"):
+                foldgen.check_han_reading_counts(lists, {}, partners)
+
     def test_mistakes_are_refused(self) -> None:
         for kind, value, message in (
             ("sets", "aba", "repeated a"),
