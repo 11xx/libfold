@@ -918,12 +918,15 @@ class Generator:
             if stem == "thai":
                 # Derive the prefix filter from the same words as the dictionary.
                 pairs = table["rules"]["pairs"]
-                starts: dict[str, set[str]] = {}
-                for word in table[pairs["word_starts"]]:
-                    if len(word) < 2:
-                        sys.exit(f"thai.json: expected at least two letters in {word!r}")
-                    starts.setdefault(word[0], set()).add(word[1])
-                pairs["word_starts"] = {k: "".join(sorted(v)) for k, v in starts.items()}
+                for name, lang in (("word_starts", table), ("lao_word_starts", table["lao"])):
+                    starts: dict[str, set[str]] = {}
+                    if pairs.get(name) != "words":
+                        sys.exit(f"thai.json: {name} must refer to words")
+                    for word in lang[pairs[name]]:
+                        if len(word) < 2:
+                            sys.exit(f"thai.json: expected at least two letters in {word!r}")
+                        starts.setdefault(word[0], set()).add(word[1])
+                    pairs[name] = {k: "".join(sorted(v)) for k, v in starts.items()}
             if "rules" in table:
                 self.rules.load(stem, table["rules"])
             return table
@@ -2086,7 +2089,7 @@ class Generator:
         thai_records = thai_block(self.thai["thai"], 0x0E00, False)
         lao_records = thai_block(self.thai["lao"], 0x0E80, True)
         thai_word_table: dict[str, tuple[str, str]] = {}
-        for key, value in self.thai["words"].items():
+        for key, value in (self.thai["words"] | self.thai["lao"]["words"]).items():
             readings = [value] if isinstance(value, str) else list(value)
             if not 1 <= len(readings) <= 3 or not all(
                     isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):

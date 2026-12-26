@@ -188,6 +188,11 @@
     }
   },
   "lao": {
+    "_doc": "Traditional clusters in loans can retain r in formal spelling. Words give the spoken and written readings. Map spellings use the latter.",
+    "words": {
+      "ພຣະ": ["pha", "phra"], "ປຣະ": ["pa", "pra"], "ຝຣັ່ງ": ["falang", "farang"],
+      "ກຣາມ": ["kam", "kram"], "ກຣາຟ": ["kap", "krap"]
+    },
     "consonants": {
       "ກ": ["ก", "k", "k", "k", "k"], "ຂ": ["ข", "kh", "k", "kh", "k"], "ຄ": ["ค", "kh", "k", "kh", "k"],
       "ງ": ["ง", "ng", "ng", "ng", "ng"], "ຈ": ["จ", "ch", "t", "j", "t"], "ສ": ["ส", "s", "t", "s", "t"],
@@ -226,17 +231,23 @@
       }
     },
     "spellings": {
+      "lao_i_finals": {"ວ": "u"},
       "lao_map_initials": {"ຊ": "x", "ຍ": "y"},
       "lao_map_finals": {"ຍ": "y", "ີ": "y"},
       "lao_map_medials": {"ວ": "ou"}
+    },
+    "letters": {
+      "_doc": "Nikhahit plus long a, with an optional intervening tone mark, spells the same vowel as sara am.",
+      "sara_am": {"ํ": "ำ", "ໍ": "ຳ"}
     },
     "sets": {
       "low_sonorants": "งญนมยรลว",
       "nasal_finals": "งนม"
     },
     "pairs": {
-      "_doc": "word_starts names the dictionary from which to derive two-letter prefixes.",
+      "_doc": "word_starts and lao_word_starts name the dictionaries from which to derive two-letter prefixes.",
       "word_starts": "words",
+      "lao_word_starts": "words",
       "clusters": {
         "ก": "รลว",
         "ข": "รลว",

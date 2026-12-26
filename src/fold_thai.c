@@ -117,7 +117,7 @@ static bool is_vowel_o(const thai_parser *p, size_t j) {
         role_at(p, j - 1) != FOLD_THAI_CONSONANT) {
         return false;
     }
-    if (is_nucleus_mark(p, j + 1)) {
+    if (is_nucleus_mark(p, j + 1) || (p->lao && thai_at(p, j + 1) == THAI_O)) {
         return false;
     }
     return !(thai_at(p, j + 1) == THAI_YO && is_nucleus_mark(p, j + 2));
@@ -293,8 +293,9 @@ static bool ensure_keys(thai_parser *p) {
 
 static bool word_at(thai_parser *p, size_t i, fold_word *out_word, size_t *out_len) {
     const fold_tables *t = p->ctx->tables;
-    if (p->lao || t->thai_longest < 2u || p->count - i < 2u ||
-        !fold_internal_rule_pair(t, FOLD_PAIRS_THAI_WORD_STARTS, p->letters[i].cp, p->letters[i + 1].cp)) {
+    fold_rule_pairs starts = p->lao ? FOLD_PAIRS_THAI_LAO_WORD_STARTS : FOLD_PAIRS_THAI_WORD_STARTS;
+    if (t->thai_longest < 2u || p->count - i < 2u ||
+        !fold_internal_rule_pair(t, starts, p->letters[i].cp, p->letters[i + 1].cp)) {
         return false;
     }
     if (!ensure_keys(p)) {
@@ -390,7 +391,7 @@ static size_t emit_word(thai_parser *p, size_t i) {
     const char *space = reading.len > 0 ? memchr(reading.data, ' ', reading.len) : NULL;
     if (space != NULL) {
         size_t pos = (size_t)(space - reading.data);
-        if (p->style == 0u) {
+        if (p->style == 0u && !p->geographic) {
             reading.len = pos;
         } else {
             reading.data += pos + 1;
@@ -445,7 +446,15 @@ static thai_vowel_match parse_pre_vowel(thai_parser *p, size_t *io_i, uint32_t p
         .src = vowel_src,
     };
     if (pre == THAI_SARA_E) {
-        if (above == FOLD_THAI_VOWEL_II && thai_at(p, i) == THAI_YO) {
+        /* Lao e + long i spells oe. A final y gives oei with the long i, and ia without it. */
+        if (p->lao && above == FOLD_THAI_VOWEL_II) {
+            m.vowel = FOLD_THAI_VOWEL_OE;
+            if (thai_at(p, i) == THAI_YO && !attaches_to_consonant(p, i + 1)) {
+                m.vowel = FOLD_THAI_VOWEL_OEI;
+                ++i;
+                m.open = true;
+            }
+        } else if (above == FOLD_THAI_VOWEL_II && thai_at(p, i) == THAI_YO) {
             m.vowel = FOLD_THAI_VOWEL_IA;
             ++i;
         } else if (above == FOLD_THAI_VOWEL_UEE && thai_at(p, i) == THAI_O) {
@@ -480,7 +489,7 @@ static thai_vowel_match parse_pre_vowel(thai_parser *p, size_t *io_i, uint32_t p
             m.open = true;
         } else if (thai_at(p, i) == THAI_YO && role_at(p, i) == FOLD_THAI_CONSONANT &&
                    !attaches_to_consonant(p, i + 1)) {
-            m.vowel = FOLD_THAI_VOWEL_OEI;
+            m.vowel = p->lao ? FOLD_THAI_VOWEL_IA : FOLD_THAI_VOWEL_OEI;
             ++i;
             m.open = true;
         } else {
@@ -540,7 +549,8 @@ static thai_vowel_match parse_post_vowel(thai_parser *p, size_t *io_i, uint32_t 
         } else {
             m.vowel = above;
             m.need_final = above == FOLD_THAI_VOWEL_A;
-            if (above == FOLD_THAI_VOWEL_UEE && thai_at(p, i) == THAI_O && role_at(p, i) == FOLD_THAI_CONSONANT) {
+            if (!p->lao && above == FOLD_THAI_VOWEL_UEE && thai_at(p, i) == THAI_O &&
+                role_at(p, i) == FOLD_THAI_CONSONANT) {
                 ++i;
             }
         }
@@ -680,6 +690,14 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
             spelled = fold_pool_view(p->ctx->tables, final);
         }
     }
+    /* In map spellings the final y of ay and the next onset y share a letter. */
+    if (p->geographic && vm.vowel == FOLD_THAI_VOWEL_AI && thai_at(p, i) == THAI_YO &&
+        attaches_to_consonant(p, i + 1) && spelled.len > 0) {
+        fold_str_view next = initial_view(p, i);
+        if (next.len == 1 && spelled.data[spelled.len - 1] == next.data[0]) {
+            --spelled.len;
+        }
+    }
     thai_put(p, spelled, vm.src);
 
     /* A silent medial can stand between the vowel and the pronounced final of a loanword. */
@@ -699,7 +717,12 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
             end_token(p, mark);
             return i;
         }
-        fold_str_view value = final_view(p, f);
+        fold_str final = 0;
+        fold_str_view value = p->lao && p->style == 0u && !p->geographic && vm.vowel == FOLD_THAI_VOWEL_I &&
+                                      fold_internal_rule_spelling(p->ctx->tables, FOLD_SPELLING_THAI_LAO_I_FINALS,
+                                                                  p->letters[f].cp, &final)
+                                  ? fold_pool_view(p->ctx->tables, final)
+                                  : final_view(p, f);
         bool elided = thai_at(p, f) == THAI_YO && spelled.len > 0 && spelled.data[spelled.len - 1] == 'i';
         if (!elided) {
             thai_put(p, value, p->letters[f].src);
@@ -767,6 +790,29 @@ static void thai_run(thai_parser *p) {
     }
 }
 
+/* The two spellings of am occupy one position for word matching and syllable parsing. */
+static void join_sara_am(const fold_tables *t, thai_letter *letters, size_t *count) {
+    size_t end = *count - 1;
+    size_t j = end - 1;
+    uint32_t am = fold_internal_rule_letter(t, FOLD_LETTERS_THAI_SARA_AM, letters[j].cp);
+    if (am == 0 && j > 0 && letters[j].ch.role == FOLD_THAI_TONE) {
+        --j;
+        am = fold_internal_rule_letter(t, FOLD_LETTERS_THAI_SARA_AM, letters[j].cp);
+    }
+    if (am == 0 || (letters[end].cp >= 0x0E80u) != (am >= 0x0E80u)) {
+        return;
+    }
+    bool lao = am >= 0x0E80u;
+    thai_letter combined = {.cp = am, .src = letters[j].src};
+    fold_internal_thai_char(t, lao, am - (lao ? 0x0E80u : 0x0E00u), &combined.ch);
+    if (j < end - 1) {
+        letters[j] = letters[j + 1];
+        combined.src = letters[end].src;
+    }
+    letters[end - 1] = combined;
+    --*count;
+}
+
 void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     thai_letter stack_letters[THAI_STACK_CAP];
@@ -805,6 +851,10 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
             fold_internal_thai_char(t, true, cp - 0x0E80u, &ch);
             repeats = repeats || ch.role == FOLD_THAI_REPEAT;
             letters[count++] = (thai_letter){.ch = ch, .cp = cp, .src = u[k].src};
+        }
+        if (count >= 2 && letters[count - 1].ch.thai == THAI_SARA_AA &&
+            (letters[count - 2].ch.role == FOLD_THAI_TONE || letters[count - 2].ch.role == FOLD_THAI_ABOVE)) {
+            join_sara_am(t, letters, &count);
         }
     }
 
