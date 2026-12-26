@@ -983,7 +983,7 @@ Cœur de Pirate	coeur de pirate
 မြိတ်	မြိတ်	myeik	mrit	myit
 ခင်	ခင်	khin	khang	hkang
 သင်္ကြန်မိုး	သင်္ကြန်မိုး	thingyanmoe	sangkranmo	sangkyanmo	sangkranmui
-ဗမာ	ဗမာ	bama
+ဗမာ	ဗမာ	bama	bamar
 ရေ	ရေ	ye	re
 မှ	မှ	hma	mha
 ရှ	ရှ	sha	rha	hra
@@ -1379,17 +1379,17 @@ Cœur de Pirate	coeur de pirate
 ချစ်	ချစ်	chit	khyach	hkyac
 ခြံ	ခြံ	chan	khran	khyan	hkram
 ခေါင်	ခေါင်	khaung	hkaung
-ကြာ	ကြာ	kya	kra
+ကြာ	ကြာ	kya	kra	kyar
 ကျောင်း	ကျောင်း	kyaung
 အချိန်	အချိန်	achein	akhyin	ahkyin
 ရွှေ	ရွှေ	shwe	rwhe	hrwe
 ရှေ	ရှေ	she	rhe	hre
 ရွာ	ရွာ	ywa	rwa
-ဂျာ	ဂျာ	gya
+ဂျာ	ဂျာ	gya	gyar
 ဂျူ	ဂျူ	gyu	gyoo
-ဂါ	ဂါ	ga
+ဂါ	ဂါ	ga	gar
 ဂြိုဟ်	ဂြိုဟ်	gyoh	groh	gruih
-ခွာ	ခွာ	khwa	hkwa
+ခွာ	ခွာ	khwa	hkwa	khwar
 ချွေး	ချွေး	chway	khywe	hkywe
 ရဲ	ရဲ	ye	rai
 အဲ	အဲ	e	ai
@@ -1403,7 +1403,7 @@ Cœur de Pirate	coeur de pirate
 ဌေး	ဌေး	htay	the
 သီ	သီ	thi	si	see
 ဿ	ဿ	tha	ssa
-စာ	စာ	sa	cha	ca
+စာ	စာ	sa	cha	ca	sar
 စက်	စက်	set	chak	cak
 တင့်	တင့်	tin	tang
 တင်	တင်	tin	tang
@@ -2109,7 +2109,7 @@ Straẞe	strasse
 နေပြည်တော်	နေပြည်တော်	nepyitaw	nepranytau	nepyanytau	naypyitaw
 ဧရာဝတီ	ဧရာဝတီ	eyawati	erawati	erawatee	ayeyarwady
 အင်းစိန်	အင်းစိန်	insein	angchin	angcin
-သမ္မာ	သမ္မာ	thamma	samma
+သမ္မာ	သမ္မာ	thamma	samma	thammar
 ရွှေကုန်း	ရွှေကုန်း	shwekon	rwhekun	hrwekun	shwekone
 ကွတ်ခိုင်	ကွတ်ခိုင်	kwatkhaing	kwatkhong	kwathkuing	kutkai
 ကွတ်	ကွတ်	kwat	kut
@@ -2129,7 +2129,7 @@ Straẞe	strasse
 မေတ္တာ	မေတ္တာ	metta
 သစ္စာရှိ	သစ္စာရှိ	thachsashi	sachcharhi	saccahri	thitsarshi
 စက္ကူ	စက္ကူ	sakku	chakku	chakkoo	cakku
-ဥက္ကာ	ဥက္ကာ	ukka
+ဥက္ကာ	ဥက္ကာ	ukka	ukkar
 ပွတ်	ပွတ်	pwat	put
 ပွန်း	ပွန်း	pwan	pun
 ကွမ်း	ကွမ်း	kwan	kwam	kun
@@ -2239,3 +2239,7 @@ Straẞe	strasse
 中村司	中村司	zhongcunsi	nakamuratsukasa
 佐藤保	佐藤保	zuotengbao	satoutamotsu	satotamotsu	satouyasushi	satoyasushi
 司	司	si	shi
+
+ကာ	ကာ	ka	kar
+ခါ	ခါ	kha	hka	khar
+ကောင်း	ကောင်း	kaung

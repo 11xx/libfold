@@ -2696,6 +2696,7 @@
       "burmese_vowel": {"ိ": "ui", "ေ": "au"},
       "burmese_letter": {"ခ": "hk", "စ": "c", "ဆ": "hc", "ဇ": "j", "ဈ": "jh", "ထ": "ht", "ဖ": "hp", "ံ": "m"},
       "burmese_palatal": {"ခ": "ch"},
+      "burmese_local_sign": {"ါ": "ar", "ာ": "ar"},
       "burmese_sign": {"ဲ": "e"},
       "burmese_onset": {
         "ဌ": "ht",

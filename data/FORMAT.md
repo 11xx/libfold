@@ -228,7 +228,8 @@ The following groups of sequences use a different order.
 - Indic, Khmer and Burmese word spellings store one NFC key per `word=reading` record,
   sorted by the first two characters, then longest first, then by key.
 - Burmese rhymes sort by the first two characters and keep source order
-  within each group.
+  within each group. Individual signs in `burmese_local_sign` apply only
+  to the customary reading when no longer rhyme matches.
 - Sound classes in `sound.json` use 26 strings in order of initial letter
   from `a` through `z`. Each string holds space-separated `spelling=classes`
   rules in source order. An optional leading `^` requires token start.

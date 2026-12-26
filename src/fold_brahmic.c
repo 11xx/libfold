@@ -574,7 +574,8 @@ static size_t burmese_syllable(const fold_tables *t, const brahmic_unit *u, size
     }
     burmese_onset(t, s->base, k > start ? u[start + 1].cp : 0, k > start ? u[k].cp : 0, local ? NULL : prev, s, sound);
     if (next != NULL && next->role == FOLD_BRAHMIC_SIGN &&
-        fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_SIGN, u[k + 1].cp, &spelling)) {
+        ((local && fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_LOCAL_SIGN, u[k + 1].cp, &spelling)) ||
+         fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BURMESE_SIGN, u[k + 1].cp, &spelling))) {
         next->roman = spelling;
     }
     size_t end = burmese_rhyme(t, u, n, k, s);

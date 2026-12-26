@@ -288,7 +288,9 @@ under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
 Tindivanam. Use `tamil_alternative` for clusters with a second common
 spelling and `tamil_short` to keep the vowels short in that spelling. For Khmer, `khmer_letter` accompanies
 doubled long vowels. For Burmese, edit `burmese_letter` and the paired
-vowel signs in `burmese_vowel`.
+vowel signs in `burmese_vowel`. Use `burmese_local_sign` for a vowel spelling
+confined to the customary reading, such as `ar` for an open long a.
+A longer rhyme takes precedence.
 
 ### Try a Greek rule
 
