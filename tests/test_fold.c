@@ -1163,13 +1163,34 @@ static fold_convention_set named(const char *name) {
 }
 
 /* The primary fold and the readings that the named conventions give, separated by '|'. */
-static void check_chosen(const char *text, const char *names, const char *expected) {
+static fold_convention_set named_set(const char *names) {
     fold_convention_set set = {0};
     for (const char *name = names; *name != '\0';) {
         size_t len = strcspn(name, " ");
         CHECK_MSG(fold_conventions_find(NULL, name, len, &set) == FOLD_OK, name);
         name += len + (name[len] == ' ');
     }
+    return set;
+}
+
+/* With these conventions chosen, the reading spelled like this uses the credited ones and no other. */
+static void check_credited(const char *text, const char *names, const char *reading, const char *credited) {
+    fold_convention_set set = named_set(names);
+    fold_convention_set expected = named_set(credited);
+    fold_options options = {.conventions = &set};
+    fold_all_result all = {0};
+    CHECK(fold_all(NULL, NULL, text, strlen(text), &options, &all) == FOLD_OK);
+    size_t i = 0;
+    while (i < all.count && strcmp(all.items[i].text, reading) != 0) {
+        i++;
+    }
+    CHECK_MSG(i < all.count, reading);
+    CHECK_MSG(memcmp(&all.items[i].conventions, &expected, sizeof expected) == 0, reading);
+    fold_all_free(NULL, &all);
+}
+
+static void check_chosen(const char *text, const char *names, const char *expected) {
+    fold_convention_set set = named_set(names);
     fold_options options = {.conventions = &set};
     fold_result r = {0};
     CHECK(fold_segments(NULL, NULL, text, strlen(text), &options, &r) == FOLD_OK);
@@ -1242,6 +1263,22 @@ static void test_indic_choices(void) {
     CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
     CHECK(list.complete);
     fold_tokens_free(NULL, &list);
+}
+
+/* Two maps share a style. Each word takes the one that spells its letters, and credits only that one. */
+static void test_shared_cyrillic_maps(void) {
+    static const char both[] = "cyrillic-bulgarian-legacy cyrillic-central-asian";
+    check_chosen("Дъковци", both, "dkovtsi|dukovtsi");
+    check_chosen("Жан", both, "zhan|jan");
+    check_chosen("България Жан", both, "blgariya zhan|bulgariya jan");
+    check_chosen("мъж", both, "mzh|muzh");
+    check_credited("Дъковци", both, "dukovtsi", "cyrillic-bulgarian-legacy");
+    check_credited("Жан", both, "jan", "cyrillic-central-asian");
+    check_credited("Жан мама", both, "jan mama", "cyrillic-central-asian");
+    check_credited("България Жан", both, "bulgariya jan", both);
+    check_credited("Йовчев", both, "yovchev", both);
+    check_credited("Дъковци", "bg ky", "dukovtsi", "cyrillic-bulgarian-legacy");
+    check_credited("Жан", "bg ky", "jan", "cyrillic-central-asian");
 }
 
 static void test_choosing_conventions(void) {
@@ -1676,6 +1713,7 @@ int main(void) {
     test_tables_with_unusual_rules();
     test_convention_defaults();
     test_cyrillic_companions();
+    test_shared_cyrillic_maps();
     test_choosing_conventions();
     test_indic_choices();
     test_readings_name_their_conventions();

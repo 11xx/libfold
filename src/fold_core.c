@@ -353,7 +353,7 @@ static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce
         return;
     }
     int style = (int)styles[family];
-    if (family != FOLD_SCRIPT_LATIN_ALT && !(family == FOLD_SCRIPT_CYRILLIC && style == 3)) {
+    if (family != FOLD_SCRIPT_LATIN_ALT && !(family == FOLD_SCRIPT_CYRILLIC && (style == 3 || style == 7))) {
         credit_style(ctx, family, style, out);
     }
     const fold_unit *u = units->data;
