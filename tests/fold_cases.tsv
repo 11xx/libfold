@@ -2325,3 +2325,9 @@ Straẞe	strasse
 中郡	中郡	zhongjun	nakagun	chuugun	chugun
 大宮町	大宫町	dagongding	daigongting	daigongding	dagongting	oomiyamachi	omiyamachi	oomiyachou	omiyacho
 東村太郎	东村太郎	dongcuntailang	higashimuratarou	higashimurataro
+# A listed given name can anchor a two-kanji surname. A bare pair still uses ordinary sounds.
+谷越純	谷越纯	guyuechun	yuyuechun	tanikoshijun	kokuetsujun
+田中育子	田中育子	tianzhongyuzi	tianzhongyozi	tanakaikuko	tanakaikushi
+早勢健	早势健	zaoshijian	hayaseken	souseiken	soseiken	hayasetakeru
+谷越	谷越	guyue	yuyue	kokuetsu
+早勢	早势	zaoshi	sousei	sosei

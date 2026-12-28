@@ -2869,7 +2869,7 @@ static bool ja_infer_person(const fold_tables *t, const ja_keys *jk, ja_person *
     }
     name->family_known = false;
     name->split = 2u;
-    return n >= 4u && ja_person_sounds(t, jk, name) && ja_name_component(t, jk, 2u, n - 2u, 'G', &name->listed);
+    return ja_person_sounds(t, jk, name) && ja_name_component(t, jk, 2u, n - 2u, 'G', &name->listed);
 }
 
 /* Syllable alternatives share one word span. Never expose the individual name kanji as separate search words. */
