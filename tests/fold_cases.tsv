@@ -498,10 +498,10 @@ Motörhead	motorhead	motoerhead
 بَيْت	بيت	bayt
 حبيبي	حبيبي	hbibi	habibi	habeebi
 نور	نور	nur	nour
-سلام	سلام	slam	salam
-فرح قلبي الجديد	فرح قلبي الجديد	frh qlbi aljdid	farah qalbi aljadid	farh qalbi eljadeed
+سلام	سلام	slam	salam	salaam
+فرح قلبي الجديد	فرح قلبي الجديد	frh qlbi aljdid	farah qalbi aljadid	farh albi eljadeed
 أم كلثوم	ام كلثوم	am klthum	umm kulthum	om kalthoum
-پاکستان	پاكستان	pakstan	pakistan
+پاکستان	پاكستان	pakstan	pakestan	pakistan
 ﷲ	الله	allh	allah	ellah
 # Hebrew keeps its letters without points or final forms; readings are
 # soft ב כ פ with ch and ts, then hard ones with h, tz and a first a.
@@ -622,7 +622,7 @@ Motörhead	motorhead	motoerhead
 ބައްޕަ	ބައްޕަ	bappa
 תל אביב	תל אביב	tl aviv	tel aviv
 ייִדיש	יידיש	yidish
-محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mohammadreza shajryan
+محمدرضا شجریان	محمدرضا شجريان	mhmdrda shjryan	mohammadreza shajarian
 قوالی	قوالي	qwali	qawwali
 # Bulgarian hard-sign vowel, Kazakh Cyrillic, and Latin half-rings/U-bar.
 България	blgariya	balgariya	balgarija	balgaria	bulgariya
@@ -640,7 +640,7 @@ Qurʾān	quran
 محمد رضا	محمد رضا	mhmd rda	muhammad rida	mohammad reza
 رضا	رضا	rda	rida	reza
 أحمد	احمد	ahmd	ahmad	ahmed
-حسين	حسين	hsin	husayn	hossein
+حسين	حسين	hsin	husayn	hussein
 # OU-3 Thai thr inversion, closed s words, thora words, and silent/final r.
 โทรศัพท์	โทรศัพท์	thorasap
 ทรัมป์	ทรัมป์	thram	tram
@@ -902,7 +902,7 @@ Cœur de Pirate	coeur de pirate
 حمیدرضا	حميدرضا	hmidrda	hamidreza
 غلام	غلام	ghlam	gholam	ghulam
 شهر	شهر	shhr	shahr	shehr
-شہر	شهر	shhr	shahr	shehar
+شہر	شهر	shhr	shahr	shehr
 فتح	فتح	fth	fath	fateh
 بخاری	بخاري	bkhari	bukhari
 بخارى	بخاري	bkhara	bukhara	bokhara
@@ -1715,7 +1715,7 @@ Straẞe	strasse
 ไฟลน	ไฟลน	failon
 ไพร	ไพร	phrai	prai
 # Whole unpointed word patterns, written and exceptional forms
-استقبال	استقبال	astqbal	istiqbal
+استقبال	استقبال	astqbal	istiqbal	istaqbal
 استخراج	استخراج	astkhraj	istikhraj
 استخدم	استخدم	astkhdm	istakhdam
 مستقبل	مستقبل	mstqbl	mustaqbal	mustaqbil
@@ -1723,38 +1723,38 @@ Straẞe	strasse
 ميدان	ميدان	midan	maydan
 مهاجر	مهاجر	mhajr	muhajir	mohajer
 مقاتل	مقاتل	mqatl	muqatil	moqatel
-مكتب	مكتب	mktb	maktab	muktib
+مكتب	مكتب	mktb	maktab
 مكتبة	مكتبه	mktba	maktaba	maktabah
-مقصود	مقصود	mqsud	maqsud	maqsoud
-مفتاح	مفتاح	mftah	miftah	maftah
-مقدار	مقدار	mqdar	miqdar	maqdar
+مقصود	مقصود	mqsud	maqsud	maqsood
+مفتاح	مفتاح	mftah	miftah	meftah
+مقدار	مقدار	mqdar	miqdar	meghdar
 اسلام	اسلام	aslam	islam	eslam
 إسلام	اسلام	islam	eslam
-الحق	الحق	alhq	alhaq	elhaq
-جنازة	جنازه	jnaza	jinaza	janaza
+الحق	الحق	alhq	alhaq	elhaqq
+جنازة	جنازه	jnaza	janaza
 شاهدة	شاهده	shahda	shahida	shaheda
 سامح	سامح	samh	samih	sameh
 جالس	جالس	jals	jalis	jales
 جبال	جبال	jbal	jibal	gibal
-مداد	مداد	mdad	madad	midad
-رشيد	رشيد	rshid	rashid
+مداد	مداد	mdad	midad	medad
+رشيد	رشيد	rshid	rashid	rasheed
 جدود	جدود	jdud	judud	jadud
 طينة	طينه	tina	teenah
-قصيدة	قصيده	qsida	qasida	ghasideh
+قصيدة	قصيده	qsida	qasida	kasida
 عملية	عمليه	mlia	amaliya	amaliyya
 رسالة	رساله	rsala	risala	resala
 فلاح	فلاح	flah	falah	fallah
 سلطان	سلطان	sltan	sultan	soltan
 نيل	نيل	nil	nayl
 ضوء	ضوء	du	daw	dou
-نظر	نظر	nzr	nazr	nazar
+نظر	نظر	nzr	nazar
 مسافر	مسافر	msafr	musafir	mosafer
-تسجيل	تسجيل	tsjil	tasjil	tasjeel
+تسجيل	تسجيل	tsjil	tasjil	tasgil
 طالب	طالب	talb	talib	taleb
 أجمل	اجمل	ajml	ajmal
-قائد	قايد	qad	qaid
+قائد	قايد	qad	qaid	quaid
 طائف	طايف	taf	taif
-قوم	قوم	qum	qawm
+قوم	قوم	qum	qawm	qaum
 هبة	هبه	hba	hiba	heba
 حياة	حياه	hyaa	hayat
 مَكْتَب	مكتب	maktab
@@ -1762,16 +1762,16 @@ Straẞe	strasse
 پسر	پسر	psr	pesar
 خسته	خسته	khsth	khasteh	khaste
 سبزه	سبزه	sbzh	sabzeh	sabze
-کوزه	كوزه	kuzh	kuzeh	kuze
+کوزه	كوزه	kuzh	kuzeh	koozeh
 خنده	خنده	khndh	khandeh
-گزینه	گزينه	gzinh	gazineh	gozine
-پلنگ	پلنگ	plng	palnag	pelnag
+گزینه	گزينه	gzinh	gozineh	gozine
+پلنگ	پلنگ	plng	palang
 کشیدن	كشيدن	kshidn	kashidan	keshidan
 خریدن	خريدن	khridn	kharidan	kheridan
 گفتن	گفتن	gftn	goftan
-آسمان	اسمان	asman	aseman	aasman
+آسمان	اسمان	asman	aasman	aseman
 کیسه	كيسه	kish	kiseh	kise
-خرید	خريد	khrid	kharid	kherid
+خرید	خريد	khrid	kharid	khareed
 یکتا	يكتا	ykta	yekta
 کھل	كهل	khl	khal
 بھرت	بهرت	bhrt	bhart	bharat
@@ -1779,7 +1779,7 @@ Straẞe	strasse
 چہرہ	چهره	chhrh	chehra
 پڑھنا	پڑهنا	prhna	parhna	padhna
 چلنا	چلنا	chlna	chalna
-گھڑی	گهڑي	ghri	ghari	gharee
+گھڑی	گهڑي	ghri	ghari	ghadi
 מלך	מלכ	mlkh	melech	melekh
 גשם	גשמ	gshm	geshem
 נשר	נשר	nshr	nesher	nashar
@@ -1800,36 +1800,36 @@ Straẞe	strasse
 رفيق	رفيق	rfiq	rafiq	rafique
 مجلس	مجلس	mjls	majlis	magles
 مصنع	مصنع	msn	masna
-منزل	منزل	mnzl	manzal	munzil
+منزل	منزل	mnzl	manzil
 مرسم	مرسم	mrsm	marsam	mursim
 مزرعة	مزرعه	mzra	mazraa	mazraah
-مدخل	مدخل	mdkhl	madkhal	mudkhil
-جريدة	جريده	jrida	jarida	jareeda
+مدخل	مدخل	mdkhl	madkhal
+جريدة	جريده	jrida	jarida	garida
 أبيض	ابيض	abid	abyad
-رحلة	رحله	rhla	rahla	rihla
-خدمة	خدمه	khdma	khadma	khidma
+رحلة	رحله	rhla	rihla	rehla
+خدمة	خدمه	khdma	khidma	khedma
 إبريق	ابريق	ibriq	ibreeq
-عضوية	عضويه	duya	aduya	adouyah
-رياضة	رياضه	ryada	riyada	riyadah
+عضوية	عضويه	duya	udwiya	odweya
+رياضة	رياضه	ryada	riyada
 حربية	حربيه	hrbia	harbiya	harbiyya
 كاتب	كاتب	katb	katib	kateb
 داعية	داعيه	daya	dayah
-مجهول	مجهول	mjhul	majhul	majhoul
+مجهول	مجهول	mjhul	majhul	maghoul
 أعمال	اعمال	amal
 کبوتر	كبوتر	kbutr	kabutar	kabootar
-شکستن	شكستن	shkstn	shakstn
-گذر	گذر	gdhr	gazr	gazar
-گوهر	گوهر	guhr	gouhr
+شکستن	شكستن	shkstn	shekastan
+گذر	گذر	gdhr	gazar	gozar
+گوهر	گوهر	guhr	gohar
 کمان	كمان	kman	kaman
-پنجره	پنجره	pnjrh	panjrh
-نوشیدن	نوشيدن	nushidn	nousheedn
-گمان	گمان	gman	gaman	geman
-کھڑکی	كهڑكي	khrki	kahrki
-دکان	دكان	dkan	dakan	dekan
+پنجره	پنجره	pnjrh	panjereh	panjere
+نوشیدن	نوشيدن	nushidn	nushidan	nooshidan
+گمان	گمان	gman	guman	gaman
+کھڑکی	كهڑكي	khrki	khirki	khidki
+دکان	دكان	dkan	dukan	dokan
 بانٹ	بانٹ	bant	banit	banet
 کتب	كتب	ktb	kutub	kataba
 رستہ	رسته	rsth	rasta	rasata
-واسطہ	واسطه	wasth	vasth
+واسطہ	واسطه	wasth	wasta
 סרט	סרט	srt	seret
 מכתב	מכתב	mkhtv	mikhtav	michtav
 משרה	משרה	mshra	misra
@@ -1855,15 +1855,15 @@ Straẞe	strasse
 والقمر	والقمر	walqmr	walqamar
 القمر	القمر	alqmr	alqamar
 بِالْكِتَابِ	بالكتاب	bilkitabi
-المدينة	المدينه	almdina	almadina	almadineh
+المدينة	المدينه	almdina	almadina	madina
 وطن	وطن	wtn	watan
 عبدالكريم	عبدالكريم	bdalkrim	abdulkarim	abdelkarim
 عبداللطيف	عبداللطيف	bdalltif	abdullatif	abdellatif
 عبدالرحمن	عبدالرحمن	bdalrhmn	abdurrahman	abdelrahman
 أبوحسن	ابوحسن	abuhsn	abuhasan	abohassan
 ابنحسن	ابنحسن	abnhsn	ibnhasan	ibnhassan
-بنعلي	بنعلي	bnli	binali
-كتابه	كتابه	ktabh	kitabhu	kitaboh
+بنعلي	بنعلي	bnli	benali	binali
+كتابه	كتابه	ktabh	kitabuh	kitaboh
 كتابنا	كتابنا	ktabna	kitabna
 كتابهم	كتابهم	ktabhm	kitabhum	kitabhom
 كتابي	كتابي	ktabi	kitabi	kitaby
@@ -1881,10 +1881,10 @@ Straẞe	strasse
 کتابِ	كتاب	ktabi	katabi	ketabe
 مَكْتَبِ	مكتب	maktabi
 نورآباد	نوراباد	nurabad	nourabad
-گلستان	گلستان	glstan	golestan
+گلستان	گلستان	glstan	gulistan	golestan
 محمدعلی	محمدعلي	mhmdli	mohammadali
-رضاپور	رضاپور	rdapur	razapur	rezapoor
-حسنپور	حسنپور	hsnpur	hasanpur	hassanpoor
+رضاپور	رضاپور	rdapur	ridapur	rezapour
+حسنپور	حسنپور	hsnpur	hasanpur	hasanpour
 میرحسن	ميرحسن	mirhsn	mirhasan	mirhassan
 علیزاده	عليزاده	lizadh	alizadeh
 השלום	השלומ	hshlom	hashalom
@@ -1956,17 +1956,17 @@ Straẞe	strasse
 این	اين	ayn	in
 آمل	امل	aml	amol
 أمل	امل	aml	amal
-گوش	گوش	gush	goush
+گوش	گوش	gush	goosh
 تابستان	تابستان	tabstan	tabestan
 اردیبهشت	ارديبهشت	ardibhsht	ordibehesht
 آزاده	ازاده	azadh	azada	azadeh
 دختر	دختر	dkhtr	dokhtar
 پدر	پدر	pdr	pedar
-جمعه	جمعه	jmh	jomeh	jome
+جمعه	جمعه	jmh	jumaa	jomeh
 جمعہ	جمعه	jmh	jumma	jummah
 کتابیں	كتابيں	ktabin	kitaben	kitabein
 دل	دل	dl	del	dil
-شادی	شادي	shadi
+شادی	شادي	shadi	shaadi
 لاہور	لاهور	lahur	lahore
 کہانی	كهاني	khani	kahani
 بچہ	بچه	bchh	bacha	bachcha
@@ -1977,8 +1977,8 @@ Straẞe	strasse
 عدنان	عدنان	dnan	adnan
 میرے	ميرے	mire	mere
 آواز	اواز	awaz	avaz
-موسیقی	موسيقي	musiqi	musiqa	musighi
-تاریخ	تاريخ	tarikh
+موسیقی	موسيقي	musiqi	mausiqi	musighi
+تاریخ	تاريخ	tarikh	tareekh
 מסע	מסע	msa	masa
 כתיבה	כתיבה	ktiva
 זיכרונות	זיכרונות	zikhronot
@@ -2000,7 +2000,7 @@ Straẞe	strasse
 اميرة	اميره	amira
 فحمة	فحمه	fhma	fahma	fahmah
 فریماه	فريماه	frimah	farimah	fareemah
-کتابه	كتابه	ktabh	katabh
+کتابه	كتابه	ktabh	kitabuh	kitaboh
 کتابهم	كتابهم	ktabhm	katabhm
 غلامعلی	غلامعلي	ghlamli	ghulamali	gholamali
 فکتاب	فكتاب	fktab	faktab
@@ -2018,7 +2018,7 @@ Straẞe	strasse
 أميرة في عابدين	اميره في عابدين	amira fi abdin	amira fi abidin	amira fi abdeen
 نصري	نصري	nsri	nasri
 أصالة نصري	اصاله نصري	asala nsri	asala nasri	assala nasri
-کمی نور	كمي نور	kmi nur	kami nur	kami nour
+کمی نور	كمي نور	kmi nur	kami noor	kami nour
 בסוף	בסופ	bsof	besof	basof
 בספר	בספר	bsfr	besefer	basefer
 שר	שר	shr	sar	shar
@@ -2033,10 +2033,9 @@ Straẞe	strasse
 חצור הגלילית	חצור הגלילית	chtsor hglilit	hatzor haglilit	chatzor hagalilit
 לה	לה	la	lah
 לָהּ	לה	lah
-زيادة	زياده	zyada	ziyada	ziyadah
+زيادة	زياده	zyada	ziyada
 زیادہ	زياده	zyadh	zyada	ziyada
 خياطة	خياطه	khyata	khiyata	khiyatah
-سياحة	سياحه	syaha	siyaha	siyahah
 
 अञ्जलि	अञ्जलि	anjali
 गङ्गा	गङ्गा	ganga
@@ -2345,6 +2344,7 @@ Straẞe	strasse
 高すぎる	高sugiru	takasugiru	gaosugiru
 大きすぎる	大kisugiru	ookisugiru	okisugiru	dakisugiru	daikisugiru
 大きい	大kii	ookii	okii	dakii	daikii
+سياحة	سياحه	syaha	siyaha
 النتيجة	النتيجه	alntija	alnatija	annateeja
 # Arabic personal names, article spellings of places and title words
 أشواق	اشواق	ashwaq
@@ -2358,7 +2358,7 @@ Straẞe	strasse
 الزيات	الزيات	alzyat	elzayat
 الشارقة	الشارقه	alsharqa	alshariqa	ashshariqah
 البيضاء	البيضاء	albida	albayda	bayda
-سيدي	سيدي	sidi	sayyidi	syedy
+سيدي	سيدي	sidi	sayyidi	sayedy
 الميدان	الميدان	almidan	midan
 المنيل الكبير	المنيل الكبير	almnil alkbir	almanial alkabir	manial elkabir
 مطار	مطار	mtar	matar	mitar
@@ -2409,6 +2409,13 @@ Straẞe	strasse
 בעצמו	בעצמו	btsmo	beatzmo	baatzmo
 כמון	כמונ	kmon	kamon
 # The article stands before a shape, but a word that only begins with its letters stays whole.
-الناجح	الناجح	alnajh	alnajih	annajeh
-المناضل	المناضل	almnadl	almunadil	elmonadel
+الناجح	الناجح	alnajh	alnajih	annajih
+المناضل	المناضل	almnadl	almunadil	elmunadil
 الماس	الماس	almas	elmas
+# Persian and Urdu rows fold apart from an Arabic word with the same letters.
+مشرف	مشرف	mshrf	mushrif	moshref
+مشرف علی	مشرف علي	mshrf li	musharraf ali
+شرق	شرق	shrq	sharq	shargh
+شرق تهران	شرق تهران	shrq thran	sharq tihran	shargh tehran
+قصہ	قصه	qsh	qissa
+إجراءات	اجراءات	ijrat	ijraat	ejraat

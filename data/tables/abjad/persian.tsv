@@ -1,629 +1,2530 @@
 # Public domain, hand-authored Persian readings. Shared words have one ordinary entry.
 # word<TAB>first reading<TAB>second reading[<TAB>exact or regional]
-آب	ab	aab
-آباد	abad	abad
 آبادان	abadan	abadan
+آباده	abadeh	abadeh	regional
 آبتین	abtin	abtin
+آبیک	abyek	abik	regional
 آترین	atrin	atrin
-آتش	atash	atash
-آتنا	atena	atena
-آتوسا	atousa	atousa
+آتشین	atashin	atashin	regional
+آتنا	atena	atena	exact
+آتوسا	atousa	atoosa
+آثار	asar	athar	regional
+آخرت	akherat	akherat
 آخرین	akharin	akharin
-آذر	azar	azar
+آخوندزاده	akhoundzadeh	akhoundzadeh
+آدرس	adres	adres	regional
+آدما	adama	adama
+آدینه	adineh	adineh
 آذربایجان	azarbayjan	azarbayjan
+آذربایجانی	azarbayjani	azerbaijani	regional
+آذرنوش	azarnoush	azarnoush
+آذرپور	azarpour	azarpur	regional
 آراد	arad	arad
-آرزو	arezu	arezoo
+آرامش	aramesh	aramesh
+آرایش	arayesh	araysh	regional
+آرایشگاه	arayeshgah	arayshgah	regional
 آرش	arash	arash
 آرشام	arsham	arsham
-آرمان	arman	arman
+آرمان	arman	arman	exact
+آرمند	armand	armand
 آرمیتا	armita	armita
 آرمین	armin	armin
+آره	are	areh
+آروین	arvin	arvin
+آری	ari	ari	exact
 آریا	aria	arya
+آریامهر	aryamehr	aryamehr
 آریان	arian	arian
 آریانا	ariana	ariana
+آریانپور	arianpour	aryanpur	regional
+آریایی	aryaei	aryayi	regional
 آرین	arian	aryan
-آزاد	azad	azad
+آرینپور	arianpour	arianpur	regional
+آریوبرزن	ariobarzan	ariobarzan
 آزاده	azada	azadeh
+آزادگان	azadegan	azadegan
+آزادیان	azadian	azadyan	regional
+آزمایش	azmayesh	azmaysh	exact
+آزمون	azmoun	azmun	regional
 آزیتا	azita	azita
-آسمان	aseman	aasman
-آغاز	aghaz	aghaz
-آفتاب	aftab	aftab
+آستانه	astaneh	astaneh	exact
+آسمانی	asemani	asemani	regional
+آسمون	asemun	asemoon
+آسیا	asia	asya	exact
+آسیه	asiyeh	asieh	exact
+آشتیان	ashtian	ashtyan	regional
+آشتیانی	ashtiani	ashtyani	regional
+آشخانه	ashkhaneh	ashkhaneh
+آشنایی	ashnaei	ashnayi	regional
+آشپز	ashpaz	ashpaz
+آشپزخانه	ashpazkhaneh	ashpazkhaneh
+آشپزی	ashpazi	ashpazi
+آغوش	aghush	aghoosh	regional
+آغوشت	aghushet	aghooshet
+آفتابگردان	aftabgardan	aftabgardan
 آفریقا	afriqa	africa
+آفریقایی	afrighaei	afriqayi	regional
+آقاجاری	aghajari	aqajari	regional
+آقاجانی	aghajani	aqajani	regional
+آقازاده	aghazadeh	aghazadeh
+آقاسی	aghasi	aqasi	regional
+آقامیری	aghamiri	aqamiri	regional
+آقای	aghaye	aqay	regional
+آقایان	aghayan	aqayan	regional
+آقایی	aghaei	aqayi	regional
+آققلا	aghghala	aghghala
+آلاحمد	aleahmad	aleahmad	regional
+آلاله	alaleh	alaleh
+آلبوم	album	alboom	exact
 آلمان	alman	alman
-آمد	amad	amad
+آلوده	aludeh	aludeh	exact
+آلودگی	aludegi	aludegi
+آماده	amadeh	amadeh	exact
+آمدم	amadam	amadam
 آمدن	amadan	amadan
+آمده	amadeh	amadeh
+آمریکایی	amrikaei	amrikayi	regional
 آمل	amol	amol	exact
+آمنه	ameneh	ameneh	exact
+آموختن	amukhtan	amookhtan
 آموزش	amuzesh	amuzesh
-آموزگار	amuzgar	amoozgar
-آن	an	an
+آموزشی	amuzeshi	amoozeshi	regional
+آموزگار	amouzegar	amoozgar
+آمین	amin	amin	exact
 آناهیتا	anahita	anahita
 آنجا	anja	anja
+آنقدر	anghadr	anghadr
+آنلاین	online	online
 آنها	anha	anha
+آنچه	ancheh	anche
+آنکه	ankeh	ankeh	exact
+آهسته	ahesteh	ahesteh	exact
+آهن	ahan	ahan
 آهنگ	ahang	ahang
+آهنگر	ahangar	ahangar
+آهنگران	ahangaran	ahangaran
 آهنگساز	ahangsaz	ahangsaz
+آهو	ahu	ahoo	regional
 آوا	ava	ava
-آواز	avaz	awaz
-آیا	aya	aya
+آواره	avareh	avareh	exact
+آوازها	avazha	awazha	regional
+آوازهای	avazhaye	awazhay	regional
+آوازی	avazi	awazi	regional
+آوج	avaj	avaj	exact
+آورد	avard	avard
+آوردن	avardan	avardan
+آورده	avardeh	avardeh
+آوریل	avril	awril	regional
+آویزان	avizan	awizan	regional
+آوین	avin	awin	regional
+آوینی	avini	awini	regional
+آپارتمان	aparteman	aparteman
+آژانسشیشهای	azhanseshishei	azhanseshishei
+آگهی	agahi	agahi
+آیتالله	ayatollah	ayatollah
+آیتی	ayati	ayati	regional
 آیدا	aida	ayda
-آیدین	aydin	aydin
+آیدین	aydin	aidin
+آیسا	aysa	aisa	exact
 آیلین	aylin	aylin
 آینده	ayandeh	ayandeh
-ابر	abr	abr
-احسان	ihsan	ehsan
+آینه	ayeneh	ayene	exact
+آیه	ayeh	aye	exact
+آیین	ayin	aeen	regional
+آیینه	ayineh	ayine	exact
+اب	ab	aab	regional
+ابدیت	abadiat	abadiat
+ابراهیمزاده	ebrahimzadeh	ibrahimzadeh	regional
+ابراهیمپور	ebrahimpour	ibrahimpur	regional
+ابرکوه	abarkouh	abarkuh
+ابطحی	abtahi	abtahi
+ابهر	abhar	abhar
+ابوالحسن	abualhasan	abolhassan
+ابوالحسنی	abolhassani	abolhassani	regional
+ابوالفضل	abulfadl	abolfazl
+ابوالقاسم	abulqasim	abolghasem
+ابوترابی	aboutorabi	aboutorabi
+ابوطالب	abutalib	abutaleb
+ابوعطا	abuta	abuata
+اتاق	ataq	otagh
+اتحادیه	ettehadieh	ettehadieh
+اترک	atrak	atrak	exact
+اتریش	otrish	otrish	regional
+احتمال	ehtemal	ehtemal	regional
+احتمالا	ehtemalan	ehtemalan	regional
+احساسی	ehsasi	ehsasi	regional
 احمدرضا	ahmadreza	ahmadreza
-احمدی	ahmadi	ahmadi
+احمدوند	ahmadvand	ahmadvand
+احمدیان	ahmadian	ahmadian
 احمدینژاد	ahmadinejad	ahmadinejad
-اختر	akhtar	akhtar
+اخراجی	ekhraji	ikhraji	regional
+اخراجیها	ekhrajiha	ekhrajiha	regional
+اخلاق	akhlagh	akhlaq	regional
+اخلاقی	akhlaghi	akhlaqi	regional
+اخوان	ikhwan	akhavan
+اخگر	akhgar	akhgar
+اداره	idara	edareh
+ادامه	edameh	edame
 ادبیات	adabiyat	adabiyat
 اراک	arak	arak
+ارتباط	ertebat	ertebat	regional
+ارتباطات	ertebatat	ertebatat	regional
+ارتش	artesh	artesh
+ارجمند	arjmand	arjmand
+ارجمندی	arjmandi	arjmandi
 اردبیل	ardabil	ardabil
+اردستان	ardestan	ardestan
 اردشیر	ardeshir	ardeshir
 اردلان	ardalan	ardalan
 اردن	ordon	ordon
 اردوان	ardavan	ardavan
+اردکان	ardakan	ardakan
 اردیبهشت	ordibehesht	ordibehesht
-ارسلان	arsalan	arsalan
+ارزش	arzesh	arzesh
+ارس	aras	aras
+ارسباران	arasbaran	arasbaran
+ارسلان	arsalan	arsalan	regional
+ارسنجان	arsanjan	arsanjan
+ارسیا	arsia	arsya	regional
+ارشادی	ershadi	ershadi	regional
 ارشیا	arshia	arshia
 ارغوان	arghavan	arghavan
 ارمنستان	armanestan	armanestan
-ارومیه	orumiyeh	orumiyeh
+ارمنی	armani	armani
+ارنواز	arnavaz	arnavaz
+ارومیه	orumiyeh	urmia
 اروپا	orupa	oroupa
+اروپایی	orupaei	orupaei	regional
+ارژنگ	arzhang	arzhang
 ارکستر	orkestr	orkestr
 از	az	az
 ازبکستان	uzbekistan	uzbekistan
+ازدواج	ezdevaj	ezdevaj
+اسالم	asalem	asalem
 اسب	asb	asb
 است	ast	ast
-استاد	ostad	ustad
+استادی	ostadi	ustadi	regional
 استان	ostan	ostan
-استقلال	esteghlal	esteghlal
+استانبول	estanbol	istanbul
+استخدام	istikhdam	estekhdam
+استخر	estakhr	estakhr
+استرالیا	ostralia	australia	exact
+استعفا	estefa	estefa
+استفاده	estefadeh	estefade
+استقلال	esteghlal	esteghlal	regional
+استهبان	estahban	estahban
+استوار	ostovar	ostovar
+اسحاقی	eshaghi	ishaqi	regional
+اسدالله	asadullah	asadollah
+اسداللهی	asadollahi	asadollahi
+اسدپور	asadpur	asadpour
 اسدی	asadi	asadi
+اسدیان	asadian	asadian
+اسرائیل	esraeil	israel	regional
+اسفراین	esfarayen	esfarayin
 اسفند	esfand	esfand
-اسلامی	islami	eslami
+اسفندیاری	esfandiari	esfandiari
+اسلامیان	eslamian	eslamian	regional
+اسماعیلزاده	esmaeilzadeh	ismailzadeh	regional
+اسماعیلی	esmaeili	esmaili	regional
 اسپانیا	espania	espania
-اسپین	spain	spain
-اشک	ashk	ashk
+اسکندر	eskandar	iskandar	exact
+اسکندرنامه	eskandarnameh	iskandarnameh	regional
+اسکندری	eskandari	iskandari	regional
+اسکندریان	eskandarian	eskandarian
+اسکویی	oskouei	oskouei	regional
+اشاره	ishara	eshareh
+اشتباه	eshtebah	eshtebah
+اشتراک	eshterak	eshterak	exact
+اشتری	ashtari	ashtari
+اشراقی	eshraghi	eshraghi	regional
+اشعر	ashar	ashar	regional
+اشنویه	oshnavieh	oshnavieh
 اشکان	ashkan	ashkan
+اشکذر	ashkezar	ashkezar
+اشکورات	eshkevarat	eshkevarat
+اصغرزاده	asgharzadeh	asgharzadeh
+اصغرپور	asgharpour	asgharpour
 اصفهان	isfahan	esfahan
 اصفهانی	esfahani	esfahani
+اضافه	ezafeh	ezafeh	regional
+اطلاعات	ettelaat	ettelaat	regional
+اظفر	azfar	azfar	regional
+اعتبار	aitbaar	aitebar	regional
+اعتراض	aitraz	eteraz	regional
+اعتراف	aitraf	etraf	regional
+اعتصامی	etesami	itisami	regional
+اعتقاد	eteghad	eteghad	regional
+اعتمادی	etemadi	itimadi	regional
+اعدام	adam	edam
+اعضا	ada	aza
+اعلام	alam	elam
+افتاد	oftad	oftad
+افتادن	oftadan	oftadan
+افتاده	oftadeh	oftadeh
+افتخاری	eftekhari	iftikhari	regional
+افخمی	afkhami	afkhami
+افراسیابی	afrasiabi	afrasyabi	regional
+افزایش	afzayesh	afzaysh	regional
 افسانه	afsana	afsaneh
+افسون	afsun	afsoon
 افشار	afshar	afshar
-افشین	afshin	afshin
-افغانستان	afghanistan	afghanistan
+افضال	afzal	afzaal	regional
+افضلی	afzali	afdali	regional
+افق	ofogh	ofogh	regional
+اقا	aqa	agha
+اقبالی	eghbali	iqbali	regional
+اقتصادی	eghtesadi	iqtisadi	regional
+اقدام	aqdam	eghdam
+اقدامی	eghdami	eghdami	regional
+اقدس	iqdas	aghdas
+اقلید	eghlid	eqlid	regional
 اقیانوس	oghyanus	oghyanus
+الان	alan	alan
+البته	albateh	albate
+البرز	alborz	alborz
+الشتر	aleshtar	aleshtar
+الف	alif	alif	regional
+الموت	alamut	alamout
+المیرا	elmira	elmeera	regional
 النا	elena	elena
 الناز	elnaz	elnaz
-الهام	elham	elham
-الهه	elaheh	elaheh
+الهام	ilham	elham
+الهه	elaheh	elahe
+الهی	elahi	elahi	exact
+الوداع	alvida	alwida	regional
+الوند	alvand	alvand
+الکی	alaki	alaki
+الیسا	elisa	elissa	exact
+الینا	elina	elyna	regional
+الیکا	elika	elyka	regional
+الیگودرز	aligudarz	aligoudarz
 اما	amma	amma
 امارات	emarat	emarat
+امامی	emami	imami	regional
+امامیان	emamian	emamian	regional
+امر	amar	amar	regional
 امرداد	amordad	amordad
-امروز	emruz	emrooz
+امروزی	emruzi	emroozi	regional
+امسال	imsal	emsal
 امشب	emshab	emshab
+امنیت	amniat	amniyat	regional
+امنیتی	amniati	amniati	regional
+امواج	amwaj	amvaj
 اميد	umid	omid
+امکان	emkan	emkan	regional
+امیدرضا	omidreza	umidreza	regional
+امیدوار	omidvar	omidvar	regional
+امیدیه	omidiyeh	omidiyeh	regional
+امیرارسلان	amirarsalan	amirarsalan
 امیرحسام	amirhesam	amirhesam
+امیرحسن	amirhassan	amirhassan
 امیرحسین	amirhossein	amirhossein
 امیررضا	amirreza	amirreza
 امیرعباس	amirabbas	amirabbas
+امیرعبداللهیان	amirabdollahian	amirabdollahian
 امیرعلی	amirali	amirali
+امیرقاسمی	amirghasemi	amirghasemi
 امیرمحمد	amirmohammad	amirmohammad
 امیرمهدی	amirmahdi	amirmahdi
+امیرپور	amirpour	amirpur	regional
+امیرکبیر	amirkabir	amirkabir
 امیری	amiri	amiri
+امینه	amineh	amineh	exact
+امینیان	aminian	aminyan	regional
+ان	in	un	regional
 انتشارات	entesharat	entesharat
+انتظامی	entezami	entezami
+انتقاد	enteghad	enteghad	regional
+انتقال	enteghal	enteghal	regional
+انتها	enteha	enteha
+انجمن	anjoman	anjoman
+اندازه	andazeh	andazeh
+اندونزی	andonezi	andonezi
+اندوه	anduh	andooh
 اندیشه	andisheh	andisheh
+اندیمشک	andimeshk	andimeshk
+انرژی	enerzhi	enerji
 انزلی	anzali	anzali
-انقلاب	enghelab	enghelab
-انگلستان	engelestan	engelestan
+انسیه	ensieh	ensiyeh	regional
+انشا	ensha	ensha
+انصاریان	ansarian	ansaryan	regional
+انصاریفرد	ansarifard	ansarifard
+انصاف	insaf	insaaf	regional
+انوار	anvar	anwar	regional
+انوش	anush	anoosh
+انوشه	anusheh	anooshe
+انوشیروان	anushirvan	anoushirvan	regional
+انگار	engar	engar
+انگشت	angosht	angosht
+انگشتر	angoshtar	angoshtar
+انگلیس	engelis	engelis
+انگلیسی	engelisi	ingilisi
+انگور	angur	angoor
+اهر	ahar	ahar
+اهمیت	ahamiat	ahamiat
 اهواز	ahwaz	ahvaz
 او	u	oo
+اوج	oj	oj
+اوحدی	ohadi	owhadi
+اوز	evaz	evaz
+اول	aval	awwal	regional
+اولادی	oladi	oladi	exact
+اولش	avalesh	avalesh
 اولین	avalin	avalin
+اون	un	oon
+اونا	una	oona
+اونجا	unja	oonja
+اوکراین	okrain	ukraine
+اوین	evin	evin	exact
 اکباتان	ekbatan	ekbatan
-اکبری	akbari	akbari
-اگر	agar	agar
+اکبرپور	akbarpour	akbarpur	regional
+اکبریان	akbarian	akbarian
+اکتبر	oktobr	oktobr
+اکنون	aknun	aknoon	regional
+اگرچه	agarcheh	agarcheh
+ای	ey	ay	exact
 ایتالیا	italia	italia
+ایج	ij	ij	regional
+ایده	ideh	ideh
+ایذه	izeh	izeh
+ایراندخت	irandokht	irandokht
+ایرانمنش	iranmanesh	iranmanesh
 ایرانی	irani	irani
+ایرانیان	iranian	iranian	regional
 ایرج	iraj	iraj
-ایشیا	asia	asia
+ایرلند	irland	irland
+ایروان	iravan	yerevan
+ایروانی	iravani	iravani
+ایزدپناه	izadpanah	izadpanah
+ایزدی	izadi	izadi
+ایزدیار	izadyar	izadyar
+ایشان	ishan	ishan	regional
 ایلام	ilam	ilam
-ایلیا	ilia	ilia
-این	in	in
+ایلناز	ilnaz	ilnaz	regional
+ایلیار	iliar	iliar	regional
+ایمیل	email	email	regional
+این	in	in	exact
+اینترنت	internet	internet
+اینترنتی	interneti	interneti
 اینجا	inja	inja
-با	ba	ba
-بابایی	babaei	babaei
+اینجاست	injast	injast	regional
+اینجوری	injuri	injoori	regional
+اینطور	intor	intor	regional
+اینقدر	inghadr	inghadr
+اینه	ineh	ine
+اینکه	inke	inkeh
+ایوان	eyvan	aywan	regional
+ایوبی	ayoubi	ayubi	regional
+بابائی	babaei	babay	exact
+بابازاده	babazadeh	babazade
+بابایی	babaei	babayi
 بابك	babak	babak
-بابل	babil	babol
 بابلسر	babolsar	babolsar
+باختر	bakhtar	bakhtar
+باختران	bakhtaran	bakhtaran
 باد	bad	bad
+بادبادک	badbadak	badbadak
+باده	badeh	bade
 باران	baran	baran
+باربد	barbad	barbad
+بارون	barun	baroon
+بارونی	baruni	barooni	regional
 باز	baz	baz
-بازار	bazar	bazar
-بازی	bazi	bazi
-بازیگر	bazigar	bazigar
+بازرسی	bazresi	bazresi
+بازرگان	bazargan	bazargan
+بازرگانی	bazargani	bazargani
+بازنده	bazandeh	bazandeh
+بازگشت	bazgasht	bazgasht
+بازیکن	bazikon	bazikon
+بازیکنان	bazikonan	bazikonan
+بازیگران	bazigaran	bazigaran
+باسم	basem	basim	regional
 باش	bash	bash
 باشد	bashad	bashad
-باغ	bagh	bagh
+باشم	basham	basham
+باشه	basheh	bashe
+باشو	bashu	bashoo
+باطبی	batebi	batebi	regional
+باغستان	baghistan	baghestan
+باغوحش	baghvahsh	baghvahsh
+بافق	bafq	bafgh
+باقرزاده	baqirzadeh	bagherzadeh
 باقری	bagheri	bagheri
+باقریان	bagherian	bagherian
+بالاترین	balatarin	balatarin
+بالاخره	balakhareh	balakhareh
+بالای	balaye	balay	regional
+بامیان	bamyan	bamian	regional
+بانه	baneh	bane
+بانوی	banuye	banooye	regional
+باهنر	bahonar	bahonar
+باور	bavar	bavar
+باورم	bavaram	bavaram
 باید	bayad	bayad
+ببار	bibar	bebar
+ببخش	bebakhsh	bebakhsh
+ببخشید	bebakhshid	bebakhshin
+ببینم	bebinam	bebinam
+ببینید	bebinid	bebinid	regional
+بت	bot	bot
 بجنورد	bojnurd	bojnord
-بحرین	bahrein	bahrein
+بخارا	bokhara	bukhara
+بخند	bekhand	bekhand
+بخواب	bekhab	bekhab
 بخوان	bekhan	bekhan
+بخواه	bekhah	bekhah
+بخور	bukhur	bokhor
 بد	bad	bad
+بدبخت	badbakht	badbakht
+بدخشان	badakhshan	badakhshan
+بدخشانی	badakhshani	badakhshani
+بدرقه	badragheh	badragheh
+بدن	badan	badan
+بده	bedeh	bedeh
+بدهم	bedaham	bedaham
+بدون	bedun	bedoon	regional
+بدی	badi	baddi	exact
+بدیعی	badiei	badiei	regional
+بذار	badhar	bezar
+بذرافشان	badhrafshan	bazrafshan
 بر	bar	bar
-برابر	barabar	barabar
 برادر	baradar	baradar
+برادران	baradaran	baradaran
+برادرم	baradaram	baradaram
+برازجان	borazjan	borazjan
 برای	baraye	baraye
+برایت	barayat	barayat
+برایم	barayam	barayam	regional
+بربت	barbat	barbat
+برتر	bartar	bartar
+برج	borj	borj	regional
+برد	bord	bord	regional
+بردسکن	bardaskan	bardaskan
 بردن	bordan	bordan
-بردیا	bardia	bardia
+برده	bordeh	bordeh
+بردیا	bardia	bardiya
+بررسی	barresi	barresi
+برزنده	barzandeh	barzandeh
 برزو	borzou	borzou
+برزگر	barzegar	barzegar
 برزیل	berezil	berezil
-برف	barf	barf
+برقص	beraghs	beraghs
+برقع	burqa	burqa	regional
+برلین	berlin	berlin	exact
+برنا	borna	borna
 برنامه	barnameh	barnameh
+برنامهها	barnamehha	barnameha
 برنج	berenj	berenj
+برنده	barandeh	barandeh
+بره	bareh	bareh
+برهنه	berahneh	berahneh
 برو	boro	boro
 بروجرد	borujerd	borujerd
+بروجردی	boroujerdi	borujerdi	regional
+بروجن	borujen	boroujen
+برومند	boroumand	boroumand
 برگ	barg	barg
+برگرد	bargard	bargard
+برگردون	bargardun	bargardoon
+برگشت	bargasht	bargasht
 بریتانیا	britania	britania
-بزرگ	bozorg	bozorg
+بریتانیایی	britaniayi	britanyayi	regional
+بریده	borideh	borideh	exact
 بزرگترین	bozorgtarin	bozorgtarin
+بزرگمهر	bozorgmehr	bozorgmehr
+بزن	bezan	bezan
+بستانآباد	bostanabad	bustanabad	regional
+بستر	bistar	bastar	regional
+بستن	bastan	bastan
+بسته	basteh	baste
+بسکتبال	basketball	basketball
+بسیار	besyar	besyar	regional
+بسیاری	besyari	besyari	regional
+بشر	bashar	bashar	regional
+بشرویه	boshruyeh	boshruyeh	regional
+بشنو	beshno	beshnow
+بشه	beshe	beshe
+بشکن	beshkan	beshkan	regional
+بعدا	badan	badan
+بعضی	bazi	badi	regional
+بغض	baghd	boghz
+بغل	baghal	baghal
+بقایی	baghaei	baqayi	regional
+بقیه	baghiyeh	baqih	exact
 بلخ	balkh	balkh
+بلده	baladeh	baladeh
+بلغارستان	bolgharestan	bolgharestan
+بلندی	bolandi	bolandi
+بله	baleh	bale
+بلورچی	bolourchi	bolourchi	regional
+بلوط	bulut	balut
+بلوچی	balouchi	balochi	regional
 بلژیک	belzhik	belzhik
-بم	bam	bam
-بندر	bandar	bandar
+بمان	biman	beman
+بمب	bomb	bomb
+بمون	bemun	bemoon
+بمیرم	bemiram	bemiram
+بناب	bonab	bonab
+بنام	benam	benam
+بنایی	banaei	banaei	regional
+بندرانزلی	bandaranzali	bandaranzali
 بندرعباس	bandarabbas	bandarabbas
+بندرگز	bandargaz	bandargaz
 بندری	bandari	bandari
+بنده	bandeh	bandeh
+بندگی	bandegi	bandegi
+بنشین	beneshin	beneshin
+بنفش	banafsh	banafsh
 بنفشه	banafsheh	banafsheh
+بنویس	benevis	benevis
+بنکدار	bonakdar	bonakdar
+بنیاد	bonyad	bonyad	regional
+بنیادی	bonyadi	bonyadi	regional
+بنیاعتماد	banietemad	banietemad
+بنیتا	benita	benita	regional
+بنیصدر	banisadr	banisadr
+بنیهاشمی	banihashemi	banihashemi
+به	be	be
+بهاءالدین	bahaeddin	bahaaeddin	regional
 بهادر	bahador	bahador
 بهار	bahar	bahar
+بهارستان	baharistan	baharestan
 بهاره	bahara	bahareh
+بهاروند	baharvand	baharvand
+بهانه	bahaneh	bahane
+بهبهان	behbahan	behbahan
+بهبهانی	behbahani	behbahani
+بهبودی	behboudi	behboudi	regional
+بهت	behet	behet
 بهتر	behtar	behtar
+بهتره	behtareh	behtareh
 بهترین	behtarin	behtarin
+بهجت	behjat	behjat	regional
+بهجتی	behjati	behjati	regional
 بهداد	behdad	behdad
+بهداشت	behdasht	behdasht
+بهدخت	behdokht	behdokht
 بهراد	behrad	behrad
 بهرام	bahram	bahram
+بهرامیان	bahramian	bahramyan	regional
+بهرخ	behrokh	behrokh
 بهرنگ	behrang	behrang
-بهروز	bihruz	behrouz
+بهره	bahreh	bahre
+بهروز	behrouz	behrooz
 بهزاد	bihzad	behzad
 بهشاد	behshad	behshad
 بهشت	behesht	behesht
+بهشتزهرا	beheshtzahra	beheshtzahra
 بهشتی	beheshti	beheshti
+بهشتیان	beheshtian	beheshtian
+بهشهر	behshahr	behshahr
+بهفر	behfar	behfar
+بهم	beham	beham
 بهمن	bahman	bahman
+بهمنماه	bahmanmah	bahmanmah
+بهمنپور	bahmanpur	bahmanpour
 بهمنی	bahmani	bahmani
+بهمنیار	bahmanyar	bahmanyar
+بهمون	behemun	behemoon
 بهناز	behnaz	behnaz
 بهنام	behnam	behnam
 بهنود	behnood	behnoud
-بهنوش	behnoosh	behnoosh
+بهنوش	behnoosh	behnoush
+بهنیا	behnia	behnia	regional
+بهونه	bahuneh	bahoone
+بوئین	buin	buyn	exact
 بود	bud	bood
+بودم	budam	boodam
 بودن	budan	boodan
 بودند	budand	budand
-بوده	budeh	budeh
-بوستان	bustan	boostan
+بوده	budeh	boode
+بودیم	budim	boodim	regional
+بوس	bus	boos	regional
+بوسلیک	buselik	buselik
+بوسنی	bosni	busni	regional
+بوسه	bosa	buseh
 بوشهر	bushehr	boushehr
+بوق	buq	bugh
+بومهن	bumehen	bumehen
+بوموسی	abumusa	abumusa
+بوی	buye	booye	regional
+بویراحمد	boyerahmad	boyerahmad
+بویین	buin	buyin	regional
 بيژن	bizhan	bijan
 بچه	bacheh	bacheh
 بچهها	bacheha	bacheha
+بچههای	bachehaye	bachehhaye
+بچههایآسمان	bachehayeaseman	bachehayeaseman
 بگو	begu	begoo
 بیا	bia	biya
+بیابون	biabun	biaboon	regional
+بیات	bayat	bayat	regional
+بیاد	biad	byad	regional
+بیام	biam	byam	regional
 بیاور	biavar	biavar
+بیایید	biaid	byayid	regional
+بیت	beyt	beit	exact
 بیتا	bita	bita
+بیتو	bito	bitu	regional
+بیخیال	bikhial	bikhyal	regional
 بیدار	bidar	bidar
+بیدل	bidel	bedil
+بیرانوند	beiranvand	beyranvand
 بیرجند	birjand	birjand
+بیرحم	birahm	birahm
+بیرون	birun	biroon	regional
+بیستم	bistom	bistom
+بیستون	bisotun	bisotoon
 بیشتر	bishtar	bishtar
+بیضایی	beyzaei	beyzai	regional
+بیقراری	bigharari	bigharari
+بیلهسوار	bilehsavar	bilehsavar
 بیمارستان	bimarestan	bimarestan
-تئاتر	teatr	teatr
-تا	ta	ta
+بین	beyn	bein	exact
+بینهایت	binahayat	binahayat
+بیهقی	beyhaghi	beyhaghi
+بیهوده	bihudeh	bihudeh
+بیهوش	bihush	bihoosh	regional
+بیوک	biouk	biouk
+بیک	beyk	beyk	regional
+بیکسی	bikasi	bekasi
+بیگانه	biganeh	biganeh	exact
+بیگدلی	bigdeli	bigdeli
+بیگلری	beiglari	beiglari
+بیگناه	bigonah	bigonah
+بیگی	beigi	baigi	regional
+تئاتر	teatr	theater
 تابستان	tabestan	tabestan
+تابستون	tabestun	tabestoon
+تابلو	tablu	tablo
+تابنده	tabandeh	tabandeh
+تابیدن	tabidan	tabidan
+تاثر	taasur	taasur	regional
+تاجبخش	tajbakhsh	tajbakhsh
+تاجر	tajer	tajir	regional
+تاجزاده	tajzadeh	tajzadeh
 تاجیکستان	tajikistan	tajikistan
 تار	tar	tar
-تارا	tara	tara
-تاریک	tarik	tarik
 تاریکی	tariki	tariki
-تازه	tazeh	tazeh
+تازه	taza	tazeh
+تاشکند	tashkand	tashkand
+تالش	talish	talesh
+تانیا	tania	tanya	regional
+تاکستان	takestan	takestan
+تایید	taeed	tayid	regional
 تبريز	tabriz	tabriz
 تبریزی	tabrizi	tabrizi
+تبریزیان	tabrizian	tabrizyan	regional
+تجربه	tajrobeh	tajrobe	regional
 تجریش	tajrish	tajrish
+تحول	tahavol	tahavol	regional
+تخصصی	takhasosi	takhasosi
+تخم	tokhm	tokhm
+ترابی	torabi	torabi	regional
 ترانه	tarana	taraneh
 ترانهسرا	taranesara	taranesara
-ترس	tars	tars
+ترانهها	taranehha	taraneha
+ترانههای	taranehaye	taranehhaye
+تربتجام	torbatjam	torbatjam
+ترجمه	tarjama	tarjomeh
+ترسیدن	tarsidan	tarsidan
+ترمز	tormoz	tormoz
+ترمه	termeh	terme
 ترنم	taranom	taranom
+ترور	teror	teror
+ترکاشوند	torkashvand	torkashvand
+ترکستان	torkestan	torkestan	exact
+ترکمن	torkaman	torkaman
 ترکمنستان	torkamanestan	torkamanestan
-ترکی	turki	turki
+ترکمنچای	turkmenchay	turkmenchay
 ترکیه	torkiye	torkiye
+تشنه	teshneh	teshne
+تشکر	tashakor	tashakor
+تصادف	tasadof	tasadof	regional
 تصنیف	tasnif	tasnif
+تعلق	taluq	taalluq	regional
+تغییر	taghyir	taghir	exact
+تفاوت	tafavot	tafavot	regional
+تفرش	tafresh	tafresh
+تفلیس	teflis	teflis	regional
+تقدیم	taghdim	taqdim	exact
+تقصیر	taghsir	taqsir	regional
+تقوایی	taghvaei	taghvai	regional
+تقوی	taghavi	taghavi
+تقویم	taghvim	taghvim	exact
+تقیزاده	taghizadeh	taghizadeh	regional
+تقیپور	taghipour	taghipour	regional
+تلفن	telefon	telefon
+تلویزیون	televizion	television
+تلگرام	telegram	telegram
+تماشاگر	tamashagar	tamashagar
+تماشایی	tamashaei	tamashayi	regional
+تموم	tamum	tamoom
 تن	tan	tan
+تنبل	tanbal	tanbal
+تنبور	tanbur	tanboor
 تنبک	tonbak	tonbak
+تند	tond	tond
+تنم	tanam	tanam
 تنها	tanha	tanha
+تنهاترین	tanhatarin	tanhatarin
 تنهایی	tanhayi	tanhaei
+تنکابن	tonekabon	tonekabon
+تنکابنی	tonekaboni	tonekaboni
+تنگستانی	tangestani	tangestani
 تهران	tihran	tehran
+تهراننو	tehranno	tehranno
+تهرانپارس	tehranpars	tehranpars
 تهرانی	tehrani	tehrani
+تهرانیان	tehranian	tehranian	regional
 تهمتن	tahamtan	tahamtan
 تهمینه	tahmineh	tahmineh
-تو	to	tu
+توانا	tavana	tavana
+توانست	tavanest	tavanest
+توانستن	tavanestan	tavanestan
+توبه	tobeh	tobeh	regional
+توجه	tavajoh	tavajjoh	regional
+توحیدی	tohidi	towhidi	regional
+تور	tur	toor
 تورج	touraj	touraj
+توسلی	tavassoli	tavassoli
+تولد	tavalod	tavallod	regional
+تولدت	tavalodet	tavalodet
+تولید	tolid	tulid	regional
+توماج	tumaj	toomaj
+تومان	tuman	toman
+تومن	toman	toman
+تونل	tunel	tunel
+توهم	tavahom	tavahom	regional
+توپ	tup	toop
+توچال	tuchal	tochal
+توکل	tavakol	tavakol
 توکلی	tavakoli	tavakoli
+توکلیان	tavakolian	tavakkolian
+توی	tuye	tooye	regional
+تویسرکان	tuyserkan	tuyserkan
+تکرار	tekrar	tekrar	exact
+تکنواز	taknavaz	taknavaz
+تکنوازی	taknavazi	taknavazi
+تکیه	tekyeh	tekih	exact
+تیام	tiam	tyam	regional
+تیتراژ	titraj	titraj
 تیر	tir	tir
+تیره	tireh	tire	exact
+تیم	tim	team	exact
+تیموری	teymouri	taimuri	regional
+تیموریان	teymourian	teymourian	regional
 تینا	tina	tina
+ثابتی	sabeti	thabiti	regional
 ثانیه	saniyeh	saniyeh	exact
+ثبت	sabt	thabt	regional
+ثبتنام	thabtnam	sabtnam
+ثبوت	saboot	suboot	regional
+ثروتمند	servatmand	servatmand
+ثقفی	saghafi	saqafi
+ثمره	samareh	samareh	regional
+ثمینه	samineh	samineh	exact
+جاجرم	jajarm	jajarm
 جاده	jadeh	jadeh
-جان	jan	jaan
+جادویی	jaduei	jaduei	regional
+جارو	jaru	jaroo
+جامعه	jamia	jameeh
+جانانه	jananeh	jananeh
 جانباز	janbaz	janbaz
-جانم	janam	janam
+جانشین	janeshin	janeshin
+جانمریم	janemaryam	janemaryam
+جاودانه	javdaneh	javdaneh
 جاويد	jawid	javid
-جاپان	japan	japan
-جدائی	judai	judai
-جرمنی	germany	germany
+جاویدان	javidan	jawidan	regional
+جای	jaye	jay	exact
+جایزه	jayezeh	jayezeh	exact
+جایی	jaei	jayi	regional
+جباری	jabbari	jabari	regional
+جدایی	jodaei	jodayi	exact
+جدایینادر	jodaeinader	jodaeinader
+جدیدترین	jadidtarin	jadidtarin
+جذاب	jadhab	jazzab
+جذبات	jazbaat	jazbat	regional
+جردن	jordan	jordan
+جریان	jaryan	jarian	regional
+جزیره	jazireh	jazireh	exact
+جستجو	jostoju	jostojoo
 جشنواره	jashnvareh	jashnvareh
-جعفری	jafari	jafari
+جعبه	jabeh	jabe
+جعفریان	jafarian	jafarian
+جغتای	joghatay	joghatay
+جغد	joghd	joghd
+جفت	joft	joft
 جلالی	jalali	jalali
-جمشید	jamshid	jamshed
-جمعه	jomeh	jome
-جنگ	jang	jang
-جنگل	jangal	jangal
+جلالیان	jalalian	jalalyan	regional
+جلسه	jalsa	jalaseh
+جلفا	jolfa	jolfa
+جلفای	jolfaye	jolfaye	regional
+جلو	jelo	jelo
+جلوه	jelveh	jelveh
+جلیلوند	jalilvand	jalilvand
+جلیلیان	jalilian	jalilyan	regional
+جمشیدیان	jamshidian	jamshidyan	regional
+جمع	jama	jam	regional
+جمعه	jumaa	jomeh
+جمعیت	jamiat	jamiat	regional
+جمله	jumla	jomleh
+جمهوری	jomhuri	jomhoori	exact
+جمیله	jamileh	jamileh	exact
+جنازه	janaza	jenazeh
+جنایت	jenayat	jenayat	regional
+جنبش	jonbesh	jonbesh
+جنس	jens	jens	regional
+جنوب	jonub	jonoob	regional
 جهان	jahan	jahan
+جهانبخش	jahanbakhsh	jahanbakhsh
+جهانبگلو	jahanbegloo	jahanbegloo
+جهانپور	jahanpur	jahanpour
 جهانگیر	jahangir	jahangir
+جهرم	jahrom	jahrom
+جهرمی	jahromi	jahromi
+جهش	jahesh	jahesh
 جهنم	jahannam	jahannam
-جواد	jawad	javad
-جوان	javan	jawan
-جوانی	javani	javani
-حافظ	hafiz	hafez
+جهیزیه	jahizieh	jahizih	regional
+جوادیان	javadian	javadian
+جوانان	javanan	javanan
+جوانرود	javanrud	javanroud
+جوانفکر	javanfekr	javanfekr
+جوانمرد	javanmard	javanmard
+جوانه	javaneh	javaneh
+جواهری	javaheri	javaheri	exact
+جور	jur	joor
+جوراب	jurab	joorab
+جونم	junam	joonam
+جونی	juni	jooni	regional
+جوی	juy	jooy	exact
+جوینی	joveini	joveini
+جیران	jeyran	jeiran	exact
+جیرفت	jiroft	jiroft
+حائری	haeri	haeri	regional
+حاتمی	hatami	hatami	regional
+حاتمیکیا	hatamikia	hatamikia
+حاج	haj	haj	regional
+حاجیان	hajian	hajyan	regional
+حاجیزاده	hajizadeh	hajizadeh
+حاجیلو	hajiloo	hajilu	regional
+حاجیپور	hajipour	hajipur	regional
+حادثه	haditha	hadeseh
+حافظه	hafezoh	hafezeh
+حافظیان	hafezian	hafezian
+حالا	hala	hala	regional
+حالت	halat	halet	regional
+حالم	halim	halam
+حاله	hala	haleh
+حبا	hiba	hiba	regional
+حبیبه	habibeh	habibeh	exact
+حبیبپور	habibpour	habibpur	regional
+حبیبیان	habibian	habibyan	regional
+حتی	hatta	hatta	exact
+حجازی	hejazi	hijazi	exact
+حجت	hajat	hojjat
+حجتی	hojjati	hojati
+حداد	haddad	haddad	regional
+حدادعادل	haddadadel	haddadadel
 حدیثه	hadiseh	hadiseh
+حذف	hadhf	hazf
+حرفای	harfaye	harfay	regional
+حرفم	harfam	harfam
+حرفهای	herfei	herfei
+حزب	hezb	hezb	regional
+حس	has	hes
+حسابی	hesabi	hesabi	regional
+حسامالدین	hesamoddin	hesamoddin	regional
+حسامزاده	husamzadeh	hesamzadeh
+حسنا	hosna	hosna	regional
 حسنزاده	hasanzadeh	hasanzadeh
+حسنلو	hasanlu	hasanlu
+حسنوند	hasanvand	hasanvand
+حسنپور	hasanpur	hasanpour
+حسنکچل	hasankachal	hasankachal
+حسنی	hasani	hassani	exact
+حسنیه	hosnieh	hosnieh	exact
 حسینزاده	hosseinzadeh	hosseinzadeh
 حسینعلی	hosseinali	hosseinali
-حسینی	hosseini	hosseini
+حسینپور	hosseinpour	hussainpur	regional
+حسینیان	hosseinian	hosseinian	regional
+حشمت	hashmat	heshmat
+حشمتی	heshmati	heshmati
+حصاری	hesari	hesari	regional
+حفظ	hefz	hefz	regional
+حقشناس	haghshenas	haghshenas
+حقوقی	hoghughi	hoghughi	regional
+حقپرست	haghparast	haghparast
+حقی	haghi	haqi	exact
+حلما	halma	helma
+حلیمه	halimeh	halimeh	exact
+حماسه	hemaseh	hamaseh	regional
+حمایت	hemayat	hemayat	regional
+حمزه	hamza	hamzeh
+حمله	hamla	hamleh
 حمیدرضا	hamidreza	hamidreza
 حمیده	hamideh	hamideh
-حنیف	hanif	hanif
-حیدر	heydar	haider
-حیدری	heydari	heydari
+حمیدیان	hamidian	hamidyan	regional
+حنانه	hananoh	hananeh
+حنجره	hanjareh	hanjareh	regional
+حوا	hava	hava	regional
+حوالی	havali	havali
+حوریا	houriya	hurya	regional
+حوریه	hourieh	hurih	exact
+حوصله	hoseleh	hosele
+حوض	hud	hoz
+حیاط	hayat	hayat	regional
+حیدربابا	heydarbaba	heydarbaba
+حیدرزاده	heydarzadeh	heydarzadeh	regional
+حیدرپور	heydarpour	heydarpur	regional
+حیدریان	heydarian	heydarian
+حیف	heyf	heif	regional
+حیوانات	heyvanat	heyvanat	exact
+خائن	khaen	khain	regional
+خاتمی	khatami	khatami	regional
+خادمی	khademi	khademi	regional
+خارجی	khareji	khareji	exact
+خاصه	khassa	khaseh
 خاطرات	khaterat	khaterat
-خاطره	khatereh	khatereh
+خاطرخواه	khaterkhah	khaterkhah
+خاطره	khatira	khatereh
+خاطرهها	khaterehha	khatereha
+خاقانی	khaghani	khaqani	regional
+خالقی	khaleghi	khaleghi	regional
+خاله	khaleh	khale
+خالهسوسکه	khalesooske	khalesooske
+خامنهای	khamenei	khamenei
+خانزاده	khanzadeh	khanzadeh
+خانلری	khanlari	khanlari
 خانه	khaneh	khaneh
+خانهام	khaneam	khaneam
+خانهسیاه	khanesiah	khanesiah
 خانواده	khanevadeh	khanevadeh
-خاک	khak	khak
+خانوادگی	khanevadegi	khanevadegi
+خانوم	khanum	khanoom
+خانومی	khanumi	khanoomi	regional
+خاورمیانه	khavarmianeh	khavarmianeh
+خاکستر	khakestar	khakestar
+خاکستری	khakestari	khakestari
+خبازی	khabbazi	khabazi	regional
+خبرنگار	khabarnegar	khabarnegar
 خبرگزاری	khabargozari	khabargozari
-خدا	khoda	khuda
+خجسته	khojasteh	khojasteh
+خجند	khojand	khujand
+خدابنده	khodabandeh	khodabandeh
+خدابندهلو	khodabandehloo	khodabandehloo
+خداحافظ	khodahafez	khodahafez
+خداحافظی	khodahafezi	khodahafezi
 خداداد	khodadad	khodadad
+خدافظ	khodafez	khodafez
+خدامی	khoddami	khoddami	regional
+خداوند	khodavand	khodavand
+خدای	khodaye	khodai	regional
+خدایار	khodayar	khodayar	regional
+خدیجه	khadijeh	khadijeh	exact
+خرابم	kharabam	kharabam
+خرابه	kharabeh	kharabeh
 خراسان	khurasan	khorasan
+خرافات	khorafat	khorafat
 خرداد	khordad	khordad
-خرم	khorram	khurram
+خردمند	kheradmand	kheradmand
+خرس	khers	khers
 خرمآباد	khorramabad	khorramabad
+خرمدره	khorramdarreh	khorramdarreh
+خرمشاهی	khorramshahi	khorramshahi
 خرمشهر	khorramshahr	khorramshahr
-خسرو	khusraw	khosrow
+خزر	khazar	khazar
+خستم	khastam	khastam
+خسته	khasteh	khaste
+خستگی	khastegi	khastegi
+خسروانی	khosravani	khosravani
+خسروشاهی	khosroshahi	khosroshahi	regional
+خسروپناه	khosropanah	khosropanah
 خسروی	khosravi	khosravi
 خشایار	khashayar	khashayar
-خلیج	khalij	khalij
+خشن	khashen	khashen
+خشونت	khoshunat	khoshoonat
+خضدار	khuzdar	khuzdar	regional
+خلاصه	kholaseh	kholaseh	regional
+خلج	khalaj	khalaj
+خلسه	khalseh	khalse
+خلعتبری	khalatbari	khalatbari
+خلق	khalgh	khalq	regional
+خلوتگاه	khalvatgah	khalvatgah
+خلیلیان	khalilian	khalilyan	regional
+خماری	khomari	khomari	regional
+خمسه	khamsa	khamseh
+خمین	khomein	khomein	regional
+خمینی	khomeini	khomeini	regional
+خمینیشهر	khomeinishahr	khomeinishahr
+خنج	khonj	khonj
+خنداندن	khandandan	khandandan
 خنده	khandeh	khandeh
+خندهدار	khandedar	khandedar
+خندههات	khandehat	khandehat
+خندوانه	khandevaneh	khandevane
+خنک	khonak	khonak	regional
+خوئینی	khoeini	khoeini	regional
+خوابم	khabam	khabam
+خوابها	khabha	khabha
+خوابیدن	khabidan	khabidan
+خوابیده	khabideh	khabideh
+خواجه	khajeh	khajeh
+خواجهنوری	khajehnouri	khajehnouri
 خواست	khast	khast
+خواستم	khastam	khastam
 خواستن	khastan	khastan
+خواسته	khasteh	khasteh
+خواستگار	khastegar	khastegar
+خواستگاری	khastegari	khastegari
+خواف	khaf	khaf
+خواند	khand	khand
 خواندن	khandan	khandan
+خوانده	khandeh	khandeh
+خوانسار	khansar	khansar
+خوانساری	khansari	khansari
 خواننده	khanandeh	khanandeh
+خوانندهها	khanandehha	khanandeha
+خوانندگان	khanandegan	khanandegan
 خواهد	khahad	khahad
 خواهر	khahar	khahar
+خواهرم	khaharam	khaharam
 خواهش	khahesh	khahesh
 خواهم	khaham	khaham
+خواهی	khahi	khahi
+خواهیم	khahim	khahim
 خوب	khub	khoob
+خوبان	khuban	khooban
+خوبم	khubam	khoobam
+خوبه	khubeh	khoobe
+خودت	khodet	khodet
+خودرو	khudru	khodro
 خودش	khodesh	khodesh
 خودم	khodam	khodam
-خورشید	khorshid	khorshid
+خودمون	khodemun	khodemoon
+خودکار	khodkar	khudkar	regional
+خور	khur	khor
+خوراک	khorak	khurak	regional
+خورد	khurd	khord
+خوردن	khordan	khordan
+خورده	khordeh	khordeh
 خوزستان	khuzestan	khuzestan
-خوی	khoy	khoy
+خوشا	khusha	khosha
+خوشبخت	khoshbakht	khoshbakht
+خوشبختی	khoshbakhti	khoshbakhti
+خوشتیپ	khoshtip	khushtip	regional
+خوشدل	khoshdel	khoshdel
+خوشرو	khushru	khoshroo
+خوشمزه	khoshmazeh	khoshmazeh
+خوشگل	khoshgel	khoshgel
+خوشگلم	khoshgelam	khoshgelam
+خوشگله	khoshgeleh	khoshgeleh
+خوندن	khundan	khoondan
+خونسرد	khunsard	khoonsard
+خونم	khunam	khoonam
+خونه	khuneh	khoone
+خونین	khunin	khoonin	regional
+خوی	khoy	khuy
+خویی	khoei	khoei	regional
 خيام	khayyam	khayyam
 خیابان	khiyaban	khiyaban
+خیابانی	khiabani	khyabani	regional
+خیالت	khialet	khialet
+خیالی	khiali	khyali	exact
+خیانت	khianat	khianat
+خیرالله	kheirollah	khayrullah	exact
+خیراندیش	kheirandish	kheirandish	regional
 خیلی	kheyli	kheyli
+خیمه	kheymeh	kheimeh	exact
 داد	dad	dad
+دادخواه	dadkhah	dadkhah
+دادرس	dadras	dadras
+دادستان	dadistan	dadestan
+دادفر	dadfar	dadfar
 دادن	dadan	dadan
+داده	dadeh	dade
+دادگر	dadgar	dadgar
 دارا	dara	dara
 دارد	darad	darad
 دارم	daram	daram
 دارند	darand	darand
+داره	dareh	dare
+دارو	daru	daroo
+داروخانه	darukhaneh	darookhaneh
+دارویی	darooei	daruei	regional
 داريوش	dariyush	dariush
-داستان	dastan	dastan
+داریه	dayereh	dayereh	regional
+داریوش	dariush	daryoush	exact
 داستانی	dastani	dastani
 داشت	dasht	dasht
+داشتم	dashtam	dashtam
 داشتن	dashtan	dashtan
-داماد	damad	damad
+داشته	dashteh	dashteh
 دامغان	damghan	damghan
-دانش	danesh	danish
+دامنه	damaneh	damaneh
+دانشآموز	daneshamuz	daneshamooz
 دانشجو	daneshju	daneshju
+دانشجویان	daneshjuyan	daneshjooyan
+دانشجویی	daneshjuyi	daneshjooyi
 دانشمند	daneshmand	daneshmand
+دانشور	daneshvar	daneshvar
+دانشپژوه	daneshpajouh	daneshpajouh
 دانشکده	daneshkadeh	daneshkadeh
 دانشگاه	daneshgah	daneshgah
+دانشیان	daneshian	daneshian
+دانلود	danlud	danlod
 دانمارک	danmark	danmark
 دانه	daneh	daneh
-داوود	davood	davoud
-دبئی	dubai	dubai
+داودی	davoudi	dawudi	regional
+داوری	davari	davari
+داوود	davood	davoud	regional
+دایره	dayereh	dayereh	exact
+دایی	daei	dayi	regional
+دباغ	dabbagh	dabagh	regional
+دبستان	dabestan	dabestan
+دبیرستان	dabirestan	dabirestan
 دختر	dokhtar	dokhtar
-در	dar	dar
+دختران	dokhtaran	dokhtaran
+دخترانه	dokhtaraneh	dokhtaraneh
+دختربس	dokhtarbas	dokhtarbas
+دخترخاله	dokhtarkhaleh	dokhtarkhaleh
+دختردایی	dokhtardaei	dokhtardaei
+دخترم	dokhtaram	dokhtaram
+دخترک	dokhtarak	dokhtarak	regional
+درآمد	daramad	daramad
+دراز	diraz	deraz
+درباره	darbareh	darbareh
+دربارهالی	darbareyeeli	darbareyeeli
+دربند	darband	darband
+درختان	derakhtan	derakhtan
+درخشان	derakhshan	derakhshan
+درخشانی	derakhshani	derakhshani
+درخشنده	derakhshandeh	derakhshandeh
+درخواست	darkhwast	darkhast	regional
+دردسر	dardesar	dardesar
+دردم	dardam	dardam
+درسا	dorsa	dorsa
+درسته	dorosteh	doroste
+درمان	darman	darman	regional
 درنا	dorna	dorna
-دریا	darya	darya
+درنگ	derang	derang
+دره	dorra	darreh
+درهشهر	darrehshahr	darrehshahr
+درهم	darham	darham	regional
+درو	dero	dero
+دروازه	darvazeh	darvazeh
+دروغ	durugh	dorugh
+دروغگو	doroughgu	dorooghgoo
+درویشپور	darvishpour	darwishpur	regional
+درویشی	darvishi	darwishi	regional
+درکه	darakeh	darakeh
+دریاچه	daryacheh	daryache
+دریای	daryaye	daryai	regional
+دریایی	daryaei	daryayi	regional
+دزاشیب	dezashib	dezashib	regional
+دزد	dozd	dozd
+دزدان	duzdan	dozdan
+دزدی	dozdi	dozdi	regional
+دزدیده	dozdideh	dozdideh
 دزفول	dezful	dezful
+دسامبر	desambr	desambr
 دست	dast	dast
-دشت	dasht	dasht
+دستای	dastaye	dastay	regional
+دستبند	dastband	dastband
+دستم	dastam	dastam
+دسته	dasteh	daste
+دشتستانی	dashtestani	dashtestani
 دشتی	dashti	dashti
-دفتر	daftar	daftar
+دشوار	doshvar	doshvar
+دعوا	dawa	dava
+دفاع	defa	difa	regional
+دفعه	dafeh	dafe
+دقیق	daghigh	daqiq	exact
 دقیقه	daghigheh	daghigheh	exact
-دل	del	dil
+دقیقی	daghighi	daqiqi	regional
+دلار	dolar	dollar
 دلارا	delara	delara
-دلبر	delbar	dilbar
+دلارام	delaram	delaram
+دلاوری	delavari	dilawari	regional
+دلایل	dalayel	dalayl	regional
+دلبرم	delbaram	delbaram
 دلت	delat	delat
 دلتنگ	deltang	deltang
 دلتنگی	deltangi	deltangi
+دلخسته	delkhasteh	delkhasteh
+دلخوشی	delkhoshi	delkhoshi	regional
+دلداده	deldadeh	deldadeh
+دلداری	deldari	deldari	regional
+دلسا	delsa	delsa
+دلش	delesh	delesh
+دلشدگان	delshodegan	delshodegan
+دلشوره	delshureh	delshoreh
+دلشکسته	delshekasteh	delshekasteh
+دلشکستگان	delshekastegan	delshekastegan
+دلفان	delfan	delfan
 دلم	delam	delam
+دلمرده	delmordeh	delmordeh
 دلناز	delnaz	delnaz
+دلنشین	delneshin	delneshin
+دلها	delha	dilha
+دلهره	delhoreh	delhoreh
+دلواپس	delvapas	delvapas
+دلواپسی	delvapasi	delvapasi
+دلگیر	delgir	delgir	regional
+دلیجان	delijan	delijan	regional
+دماغ	dimagh	damagh	regional
+دماوند	damavand	damavand
+دمنه	demneh	demneh
+دموکراسی	demokrasi	demokrasi	regional
+دمپایی	dampaei	dampayi	regional
+دنا	dena	dena
+دنبال	donbal	donbal
+دندون	dandun	dandoon
+دنیام	donyam	donyam	regional
+دنیای	donyaye	dunyai	regional
 ده	dah	dah
+دهباشی	dehbashi	dehbashi	regional
+دهخدا	dehkhoda	dehkhoda
+دهد	dahad	dahad
+دهدشت	dehdasht	dehdasht
 دهقان	dehghan	dehghan
+دهقانپور	dehghanpur	dehghanpour
+دهل	dohol	dohol
+دهلران	dehloran	dehloran
+دهم	dahom	dahom
+دهه	daheh	daheh
+دوازده	davazdah	davazdah
+دوازدهم	davazdahom	davazdahom
+دوام	davam	davam	regional
 دوباره	dobareh	dobareh
-دوست	dust	dost
+دوتا	duta	dota
+دود	dud	dood
+دوران	duran	doran
+دوربین	durbin	doorbin	regional
+دورم	duram	dooram
+دوره	dawra	doreh
+دورهمی	dorehami	dorehami
+دورود	durud	dorud
+دوزخ	duzakh	doozakh
 دوستان	dustan	doostan
+دوستانه	dustaneh	doostaneh
 دوستت	dustet	dooset
-دوستی	dusti	dosti
-دوشنبه	doshanbe	doshanbe
-دولت	dowlat	dolat
+دوستم	dustam	doostam
+دوش	dush	doosh
+دوشنبه	doshanbe	dushanbe
+دوشیزه	dushizeh	dooshizeh	exact
+دولتشاهی	dolatshahi	dolatshahi
+دولو	davallou	davallou
 دوم	dovom	dovom
-دی	dey	dey
+دونه	duneh	dooneh
+دوگنبدان	dogonbadan	dogonbadan
+دوید	david	david
+دویدن	davidan	davidan
+دویست	devist	devist
+دژاکام	dejakam	dejakam
+دکتر	doktor	doctor	regional
+دکلمه	deklameh	deklameh
+دیانت	dianat	dianat
+دیاکو	diako	dyaku	regional
+دیباچه	dibacheh	dibacheh
 دیدم	didam	didam
+دیدمت	didamet	didamet
 دیدن	didan	didan
 دیده	dideh	dideh
+دیدهام	dideam	dideam	regional
+دیره	direh	direh	exact
 دیروز	diruz	dirooz
+دیلم	deylam	deylam
+دیلمان	deylaman	deylaman
+دیماه	deymah	deymah	regional
+دیهیم	deyhim	deyhim	regional
+دیو	div	diw	regional
+دیوارها	divarha	diwarha	regional
+دیواندره	divandarreh	divandarreh
+دیوانه	divaneh	divane	exact
+دیوونتم	divunatam	divoonatam
+دیوونه	divuneh	divoone
+دیوونگی	divunegi	divoonegi
 دیگر	digar	digar
+دیگران	digaran	digaran
 دیگه	digeh	digeh
+ذاکری	zakeri	dhakiri	regional
+ذبیحالله	zabihollah	zabihollah
+ذره	dhura	zarreh
+ذلت	zillat	zillat	regional
+ذهن	dhahn	zehn
+ذوالفقاری	zolfaghari	zolfaghari	regional
+ذوالقدر	zolghadr	zolghadr
+رئیسی	raisi	raeisi	regional
 را	ra	ra
+رابطه	rabita	rabeteh
+رابعه	rabia	rabeeh
+راحله	rahila	raheleh
 راد	rad	rad
+رادفر	radfar	radfar
 رادمان	radman	radman
+رادمنش	radmanesh	radmanesh
+رادمهر	radmehr	radmehr
 رادین	radin	radin
-راز	raz	raz
+رادیو	radio	radio	exact
+رادیویی	radioei	radioei
+راسته	rasteh	rasteh
+راستپنجگاه	rastpanjgah	rastpanjgah
+راستگو	rastgu	rastgoo
+راضیه	razieh	raziyeh	exact
+راغفر	raghfar	raghfar
+رافعی	rafei	rafei	regional
 رامبد	rambod	rambod
 رامسر	ramsar	ramsar
 رامش	ramesh	ramesh
-رامین	ramin	ramin
+رامهرمز	ramhormoz	ramhormoz
+رامونا	ramuna	ramona
+رامیان	ramian	ramyan	regional
+راننده	ranandeh	ranandeh
+رانندگی	ranandegi	ranandegi
 راه	rah	rah
+راهآهن	rahahan	rahahan
+راهرو	rahru	rahro
+راهزن	rahzan	rahzan
+راهم	raham	raham
+راهنما	rahnama	rahnama
+راهنمایی	rahnamaei	rahnamaei
 راهی	rahi	rahi
+راور	ravar	ravar
+راک	rock	rock
+ربات	robat	robot
+رباطکریم	robatkarim	robatkarim
+رباعی	robaei	robaei	regional
 رباعیات	robaiyat	robaiyat
-رحمانی	rahmani	rahmani
+ربیعی	rabiei	rabiei	regional
+رجایی	rajaei	rajayi	exact
+رجبپور	rajabpur	rajabpour
+رجوی	rajavi	rajavi
+رحمانیان	rahmanian	rahmanyan	regional
+رحمتی	rahmati	rahmati	regional
+رحیمپور	rahimpour	rahimpur	regional
 رحیمی	rahimi	rahimi
+رحیمیان	rahimian	rahimyan	regional
+رخساره	rokhsareh	rokhsareh
+رخشان	rakhshan	rokhshan
+رخصت	rukhsat	rukhsat	regional
+رد	rad	rad	regional
 ردیف	radif	radif
-رستم	rustam	rostam
+رز	roz	roz
+رزاز	razaz	razzaz
+رزاقی	razzaghi	razzaqi	regional
+رزن	razan	razan
+رزیتا	rozita	rozita	regional
+رسانه	resaneh	resaneh
+رستمپور	rustampur	rostampour
 رستمی	rostami	rostami
-رسول	rasul	rasoul
+رستمیان	rostamian	rostamian
+رستوران	resturan	restoran
+رستگار	rastegar	rastegar
+رسوایی	rosvaei	rosvaei	exact
+رسولاف	rasoulof	rasoulof
+رسولزاده	rasulzadeh	rasoulzadeh
+رسولیان	rasoulian	rasulyan	regional
 رسیدن	residan	residan
+رسیده	resideh	resideh
 رشت	rasht	rasht
+رشته	reshteh	reshteh
+رشد	roshd	roshd
+رضازاده	ridazadeh	rezazadeh
+رضاپور	ridapur	rezapour
+رضایت	rezayat	rezayat	regional
 رضایی	rezaei	rezai
-رضوی	razavi	rizvi
-رعنا	rana	rana
+رضاییان	rezaeian	rezaeian	regional
+رضوانیان	rezvanian	rezvanian	regional
+رعنا	rana	raana
+رفاقت	refaghat	refaghat
 رفت	raft	raft
+رفتم	raftam	raftam
 رفتن	raftan	raftan
+رفتند	raftand	raftand
+رفته	rafteh	rafte
 رفسنجان	rafsanjan	rafsanjan
-رنگ	rang	rang
-رنگین	rangin	rangin
+رفقا	rofagha	rofagha
+رفیعی	rafiei	rafiei	regional
+رفیقدوست	rafighdoust	rafiqdust	regional
+رفیقم	rafigham	rafigham
+رقابت	reghabat	reghabat
+رقصیدن	raghsidan	raghsidan
+رقیه	roghayeh	roghayyeh	exact
+رمانتیک	romantik	romantik	regional
+رمانها	rummanha	romanha
+رمضانی	ramezani	ramezani	exact
+رنجبر	ranjbar	ranjbar
+رنجبران	ranjbaran	ranjbaran
+رنگارنگ	rangarang	rangarang
+رنگخدا	rangekhoda	rangekhoda
+رنگینکمان	ranginkaman	ranginkaman
+ره	rah	rah
 رها	raha	raha
+رهام	roham	roham	regional
+رهایی	rahaei	rahayi	exact
+رهبر	rahbar	rahbar
+رهبری	rahbari	rahbari
+رهنما	rahnama	rahnama
+رهنورد	rahnavard	rahnavard
+رهگذر	rahgozar	rahgozar
+رهی	rahi	rahi	exact
+روانسر	ravansar	ravansar
+روانشناس	ravanshenas	ravanshenas
+روانشناسی	ravanshenasi	ravanshenasi
+روانی	ravani	rawani	regional
+روباه	rubah	roobah
+روبرو	ruberu	roberu
+روجا	ruja	roja
 روحالله	ruhollah	rouhollah
-روحانی	rouhani	rouhani
+روحانگیز	rouhangiz	ruhangiz	regional
+روحانیان	rouhanian	ruhanyan	regional
+روحم	ruham	rooham
+روحی	ruhi	roohi	exact
+روحیه	ruhieh	roohiye	regional
 رود	rud	rood
 رودخانه	rudkhaneh	rudkhaneh
-روز	rooz	roz
-روزبه	rouzbeh	rouzbeh
+رودرو	rudarru	rudarru
+رودسر	rudsar	roudsar
+رودهن	roudehen	rudehen
+روزبه	rouzbeh	roozbeh
+روزم	ruzam	roozam
 روزنامه	ruznameh	rooznameh
+روزنامهها	ruznamehha	ruznameha
+روزه	ruzeh	roozeh
 روزها	ruzha	roozha
+روزهای	ruzhaye	roozhaye	regional
 روزی	ruzi	roozi
+روزیروزگاری	ruziruzegari	ruziruzegari
 روستا	rusta	roosta
-روسیه	rusiye	rousiye
-روشن	roshan	roshan
-روشنایی	roshanayi	roshanayi
+روستایی	roustaei	roustayi	regional
+روسری	rusari	roosari
+روسیه	rusiyeh	rousiyeh
+روش	ravesh	ravesh
+روشنایی	roshanayi	roshanaei
+روشنفکر	roshanfekr	roshanfekr
 روشنك	rawshanak	roshanak
+روشنک	roshanak	roshanak	exact
+روشنگر	roshangar	roshangar
+روضه	rozeh	rozeh	regional
+روغن	roghan	roghan
+روم	rum	rome
+روناک	ronak	runak	regional
+رونق	ronagh	ronagh	regional
+رونیکا	ronika	runika	regional
+روژان	rojan	rozhan
+روژین	rojin	rozhin
 روی	ruye	rooye	exact
-رویا	roya	roya
-ریحانه	reyhaneh	reyhaneh
-زاده	zadeh	zadeh
+رویا	roya	ruya
+رویای	royaye	ruyay	regional
+رویایی	royaei	ruyayi	regional
+رویداد	ruydad	rooydad	regional
+رویین	rouein	rouein	regional
+رپر	raper	raper
+رکسانا	roksana	roxana	regional
+ری	rey	ray	regional
+ریال	rial	ryal	exact
+ریتم	ritm	rhythm	regional
+ریحانه	reyhaneh	reihaneh
+ریحون	reyhun	reyhoon	regional
+ریزش	rizesh	rizesh
+ریشهری	reyshahri	reyshahri
+ریمیکس	remix	remix
+ریه	rieh	rih	regional
+زابل	zabol	zabol
+زابلستان	zabolestan	zabolestan
+زاده	zadeh	zade
+زادگان	zadegan	zadegan
+زارع	zari	zare
+زارعی	zarei	zarei	regional
+زارعیان	zareian	zareian	regional
 زانیار	zaniar	zaniar
 زاهدان	zahedan	zahedan
-زبان	zaban	zaban
-زرد	zard	zard
+زاهدی	zahedi	zahidi	regional
+زاهدیان	zahedian	zahedian
+زاویه	zavieh	zawih	exact
+زاگرس	zagros	zagros
+زاینده	zayandeh	zayandeh
+زایندهرود	zayandehrud	zayandehrood
+زاییدن	zayidan	zayidan
+زبانه	zabaneh	zabaneh
+زبونم	zabunam	zabunam
+زحمت	zahmat	zahmat
+زدن	zadan	zadan
+زده	zadeh	zadeh
+زرافه	zarafeh	zarafeh
+زرتشت	zartosht	zartosht
+زرند	zarand	zarand
+زرندی	zarandi	zarandi
+زرنگ	zerang	zerang
+زرگرپور	zargarpour	zargarpour
+زرگری	zargari	zargari
+زرگریان	zargarian	zargarian
+زریندشت	zarrindasht	zarrindasht
+زرینشهر	zarrinshahr	zarrinshahr
+زرینپور	zarrinpour	zarinpur	regional
+زرینکوب	zarrinkoub	zarrinkoob	regional
+زشت	zesht	zesht
+زعفران	zaferan	zaferan	regional
+زعفرانی	zaferani	zaferani
+زعفرانیه	zaferanieh	zaferaniyeh
+زلال	zolal	zolal
+زلزله	zelzeleh	zelzeleh
+زمانه	zamaneh	zamane
+زمانیان	zamanian	zamanyan	regional
+زمزمه	zamzameh	zamzameh
 زمستان	zemestan	zemestan
+زمستون	zemestun	zemestoon
 زن	zan	zan
 زنان	zanan	zanan
+زنبق	zanbaq	zanbagh
+زنبور	zanbur	zanboor
 زنجان	zanjan	zanjan
 زند	zand	zand
+زندانی	zendani	zendani	regional
 زنده	zendeh	zendeh
-زندگی	zendegi	zindagi
+زندون	zendun	zendoon
+زندونی	zenduni	zendooni	regional
+زندگیام	zendegiam	zendegiam
+زندگیم	zendegim	zendegim
+زندیان	zandian	zandyan	regional
+زنم	zanam	zanam
+زنوز	zunuz	zonouz
+زنوزی	zonouzi	zonouzi	regional
+زنگنه	zanganeh	zanganeh
+زه	zeh	zeh
 زهرا	zahra	zahra
-زیبا	ziba	ziba
+زهره	zohreh	zohreh	regional
+زهیر	zoheir	zuhayr	exact
+زواره	zuwara	zavareh
+زوج	zoj	zuj	regional
+زود	zud	zood
+زودتر	zudtar	zoodtar
+زورخانه	zurkhaneh	zoorkhaneh
+زکیه	zakieh	zakiyeh	exact
+زیاد	ziad	zyad	exact
+زیار	ziar	zyar	regional
+زیباترین	zibatarin	zibatarin
+زیباکلام	zibakalam	zibakalam
 زیبای	zibaye	zibaye
-زیبایی	zibayi	zibayi
-زیر	zir	zir
-ساحل	sahel	sahel
+زیبایی	zibayi	zibaei
+زیباییها	zibaeiha	zibayiha	regional
+زیبنده	zibandeh	zibandeh
+زیتون	zeytun	zeytoon	exact
+زیرزمین	zirzamin	zirzamin
+زیرنویس	zirnevis	zirnevis
+زیرپوست	zirepoost	zirepoost
+ساجده	sajida	sajedeh
+ساجدی	sajedi	sajidi	regional
+ساختمان	sakhteman	sakhteman
 ساختن	sakhtan	sakhtan
 ساخته	sakhteh	sakhteh
-سارا	sara	sara
-ساری	sari	sari
-ساز	saz	saz
-ساسان	sasan	sasan
+ساده	sadeh	sade
+ساره	sareh	sareh	regional
+سازدهنی	sazdahani	sazdahani
+سازمان	sazeman	sazeman
+سازنده	sazandeh	sazandeh
+سازندگی	sazandegi	sazandegi
+ساسان	sasan	sassan
 ساعت	saat	saat
-ساغر	saghar	saghar
-سال	sal	sal
-سالار	salar	salar
+ساعدی	saedi	saedi	regional
+ساعی	saei	say	regional
+ساق	saq	sagh
+ساقه	saqeh	sagheh
+ساقینامه	saghinameh	saghinameh
+سالمیان	salemian	salemian
+سالن	salan	salon	regional
 سالها	salha	salha
-سام	sam	sam
-سامان	saman	saman
+سالومه	salomeh	salomeh
+سالگرد	salgard	salgard
+سالگی	salegi	salegi
+سامورایی	samurai	samurayi	regional
+سامیار	samyar	samiar	regional
 ساناز	sanaz	sanaz
+سانسور	sansur	sansoor
 ساوه	saveh	saveh
-سایه	sayeh	sayeh
-سبحان	sobhan	sobhan
-سبز	sabz	sabz
+ساکن	saken	saken	exact
+سایت	sayt	site	regional
+سایر	sayer	sayr	regional
+سایه	sayeh	sayeh	exact
+سبد	sabad	sabad
 سبزه	sabzeh	sabze
 سبزوار	sabzevar	sabzevar
-ستاره	sitara	setareh
-سجاد	sajjad	sajjad
-سرخ	sorkh	sorkh
+سبلان	sabalan	sabalan
+ستار	sattar	satar	regional
+ستاره	setareh	setare
+ستارهای	setarei	setarei
+ستارهها	setarehha	setareha
+ستارگان	setaregan	setaregan
+ستاری	sattari	satari	regional
+ستایش	setayesh	setayesh	regional
+ستایشی	setayeshi	setayeshi	regional
+ستوده	sotoudeh	sotoudeh
+ستون	sotun	sotoon	regional
+سجده	sejdeh	sejdeh
+سحرخیز	saharkhiz	saharkhiz
+سحرش	sehrish	sehrish	regional
+سخته	sakhteh	sakhte
+سخن	sokhan	sokhan
+سخنرانی	sokhanrani	sokhanrani
+سد	sad	sad	regional
+سراسر	sarasar	sarasar
+سراغ	soragh	soragh
+سراوان	sarawan	saravan
+سرای	saraye	saray	exact
+سراینده	sarayandeh	sarayandeh
+سربلند	sarboland	sarboland
+سرخس	sarakhs	sarakhs
+سرخه	sorkheh	sorkheh
+سرخوش	sarkhush	sarkhosh
+سردشت	sardasht	sardasht
+سرده	sardeh	sarde
+سرزمین	sarzamin	sarzamin
+سرسبز	sarsabz	sarsabz
+سرسره	sorsoreh	sorsoreh
+سرعت	sarat	sorat
+سرعین	sarein	sarein	regional
+سرفه	sorfeh	sorfeh
+سرمایه	sarmayeh	sarmayh	exact
+سرمد	sarmad	sarmad
+سرمدی	sarmadi	sarmadi
+سرنا	sorna	sorna
+سرنوشت	sarnevesht	sarnevesht
+سرو	sarv	sarv
 سرود	sorud	sorood
+سرودن	sorudan	sorudan
+سروری	sarvari	sarvari
 سروش	surush	soroush
-سری	sri	sri
+سروناز	sarvenaz	sarvenaz
+سرویس	servis	servis
+سروین	sarvin	sarvin
+سرپل	sarpol	sarpol
+سرپلذهاب	sarpolzahab	sarpolzahab
+سرگذشت	sargozasht	sargozasht
+سرگردان	sargardan	sargardan
+سرگرمی	sargarmi	sargarmi
 سریال	serial	serial
+سزار	sizar	sezar
+سطح	sath	sath	regional
 سعادت	saadat	saadat
-سعدي	sadi	saadi
-سعودی	saudi	saudi
+سعیده	saeedeh	saeideh	exact
 سعیدی	saeedi	saeedi
-سفره	sofreh	sofreh
-سفید	sefid	sefid
-سلیمانی	soleimani	soleimani
+سعیدیان	saeedian	saydyan	regional
+سفره	sufra	sofreh
+سفیدبرفی	sefidbarfi	sefidbarfi
+سقز	saqaz	saqqez
+سقف	saqf	saghf
+سقوط	soghut	soghoot	regional
+سلحشور	salahshour	salahshour
+سلسله	selseleh	selseleh
+سلطانقلبها	soltanghalbha	soltanghalbha
+سلطانپور	sultanpur	soltanpour
+سلطانیان	soltanian	soltanian	regional
+سلگی	solgi	solgi	regional
+سلیقه	saligheh	saliqeh	exact
+سلیمانپور	soleimanpour	sulaymanpur	regional
+سلیمانی	soleimani	soleimani	exact
+سلیمانیان	soleimanian	soleimanian	regional
+سلیمیان	salimian	salimyan	regional
 سمانه	samaneh	samaneh
+سماور	samavar	samavar
+سمفونی	samfoni	symphony	regional
+سمفونیک	samfonik	samfunik	regional
 سمنان	semnan	semnan
-سمیرا	samira	samira
+سمند	samand	samand
+سمندریان	samandarian	samandarian
+سمواتی	samavati	samavati
+سمیرم	semirom	semirom
+سمیعی	samiei	samiei	regional
+سمیه	somayeh	somayyeh	exact
+سنتور	santur	santoor	regional
+سنقر	sanqar	sonqor
 سنندج	sanandaj	sanandaj
 سه	se	se
+سهام	saham	saham	regional
 سهتار	setar	setar
 سهراب	suhrab	sohrab
+سهرابیان	sohrabian	sohrabian	regional
+سهروردی	sohrevardi	sohrevardi	exact
 سهشنبه	seshanbe	seshanbe
+سهند	sahand	sahand
 سهگاه	segah	segah
+سهیل	soheil	soheyl	exact
+سهیلا	soheila	soheyla	regional
+سهیلی	soheili	suhayli	exact
 سوئد	sued	sued
 سوئیس	suis	suis
+سوادکوه	savadkuh	savadkouh
+سوال	sawal	soal	regional
+سوتهدلان	sutehdelan	sootehdelan
+سوخت	sukht	sookht
+سوختن	sukhtan	sookhtan
+سوخته	sukhteh	sookhteh
+سود	sud	sood
 سودابه	soudabeh	soudabeh
+سوده	soudeh	soudeh
 سورنا	sorena	sorena
+سوریه	suriyeh	sooriye	exact
+سوزان	souzan	suzan	regional
+سوزن	suzan	soozan
+سوزنده	suzandeh	soozandeh
+سوسن	sousan	susan	regional
+سوسنگرد	susangerd	susangerd
+سوسک	susk	soosk	regional
+سولماز	sulmaz	solmaz
 سوم	sevom	sevom
+سوگل	sogol	sogol
+سوگلی	sogoli	sogoli
+سوگند	sogand	sogand
+سوگواری	sugvari	soogvari	regional
+سوی	suye	sooye	exact
+سویی	suyi	souyi	exact
 سيامك	siyamak	siamak
 سيروس	sirus	sirous
+سپاس	sepas	sepas
+سپانلو	sepanlou	sepanlou
+سپاه	sepah	sepah
+سپاهان	sepahan	sepahan
+سپتامبر	septambr	septambr
+سپردن	sepordan	sepordan
+سپنتا	sepanta	sepanta
+سپند	sepand	sepand
 سپهر	sepehr	sepehr
-سپیده	sepideh	sepideh
-سکوت	sokut	sokoot
+سپهرنیا	sepehrnia	sepehrnia
+سپیدار	sepidar	sepidar	regional
+سپیدان	sepidan	sepidan	regional
+سپیده	sepideh	sepide
+سپیدهدم	sepidehdam	sepidehdam
+سکانس	sekans	sekans	regional
+سکه	sekkeh	sekkeh	exact
+سکوت	sokut	sokoot	exact
+سکینه	sakineh	sakineh	exact
 سگ	sag	sag
+سیاح	sayyah	sayyah	regional
+سیاره	sayareh	sayyareh	exact
+سیاری	sayyari	sayyari	regional
 سیاه	siyah	siyah
+سیاهکل	siahkal	siahkal
+سیاهی	siyahi	siahi	exact
 سیاوش	siavash	siyavash
+سیاووش	siavoush	syawush	regional
+سیدحسینی	seyedhosseini	seyedhosseini
+سیدخندان	seyedkhandan	seyedkhandan
+سیدصالحی	seyedsalehi	seyedsalehi
+سیده	seyedeh	seyedeh	exact
+سیدی	seyedi	seyedi	regional
 سیرجان	sirjan	sirjan
+سیروان	sirvan	sirwan	regional
+سیروس	sirous	cyrus	exact
 سیزده	sizdah	sizdah
-سیستان	sistan	sistan
-سیما	sima	sima
+سیزدهبدر	sizdahbedar	sizdahbedar
+سیزدهم	sizdahom	sizdahom
+سیستم	sistem	sistem
+سیصد	sisad	sisad
+سیفالله	seyfollah	sayfullah	regional
+سیل	seyl	seil	regional
 سیمرغ	simorgh	simorgh
+سیمینبر	siminbar	siminbar
+سیمیندخت	simindokht	simindokht
 سینا	sina	sina
+سیندرلا	cinderella	cinderella
 سینمایی	sinemayi	sinemayi
+سینه	sineh	sine	exact
+شاخه	shakheh	shakhe
+شادم	shadam	shadam
+شادمهر	shadmehr	shadmehr
+شادگان	shadegan	shadegan
+شازند	shazand	shazand
+شاعران	sharan	shaeran
 شاعرانه	shaeraneh	shaeraneh
+شاملو	shamlu	shamlou
+شانزده	shanzdah	shanzdah
+شانه	shaneh	shane
 شاه	shah	shah
+شاهدخت	shahdokht	shahdokht
+شاهرخ	shahrokh	shahrokh
+شاهرخی	shahrokhi	shahrokhi
 شاهرود	shahrud	shahrood
+شاهرودی	shahroudi	shahrudi	regional
 شاهزاده	shahzadeh	shahzadeh
 شاهنامه	shahnameh	shahnameh
-شاهپور	shahpour	shahpour
+شاهنامهخوانی	shahnamehkhani	shahnamehkhani
+شاهنشاه	shahanshah	shahanshah
+شاهو	shahu	shaho
+شاهپور	shahpour	shahpur
+شاهچراغی	shahcheraghi	shahcheraghi
+شاهیندژ	shahindezh	shahindezh
+شاکردوست	shakerdoust	shakerdoust
 شایان	shayan	shayan
-شب	shab	shab
+شایسته	shayesteh	shayesteh	exact
+شایعه	shayeeh	shayh	regional
+شایگان	shayegan	shaygan	regional
 شبانه	shabaneh	shabaneh
-شبنم	shabnam	shabnam
+شببخیر	shabbekheyr	shabbekheyr
+شبستر	shabestar	shabestar
+شبستری	shabestari	shabestari
+شبم	shabam	shabam
 شبها	shabha	shabha
+شبکه	shabakeh	shabakeh	exact
+شبگرد	shabgard	shabgard
+شبیری	shobeiri	shobeiri	regional
+شبیلدا	shabeyalda	shabeyalda	regional
+شتاب	shitab	shetab
+شتر	shotor	shotor
+شجاعت	shujaat	shojaat	regional
+شجاعی	shojaei	shojaee	regional
+شجاعیان	shojaeian	shojaeian	regional
+شجریان	shajarian	shajarian
 شد	shod	shod
+شدم	shodam	shodam
 شدن	shodan	shodan
 شدند	shodand	shodand
 شده	shodeh	shodeh
+شدهام	shodeam	shodeam
+شدی	shodi	shodi	regional
+شدیم	shodim	shodim	regional
+شراره	sharara	sharareh
+شرایط	sharayet	sharayt	exact
+شرق	sharq	shargh
+شرقی	sharghi	sharqi	exact
+شرمنده	sharmandeh	sharmande
+شروع	shuru	shoru	regional
+شروعات	shuruaat	shuruat	regional
 شروین	shervin	shervin
 شرکت	sherkat	sherkat
+شریعتمدار	shariatmadar	shariatmadar
+شریعتمداری	shariatmadari	shariatmadari
+شریعتپناهی	shariatpanahi	shariatpanahi
 شریعتی	shariati	shariati
 شریفی	sharifi	sharifi
+شریفیان	sharifian	sharifyan	regional
+شریفینیا	sharifinia	sharifinya	regional
 شش	shesh	shesh
-شعری	sheri	sheri
+ششصد	shashsad	sheshsad
+ششم	sheshom	sheshom
+شعار	shoar	shoar	regional
+شعبانیان	shabanian	shabanyan	regional
+شعری	sheri	sheri	exact
+شعله	shula	sholeh
+شفت	shaft	shaft	regional
+شفیعی	shafiei	shafiei	regional
+شفیعیان	shafieian	shafieian	regional
+شفیعیکدکنی	shafieikadkani	shafieikadkani
+شقاقی	shaghaghi	shaqaqi	regional
+شقایق	shaghayegh	shaqayq	regional
+شقایقها	shaghayeghha	shaqayqha	regional
+شلاق	shalaq	shalagh
+شلوار	shalwar	shalvar	regional
+شلوغ	shulugh	sholugh
 شما	shoma	shoma
+شماره	shomareh	shomare
+شماست	shomast	shomast
+شمسالواعظین	shamsolvaezin	shamsolvaezin	regional
+شمسایی	shamsaei	shamsayi	regional
+شمع	shama	sham	regional
 شمیران	shemiran	shemiran
-شناخت	shenakht	shenakht
+شن	shen	shen
+شنا	shena	shena
 شناختن	shenakhtan	shenakhtan
+شناس	shanas	shenas	regional
+شناسایی	shenasaei	shenasaei	regional
+شناسنامه	shenasnameh	shenasnameh
+شنای	shenaye	shenaye	regional
 شنبه	shanbe	shanbe
+شنل	shenel	shenel
+شنیدم	shenidam	shenidam
 شنیدن	shenidan	shenidan
-شهاب	shihab	shahab
-شهر	shahr	shehr
+شنیده	shenideh	shenideh
+شهادت	shahadat	shahadat
+شهباز	shahbaz	shahbaz
+شهبازیان	shahbazian	shahbazyan	regional
+شهدا	shohada	shohada
+شهرآشوب	shahrashoub	shahrashub	regional
 شهرام	shahram	shahram
-شهرزاد	shahrzad	shahrzad
+شهربابک	shahrbabak	shahrebabak
+شهربانو	shahrbanu	shahrbanoo
+شهرت	shohrat	shohrat
+شهرخ	shahrokh	shahrokh
+شهرری	shahrerey	shahrrey
+شهرزاد	shahrzad	shahrzad	regional
 شهرستان	shahrestan	shahrestan
-شهره	shohreh	shohreh
-شهروز	shahrouz	shahrouz
-شهريار	shahriyar	shahriar
+شهرضا	shahreza	shahreza
+شهرم	shahram	shahram
+شهره	shuhra	shohreh
+شهروز	shahrouz	shahrooz
+شهروند	shahrvand	shahrvand
+شهروندان	shahrvandan	shahrvandan
+شهريار	shahriyar	shahriar	regional
 شهرکرد	shahrekord	shahrekord
+شهری	shahri	shahri	exact
+شهریار	shahriar	shahryar	exact
 شهریور	shahrivar	shahrivar
-شهلا	shahla	shahla
+شهسوار	shahsavar	shahsavar
+شهسواری	shahsavari	shahsavari
+شهلایی	shahlaei	shahlayi	regional
 شهناز	shahnaz	shahnaz
+شهیدیان	shahidian	shahidyan	regional
 شهین	shahin	shahin
+شوالیه	shovalieh	shovalieh
 شود	shavad	shavad
-شور	shur	shoor
-شيراز	shiraz	shiraz
-شکر	shekar	shokr
-شکوفه	shokufeh	shokufeh
-شیدا	sheyda	sheyda
-شیر	shir	shir
-شیرازی	shirazi	shirazi
-شیما	shima	shima
+شورا	shura	shora
+شورانگیز	shourangiz	shurangiz	regional
+شوروی	shoravi	shoravi
+شوش	shush	shoosh
+شوشتر	shushtar	shooshtar
+شوشتری	shoushtari	shushtari
+شوط	shawt	showt
+شوم	shavam	shavam
+شوند	shavand	shavand
+شوهر	shohar	shohar
+شوهرم	shoharam	shoharam
+شوید	shavid	shavid
+شکارچی	shekarchi	shekarchi	regional
+شکارچیان	shekarchian	shekarchian	regional
+شکرایی	shokraei	shokraei	regional
+شکرخدا	shokrkhoda	shokrkhoda
+شکستن	shekastan	shekastan
+شکسته	shekasteh	shekaste
+شکلات	shokolat	shokolat
+شکم	shekam	shekam	regional
+شکنجه	shekanjeh	shekanjeh
+شکوری	shakouri	shakuri	regional
+شکوفه	shokoufeh	shokoofeh
+شکوفهها	shokufeha	shokufehha	regional
+شکوه	shokouh	shokooh	exact
+شکوهی	shokouhi	shokouhi	regional
+شکیبایی	shakibaei	shakibai	regional
+شی	shey	shey	regional
+شیخالاسلام	sheikholeslam	sheikholeslam	regional
+شیدا	sheyda	sheida
+شیدای	sheydaye	sheydai	regional
+شیدایی	sheydaei	sheydaei	exact
+شیدوش	shidoush	shidush	regional
+شیرازیان	shirazian	shirazyan	regional
+شیردل	shirdel	shirdel
+شیرمحمدی	shirmohammadi	shirmohammadi
+شیروان	shirvan	shirwan	regional
+شیرود	shiroud	shirud	regional
+شیشه	shisheh	shishe	exact
+شیطون	sheytun	sheytoon	regional
+شیعه	shieh	shia	exact
+شیوا	shiva	shiwa	regional
+شیون	shivan	shivan
+شیوه	shiveh	shiveh
+شیک	shik	sheek	exact
+صابن	sabun	sabun	regional
+صاحبخانه	sahibkhaneh	sahebkhaneh
+صادقزاده	sadiqzadeh	sadeghzadeh
+صادقپور	sadiqpur	sadeghpour
 صادقی	sadeghi	sadeghi
+صادقیان	sadeghian	sadeghian
 صادقیه	sadeghiyeh	sadeghiyeh
+صارمی	saremi	saremi	regional
+صالحآباد	salehabad	salihabad	regional
+صالحپور	salihpur	salehpour
 صالحی	salehi	salehi
-صبح	subh	subah
+صالحیامیری	salehiamiri	salehiamiri
+صالحیان	salehian	salehian
+صانعی	sanei	sanei	regional
+صباغیان	sabbaghian	sabaghyan	regional
+صبحانه	sobhaneh	sobhaneh
+صبغت	sibghat	sebghat	regional
+صبوری	sabouri	saburi	regional
+صحبت	sahbat	sohbat
+صحت	sehat	sehat	regional
 صحنه	sahneh	sahneh
+صخره	sakhreh	sakhre
 صد	sad	sad
-صدا	seda	seda
+صدات	sadat	sedat
+صداتو	sadatu	sedato
+صداها	sedaha	sedaha
+صداوسیما	sedavasima	sedavasima
 صدای	sedaye	sedaye
+صدایم	sedayam	sedayam	regional
+صددرصد	saddarsad	saddarsad
+صدرالدین	sadreddin	sadreddin
+صدری	sadri	sadri	exact
+صدقه	sadagheh	sadagheh	regional
+صدوقی	sadoughi	saduqi	regional
+صدیقه	sedigheh	sedigheh	exact
+صدیقیان	sedighian	sedighian	regional
+صربستان	serbestan	serbestan
+صفار	safar	saffar
+صفاری	saffari	safari	regional
+صفاشهر	safashahr	safashahr
+صفایی	safaei	safayi	exact
+صفحه	safha	safheh
 صفوی	safavi	safavi
-صلح	solh	sulh
+صفی	safi	safi	exact
+صفیزاده	safizadeh	safizadeh
+صلوات	salavat	salavat	regional
+صمدزاده	samadzadeh	samadzadeh
+صمدیان	samadian	samadian
+صمیمانه	samimaneh	samimaneh
+صنایع	sanaye	sanay	regional
+صندلی	sandali	sandali
+صنعتی	sanati	sanati
+صوتی	soti	suti	exact
+صورتی	surati	soorati	exact
+صولتی	solati	solati
+صومعهسرا	somehsara	sowmehsara
+صیاد	sayad	sayyad	exact
+صیادی	sayyadi	sayyadi	regional
+صید	seyd	seyd	exact
+ضابطیان	zabetian	zabetian
+ضامن	zamin	zamin	regional
+ضربه	darba	zarbeh
+ضرر	darar	zarar
+ضعف	daf	zaf
+ضیائی	ziaei	dyay	exact
+ضیایی	ziaei	dyayi	regional
+طائب	taeb	taib	regional
+طارم	tarim	tarom
+طاقت	taqat	taghat	regional
+طالبزاده	talibzadeh	talebzadeh
+طالبیان	talebian	talebian
+طالش	talish	talesh
+طالقان	taleghan	taleghan
+طالقانی	taleghani	taleghani
+طاهرزاده	tahirzadeh	taherzadeh
+طاهره	tahira	tahereh
 طاهری	taheri	taheri
+طاهریان	taherian	taherian
+طاووس	tawus	tavus
 طباطبایی	tabatabaei	tabatabaei
-طلوع	tolu	tolu
-طهران	tihran	tehran
-عاشق	ashegh	ashiq
+طبرستان	tabarestan	tabarestan
+طبس	tabas	tabas
+طبقه	tabagheh	tabagheh	regional
+طبیعی	tabiei	tabiei	exact
+طرفدار	tarafdar	tarafdar
+طرقبه	torghabeh	torqabeh
+طفل	tefl	tefl	regional
+طلایی	talaei	talayi	regional
+طلوعی	tolouei	tolouei	regional
+طناز	tanaz	tannaz
+طهران	tihran	tehran	regional
+طهماسبی	tahmasebi	tahmasbi
+طهماسیان	tahmasian	tahmasyan	regional
+طهمورث	tahmoures	tahmoures
+طور	taur	tor	regional
+طوس	tus	toos
+طوسی	tousi	tusi	regional
+طوطی	tuti	tooti	regional
+طول	tul	tool	regional
+طولانی	tulani	toolani	regional
+طی	tey	tey	regional
+ظفرقندی	zafarghandi	zafarghandi
+ظهر	zohr	zohr	regional
+ظهور	zahoor	zohur
+عابدزاده	abidzadeh	abedzadeh
+عابدی	abedi	abidi	regional
+عابدینی	abedini	abidini	regional
+عادت	adat	aadat	regional
+عارفه	arifa	arefeh
+عارفی	arefi	arifi	regional
+عاشقان	asheghan	asheghan	regional
 عاشقانه	asheghaneh	asheghaneh
-عباسی	abbasi	abbasi
-عراق	eragh	eragh
+عاشقانهها	asheghanehha	asheghaneha
+عاشقانههای	asheghanehaye	asheghanehhaye
+عاشقت	asheghet	asheghet
+عاشقتم	asheghetam	asheghetam
+عاشقم	ashegham	ashegham
+عاشقونه	ashegooneh	ashegooneh
+عاشورا	ashura	ashoora
+عاطفه	atifa	atefeh
+عاقبت	aghebat	aghebat
+عاقل	aqil	aghel
+عالیه	alieh	alih	exact
+عامری	ameri	amiri	exact
+عاملی	ameli	amili	regional
+عبادی	ebadi	ebadi	regional
+عبادیان	ebadian	ebadian	regional
+عباسپور	abbaspur	abbaspour
+عباسیان	abbasian	abasyan	regional
+عبدالحسین	abdolhossein	abdulhussain	exact
+عبدالرضا	abdulrida	abdolreza
+عبدالعلی	abdolali	abdulali	regional
+عبدالله	abdollah	abdullah	regional
+عبداللهی	abdollahi	abdullahi	regional
+عبداللهیان	abdollahian	abdollahian
+عبدالهی	abdollahi	abdollahi
+عبدالوهاب	abdolvahab	abdulwahhab	regional
+عبدل	abdul	abdul	regional
+عبدیپور	abdipour	abdipur	regional
+عبور	obur	oboor	regional
+عجبشیر	ajabshir	ajabshir
+عجله	ajaleh	ajaleh	regional
+عدت	iddat	iddat	regional
+عده	adah	edeh
+عذر	ozr	ozr	regional
+عراقچی	araghchi	araqchi	regional
 عربستان	arabestan	arabestan
-عروس	arus	aroos
+عروسک	arusak	aroosak	regional
+عریان	oryan	oryan	regional
+عزتالله	izzatullah	ezzatollah
+عزتاللهی	ezzatollahi	ezzatollahi
+عزتی	ezzati	izzati	regional
+عزتیپور	ezzatipour	ezzatipour
+عزیزدلم	azizedelam	azizedelam
 عزیزم	azizam	azizam
-عزیزی	azizi	azizi
-عصر	asr	asr
+عزیزپور	azizpour	azizpur	regional
+عزیزیان	azizian	azizyan	regional
+عسلویه	asaluyeh	asalouyeh
+عسکریان	askarian	askarian
+عسگرپور	asgarpour	asgarpour
+عسگری	asgari	asgari
+عشرت	ishrat	eshrat	regional
+عشقت	eshghet	eshghet	regional
+عشقم	ashqam	eshgham
+عشقه	ashqeh	eshgheh
+عصار	asar	assar
+عصبانی	asabani	asabani
+عصریخبندان	asreyakhbandan	asreyakhbandan
+عضو	ozv	ozv	regional
+عطاالله	ataollah	ataollah	regional
+عطاران	ataran	attaran
+عطاردی	atarodi	atarodi
+عطایی	ataei	atayi	regional
+عطیه	atieh	atih	exact
+عظیمزاده	azimzadeh	azimzadeh
+عظیمیان	azimian	azimyan	regional
+عفو	afv	afv	regional
+عفیفه	afifeh	afifeh	exact
+عقاب	oghab	oghab	regional
+عقده	aqdeh	oghdeh
+عقیق	aghigh	aqiq	regional
+عقیلی	aghili	aqili	regional
+علاءالدین	alaeddin	alaaeddin	exact
+علاقه	alagheh	alagheh	regional
+علامه	alama	allameh
+علامهزاده	allamehzadeh	allamehzadeh
+علایی	alaei	alayi	regional
+علت	alat	elat
+علف	alaf	alaf
+علمکوه	alamkuh	alamkuh
+علویان	alavian	alavian
 علیاصغر	aliasghar	aliasghar
+علیان	alian	alian	regional
 علیاکبر	aliakbar	aliakbar
+علیدوستی	alidoosti	alidusti	regional
 علیرضا	alireza	alireza
 علیزاده	alizadeh	alizadeh
+علیقلی	aligholi	aligholi
 علیمحمد	alimohammad	alimohammad
-علیپور	alipour	alipour
-عکس	aks	aks
-غذا	ghaza	ghaza
-غروب	ghurub	ghorub
-غلام	gholam	ghulam
+علیه	alayh	aleyh	exact
+عمرانی	omrani	omrani	regional
+عمرم	amram	omram
+عملیات	amaliat	amaliat	exact
+عمه	amah	ammeh
+عمو	amu	amoo
+عموزنجیرباف	amuzanjirbaf	amuzanjirbaf
+عمومی	omumi	omoomi	regional
+عمیق	amigh	amiq	exact
+عنایتی	enayati	enayati	regional
+عندلیب	andalib	andalib
+عود	ud	ood	regional
+عوضی	avazi	awadi	regional
+عکاس	akas	akkas	regional
+عیاری	ayari	ayari	regional
+عیدت	eydet	eydet
+عیسیپور	isapour	isapur	regional
+عینالله	eynollah	aynullah	regional
+عیوضزاده	eyvazzadeh	eyvazzadeh
+عیوضی	eyvazi	eyvazi
+غذاها	ghazaha	ghazaha
+غذر	ghizer	ghizer	regional
+غربت	ghorbat	ghorbat
+غرضی	gharazi	gharazi
+غرق	gharq	ghargh
+غریبانه	gharibaneh	gharibaneh
+غریبه	gharibeh	gharibe	exact
+غزاله	ghazala	ghazaleh
+غزه	ghazza	ghazeh
+غصه	ghussa	ghosseh
+غضنفری	ghazanfari	ghazanfari
+غفاری	ghaffari	ghafari	regional
+غفوری	ghafouri	ghafuri	regional
+غفوریان	ghafourian	ghafuryan	regional
 غلامرضا	gholamreza	gholamreza
-غلامی	gholami	gholami
-غم	gham	gham
-فارسی	farsi	farsi
+غلامزاده	ghulamzadeh	gholamzadeh
+غلامعباس	ghulamabbas	gholamabbas
+غلامیان	gholamian	gholamian	regional
+غمت	ghamet	ghamet
+غمخوار	ghamkhar	ghamkhar
+غمگینم	ghamginam	ghamginam
+غنچه	ghoncheh	ghonche
+غوث	ghaus	ghous	regional
+غوغا	ghugha	ghogha
+غول	ghul	ghool
+غیاثی	ghiasi	ghyathi	regional
+غیرممکن	gheyremomken	gheyremomken
+فائزه	faezeh	faezeh	exact
+فائقه	faegheh	faegheh	regional
+فاخته	fakhteh	fakhteh
+فاطمه	fatima	fatemeh
+فتاحی	fattahi	fatahi	regional
+فتانه	fattaneh	fattaneh
+فتحالله	fathullah	fathollah
+فتحیان	fathian	fathyan	regional
+فتوا	fatwa	fatva
+فتوحی	fotouhi	fotouhi	regional
+فتورچی	fatourechi	fatourechi
+فخیمزاده	fakhimzadeh	fakhimzadeh
+فدای	fadaye	faday	regional
+فدایی	fadaei	fadayi	exact
+فدراسیون	federasion	federasion
+فراستی	ferasati	ferasati
 فرامرز	faramarz	faramarz
-فرانسه	faranse	faranse
+فراموش	faramush	faramoosh
+فراموشی	faramushi	faramooshi	regional
+فرانسه	faranse	faranseh
+فرانسوی	faransavi	faransavi
 فرانک	faranak	faranak
 فراهانی	farahani	farahani
 فربد	farbod	farbod
-فرخ	farrokh	farrokh
+فرج	faraj	faraj	regional
+فرجزاده	farajzadeh	farajzadeh
+فرجی	faraji	faraji
+فرجیان	farajian	farajian
+فرحبخش	farahbakhsh	farahbakhsh
+فرحزاد	farahzad	farahzad
+فرحناز	farahnaz	farahnaz
 فرخزاد	farrokhzad	farrokhzad
+فرخنده	farkhondeh	farkhondeh
 فردا	farda	farda
+فردای	fardaye	fardai	regional
+فردایی	fardaei	fardayi	regional
 فردوسي	firdawsi	ferdowsi
+فردوسیپور	ferdosipour	ferdosipour
 فردین	fardin	fardin
 فرزاد	farzad	farzad
 فرزانه	farzaneh	farzaneh
+فرزندان	farzandan	farzandan
+فرزینفر	farzinfar	farzinfar
 فرشاد	farshad	farshad
-فرشته	firishta	fereshteh
+فرشته	fereshteh	fereshte
+فرشتگان	fereshtegan	fereshtegan
 فرشيد	farshid	farshid
-فرمان	farman	farman
+فرشچیان	farshchian	farshchyan	regional
+فرصت	fursat	forsat	regional
+فرم	form	form
+فرماندار	farmandar	farmandar
+فرمانده	farmandeh	farmandeh
+فرمانروا	farmanrava	farmanrava
+فرمانفرما	farmanfarma	farmanfarma
+فرمانفرمائیان	farmanfarmaian	farmanfarmaian
+فرمانیه	farmaniyeh	farmanieh	regional
 فرناز	farnaz	farnaz
+فرنوش	farnush	farnoush
+فرنگ	farang	farang
+فرنگیس	farangis	farangis
+فرنیا	farnia	farnya	regional
 فرهاد	farhad	farhad
+فرهادپور	farhadpur	farhadpour
 فرهادی	farhadi	farhadi
+فرهادیان	farhadian	farhadyan	regional
+فرهمند	farahmand	farahmand
 فرهنگ	farhang	farhang
+فرهنگستان	farhangistan	farhangestan
+فرو	foru	foru
 فروتن	forutan	foroutan
+فرود	furud	foroud
+فرودگاه	forudgah	foroodgah
 فروردین	farvardin	farvardin
+فروز	furuz	forouz
+فروزان	forouzan	foroozan
+فروزانفر	forouzanfar	forouzanfar
+فروزنده	forouzandeh	forouzandeh
+فروش	furush	forush
+فروشنده	forushandeh	forooshandeh
+فروشندهها	forushandeha	forushandeha
+فروشگاه	forushgah	forooshgah
+فروشی	forushi	forooshi	regional
 فروغ	forugh	forough
-فریاد	faryad	faryad
+فروهر	forouhar	forouhar
+فروهی	forouhi	forouhi	regional
+فرکانس	ferekans	ferekans
+فرگل	fargol	fargol
 فریبا	fariba	fariba
-فریده	farideh	farideh
-فریدون	fereydun	fereydoun
-فقط	faghat	faqat
+فریبرز	fariborz	fariborz
+فریدالدین	farideddin	fareededdin	regional
+فریده	farideh	farideh	exact
+فریدون	fereydoun	fereidoun
+فریدونشهر	fereydunshahr	fereydounshahr	regional
+فریدونکنار	fereydunkenar	fereydoonkenar
+فرینوش	farinoush	farinush	regional
+فستیوال	festival	festival	regional
+فشار	fishar	feshar
+فشم	fasham	fasham
+فضا	fiza	faza	regional
+فضای	fazaye	fazay	regional
+فضلالله	fazlollah	fazlollah
+فطرت	fitrat	fetrat	regional
+فعالیت	faaliat	faaliat	regional
+فقیه	faghih	faqih	exact
+فقیهی	faghihi	faqihi	regional
+فقیهیان	faghihian	faqihyan	regional
+فلاحتی	fallahati	fallahati
+فلاحیان	fallahian	falahyan	regional
+فلان	folan	folan
+فلاورجان	falavarjan	falavarjan
+فلسفه	falsafa	falsafeh
+فنجان	fenjan	fenjan	regional
+فندق	fandogh	fandogh	regional
+فنی	fani	fani	exact
+فهرست	fehrest	fehrest
+فهمیدن	fahmidan	fahmidan
+فواره	favareh	favareh
+فوت	fut	foot
 فوتبال	futbal	football
-فيروز	fayruz	firooz
-فیروزه	firuzeh	firoozeh
+فوتبالی	futbali	footbali	regional
+فوتبالیست	futbalist	footbalist	regional
+فوریه	fevrieh	fevrieh
+فوق	fogh	fuq	regional
+فولاد	fulad	foolad
+فولادشهر	fooladshahr	fuladshahr
+فومن	fuman	fouman
+فکرت	fekret	fekret	exact
+فیروزآباد	firuzabad	firouzabad	regional
+فیروزآبادی	firouzabadi	firuzabadi	regional
+فیروزه	firouzeh	firoozeh
+فیروزکوه	firuzkuh	firouzkouh	regional
+فیروزی	firouzi	firoozi	regional
+فیضالله	feyzollah	faizullah	regional
+فیلم	film	film	exact
+فیلمبردار	filmbardar	filmbardar
+فیلی	feyli	feyli	regional
+قائمشهر	ghaemshahr	qaemshahr
+قائممقام	ghaemmagham	ghaemmagham
+قائممقامی	ghaemmaghami	ghaemmaghami
+قائمی	ghaemi	ghaemi	regional
+قائمیان	ghaemian	ghaemian	regional
+قائن	ghaen	qaen	regional
+قاب	qab	ghab
 قاجار	qajar	qajar
-قاسمی	ghasemi	ghasemi
+قاره	qarra	ghareh
+قارچ	qarch	gharch
+قاسمزاده	qasimzadeh	ghasemzadeh
+قاسملو	ghassemlou	ghassemlou
+قاسمپور	qasimpur	ghasempour
+قاسمیان	ghasemian	ghasemian
+قاشق	qashiq	ghashogh
+قاصد	qasid	ghased	regional
+قاصدک	ghasedak	ghasedak
+قاضیان	ghazian	qadyan	regional
+قاضیزاده	ghazizadeh	qazizadeh	regional
+قاعده	qaida	ghaedeh
+قافله	qafila	ghafeleh
+قالی	ghali	qali	regional
+قالیباف	ghalibaf	qalibaf	regional
+قالیچه	ghalicheh	ghalicheh
+قانعی	ghanei	ghanei	regional
+قاهره	qahereh	ghahereh
+قاچاق	qachaq	ghachagh
+قایق	ghayegh	qayq	regional
+قباد	qabad	ghobad
+قبرس	qabras	ghebres
+قبلا	ghablan	ghablan	regional
+قبیله	ghabileh	qabileh	exact
+قدرت	qudrat	ghodrat	regional
+قدرتمند	ghodratmand	ghodratmand
+قدس	ghods	ghods	regional
+قدسی	ghodsi	ghodsi	regional
+قدوس	quddus	qudoos	regional
+قدیری	ghadiri	qadiri	regional
+قدیریان	ghadirian	qadiryan	regional
+قدیما	ghadima	qadima	regional
 قدیمی	ghadimi	ghadimi
-قربانی	ghorbani	ghorbani
+قرائتی	gharaati	qarati	regional
+قرارداد	qarardad	gharardad
+قراگوزلو	qaraguzlu	gharagozlou
+قربانزاده	ghorbanzadeh	ghorbanzadeh
+قربانپور	qarbanpur	ghorbanpour
+قربانیان	ghorbanian	ghorbanian	regional
+قربت	qurbat	qurbat	regional
+قربون	qarbun	ghorbun
+قربونت	ghorbunet	ghorboonet
+قرص	qars	ghors
+قرعه	qura	ghoreh
+قرقیزستان	ghergizestan	ghergizestan
 قرمز	ghermez	ghermez
+قرون	qurun	ghorun
+قرچک	gharchak	qarchak	regional
 قزوين	qazwin	ghazvin
-قسمت	ghesmat	ghesmat
+قزوین	ghazvin	qazvin	exact
+قزوینی	ghazvini	qazvini	regional
+قشقایی	ghashghaei	qashqayi	regional
+قشلاقی	gheshlaghi	gheshlaghi	regional
 قشم	qeshm	qeshm
+قشنگ	ghashang	ghashang
+قشنگم	ghashangam	ghashangam
+قشنگه	ghashangeh	ghashangeh
+قصاص	qasas	ghesas
+قصاید	ghasayed	qasaid	exact
+قصد	qasd	ghasd
+قصر	ghasr	qasr	regional
+قصرشیرین	ghasreshirin	ghasreshirin
+قصه	ghesseh	ghesse	regional
 قصهها	ghesseha	ghesseha
-قطعه	gheteh	gheteh
+قصههای	ghessehaye	ghessehhaye	regional
+قصیده	ghasideh	ghasideh	exact
+قطره	qatra	ghatreh
+قطعات	qatat	ghataat
+قطعه	qita	gheteh
+قفس	ghafas	qafas	regional
+قفقاز	qafqaz	ghafghaz
+قفل	qafl	ghofl
+قلاب	qalab	ghollab
+قلبت	qalbat	ghalbet
+قلبم	qalbam	ghalbam
+قلبها	ghalbha	qalbha	regional
+قلبی	ghalbi	qalbi	exact
+قلعه	qala	ghaleh
+قلمرو	ghalamro	ghalamro
+قله	qilla	gholleh
+قلهک	gholhak	qolhak	regional
+قلیان	ghelyan	ghelyan	regional
+قلیزاده	gholizadeh	gholizadeh
+قلیون	ghelyun	ghelyoon
+قلیپور	gholipour	gholipour	regional
 قم	qom	qom
+قمار	qamar	ghomar
+قمارباز	qamarbaz	ghomarbaz
+قمصر	qamsar	ghamsar
+قمی	ghomi	ghomi	regional
+قمیشی	ghomeyshi	ghomeishi	regional
+قنادی	ghannadi	qanadi	regional
+قناری	ghanari	qanari	regional
+قنبر	qanbar	ghanbar
+قنبرزاده	ghanbarzadeh	ghanbarzadeh
+قنبری	ghanbari	ghanbari
+قنبریان	ghanbarian	ghanbarian
+قند	qand	ghand
 قندهار	qandahar	ghandahar
+قندوز	qanduz	kunduz
 قهرمان	ghahreman	ghahreman
-قهوه	ghahve	ghahve
+قهرمانان	ghahremanan	ghahremanan
+قهرمانیان	ghahremanian	ghahremanian
+قهوه	qahwa	ghahve
+قهوهای	ghahvei	ghahvei
+قهوهتلخ	ghahvetalkh	ghahvetalkh
+قهوهخانه	ghahvehkhaneh	ghahvehkhaneh
+قوام	ghavam	ghavam	regional
+قوامی	ghavami	ghavami
+قوانین	ghavanin	ghavanin	exact
+قورباغه	ghurbagheh	ghoorbaghe
+قوری	ghuri	ghoori	regional
+قوس	qaus	qaus	regional
+قوچان	quchan	ghoochan
+قوچانی	ghouchani	quchani	regional
+قوی	ghavi	qawi	exact
+قیاسی	ghiasi	qyasi	regional
+قیر	ghir	qir	regional
+قیصری	gheysari	gheysari
+قیطریه	gheytarieh	gheytariyeh
+قیف	ghif	qif	regional
+قیچی	gheychi	gheychi	regional
 كابل	kabul	kabul
 كاشان	kashan	kashan
 كامران	kamran	kamran
@@ -631,329 +2532,1623 @@
 كوروش	kurush	kourosh
 كيهان	kayhan	keyhan
 كيوان	kaywan	keyvan
+لااقل	laaghal	laaghal
+لاجوردی	lajevardi	lajevardi
 لادن	ladan	ladan
 لار	lar	lar
-لاله	laleh	laleh
+لالایی	lalaei	lalayi	regional
+لالجین	lalejin	lalejin
+لاله	laleh	lale
+لالهزار	lalezar	lalezar
+لانه	liannahu	laneh
+لاهوتی	lahouti	lahuti	exact
 لاهیجان	lahijan	lahijan
-لب	lab	lab
+لاکپشت	lakposht	lakposht
+لای	laye	lay	regional
+لایه	layeh	layh	regional
+لبانت	labanat	labanat
 لبخند	labkhand	labkhand
-لذت	lezzat	lezzat
+لحظه	lahza	lahzeh
+لحظهها	lahzaha	lahzeha
+لحظههای	lahzehaye	lahzehaye
+لخت	lokht	lokht
+لر	lor	lor
+لردگان	lordegan	lordegan
 لرستان	lorestan	lorestan
-لنکا	lanka	lanka
+لری	lori	lori	regional
+لشکری	lashkari	lashkari
+لطفا	lotfan	lotfan	regional
+لطفالله	lotfollah	lotfollah
+لطفیان	lotfian	lotfian	regional
+لعنتی	lanati	lanati
+لقمه	luqma	loghmeh
+لنجان	lenjan	lenjan
+لنگرود	langarud	langaroud
+لنگه	lengeh	lengeh
+له	leh	leh	regional
+لهجه	lahja	lahjeh
+لهراسبی	lohrasbi	lohrasbi	regional
+لهستان	lahestan	lahestan
+لواسان	lavasan	lavasan
+لواسانی	lavasani	lavasani
+لوبیا	lubia	lubya	regional
+لوتی	luti	looti	regional
+لوح	loh	luh	regional
+لوند	lavand	lavand
+لوکس	luks	lux	regional
+لوگر	logar	logar
+لویزان	lavizan	lavizan
+لکه	lakkeh	lakeh	exact
+لیان	lian	lyan	exact
+لیست	list	list	exact
 لیلا	leila	layla
+لیلاز	leylaz	leylaz	regional
+لیلازی	leylazi	leylazi	regional
+لیلیومجنون	leylivamajnun	leylivamajnun
+لیمو	limu	limoo	regional
+لیوان	livan	liwan	regional
 ما	ma	ma
-مادر	madar	madar
+مائده	maedeh	maedeh	exact
+ماجرا	majera	majera	regional
+ماجراجویی	majarajuyi	majarajuyi
+ماجراهای	majerahaye	majerahaye
+ماحول	mahol	mahaul	regional
+مادرانه	madaraneh	madaraneh
+مادربزرگ	madarbozorg	madarbozorg
+مادربزرگم	madarbozorgam	madarbozorgam
+مادرزن	madarzan	madarzan
 مادرم	madaram	madaram
+ماده	madda	madeh
+مارس	mars	mars	regional
+مارمولک	marmulak	marmoolak
+ماریا	maria	marya	exact
+ماریان	marian	maryan	exact
+ماریه	marieh	marih	exact
 مازندران	mazandaran	mazandaran
-مازیار	maziar	maziar
+مازیار	maziar	maziyar
+ماسوله	masouleh	masuleh
+مالزی	malezi	malezi	regional
+مالکی	maleki	maliki	exact
+مالیات	maliat	malyat	regional
+مامور	mamur	mamoor
+مانتو	mantu	manto
+ماندن	mandan	mandan
+ماندنی	mandani	mandani
+مانده	mandeh	mandeh
 ماندگار	mandegar	mandegar
+مانلی	maneli	maneli	regional
 مانی	mani	mani
 ماه	mah	maah
 ماهان	mahan	mahan
-ماهور	mahur	mahoor
+ماهرخ	mahrokh	mahrokh
+ماهعسل	maheasal	maheasal
+ماهمنیر	mahmonir	mahmonir
+ماهور	mahour	mahoor
+ماهک	mahak	mahak	regional
 ماهی	mahi	mahi
-مثنوی	masnavi	masnavi
-محسن	mohsen	muhsin
+ماهیسیاه	mahisiah	mahisyah	regional
+مایع	maye	may	regional
+مبارز	mubariz	mobarez
+مبارزه	mobarezeh	mobarezeh	regional
+مبارکه	mobarakeh	mobarakeh	exact
+مبینا	mobina	mobina	regional
+متاسفم	motaasefam	motaasefam
+متر	metr	metr
+مترسک	matarsak	matarsak
+متری	metri	mitri	exact
+متشکرم	motshakeram	moteshakeram
+متفاوت	motefavet	motefavet	regional
+متن	matn	matn
+متنفر	motenafer	motenafer
+متولد	motevalled	motevalled
+مثبت	mathbat	mosbat
+مثل	mesl	mesl	regional
+مثلا	masalan	masalan	regional
+مثلث	mosallas	mosallas	regional
+مجارستان	majarestan	majarestan
+مجتهد	mojtahed	mojtahed	regional
+مجتهدی	mojtahedi	mojtahedi
+مجدی	majdi	majdi	exact
+مجرد	mojarad	mojarad	regional
+مجسمه	mojasameh	mojasameh
+مجلسی	majlesi	majlisi	regional
+مجله	majalla	majalleh
+مجموعه	majmua	majmueh
+مجموعهداستان	majmuedastan	majmuedastan
+مجهول	majhul	majhoul	regional
+محاکمه	mohakemeh	mohakemeh	exact
+محبوبم	mahbubam	mahbubam
+محبوبه	mahbuba	mahboubeh
+محبی	mohebbi	mohebbi
+محتشم	mohtasham	mohtasham	regional
+محتشمی	mohtashami	mohtashami
+محدثه	mohaddeseh	mohaddeseh
+محرابی	mehrabi	mehrabi	regional
+محرابیان	mehrabian	mehrabian	regional
+محرومیت	mahrumiat	mahrumiat	regional
+محسنپور	mohsenpur	mohsenpour
+محسنیان	mohsenian	mohsenian
+محشر	mahshar	mahshar
+محصول	mahsul	mahsool
+محض	mahd	mahz
+محققداماد	mohagheghdamad	mohagheghdamad
+محققی	mohagheghi	mohagheghi
 محله	mahalleh	mahalleh
+محلی	mahalli	mahali	exact
+محمدابراهیم	mohammadebrahim	muhammadibrahim	regional
 محمدامین	mohammadamin	mohammadamin
 محمدباقر	mohammadbagher	mohammadbagher
+محمدتقی	mohammadtaghi	mohammadtaghi	regional
 محمدجواد	mohammadjavad	mohammadjavad
 محمدحسن	mohammadhasan	mohammadhasan
 محمدحسین	mohammadhossein	mohammadhossein
 محمدرضا	mohammadreza	mohammadreza
 محمدصادق	mohammadsadegh	mohammadsadegh
+محمدطاها	mohammadtaha	mohammadtaha
 محمدعلی	mohammadali	mohammadali
 محمدمهدی	mohammadmehdi	mohammadmehdi
-محمدی	mohammadi	mohammadi
+محمدکاظم	mohammadkazem	muhammadkazim	regional
+محمدیان	mohammadian	mohammadian
+محمدیپور	mohammadipour	mohammadipur	regional
+محمودآباد	mahmoudabad	mahmudabad	regional
+محمودزاده	mahmudzadeh	mahmoudzadeh
+محمودپور	mahmudpur	mahmoudpour
 محمودی	mahmoudi	mahmoudi
-مرا	mara	mara
+محمودیان	mahmoudian	mahmudyan	regional
+محمودیه	mahmoudieh	mahmudih	regional
+محنت	mehnat	mehnat	regional
+محکم	mohkam	mohkam	regional
+محکوم	mahkum	mahkoom	exact
+محیط	mohit	mohit	exact
+مخاطب	mukhatib	mokhatab
+مخصوص	makhsus	makhsoos
+مخملباف	makhmalbaf	makhmalbaf
+مدافع	mudafi	modafe
+مدافعان	madafan	modafean
+مدال	midal	medal
+مدام	modam	modam	regional
+مدرس	modarres	modares	regional
+مدرسه	madrasa	madreseh
+مدرسی	modarresi	modarresi	exact
+مدل	model	model
+مدیترانه	mediteraneh	mediteraneh
+مدیر	modir	mudir	exact
+مدیری	modiri	mudiri	regional
+مدیریت	modiriat	modiriat	regional
+مدینه	madineh	madineh	exact
+مذاق	mazaq	mazak	regional
+مذاکرات	mozakerat	mozakerat
+مذاکره	mozakereh	mozakereh
+مرادزاده	muradzadeh	moradzadeh
+مرادپور	muradpur	moradpour
 مرادی	moradi	moradi
+مرادیان	moradian	moradian	regional
 مراغه	maragheh	maragheh
+مراقب	moragheb	muraqib	regional
+مراقبت	moraghebat	moraghebat
+مربا	moraba	moraba
+مربع	moraba	moraba	regional
+مربی	morabbi	morabbi
+مرتب	moratab	moratab	regional
+مرتبط	mortabet	mortabet	regional
+مرتضوی	mortazavi	mortazavi
 مرجان	marjan	marjan
-مرد	mard	mard
+مرجانه	marjaneh	marjaneh
+مرخصی	morakhasi	morakhasi
+مرداب	mordab	mordab
 مرداد	mordad	mordad
+مردانه	mardaneh	mardaneh
+مردد	moraddad	moraddad
 مردم	mardom	mardom
+مردمان	mardoman	mardoman
+مردن	mordan	mordan
+مرده	murdih	mordeh
+مردهزارچهره	mardehezarchehreh	mardehezarchehreh
+مرزنآباد	marzanabad	marzanabad
+مرسده	mersedeh	mersedeh
+مرضیه	marzieh	marziyeh	regional
+مرعشی	marashi	marashi
+مرغ	morgh	morgh
+مرغابی	morghabi	morghabi	regional
+مرغان	morghan	morghan
+مرغسحر	morghesahar	morghesahar
+مرموز	marmuz	marmooz
 مرند	marand	marand
+مرهم	marham	marham
 مروارید	morvarid	morvarid
+مروتی	morovvati	morovvati
+مرودشت	marvdasht	marvdasht
+مرور	morur	murur	regional
 مرگ	marg	marg
-مسابقه	mosabegheh	mosabegheh
-مشهد	mashhad	mashhad
+مریوان	marivan	mariwan	regional
+مزاحم	muzahim	mozahem
+مزارشریف	mazarsharif	mazarsharif
+مزرعه	mazraa	mazraeh
+مزه	mazeh	mazeh
+مس	mes	mes
+مسئله	masaleh	masaleh	exact
+مسئول	masul	masool
+مسئولیت	masuliat	masuliat
+مسابقات	mosabeghat	mosabeghat	regional
+مسابقه	musabaqa	mosabegheh
+مسافران	mosaferan	mosaferan
+مسافرت	mosaferat	mosaferat
+مستانه	mastaneh	mastaneh
+مستقیم	mostaghim	mostaghim	exact
+مستم	mastam	mastam
+مستند	mostanad	mostanad	regional
+مستوفی	mostofi	mostofi	regional
+مسجدجامعی	masjedjamei	masjedjamei
+مسجدسلیمان	masjedsoleyman	masjedsoleiman
+مسعودی	masoudi	masudi	exact
+مسعودیان	masoudian	masudyan	regional
+مسکو	mosko	moscow	regional
+مسگری	mesgari	mesgari
+مشاعره	moshaereh	moshaereh	regional
+مشاعی	mashaei	mashay	regional
+مشاهده	mushahada	moshahedeh
+مشاور	moshaver	moshaver	regional
+مشاوره	moshavereh	moshavereh	regional
+مشایخ	mashayekh	mashaykh	regional
+مشایخی	mashayekhi	mashaykhi	regional
+مشترک	moshtarak	moshtarak	exact
+مشتری	moshtari	moshtari	exact
+مشروطه	mashruteh	mashrooteh
+مشفق	mashfaq	moshfegh
+مشق	mashq	mashgh
 مشهدی	mashhadi	mashhadi
-معصومه	masoumeh	masoumeh
-معین	moin	moein
+مشکوک	mashkuk	mashkook	exact
+مشکی	meshki	meshki	regional
+مشکینشهر	meshkinshahr	meshkinshahr
+مشگینشهر	meshginshahr	meshginshahr
+مشیر	moshir	moshir	exact
+مشیری	moshiri	moshiri	regional
+مصاحبه	mosahebeh	mosahebeh	regional
+مصباحی	mesbahi	misbahi	regional
+مصدق	mosaddegh	mossadegh	regional
+مصطفایی	mostafaei	mostafaei
+مصطفوی	mostafavi	mostafavi
+مضراب	midrab	mezrab
+مطالعه	motaleeh	motaleeh	regional
+مطب	matab	matab
+مطبوعات	matbut	matbuat
+مطلق	motlagh	motlagh	regional
+مطمئن	motmaen	motmaen	regional
+مطهری	motahari	motahari
+مظاهر	mazaher	mazaher	regional
+مظاهری	mazaheri	mazaheri
+مظفری	mozaffari	muzaffari	regional
+مظفریان	mozaffarian	mozaffarian
+مظلوم	mazlum	mazloom	regional
+مظلومی	mazloumi	mazlumi	regional
+معادیخواه	maadikhah	maadikhah
+معاف	maaf	muaf	regional
+معاون	moaven	moaven	regional
+معتاد	mitad	motad
+معتمد	motamed	motamed	regional
+معتمدآریا	motamedarya	motamedarya
+معتمدی	motamedi	motamedi
+معجزه	mojezeh	mojezeh	regional
+معذرت	mazerat	mazerat
+معرفت	marefat	marefat
+معرفی	moarefi	moarefi
+معرکه	marekeh	marekeh	exact
+معزی	moezzi	moezzi	regional
+معشوق	mashugh	mashoogh	regional
+معشوقه	mashugheh	mashooghe	regional
+معصومه	masoumeh	masoomeh
+معصومی	masoumi	masumi	regional
+معصومیان	masoumian	masumyan	regional
+معظمی	moazzami	muazami	regional
+معلم	moallem	moalem	regional
+معلمی	moallemi	muallimi	regional
+معما	mama	moama
+معنوی	manavi	manavi	exact
+معیری	moayeri	moayeri	regional
+معینی	moeini	moeini	regional
+مغازه	maghazeh	maghazeh
+مغول	mughul	moghol
+مغولستان	mogholestan	mogholestan
+مفید	mofid	mofid	exact
+مفیدی	mofidi	mofidi	regional
+مقابل	moghabel	muqabil	regional
+مقاله	maqala	maghaleh
+مقاومت	moghavemat	moghavemat
+مقایسه	moghayeseh	moghayeseh
+مقبره	maghbareh	maghbareh	regional
+مقدسی	moghaddasi	moghaddasi	exact
+مقدسیان	moghadasian	moghadasian
 مقدم	moghadam	moghadam
-ملی	melli	melli
+مقدمه	muqaddima	moghadameh
+مقصد	maghsad	maqsad	regional
+مقصر	moghaser	moghaser	regional
+ملاحت	mulahit	malahat
+ملارد	malard	malard
+ملاصدرا	mollasadra	mollasadra
+ملاقات	mulaqat	molaghat	regional
+ملایر	malayer	malayr	regional
+ملایری	malayeri	malayri	regional
+ملودی	melodi	melody	regional
+ملکزاده	malekzadeh	malikzadeh	regional
+ملکشاهی	malekshahi	malekshahi
+ملکه	malakeh	malakeh	exact
+ملکپور	malekpour	malikpur	regional
+ملکیان	malekian	malekian
+ملیحه	maliheh	maliheh	exact
+ملیسا	melisa	melisa	regional
+ملینا	melina	melina	regional
+ملیکا	melika	melika	regional
+ممسنی	mamasani	mamasani
+مملکت	mamlekat	mamlekat
+ممنوعه	mamnua	mamnueh
+ممنون	mamnun	mamnoon	regional
+ممنونم	mamnunam	mamnoonam
+منا	manna	mona	regional
+مناجات	monajat	monajat
+مناسب	munasib	monaseb
+مناسبت	monasebat	monasebat	regional
+منبع	manba	manba
+منت	mannat	minnat	regional
+منتجبی	montajabi	montajabi
+منتظرالظهور	montazerozohour	montazerozohour
+منتظرم	montazeram	montazeram
+منتظری	montazeri	montazeri
+منتقد	montaghed	montaghed	regional
+منحصر	monhaser	monhaser	regional
+منزوی	monzavi	monzavi
+منشی	monshi	monshi	regional
+منصرف	monsaref	monsaref
+منصوره	mansouroh	mansoureh
+منصورپور	mansurpur	mansourpour
 منصوری	mansouri	mansouri
-منوچهر	manuchehr	manouchehr
+منصوریان	mansourian	mansuryan	regional
+منطق	mantegh	mantegh	regional
+منطقالطیر	manteghotteyr	manteghotteyr
+منطقه	mintaqa	mantagheh
+منطقی	mantegi	manteghi	exact
+منظره	manzareh	manzareh	regional
+منظومه	manzumeh	manzoomeh	regional
+منم	manam	manam
+منو	manu	mano	regional
+منوچهر	manouchehr	manoochehr
+منوچهریان	manouchehrian	manouchehrian
+منیره	monireh	monireh	exact
+منیژه	manijeh	manizheh
+مه	meh	meh
+مهآلود	mehalud	mehalud	regional
 مهاباد	mahabad	mahabad
+مهاجران	mohajeran	mohajeran
+مهاجرانی	mohajerani	mohajerani
+مهاجرت	mohajerat	mohajerat
+مهاجری	mohajeri	mohajeri
 مهتاب	mahtab	mahtab
-مهر	mehr	mahr
+مهدخت	mahdokht	mahdokht
+مهدوی	mahdavi	mahdavi
+مهدویان	mahdavian	mahdavian
+مهدویکنی	mahdavikani	mahdavikani
+مهدویکیا	mahdavikia	mahdavikia
+مهدیار	mahdiar	mahdyar	regional
+مهدیان	mehdian	mehdian	regional
+مهدیزاده	mehdizadeh	mehdizade	regional
+مهدیه	mahdieh	mahdih	regional
+مهدیپور	mehdipour	mehdipoor	regional
+مهرآباد	mehrabad	mehrabad	regional
+مهرآفرین	mehrafarin	mehrafarin
+مهراب	mihrab	mehrab
 مهراد	mehrad	mehrad
-مهران	mihran	mehran
+مهران	mihran	mehran	regional
+مهرانفر	mehranfar	mehranfar
+مهرانگیز	mehrangiz	mehrangiz	regional
+مهراوه	mehraveh	mehraveh
+مهرباد	mehrbad	mehrbad
 مهربان	mehraban	mehraban
 مهربانی	mehrabani	mehrabani
+مهربانیان	mehrabanian	mehrabanian
+مهربون	mehrabun	mehraboon
+مهربونم	mehrabunam	mehrabunam
+مهرجویی	mehrjui	mehrjui	regional
 مهرداد	mehrdad	mehrdad
+مهرزاد	mehrzad	mehrzad
+مهرزادی	mehrzadi	mehrzadi	regional
 مهرشاد	mehrshad	mehrshad
+مهرشهر	mehrshahr	mehrshahr
+مهرماه	mehrmah	mehrmah
+مهرناز	mehrnaz	mehrnaz
+مهرنوش	mehrnoush	mehrnoosh
+مهرنیا	mehrnia	mehrnia	regional
+مهره	muhra	mohreh
+مهرو	mahru	mahroo
+مهرپور	mehrpur	mehrpour
+مهرگان	mehregan	mehregan
+مهریز	mehriz	mehriz	regional
+مهریه	mehrieh	mehrieh	regional
 مهسا	mahsa	mahsa
 مهستي	mahasti	mahasti
+مهلت	mohlat	mohlat
+مهم	mohem	mohem	regional
+مهمان	mihman	mehman
+مهمانها	mehmanha	mehmanha
+مهمانی	mehmani	mehmani	regional
+مهمون	mehmun	mehmoon
+مهمونی	mehmuni	mehmooni	regional
 مهناز	mahnaz	mahnaz
+مهندس	mohandes	mohandes	regional
+مهندسی	mohandesi	mohandesi
+مهوش	mahvash	mahvash
 مهیار	mahyar	mahyar
-موسوی	mousavi	mousavi
+مهینبانو	mahinbanoo	mahinbanu	regional
+مهینترابی	mahintorabi	mahintorabi
+مو	mu	moo
+موافق	movafegh	movafegh	regional
+موثقی	movasseghi	movasseghi
+موحد	movahed	movahed	regional
+موحدی	movahedi	movahedi
+مودب	moadab	moadab	regional
+مورد	mored	mored	regional
+مورچه	murcheh	moorcheh
+موز	muz	moz
+موزه	muzeh	mooze
+موزیک	muzik	music	regional
+موزیکال	muzikal	musical	regional
+موزیکویدیو	musicvideo	musicvideo
+موسسه	muassasa	moasseseh
+موسویان	mousavian	mousavian
+موسیزاده	mousazadeh	musazadeh	regional
 موسیقیایی	musighiyayi	musighiyayi
-مولانا	mawlana	molana
-مونا	mona	mona
+موسیپور	mousapour	musapur	regional
+موش	mush	moosh
+موشک	mushak	mooshak
+موضوع	mozu	mozoo	regional
+موفق	movafagh	movafagh	regional
+موفقیت	movafaghiat	movafaghiat
+موقت	movaghat	movaghat	regional
+موقعیت	moghiyat	moghiyat	regional
+مولای	molaye	mulay	exact
+مولایی	molaei	mulayi	regional
+مولودی	moludi	moloodi	regional
+مومن	momin	momen	regional
+مومنان	momenan	momenan
+مومنی	momeni	mumini	regional
 مژده	mozhdeh	mozhdeh
 مژگان	mojgan	mozhgan
+مکری	mokri	mokri	regional
+مکزیک	mekzik	mekzik	regional
+مکه	makkeh	makkeh	exact
 می	mi	mey	exact
+میآید	miayad	miayad	regional
+میاد	miad	myad	regional
+میام	miam	myam	regional
+میاندوآب	miandoab	miandoab
+میانه	mianeh	mianeh	regional
+میای	miay	myay	regional
+میبد	meybod	meibod
+میبرم	mibaram	mibaram
+میبینم	mibinam	mibinam
 میترا	mitra	mitra
+میترسم	mitarsam	mitarsam
+میتوان	mitavan	mitavan
+میتواند	mitavanad	mitavanad
+میتوانم	mitavanam	mitavanam
+میتونم	mitunam	mitoonam
+میثم	meysam	meisam	exact
+میخانه	meykhaneh	meikhane	regional
+میخندم	mikhandam	mikhandam
+میخواد	mikhad	mikhad
+میخوام	mikham	mikham
 میخواهم	mikhaham	mikhaham
+میخوای	mikhay	mikhay
+میخونم	mikhunam	mikhoonam
+میخک	mikhak	mikhak
+میدانم	midanam	midanam
 میدانگاه	meydangah	meydangah
-میلاد	milad	milad
+میدونم	midunam	midoonam
+میرزائی	mirzaei	mirzay	exact
+میرزاپور	mirzapour	mirzapur	regional
+میرزایی	mirzaei	mirzayi	regional
+میرسد	miresad	miresad
+میرشکاک	mirshakak	mirshakak
+میرم	miram	miram
+میرهاشمی	mirhashemi	mirhashemi
+میرود	miravad	miravad
+میروم	miravam	miravam
+میزنم	mizanam	mizanam
+میسوزم	misuzam	misoozam
+میشم	misham	misham
+میشوم	mishavam	mishavam
+میلیارد	miliard	milyard	regional
+میلیاردر	miliarder	miliarder
 میلیون	milyun	milyun
-مینا	mina	mina
+میمانم	mimanam	mimanam
+میمون	meymun	meymoon	exact
+میمونم	mimunam	mimoonam
+میمیرم	mimiram	mimiram
+مینو	minu	minoo	regional
+مینودشت	minudasht	minoodasht
+مینوشهر	minoushahr	minoushahr
+مینوی	minovi	minovi
+مینویی	minouei	minouei	regional
+میهن	mihan	mihan
+میهنم	mihanam	mihanam
+میوه	miveh	miveh
+میکشم	mikesham	mikesham
+میکنه	mikoneh	mikoneh
+میگم	migam	migam
+میگن	migan	migan
+میگوید	miguyad	migooyad	regional
+میگویند	miguyand	miguyand	regional
+نائین	naein	nayn	regional
+نابغه	nabegheh	nabegheh
+ناتوان	natavan	natavan
+ناجی	naji	najee	exact
+ناخدا	nakhoda	nakhuda
+ناخن	nakhon	nakhon
+نادره	nadereh	nadereh
+نادرپور	naderpour	naderpour
 نادری	naderi	naderi
+نادریان	naderian	naderian
+ناراحت	narahat	narahat
+ناراض	naraz	naraaz	regional
 نارمک	narmak	narmak
-ناز	naz	naz
-نازلی	nazli	nazli
-نازنین	nazanin	nazanin
-نام	nam	naam
+نارنج	narenj	narenj
+نارنجی	narenji	narenji
+نازآفرین	nazafarin	nazafarin
+نازم	nazam	nazam
+نازگل	nazgol	nazgol
+ناشناس	nashenas	nashenas
+ناشنوا	nashenava	nashenava
+ناصری	naseri	nasiri	exact
+ناصریان	naserian	naserian
+ناطق	natiq	nategh
+ناطقی	nateghi	nateghi	regional
+ناظری	nazeri	nazeri	regional
+ناظریان	nazerian	nazerian
+ناله	naleh	naleh
+نالهها	naleha	naleha
+نامت	namat	namat
+نامجو	namju	namjoo
+نامرد	namard	namard
+نامزد	namzad	namzad
+نامزدی	namzadi	namzadi
 نامه	nameh	name
-نامی	nami	nami
-نان	nan	nan
+نامهای	namei	namei
+نامور	namvar	namvar
 ناهید	nahid	nahid
-نتیجه	natijeh	natijeh
-نجف	najaf	najaf
+ناگهان	nagahan	nagahan
+ناین	nain	nayn	regional
+نبرد	nabard	nabard
+نبود	nabud	nabood
+نبودن	nabudan	naboodan
+نبودی	nabudi	naboodi	regional
+نبوی	nabavi	nabavi	exact
+نترس	natars	natars
+نتیجه	natijeh	natijeh	exact
+نجات	nijat	nejat	regional
+نجفپور	najafpur	najafpour
+نجفیان	najafian	najafian
+نجمه	najma	najmeh
+نجوا	najwa	najva
+نجوم	nojum	nujum	regional
 نخست	nokhost	nokhost
 نخستین	nokhostin	nokhostin
-ندا	neda	nida
+ندارد	nadarad	nadarad
+ندارم	nadaram	nadaram
+ندارند	nadarand	nadarand
+نداره	nadareh	nadare
+ندای	nedaye	nedai	regional
+ندیدم	nadidam	nadidam
+نذار	nadhar	nazar
+نذر	nazar	nazr	regional
+نراق	naraq	naragh
+نراقی	naraghi	naraqi	regional
+نرخ	nerkh	nerkh
+نردبان	nardeban	nardeban
+نرده	nardeh	narde
+نرو	naru	naro
+نرود	naravad	naravad
 نروژ	norvezh	norvezh
-نرگس	narges	narges
 نریمان	nariman	nariman
+نسبت	nesbat	nesbat
 نسترن	nastaran	nastaran
-نسیم	nasim	nasim
+نسخه	nuskha	noskheh
+نسیبه	nasibeh	nasibeh	exact
+نسیه	nesieh	nesih	regional
+نشاط	nashat	neshat
+نشان	nishan	neshan	regional
+نشانه	neshaneh	neshaneh
+نشد	nashod	nashod
 نشریه	nashriyeh	nashriyeh
+نشست	neshast	neshast
+نشستن	neshastan	neshastan
+نشسته	neshasteh	neshasteh
+نشون	neshun	neshoon
+نشونی	neshuni	neshooni	regional
+نصرالله	nasrullah	nasrollah
+نصراللهی	nasrollahi	nasrollahi
+نصیرپور	nasirpour	nasirpur	regional
 نصیری	nasiri	nasiri
-نظام	nezam	nezam
-نظری	nazari	nazari
-نغمه	naghmeh	naghmeh
+نصیریان	nasirian	nasiryan	regional
+نطنز	natanz	natanz
+نظرآباد	nazarabad	nazarabad
+نظرپور	nazarpour	nazarpour
+نظریان	nazarian	nazarian
+نعره	nareh	nare
+نعمت	naimat	nemat	regional
+نعمتالله	nematollah	nematollah
+نعمتزاده	nematzadeh	nematzadeh
+نعمتی	nemati	nemati
+نعیمه	naeimeh	naimeh	exact
+نعیمی	naeimi	naeemi	exact
+نغمه	naghma	naghmeh
+نغمهها	naghmehha	naghmeha
+نغمههای	naghmehaye	naghmehhaye
+نفر	nafar	nafar
+نفرت	nafrat	nefrat	regional
+نفرین	nefrin	nefrin	regional
+نفسم	nafasam	nafasam
+نفسهای	nafashaye	nafashaye
+نفهمیدم	nafahmidam	nafahmidam
+نفوذ	nufudh	nofuz
+نفیسه	nafiseh	nafiseh	exact
+نقاش	naqash	naghash
 نقاشی	naghashi	naghashi
+نقده	naghadeh	naghadeh
+نقدی	naghdi	naqdi	regional
+نقره	naqreh	noghreh
+نقشه	naqsheh	naghsheh
+نقصان	nuqsan	nuqsaan	regional
+نقطه	noghteh	noghteh	regional
+نقیبزاده	naghibzadeh	naghibzadeh
+نقیبی	naghibi	naqibi	regional
 نمایش	namayesh	namayesh
-نه	noh	noh
-نو	now	now
+نماینده	namayandeh	namayandeh	exact
+نمایندگان	namayandegan	namayandegan
+نمره	nomreh	nomreh
+نمونه	nemuneh	nemooneh
+نمیاد	nemiad	nemiad	regional
+نمیخوام	nemikham	nemikham
+نمیدانم	nemidanam	nemidanam
+نمیدونم	nemidunam	nemidoonam
+نمیره	nemireh	nemire
+نمیشه	nemisheh	nemishe
+ننه	naneh	naneh
+ننگرهار	nangarhar	nangarhar
+نه	na	noh
+نهال	nahal	nahal	regional
+نهایت	nahayat	nahayat	regional
+نهایی	nahaei	nahaei	exact
+نهبندان	nehbandan	nehbandan
+نهم	nohom	nohom
+نهنگ	nahang	nahang
 نوا	nava	nava
+نوائی	navaei	navaei	regional
+نوابی	navabi	nawabi	regional
+نوازش	navazesh	navazesh
+نوازنده	navazandeh	navazandeh
+نوازندگان	navazandegan	navazandegan
+نوازندگی	navazandegi	navazandegi
+نوامبر	novambr	novambr
 نوای	navaye	navaye
+نوبت	nobat	nobat
+نوبخت	nobakht	nobakht
+نوبری	nobari	nobari
+نوجوانان	nojavanan	nojavanan
+نوح	nuh	nooh	regional
+نوحه	noheh	nowheh	regional
+نوحهخوانی	nohekhani	nohekhani
+نود	navad	navad
+نوذری	nozari	nozari
+نورآباد	nurabad	noorabad	regional
+نورا	noura	nora	regional
+نورالله	nurullah	norollah
 نوروز	nawruz	nowruz
+نوروزی	norouzi	noroozi	regional
+نوروزیان	norouzian	nuruzyan	regional
+نوریان	nourian	nuryan	regional
+نوریزاد	nourizad	nurizad	regional
+نوریزاده	nourizadeh	noorizadeh	regional
+نوزاد	nuzad	nozad
+نوزده	nuzdah	noozdah
+نوستالژی	nostalzhi	nostalji	regional
+نوش	nush	noosh
+نوشابه	noushabeh	noushabeh
+نوشتم	neveshtam	neveshtam
 نوشتن	neveshtan	neveshtan
 نوشته	neveshteh	neveshteh
-نوشهر	nowshahr	nowshahr
+نوشتهها	neveshtehha	neveshteha
+نوشهر	nowshahr	noshahr
+نوشیدن	nushidan	nooshidan
 نوشیروان	noshirvan	noshirvan
-نوشین	noushin	nooshin
+نون	nun	noon
 نويد	nawid	navid
 نویسنده	nevisandeh	nevisandeh
+نویسندهها	nevisandeha	nevisandehha	regional
 نویسندگان	nevisandegan	nevisandegan
 نيشابور	nayshabur	neyshabour
 نژاد	nejad	nejad
-نگار	negar	negar
+نکا	neka	neka	regional
+نکته	nokteh	nokteh	exact
+نکن	nakon	nakon	regional
+نکند	nakonad	nakonad
+نکنه	nakoneh	nakoneh
+نگارم	negaram	negaram
+نگارین	negarin	negarin	regional
 نگاه	negah	negah
-نگین	negin	negin
-نی	ney	ney
+نگاهت	negahat	negahet
+نگاهم	negaham	negaham
+نگران	negaran	negaran
+نگرانم	negaranam	negaranam
+نگرانی	negarani	negarani
+نگفتم	nagoftam	nagoftam
+نگو	nagu	nagoo
+نیازمند	niazmand	niazmand
 نیاوران	niavaran	niavaran
+نیاکان	niakan	nyakan	regional
+نیاکی	niaki	nyaki	regional
+نیایش	niayesh	nyaysh	regional
+نیر	nayer	nir	regional
+نیرو	niru	niroo	regional
+نیروی	niruye	nirooye	regional
+نیریز	neyriz	neyriz	regional
 نیز	niz	niz
+نیزار	neyzar	neyzar	regional
 نیست	nist	nist
+نیستان	neyestan	neystan	regional
 نیستم	nistam	nistam
-نیلوفر	nilufar	niloofar
+نیشابور	neyshabur	neishabour	exact
+نیشابوری	neyshabouri	neishabouri	regional
+نیشخند	nishkhand	nishkhand
+نیلگون	nilgoun	nilgun	regional
 نیما	nima	nima
-نیپال	nepal	nepal
-نیکی	niki	niki
-هانیه	haniyeh	haniyeh
+نیمروز	nimruz	nimrooz	regional
+نیمهشب	nimehshab	nimehshab
+نیمکت	nimkat	nimkat
+نینوا	neynava	neinava
+نیوشا	niousha	nioosha
+نیکبخت	nikbakht	nikbakht
+نیکخواه	nikkhah	nikkhah
+نیکشهر	nikshahr	nikshahr
+نیکفر	nikfar	nikfar
+نیکنژاد	niknejad	niknejad
+نیکو	niku	nikoo	regional
+نیکوکار	nikoukar	nikukar	regional
+نیکویی	nikouei	nikouei	regional
+نیکپور	nikpour	nikpur	regional
+نیکپی	nikpey	nikpey	regional
+هاتفی	hatefi	hatefi	regional
+هادوی	hadavi	hadavi
+هادیان	hadian	hadyan	regional
+هاشمزاده	hashimzadeh	hashemzadeh
+هاشمپور	hashimpur	hashempour
+هاشمی	hashemi	hashemi	exact
+هاشمیان	hashemian	hashemian
+هاشمینسب	hasheminasab	hasheminasab
+هاشمینژاد	hasheminejad	hasheminejad
+هاله	hala	haleh
+هانیه	haniyeh	hanieh
+هاوایی	hawaii	hawayi	regional
 هايده	hayida	hayedeh
+هایده	hayedeh	hayedeh	exact
+هایی	haei	hayi	regional
+هجده	hejdah	hejdah
+هجر	hejr	hejr	regional
+هجران	hejran	hejran
+هجرت	hejrat	hejrat
+هدا	hoda	hoda
 هدایت	hedayat	hedayat
-هدیه	hediyeh	hediyeh
+هدایتیان	hedayatian	hedayatian	regional
+هدیه	hediyeh	hedieh
+هدیهها	hediyeha	hediyehha	regional
 هر	har	har
-هرات	hirat	herat
-هزار	hezar	hazar
+هرات	hirat	herat	regional
+هرروز	harruz	harrooz
+هرشب	harshab	harshab
+هرمز	hormoz	hormoz
+هرمزگان	hormozgan	hormozgan
+هروی	heravi	heravi
+هرگز	hargez	hargez
+هزار	hezar	hazar	regional
+هزاران	hezaran	hezaran
+هزارتا	hezarta	hezarta
+هزارتو	hezartu	hezartoo
+هزارم	hezarom	hezarom
+هزاره	hazara	hazareh
+هزارویک	hezaroyek	hezaroyek	regional
 هست	hast	hast
 هستم	hastam	hastam
+هستن	hastan	hastan
 هستند	hastand	hastand
+هسته	hasteh	haste
 هستی	hasti	hasti
 هشت	hasht	hasht
+هشتم	hashtom	hashtom
+هشتپر	hashtpar	hashtpar
+هشتگرد	hashtgerd	hashtgerd
 هفت	haft	haft
+هفتصد	haftsad	haftsad
+هفتم	haftom	haftom
 هفته	hafteh	hafteh
+هفتکل	haftkel	haftkel
+هفده	hefdah	hefdah
+هفشجان	hafshejan	hafshejan
+هقهق	haqhaq	heghhegh
+هلمند	helmand	helmand
+هلن	helen	helen
+هلنا	helena	helena
 هلند	holand	holand
-هم	ham	hum
-هما	homa	homa
+هلهله	helheleh	helheleh
+هلو	holu	holoo
+هلیا	helia	helia	regional
+هما	homa	homa	regional
+همانطور	hamantur	hamantor
 همايون	humayun	homayoun
+همایش	hamayesh	hamaysh	regional
+همایون	homayoun	homayoon	exact
+همایونفر	homayounfar	homayounfar
+همایی	homaei	homaei	regional
+همت	hemmat	hemmat
+همتی	hemmati	hemmati	exact
+همتیان	hemmatian	hemmatian
+همخانه	hamkhaneh	hamkhaneh
+همخونه	hamkhuneh	hamkhooneh
 همدان	hamadan	hamedan
+همدانی	hamedani	hamadani	exact
+همدرد	hamdard	hamdard
+همدست	hamdast	hamdast
+همدلی	hamdeli	hamdilli	regional
+همدم	hamdam	hamdam
+همراز	hamraz	hamraz
 همراه	hamrah	hamrah
+همراهم	hamraham	hamraham
+همزاد	hamzad	hamzad
+همزمان	hamzaman	hamzaman
+همسایه	hamsayeh	hamsaye	exact
 همسر	hamsar	hamsar
+همسرم	hamsaram	hamsaram
+همسفر	hamsafar	hamsafar
+همصدا	hamseda	hamseda
+همنفس	hamnafas	hamnafas
 همه	hameh	hameh
-همیشه	hamisheh	hamisheh
+همهچی	hamechi	hamechi
+همهچیز	hamechiz	hamechiz
+همهی	hameye	hameye
+هموطن	hamwatan	hamvatan
+همون	hamun	hamoon
+همونجا	hamunja	hamoonja
+همیشه	hamisheh	hamisheh	exact
+همیشگی	hamishegi	hamishegi
 همین	hamin	hamin
+هندوانه	hendevaneh	hendevaneh
+هندوستان	hindustan	hendustan
+هندوکش	hindukush	hindukush
+هندیجان	hendijan	hendijan	regional
 هنر	honar	honar
+هنرستان	honaristan	honarestan
 هنرمند	honarmand	honarmand
+هنرمندان	honarmandan	honarmandan
+هنرور	honarvar	honarvar
+هنرپیشه	honarpisheh	honarpisheh
 هنری	honari	honari
 هنوز	hanuz	hanooz
-هوا	hava	hawa
-هوشنگ	hushang	houshang
-هومن	homan	hooman
+هنگام	hengam	hengam
+هنگامه	hengameh	hengameh
+هوادار	havadar	hawadar
+هواداران	havadaran	havadaran
+هواپیما	havapeyma	havapeyma
+هوای	havaye	havai	regional
+هوایی	havaei	havaei	exact
+هوتن	houtan	hootan
+هورامان	huraman	hawraman
+هوروش	hourvash	hourvash
+هوس	havas	havas	regional
+هوش	hush	hoosh
+هوشمند	houshmand	hooshmand
+هوشمندی	houshmandi	houshmandi
+هوشنگ	houshang	hooshang
+هوشیار	houshyar	hooshyar	exact
+هومن	houman	hooman
+هوو	havu	havu
+هویت	hoviat	hoviat	exact
+هژبری	hozhabri	hozhabri
+هژیر	hajir	hazhir
+هی	hey	hey	exact
+هیئت	heyat	heyat	regional
+هیات	heyat	heyat	regional
+هیاهو	hayahu	hayahoo	regional
+هیجان	hayajan	hayajan	regional
+هیرمند	hirmand	hirmand
+هیوا	hiva	hiwa	regional
+هیولا	hayula	hayoola
 هیچ	hich	hich
+هیچوقت	hichvaght	hichvaght
+هیچکس	hichkas	hichkas
+وابسته	vabasteh	vabasteh
+وارد	vared	vared	regional
+وارسته	varasteh	varasteh
+واسه	vaseh	vase
+واسهی	vaseye	vaseye
+واعظ	waz	vaez
+واعظی	vaezi	vaezi	regional
+واقعا	vaghean	vaghean	regional
+واقعیت	vagheiat	vagheiat	regional
+والا	vala	wala	regional
+والیبال	valibal	volleyball	regional
+وام	wam	vam
+واژه	vazheh	vazheh
+وثوق	vosough	vosough	regional
+وثوقی	vosoughi	vosoughi
+وجدان	vojdan	vojdan	regional
+وحدت	vahdat	vahdat
+وحدتی	vahdati	vahdati
+وحشتناک	vahshatnak	vahshatnak
+وحیدزاده	vahidzadeh	wahidzadeh	regional
+وحیده	vahideh	vahideh	exact
 وحیدی	vahidi	vahidi
-ورزش	varzesh	varzesh
-وقتی	vaghti	vaghti
+وحیدیان	vahidian	vahidian
+ورامین	varamin	varamin	regional
+ورد	verd	verd	regional
+وردآورد	vardavard	vardavard
+وردک	wardak	wardak
+ورزشکار	varzeshkar	varzeshkar
+ورزقان	varzaghan	varzaghan
+ورزنه	varzaneh	varzaneh
+ورنا	varna	varna
+ورود	vorud	vorood	regional
+وریا	vorya	vorya
+وزیران	vaziran	vaziran
+وزیریفر	vazirifar	vazirifar
+وسایل	vasayel	vasayel	exact
+وسط	vasat	vasat	regional
+وسوسه	vasvaseh	vasvase
+وسیله	vasileh	vasileh	exact
+وضع	vaz	vaz	regional
+وضعیت	vaziat	vaziat
+وطنخواه	vatankhah	vatankhah
+وطنم	vatanam	vatanam
+وعده	wada	vadeh
+وفایی	vafaei	vafaei
+وقتی	vaghti	vaghti	exact
+ولایتی	velayati	velayati
+ولدبیگی	valadbeigi	valadbeigi
+ولنتاین	valentine	valentine
 ولنجک	velenjak	velenjak
-ولی	vali	vali
+ولیالله	valiollah	valiullah	regional
+ولیان	valian	valian	regional
+ولیزاده	valizadeh	valizade	regional
 ولیعصر	valiasr	valiasr
+ولیپور	valipour	valipur	regional
+ونداد	vandad	vandad
 ونک	vanak	vanak
+ونیز	veniz	veniz
+وهاب	vahab	vahab
+وکیلی	vakili	vakili
+وکیلیان	vakilian	vakilian
+ویدا	vida	wida	regional
+ویدیو	video	video
+ویرانه	viraneh	virane	exact
+ویرایش	virayesh	wiraysh	regional
+ویستا	vista	wista	regional
+ویلا	villa	wila	regional
 ویولن	violon	violon
+ویژه	vizheh	vizheh
+ویگن	vigen	vigen
 يزد	yazd	yazd
-پا	pa	pa
+پاتوق	patuq	patogh
 پادشاه	padeshah	padeshah
+پارتی	party	parti	regional
 پارس	pars	pars
 پارسا	parsa	parsa
+پارسایی	parsaei	parsayi	regional
 پارسی	parsi	parsi
+پارسیا	parsia	parsya	regional
+پارسیپور	parsipour	parsipur	regional
 پارمیس	parmis	parmis
 پاسارگاد	pasargad	pasargad
+پاسخ	pasokh	pasokh
 پاسداران	pasdaran	pasdaran
+پاسپورت	paspurt	pasport
+پاشایی	pashaei	pashayi	regional
+پاشو	pashu	pasho
+پالتو	paltu	palto
+پانتهآ	pantea	pantea
+پانزده	panzdah	panzdah
+پانصد	pansad	pansad
+پاوه	paveh	paveh
+پاپ	pap	pop
+پاکدامن	pakdaman	pakdaman
+پاکدشت	pakdasht	pakdasht
+پاکدل	pakdel	pakdel
+پاکروان	pakravan	pakravan
+پاکنژاد	paknejad	paknejad
+پای	paye	pay	regional
 پایان	payan	payan
+پایتخت	paytakht	paytakht
+پایه	payeh	payh	regional
 پاییز	payiz	payiz
 پدر	pedar	pedar
 پدرام	pedram	pedram
+پدربزرگ	pedarbozorg	pedarbozorg
+پدرم	pedaram	pedaram
+پذیرش	paziresh	paziresh
+پرتغال	porteghal	porteghal
+پرتقال	porteghal	porteghal
+پرتو	partu	parto
+پرتوی	partovi	partovi
+پرس	press	press
+پرستار	parastar	parastar
+پرستاری	parastari	parastari
+پرستش	parastesh	parastesh
 پرستو	parastou	parastoo
+پرستویی	parastouei	parastui
+پرسش	porsesh	porsesh
+پرسپولیس	perspolis	persepolis	regional
+پرسید	porsid	porsid	regional
+پرسیدن	porsidan	porsidan
+پرند	parand	parand
 پرنده	parandeh	parandeh
-پرواز	parvaz	parvaz
+پرندهای	parandei	parandei
+پرندهها	parandehha	parandeha
+پرندگان	parandegan	parandegan
+پرنیا	parnia	parnya	regional
+پرنیان	parnian	parnyan	regional
 پروانه	parvaneh	parvaneh
+پروانهای	parvanei	parvanei
+پروانهها	parvanehha	parvaneha
+پرورش	parvaresh	parvaresh
+پرونده	parvandeh	parvandeh
 پرويز	parwiz	parviz
-پروین	parvin	parveen
-پری	pari	pari
-پریا	paria	paria
+پریا	paria	pariya
+پریدخت	paridokht	paridokht
 پریسا	parisa	parisa
+پریشب	parishab	parishab
 پریناز	parinaz	parinaz
 پریوش	parivash	parivash
+پریچهر	parichehr	parichehr
 پزشک	pezeshk	pezeshk
+پزشکزاد	pezeshkzad	pezeshkzad
+پزشکیان	pezeshkian	pezeshkian
 پس	pas	pas
+پست	post	post
+پستچی	postchi	postchi	regional
 پسر	pesar	pesar
+پسرخاله	pesarkhaleh	pesarkhaleh
 پسرم	pesaram	pesaram
+پسرک	pesarak	pesarak
 پشت	posht	posht
-پل	pol	pol
+پشتیبانی	poshtibani	poshtibani	regional
+پشوتن	pashutan	pashutan
+پشیمون	pashimun	pashimoon	regional
+پلاک	pelak	pelak	regional
+پلدختر	poldokhtar	poldokhtar
+پلدشت	poldasht	poldasht
+پلسفید	polsefid	polsefid
+پلنگ	palang	palang
+پلنگصورتی	palangsoorati	palangsoorati
+پله	pelleh	pelleh
+پلیس	polis	polis	regional
+پناهنده	panahandeh	panahandeh
+پناهیان	panahian	panahyan	regional
 پنج	panj	panj
+پنجره	panjereh	panjere
 پنجشنبه	panjshanbe	panjshanbe
+پنجم	panjom	panjom
+پنهان	penhan	penhan
+پنهون	penhun	penhoon
+پهلوان	pahlavan	pahlavan
+پهلوی	pahlavi	pahlavi
 پور	pour	pour
+پورابراهیم	pourebrahim	pourebrahim	regional
+پوراحمد	pourahmad	pourahmad
 پوران	pouran	pouran
+پوراندخت	pourandokht	pourandokht
+پورجعفری	pourjafari	pourjafari
+پورحسین	pourhossein	pourhossein
+پورحسینی	pourhosseini	pourhosseini
+پورداود	pourdavoud	pourdavoud
+پورزند	pourzand	pourzand
+پورسینا	poursina	pursina	regional
+پورصمیمی	poursamimi	poursamimi
+پورعرب	pourarab	pourarab
+پورمحمد	pourmohammad	pourmohammad
+پورمحمدی	pourmohammadi	pourmohammadi
+پورمند	pourmand	pourmand
+پورناظری	pournazeri	pournazeri
 پوریا	pouria	puria
+پوست	pust	poost
+پوستی	pousti	pusti	regional
+پوشش	pushesh	pooshesh
+پول	pul	pool
+پونه	puneh	poone
+پونک	punak	poonak
+پوپک	poupak	poupak
 پویا	puya	pooya
+پویافر	pouyafar	pouyafar
 پویان	pouyan	pouyan
-پژمان	pezhman	pezhman
+پژمان	pejman	pezhman
+پژواک	pejvak	pezhvak
 پژوهش	pazhuhesh	pazhuhesh
+پکتیا	paktia	paktya	regional
 پگاه	pegah	pegah
+پیاده	piadeh	piadeh	exact
+پیادهروی	piaderavi	piaderavi
 پیام	payam	payam
 پیانو	piano	piano
-پیدا	peyda	peyda
-پیر	pir	pir
-پیش	pish	pish
+پیرانشهر	piranshahr	piranshahr
+پیراهن	pirahan	pirahan
+پیرزاده	pirzadeh	pirzade	exact
+پیرزن	pirzan	pirzan
+پیرمرد	piremard	pirmard
+پیرنیا	pirnia	pirnya	regional
+پیرهن	pirhan	pirhan
+پیروز	piruz	pirooz	regional
+پیروزفر	pirouzfar	pirouzfar
+پیروزی	piroozi	piruzi	regional
+پیشدرآمد	pishdaramad	pishdaramad
+پیشرفت	pishraft	pishraft
+پیشم	pisham	pisham
 پیشنهاد	pishnahad	pishnahad
-پیمان	peyman	peyman
+پیشوا	pishva	pishwa	regional
+پیغمبر	peyghambar	peyghambar
+پیغمبری	peyghambari	peyghambari
+پیمان	peyman	payman
+پیمانه	peymaneh	peymaneh	exact
+پینوکیو	pinocchio	pinocchio
+پیوند	peyvand	peyvand
+پیکان	peykan	peykan	regional
+پیکر	peykar	peykar
+چابهار	chabahar	chabahar
+چاه	chah	chah
+چاوشی	chavoshi	chavoshi
+چاووشی	chavoshi	chawushi	regional
 چاپ	chap	chap
 چای	chay	chay
 چرا	chera	chera
-چشم	cheshm	cheshm
+چراغها	cheraghha	cheraghha
+چراغی	cheraghi	cheraghi	regional
+چشات	cheshat	cheshat
 چشمان	cheshman	cheshman
+چشمانت	cheshmanat	cheshmanat
+چشمای	cheshmaye	cheshmaye	regional
+چشمبهراه	cheshmberah	cheshmberah
 چشمه	cheshmeh	cheshmeh
+چشمهایت	cheshmhayat	cheshmhayat	regional
+چشمهایش	cheshmhayash	cheshmhayash	regional
+چشمهایم	cheshmhayam	cheshmhayam	regional
 چطور	chetor	chetor
 چقدر	cheghadr	cheghadr
+چله	chelleh	chelleh
+چلچله	chelcheleh	chelcheleh
+چمدان	chamedan	chamedan
+چمدون	chamedun	chamedoon
+چمستان	chamestan	chamestan
+چناران	chenaran	chenaran
 چند	chand	chand
 چه	che	che
 چهار	chahar	chahar
+چهاردانگه	chahardangeh	chahardangeh
+چهارده	chahardah	chahardah
 چهارشنبه	chaharshanbe	chaharshanbe
+چهارشنبهسوری	chaharshanbesuri	chaharshanbesoori
+چهارصد	chaharsad	chaharsad
+چهارم	chaharom	chaharom
+چهارمحال	chaharmahal	chaharmahal
+چهارمضراب	chaharmezrab	chaharmezrab
 چهارگاه	chahargah	chahargah
+چهرازی	chehrazi	chehrazi	regional
+چهره	chehreh	chehre
+چهل	chehel	chehel
+چوب	chub	choob
+چوبک	choubak	chubak
 چون	chon	chon
-چیز	chiz	chiz
-چین	chin	chin
-ژاله	zhaleh	zhaleh
-ژاپن	zhapon	zhapon
+چوپان	chupan	choopan
+چوگان	chugan	chogan
+چچن	chechen	chechen
+چکار	chekar	chekar	regional
+چکامه	chakameh	chakameh
+چکاوک	chakavak	chakavak
+چکه	chekeh	chekeh	regional
+چگونه	chegooneh	chegune
+چگینی	chegini	chegini	regional
+چیتگر	chitgar	chitgar
+چیدن	chidan	chidan
+چیذر	chizar	chizar
+چیه	chieh	chiye	regional
+ژاله	zhaleh	jaleh
+ژانت	janet	janet
+ژانر	zhanr	genre
+ژانویه	zhanvieh	zhanvieh
+ژاوه	zhaveh	zhaveh
+ژاپن	zhapon	japon
+ژاپنی	zhaponi	japoni
+ژن	zhen	zhen
+ژنرال	zheneral	general
+ژوئن	zhuan	june	regional
+ژوئیه	zhuieh	zhuyh	regional
+ژوبین	zhubin	joobin	regional
+ژوله	joleh	zhooleh
+ژیار	zhiar	zhyar	regional
+ژیان	jian	jian
+ژیلا	jila	zhila
+ژینا	jina	zhina
+کابوس	kabus	kaboos	exact
+کاتوزیان	katouzian	katuzyan	regional
+کارتون	kartun	cartoon	regional
+کارخانه	karkhaneh	karkhaneh	exact
+کارشناس	karshenas	karshenas
+کارشناسی	karshenasi	karshenasi
+کارم	karam	karam	regional
+کارمند	karmand	karmand
+کارنامه	karnameh	karnameh	exact
+کارون	karun	karoon	regional
+کارگر	kargar	kargar
 کارگردان	kargardan	kargardan
-کاظمی	kazemi	kazmi
-کاغذ	kaghaz	kaghaz
+کارگری	kargari	kargari
+کازرون	kazerun	kazeroon
+کاشفی	kashefi	kashifi	regional
+کاشمر	kashmar	kashmar
+کاظمزاده	kazemzadeh	kazimzadeh	regional
+کاظمیان	kazemian	kazemian
+کافه	kafeh	cafe	exact
 کامبیز	kambiz	kambiz
-کامیاب	kamyab	kamyab
+کاملیا	kamelia	kamelia
+کامپیوتر	kampiuter	computer
+کامیار	kamyar	kamiar	regional
 کانادا	kanada	kanada
+کانادایی	kanadaei	kanadayi	regional
+کاناپه	kanapeh	kanapeh
+کاوسی	kavousi	kavousi
+کاوش	kavosh	kavosh
 کاوه	kaveh	kaveh
 کاویانی	kaviani	kaviani
-کبوتر	kabutar	kabootar
-کتاب	kitab	ketab	exact
+کاکاوند	kakavand	kakavand
+کاکایی	kakaei	kakayi	regional
+کاکل	kakol	kakol	regional
+کبریت	kebrit	kebrit	exact
+کبود	kabud	kabood	regional
+کت	kot	kot	regional
 کتابخانه	ketabkhaneh	ketabkhaneh
-کتایون	katayoun	katayoun
+کتایون	katayoun	katayoon
+کتلت	kotlet	kotlet	regional
+کتک	kotak	kotak	regional
 کجا	koja	koja
+کجاست	kojast	kojast	regional
+کجاوه	kajaveh	kajaveh
+کجایی	kojaei	kojayi	regional
+کد	kod	code	regional
+کدام	kodam	kodam	regional
+کدخدایی	kadkhodaei	kadkhodaei
+کدوم	kodum	kodoom	regional
+کدیور	kadivar	kadivar
+کربلایی	karbalaei	karbalaei
 کرج	karaj	karaj
+کرد	kord	kard	exact
+کردانی	kordani	kordani	regional
 کردستان	kordestan	kurdistan
 کردن	kardan	kardan
+کردند	kardand	kardand
 کرده	kardeh	kardeh
+کردکوی	kordkuy	kordkuy	regional
+کردی	kordi	kardi	exact
+کرشمه	kereshmeh	kereshmeh	exact
 کرمانشاه	kermanshah	kermanshah
+کرمانیان	kermanian	kermanian	regional
+کرمی	karami	karami
+کرمیان	karamian	karamian
+کرند	kerend	kerend
+کره	koreh	koreh	exact
+کرواسی	korvasi	korvasi	regional
+کروبی	karroubi	karubi	regional
+کریمپور	karimpour	karimpur	regional
 کریمی	karimi	karimi
+کریمیان	karimian	karimyan	regional
 کسانی	kasani	kasani
-کسی	kasi	kasi
+کسایی	kasaei	kasayi	regional
+کسروی	kasravi	kasravi
+کسری	kasra	kasra	regional
+کشاورز	keshavarz	keshavarz
+کشاورزی	keshavarzi	keshavarzi
+کشت	kosht	kosht	regional
+کشتار	koshtar	koshtar	regional
+کشته	koshteh	koshteh	regional
+کشتیرانی	keshtirani	keshtirani	regional
+کشتیگیر	koshtigir	koshtigir	regional
 کشور	keshvar	keshvar
+کشک	kashk	kashk	exact
+کشیده	keshideh	keshideh
+کعبه	kabeh	kabe	exact
+کفایی	kafaei	kafayi	regional
+کلاردشت	kelardasht	kelardasht
+کلاله	kalaleh	kalaleh
+کلانتر	kalantar	kalantar
+کلانتری	kalantari	kalantari
+کلاه	kolah	kolah	regional
+کلاهقرمزی	kolahghermezi	kolahghermezi
+کلبه	kolbeh	kolbeh	exact
+کلمه	kalameh	kalameh	exact
+کلهر	kalhor	kalhor	regional
+کلیبر	kaleybar	kaleybar
 کلیسا	kelisa	kelisa
-کمانچه	kamancheh	kamancheh
-کمی	kami	kami
+کلیله	kelileh	kelileh
+کلینیک	klinik	clinic	regional
+کلیه	koliyeh	koliyeh	exact
+کلیپ	klip	clip	regional
+کما	koma	koma	exact
+کمالالملک	kamalolmolk	kamalolmolk
+کمالیان	kamalian	kamalyan	regional
+کمانچه	kamancheh	kamanche
+کمانگر	kamangar	kamangar
+کمد	komod	komod	regional
+کمدی	komedi	komedi
+کمربند	kamarband	kamarband
+کمند	kamand	kamand
+کمپ	kamp	camp	regional
+کمک	komak	komak	regional
+کمیته	komiteh	komite
+کمیجان	komijan	komijan	regional
+کن	kon	kun	exact
 کنار	kenar	kenar
+کنارت	kenaret	kenaret
+کنارم	kenaram	kenaram
+کنترل	kontrol	control
+کنجد	konjed	konjed	regional
 کند	konad	kand
+کندو	kandu	kandoo	regional
+کنر	kunar	kunar	regional
 کنسرت	konsert	konsert
+کنسرو	konserv	konserv
+کنعانی	kanani	kanaani	regional
 کنم	konam	konam
+کنند	konand	konand
+کننده	konandeh	konandeh
+کنه	koneh	koneh	regional
+کنون	konun	konoon	regional
+کنکور	konkur	konkoor	regional
+کنگاور	kangavar	kangavar
+کنگرلو	kangarlou	kangarlou
+کنی	koni	koni	regional
+کنید	konid	konid	regional
 کنیم	konim	konim
 که	ke	ke
+کهربا	kahroba	kahroba
+کهریزک	kahrizak	kahrizak
+کهنه	kohneh	kohneh	regional
+کهکشان	kahkeshan	kahkeshan
+کهگیلویه	kohgiluyeh	kohgiloyeh	regional
+کوثری	kosari	kosari
+کودتا	kudeta	koodeta
 کودک	kudak	koodak
-کوه	kuh	kuh
+کودکان	kudakan	koodakan
+کودکانه	kudakaneh	koodakaneh
+کور	kur	koor	regional
+کورش	kourosh	korosh
+کوروش	kourosh	koorosh	exact
+کوزه	kuzeh	koozeh
+کوسه	kuseh	kooseh
+کوشا	kousha	koosha	regional
+کوفته	kufteh	koofteh
+کوفه	kufeh	kufe	exact
+کولی	koli	kowli	regional
+کوه	kuh	kooh
+کوهبنان	kuhbanan	kuhbanan
+کوهدشت	kuhdasht	koohdasht
+کوهرنگ	kuhrang	koohrang
 کوهستان	kuhestan	kuhestan
+کوهستانی	kouhestani	kuhestani	regional
+کوهنورد	kuhnavard	koohnavard
+کوهها	kuhha	koohha	regional
+کوهکن	kouhkan	kouhkan
+کوهی	kouhi	kuhi	regional
 کوچه	kucheh	koocheh
+کوچهها	kucheha	koocheha	regional
+کوچههای	kuchehaye	koochehaye
+کوچولو	kuchulu	koochooloo	regional
 کوچک	kuchak	koochak
-کویت	koveyt	koveyt
+کوچکترین	kuchaktarin	koochaktarin
+کوچکی	kouchaki	kuchaki
+کوک	kuk	kook	regional
+کوکو	kuku	kookoo	regional
+کوی	kuye	kooye	regional
 کویر	kavir	kavir
+کویرلوت	kavirlut	kavirlut
+کیارستمی	kiarostami	kiarostami
 کیارش	kiarash	kiarash
-کیان	kian	kian
+کیاشهر	kiashahr	kyashahr	regional
+کیان	kian	kyan	exact
+کیانا	kiana	kyana	regional
+کیاناز	kianaz	kyanaz	regional
+کیانوری	kianouri	kyanuri	regional
+کیانوش	kianoush	kianoosh	regional
+کیانپارس	kianpars	kyanpars	regional
+کیانپور	kianpour	kyanpur	regional
+کیانیان	kianian	kyanyan	regional
+کیاوش	kiavash	kiavash
+کیایی	kiaei	kyayi	regional
 کیخسرو	keykhosrow	keykhosrow
 کیش	kish	kish
-کیمیا	kimia	kimia
+کیلومتر	kilometr	kilometr
+کیمیا	kimia	kimiya	exact
+کیمیاگر	kimiagar	kimiagar
+کیمیایی	kimiaei	kimiai	regional
+کیه	kieh	kiye	regional
+کیو	kio	kio
+کیوان	keyvan	kayvan	exact
+کیومرث	kioumars	kiumars
+کیکاووس	keykavous	keykavous	regional
+گاراژ	garazh	garaj
+گاوخونی	gavkhuni	gavkhooni	regional
+گدا	geda	geda
+گدایی	gedaei	gedaei	regional
+گذاشت	gazasht	gozasht
+گذاشتن	gozashtan	gozashtan
+گذر	gazar	gozar
+گذرنامه	gozarnameh	gozarnameh
+گذشت	gozasht	gozasht
+گذشتن	gozashtan	gozashtan
 گذشته	gozashteh	gozashteh
+گرامی	gerami	gerami	regional
+گرانی	gerani	gerani	regional
 گربه	gorbeh	gorbeh
 گرجستان	gorjestan	gorjestan
+گرجی	gorji	gorji	regional
+گردباد	gerdbad	gerdbad
+گردشگری	gardeshgari	gardeshgari
+گردنبند	gardanband	gardanband
+گرفت	gereft	gereft
+گرفتم	gereftam	gereftam
 گرفتن	gereftan	gereftan
 گرفته	gerefteh	gerefteh
+گرفتی	gerefti	gerefti
+گرمای	garmaye	garmay	regional
+گرمدره	garmdarreh	garmdarreh
+گره	gereh	gereh
+گروسی	garrousi	garusi	regional
 گروه	goruh	gorooh
+گرگ	gorg	gorg
 گرگان	gorgan	gorgan
+گرگها	gorgha	gorgha
+گرگومیش	gorgomish	gorgomish	regional
+گریان	geryan	geryan	regional
+گریز	goriz	goriz	regional
+گریزان	gorizan	gorizan	regional
+گریه	geryeh	gerye	regional
+گریهها	geryeha	geryeha	regional
+گریههام	geryeham	geryeham	regional
+گزینه	gozineh	gozine
+گسل	gosal	gosal
 گفت	goft	goft
+گفتار	goftar	goftar
 گفتم	goftam	goftam
 گفتن	goftan	goftan
 گفته	gofteh	gofteh
-گفتگو	goftegu	goftegoo
-گل	gol	gul
+گفتهها	goftehha	gofteha
+گفتگوی	goftoguye	goftogooye
+گلآقا	golagha	golagha	regional
+گلابزاده	golabzadeh	golabzadeh
 گلاره	golareh	golareh
-گلزار	golzar	gulzar
+گلاویژ	golavizh	golavizh	regional
+گلایه	gelayeh	gelayeh	regional
+گلبانو	golbanoo	golbanoo
+گلبهار	golbahar	golbahar
+گلدسته	goldasteh	goldasteh
+گلدون	goldun	goldoon
+گلرخ	golrokh	golrokh
 گلسا	golsa	golsa
-گلستان	golestan	golestan
-گلشن	golshan	gulshan
-گلنار	golnar	golnar
-گلناز	golnaz	golnaz
+گلشاهی	golshahi	golshahi	regional
+گلشیری	golshiri	golshiri	regional
+گلشیفته	golshifteh	golshifteh
+گلم	golam	golam
+گلمحمدی	golmohammadi	golmohammadi
+گلمکانی	golmakani	golmakani
+گلنوش	golnoush	golnoush
+گله	galeh	galleh
 گلها	golha	golha
-گلی	gali	goli
+گلو	galu	galoo
+گلوله	goluleh	goolooleh
+گلپا	golpa	golpa
+گلپایگان	golpayegan	golpayegan	regional
+گلپایگانی	golpayegani	golpayegani	regional
+گلچهره	golchehreh	golchehreh
+گلچین	golchin	golchin	regional
+گلچینی	golchini	golchini	regional
+گلکار	golkar	golkar	regional
+گلیپور	golipour	golipoor	regional
+گمشده	gomshodeh	gomshodeh
+گناباد	gonabad	gonabad
+گناه	gonah	gonah
+گناهکار	gonahkar	gonahkar	regional
+گناوه	ganaveh	ganaveh
+گنبد	gonbad	gonbad
+گنبدکاووس	gonbadkavous	gonbadkavous
+گنجشک	gonjeshk	gonjeshk
+گنجهای	ganjei	ganjei
+گنجوی	ganjavi	ganjavi
+گندمزار	gandomzar	gandomzar
+گنده	gondeh	gondeh
+گهواره	gahvareh	gahvareh
+گوارا	govara	govara
+گواهی	gavahi	gavahi	exact
+گوجه	gujeh	gojeh
+گودرز	goudarz	goudarz
+گودرزی	goudarzi	goudarzi
+گور	gur	goor
+گورخر	gurkhar	gurkhar
+گورستان	gurestan	goorestan
+گوریل	goril	guril	regional
+گوزن	gavazn	gavazn
+گوزنها	gavaznha	gavaznha
+گوسفند	gusfand	goosfand
+گوش	gush	goosh
+گوشه	gusheh	goosheh
+گوشهها	gusheha	gusheha
+گوشواره	gushvareh	gooshvareh
+گوشی	gushi	gooshi	regional
+گوناگون	gunagun	goonagoon
+گونه	guneh	gooneh
+گوهر	gohar	gohar
+گوگل	google	google
 گوگوش	gugush	googoosh
-گیتار	gitar	gitar
+گوی	guy	gooy	regional
+گویا	guya	gooya	regional
+گویند	guyand	guyand	regional
+گیاه	giah	gyah	regional
+گیاهی	giahi	gyahi	regional
+گیتار	gitar	guitar
 گیتی	giti	giti
+گیرم	giram	giram
+گیسوی	gisuye	gisooye	regional
 گیلان	gilan	gilan
-یا	ya	ya
-یاد	yad	yaad
-یادگار	yadegar	yadegar
-یار	yar	yaar
+گیلانغرب	gilangharb	gilangharb
+گیوه	giveh	giveh
+یاحقی	yahaghi	yahaghi
+یادت	yadet	yadet
+یادته	yadeteh	yadete
+یادم	yadam	yadam
+یادمه	yadameh	yadameh
+یاراحمدی	yarahmadi	yarahmadi
+یارب	yarab	yarab	exact
+یارم	yaram	yaram
+یازده	yazdah	yazdah
+یازدهم	yazdahom	yazdahom
 یاس	yas	yas
 یاسمن	yasaman	yasaman
+یاسمی	yasami	yasami
 یاسوج	yasuj	yasouj
+یاقوت	yaghut	yaghoot	exact
+یاهو	yahoo	yahu	regional
+یاوری	yavari	yavari
+یحیایی	yahyaei	yahyaei	regional
+یخ	yakh	yakh	regional
+یخبندان	yakhbandan	yakhbandan
+یخچال	yakhchal	yakhchal	regional
+یدالله	yadollah	yadollah
+یراقی	yaraghi	yaraghi	regional
 یزدان	yazdan	yazdan
-یقین	yaqeen	yaqin
+یزدانپناه	yazdanpanah	yazdanpanah
+یزدانیان	yazdanian	yazdanian	regional
+یزدگرد	yazdgerd	yazdgerd
+یزدیان	yazdian	yazdian	regional
+یعقوبی	yaghoubi	yaghoobi	exact
+یعقوبیان	yaghoubian	yaghoubian	exact
+یغما	yaghma	yaghma	regional
 یلدا	yalda	yalda
-یمن	yaman	yaman
-یورپ	europe	europe
-یوسفی	yousefi	yousefi
-یونان	yunan	yunan
+یلدای	yaldaye	yaldai	regional
+یه	ye	yeh	exact
+یهو	yeho	yhu	regional
+یواش	yavash	yavash	regional
+یواشکی	yavashaki	yavashaki
+یوحنا	youhanna	youhanna
+یوزپلنگ	yuzpalang	yuzpalang
+یوسفزاده	yousefzadeh	yousefzade	regional
+یوسفپور	yousefpour	yousefpoor	regional
+یوسفیان	yousefian	yousefian
+یوشیج	yushij	youshij	regional
+یوگا	yoga	yuga	regional
 یک	yek	yek
-یکتا	yekta	yekta
+یکبار	yekbar	ykbar	regional
+یکتا	yekta	ykta
+یکدیگر	yekdigar	yekdigar
+یکسال	yeksal	yksal	regional
+یکشب	yekshab	yekshab
 یکشنبه	yekshanbe	yekshanbe
+یکی	yeki	yki	regional
 یگانه	yeganeh	yeganeh
+یگانگی	yeganegi	yeganegi
