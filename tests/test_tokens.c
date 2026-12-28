@@ -455,7 +455,8 @@ static void check_stretches(ways *w, size_t words, const fold_style_set *styles)
     size_t first = 0;
     for (size_t i = 1; i <= words; i++) {
         if (i == words || (w->path[i]->kind & FOLD_TOKEN_BREAK) != 0u ||
-            joined_script(w, w->path[i]) != joined_script(w, w->path[i - 1])) {
+            joined_script(w, w->path[i]) != joined_script(w, w->path[i - 1]) ||
+            (joined_script(w, w->path[i]) == 0 && w->path[i]->begin == w->path[i - 1]->end)) {
             check_stretch(w, first, i, styles);
             first = i;
         }
@@ -597,10 +598,16 @@ static void check_ways_are_readings(const char *text) {
     (void)check_selected_ways(text, NULL);
 }
 
-/* The bytes of the first token spelled like this, and whether a break stands before it. */
-static void check_place(const char *text, const char *letters, uint32_t begin, uint32_t end, bool has_break) {
+/* The bytes of the first token spelled like this, and whether a break stands before it. name chooses one convention, or
+ * is NULL for the defaults. */
+static void check_selected_place(const char *text, const char *name, const char *letters, uint32_t begin, uint32_t end,
+                                 bool has_break) {
+    fold_convention_set set = {0};
+    CHECK(name == NULL || fold_conventions_find(NULL, name, strlen(name), &set) == FOLD_OK);
+    const fold_options options = {.conventions = name == NULL ? NULL : &set};
     fold_token_list list = {0};
-    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND, &options, &list) ==
+          FOLD_OK);
     size_t i = 0;
     while (i < list.count && (list.items[i].text_len != strlen(letters) ||
                               memcmp(list.text + list.items[i].text, letters, strlen(letters)) != 0)) {
@@ -610,6 +617,10 @@ static void check_place(const char *text, const char *letters, uint32_t begin, u
     CHECK_MSG(list.items[i].byte_begin == begin && list.items[i].byte_end == end, letters);
     CHECK_MSG(((list.items[i].kind & FOLD_TOKEN_BREAK) != 0u) == has_break, letters);
     fold_tokens_free(NULL, &list);
+}
+
+static void check_place(const char *text, const char *letters, uint32_t begin, uint32_t end, bool has_break) {
+    check_selected_place(text, NULL, letters, begin, end, has_break);
 }
 
 /* A token spelled like this credits one convention alone. */
@@ -781,6 +792,32 @@ static void test_written_breaks(void) {
                         "\u05e9\u05dc\u05d5\u05dd\u00a0\u0645\u062d\u0645\u062f";
     CHECK(fold_tokens(NULL, NULL, names, strlen(names), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK && list.complete);
     fold_tokens_free(NULL, &list);
+}
+
+/* The Arabic article is divided from its word in one convention. Nobody wrote a break there. */
+static void test_article_sources(void) {
+    static const char name[] = "arabic-catalogue";
+    static const struct {
+        const char *text;
+        const char *word;
+        const char *key;
+        uint32_t begin;
+        uint32_t end;
+        bool has_break;
+    } expected[] = {
+        {"\u0627\u0644\u0643\u062a\u0627\u0628", "kitab", "~KTB", 4, 12, false}, /* الكتاب */
+        {"\u0627\u0644 \u0643\u062a\u0627\u0628", "kitab", "~KTB", 5, 13, true},
+        {"\u0627\u0644\u0634\u0645\u0633", "sams", "~SMS", 4, 10, false}, /* الشمس */
+        {"\u0627\u0644 \u0634\u0645\u0633", "sams", "~SMS", 5, 11, true},
+    };
+    for (size_t i = 0; i < sizeof expected / sizeof expected[0]; i++) {
+        check_selected_place(expected[i].text, name, "al", 0, 4, false);
+        check_selected_place(expected[i].text, name, "~AL", 0, 4, false);
+        check_selected_place(expected[i].text, name, expected[i].word, expected[i].begin, expected[i].end,
+                             expected[i].has_break);
+        check_selected_place(expected[i].text, name, expected[i].key, expected[i].begin, expected[i].end,
+                             expected[i].has_break);
+    }
 }
 
 /* A mark lies in the word it is written on, and a separator before a mark in none. */
@@ -1129,6 +1166,7 @@ void test_tokens(void) {
     test_ways_are_readings();
     test_han_spellings();
     test_written_breaks();
+    test_article_sources();
     test_marks_have_sources();
     test_joined_words_keep_their_styles();
     test_long_repetition();

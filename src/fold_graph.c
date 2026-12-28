@@ -350,21 +350,24 @@ static uint32_t word_begin(const fold_graph *g, const fold_out *out, fold_out_ma
 }
 
 /* Whether a break was written between two words of the output. The space that divides a script without spaces from its
- * neighbor was not. */
+ * neighbor was not, and neither was one that a letter after it stands for, as in the article of al kitab. */
 static bool has_break(const fold_graph *g, const fold_out *out, fold_out_mark mark, const fold_text_word *before,
                       const fold_text_word *word) {
     const char *text = out->text + mark.text;
+    const uint32_t *source = out->src_index + mark.index;
+    uint32_t last = source[before->index_end - 1u];
     bool spaces = false;
+    size_t index = before->index_end;
     for (size_t pos = before->end; pos < word->begin && g->is_literal;) {
         uint32_t cp = 0;
         pos += fold_internal_decode_utf8(text, word->begin, pos, &cp);
         if (cp != ' ' && fold_internal_is_break(g->tables, cp)) {
             return true;
         }
-        spaces = spaces || cp == ' ';
+        uint32_t from = source[index++];
+        spaces = spaces || (cp == ' ' && (from == last || fold_internal_is_break(g->tables, g->cps[from])));
     }
-    const uint32_t *source = out->src_index + mark.index;
-    return spaces && !fold_internal_is_unspaced_letter(g->tables, g->cps[source[before->index_end - 1u]]) &&
+    return spaces && !fold_internal_is_unspaced_letter(g->tables, g->cps[last]) &&
            !fold_internal_is_unspaced_letter(g->tables, g->cps[source[word->index_begin]]);
 }
 

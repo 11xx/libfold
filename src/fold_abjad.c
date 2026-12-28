@@ -638,6 +638,7 @@ static bool joined_affixes(const fold_tables *t, const fold_unit *u, size_t n, i
     return used < n && try_affixes(t, compact, used, style, false, out);
 }
 
+/* Divide the article from the word it is written with. The space belongs to the word's first letter. */
 static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
     if (out->status != FOLD_OK || n < 3 || u[0].cp != 0x0627u || u[1].cp != 0x0644u || out->len - start.text <= 2 ||
         memcmp(out->text + start.text, "al", 2) != 0) {
@@ -647,7 +648,7 @@ static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, 
     if (out->with_index && out->idx_len - start.index != tail + 2) {
         return;
     }
-    if (!fold_internal_out_put_cp(out, ' ', u[1].src)) {
+    if (!fold_internal_out_put_cp(out, ' ', u[2].src)) {
         return;
     }
     char *at = out->text + start.text + 2;
@@ -656,7 +657,9 @@ static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, 
     if (out->with_index) {
         uint32_t *source = out->src_index + start.index + 2;
         memmove(source + 1, source, tail * sizeof(*source));
-        *source = u[1].src;
+        source[-2] = u[0].src;
+        source[-1] = u[1].src;
+        source[0] = u[2].src;
         for (size_t j = 1; j <= tail && source[j] < u[2].src; ++j) {
             source[j] = u[2].src;
         }
