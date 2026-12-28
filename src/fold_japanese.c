@@ -1864,6 +1864,12 @@ static bool ja_match_adji(const fold_tables *t, const uint32_t *hira, size_t ava
         *out_absorb = 1u;
         return true;
     }
+    /* The auxiliary すぎる follows the adjective stem directly. */
+    if (h == U'す' && pos + 1u < avail && hira[pos + 1u] == U'ぎ') {
+        *out_match = 2u;
+        *out_absorb = 2u;
+        return true;
+    }
     if (h == U'け') {
         *out_match = 1u;
         bool kereba = pos + 2u < avail && hira[pos + 1u] == U'れ' && hira[pos + 2u] == U'ば';
@@ -2022,6 +2028,12 @@ static bool ja_scan_oku_stem(const fold_tables *t, const char *stem_ptr, size_t 
             (cand.score_chars == best->score_chars && cand.is_raw && !best->is_raw)) {
             *best = cand;
             *has_best = true;
+        } else if (!best->is_raw && !cand.is_raw && best->score_chars == cand.score_chars &&
+                   best->stem_len == cand.stem_len && best->fixed_chars == cand.fixed_chars &&
+                   best->absorb_infl == cand.absorb_infl && best->entry.alternate == 0u &&
+                   best->entry.reading != cand.entry.reading) {
+            /* 行く and 行う both yield 行った. Equal kana spans share the written inflection. */
+            best->entry.alternate = cand.entry.reading;
         }
     }
     return matched_any;
@@ -3258,6 +3270,32 @@ static bool ja_family_noun(const fold_tables *t, const fold_unit *u, const ja_ke
            ja_is_synth_kanji(t, u, jk, j) && ja_is_synth_kanji(t, u, jk, j + 1u);
 }
 
+/* An unlisted noun pair can keep native sounds, including voicing on the second noun. */
+static size_t ja_read_compound(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
+                               size_t start, fold_out *out) {
+    size_t span = ja_compound_span(ctx, u, jk, j);
+    fold_str left, right;
+    if (span == 2u && (ctx->graph != NULL || ctx->pinyin != NULL) &&
+        fold_internal_rule_spelling(ctx->tables, FOLD_SPELLING_JA_NATIVE_INITIALS, jk->cps[j], &left) &&
+        fold_internal_rule_spelling(ctx->tables, FOLD_SPELLING_JA_NATIVE_FINALS, jk->cps[j + 1u], &right)) {
+        if (ctx->graph == NULL) {
+            ctx->pinyin->cursor++;
+        }
+        if (ctx->graph != NULL || fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u) {
+            space_mark mark = begin_token_space(ctx, out, start, u[j].src);
+            fold_out_mark at = fold_internal_out_mark(out);
+            emit_kana_reading(ctx, left, u, j, 1u, style, out);
+            emit_kana_reading(ctx, right, u, j + 1u, 1u, style, out);
+            ja_add_word(ctx, u, jk, j, span, at, out, false);
+            end_token_space(out, mark);
+            if (ctx->graph == NULL) {
+                return span;
+            }
+        }
+    }
+    return ja_emit_compound(ctx, u, jk, j, span, style, start, out);
+}
+
 /* Read the word at j. Returns its length in letters. */
 static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, int style,
                                     size_t run_start, fold_out *out) {
@@ -3313,7 +3351,7 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     if (ja_emit_special_symbol(ctx, u, jk, j, style, run_start, out)) {
         return 1u;
     }
-    len = ja_emit_compound(ctx, u, jk, j, ja_compound_span(ctx, u, jk, j), style, run_start, out);
+    len = ja_read_compound(ctx, u, jk, j, style, run_start, out);
     if (len > 0) {
         return len;
     }

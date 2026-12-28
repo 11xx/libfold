@@ -2331,3 +2331,18 @@ Straẞe	strasse
 早勢健	早势健	zaoshijian	hayaseken	souseiken	soseiken	hayasetakeru
 谷越	谷越	guyue	yuyue	kokuetsu
 早勢	早势	zaoshi	sousei	sosei
+# Unlisted noun pairs can keep a native spelling. Listed words and chemical suffixes keep their own readings.
+星月	星月	xingyue	seigetsu	hoshizuki
+星座	星座	xingzuo	seiza
+雪山	雪山	xueshan	yukiyama	sessan
+恋文	恋文	lianwen	koibumi
+師走	师走	shizou	shiwasu
+酸化物	酸化物	suanhuawu	sankabutsu
+# Inflection can expose two stems or attach an auxiliary directly to an adjective.
+行った	行tta	okonatta	xingtta	hangtta	hengtta	itta
+行って	行tte	okonatte	xingtte	hangtte	hengtte	itte
+行う	行u	okonau	xingu	hangu	hengu
+行く	行ku	iku	xingku	hangku	hengku	yuku
+高すぎる	高sugiru	takasugiru	gaosugiru
+大きすぎる	大kisugiru	ookisugiru	okisugiru	dakisugiru	daikisugiru
+大きい	大kii	ookii	okii	dakii	daikii

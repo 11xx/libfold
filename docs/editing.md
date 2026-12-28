@@ -104,7 +104,10 @@ Japanese row or variant. Column two of `kanji.tsv` gives the independent
 reading and column five the compound reading. The fourth column marks
 a noun whose reading can also stand beside a personal name. The
 `p_after_n` and `b_after_n` sets in `ja/rules.json` select the sound of an
-initial h after a moraic n. In mixed text a two-kanji surname with a
+initial h after a moraic n. For an unlisted pair of kanji, `native_initials`
+and `native_finals` provide an alternate compound reading when both
+letters have entries. Write the second sound with any voicing it needs.
+In mixed text a two-kanji surname with a
 `spatial_endings` character can also be a noun before a particle in
 `noun_particles`, as in 山上の歌.
 
