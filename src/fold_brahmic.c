@@ -497,14 +497,37 @@ static size_t burmese_skip_tone(const fold_tables *t, const brahmic_unit *u, siz
     return at;
 }
 
-/* Pairs with the same first two letters are adjacent, longest spelling first. */
-static uint32_t first_prefix(const fold_tables *t, fold_rule_sequence list, const char *prefix, size_t width) {
+/* Pairs with the same first two letters are adjacent, longest spelling first. The compiled-in
+ * lists also store those letters as a pair of BMP scalars, in the same order as their UTF-8. */
+static uint32_t first_prefix(const fold_tables *t, fold_rule_sequence list, uint32_t first, uint32_t second,
+                             char prefix[8], size_t *width) {
     uint32_t lo = 0;
     uint32_t hi = fold_internal_rule_count(t, list);
+    const uint32_t *pairs = fold_internal_prefixes(t, list);
+    if (pairs != NULL) {
+        uint32_t count = hi;
+        uint32_t key = (first << 16) | second;
+        while (lo < hi) {
+            uint32_t mid = lo + (hi - lo) / 2;
+            if (pairs[mid] < key) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        if (lo == count || pairs[lo] != key || first > 0xffffu || second > 0xffffu) {
+            return count;
+        }
+    }
+    *width = fold_internal_encode_utf8(first, prefix);
+    *width += fold_internal_encode_utf8(second, prefix + *width);
+    if (pairs != NULL) {
+        return lo;
+    }
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
         fold_str_view row = fold_internal_rule_sequence(t, list, mid);
-        if (row.len < width || memcmp(row.data, prefix, width) < 0) {
+        if (row.len < *width || memcmp(row.data, prefix, *width) < 0) {
             lo = mid + 1;
         } else {
             hi = mid;
@@ -519,10 +542,9 @@ static size_t match_word(const fold_tables *t, fold_rule_sequence list, const br
         return 0;
     }
     char prefix[8];
-    size_t width = fold_internal_encode_utf8(u[0].cp, prefix);
-    width += fold_internal_encode_utf8(u[1].cp, prefix + width);
+    size_t width = 0;
     uint32_t count = fold_internal_rule_count(t, list);
-    for (uint32_t i = first_prefix(t, list, prefix, width); i < count; ++i) {
+    for (uint32_t i = first_prefix(t, list, u[0].cp, u[1].cp, prefix, &width); i < count; ++i) {
         fold_str_view row = fold_internal_rule_sequence(t, list, i);
         if (row.len <= width || memcmp(row.data, prefix, width) != 0) {
             break;
@@ -552,11 +574,10 @@ static size_t burmese_rhyme(const fold_tables *t, const brahmic_unit *u, size_t 
         return k;
     }
     char prefix[8];
-    size_t width = fold_internal_encode_utf8(u[k + 1].cp, prefix);
+    size_t width = 0;
     size_t second = burmese_skip_tone(t, u, n, k + 2);
-    width += fold_internal_encode_utf8(u[second].cp, prefix + width);
     uint32_t count = fold_internal_rule_count(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES);
-    uint32_t lo = first_prefix(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES, prefix, width);
+    uint32_t lo = first_prefix(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES, u[k + 1].cp, u[second].cp, prefix, &width);
     for (uint32_t i = lo; i < count; ++i) {
         fold_str_view pair = fold_internal_rule_sequence(t, FOLD_SEQUENCE_BRAHMIC_BURMESE_RHYMES, i);
         if (pair.len <= width || memcmp(pair.data, prefix, width) != 0) {

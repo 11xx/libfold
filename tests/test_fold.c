@@ -929,6 +929,26 @@ static void check_rule_indexes(const fold_tables *view, const fold_tables *parse
     }
 }
 
+static void check_prefix_indexes(const fold_tables *view) {
+    for (uint32_t id = FOLD_RULE_FIRST_SEQUENCE; id < FOLD_RULE_FIRST_SPELLING; ++id) {
+        fold_rule_sequence list = (fold_rule_sequence)id;
+        const uint32_t *pairs = fold_internal_prefixes(view, list);
+        if (pairs == NULL) {
+            continue;
+        }
+        for (uint32_t i = 0; i < fold_internal_rule_count(view, list); ++i) {
+            fold_str_view entry = fold_internal_rule_sequence(view, list, i);
+            uint32_t first = 0;
+            uint32_t second = 0;
+            size_t pos = fold_internal_decode_utf8(entry.data, entry.len, 0, &first);
+            CHECK(pos < entry.len);
+            fold_internal_decode_utf8(entry.data, entry.len, pos, &second);
+            CHECK(first <= 0xffffu && second <= 0xffffu);
+            CHECK(pairs[i] == ((first << 16) | second));
+        }
+    }
+}
+
 /* Every dictionary word and the prefix at its first scalar must have the same search bounds. */
 static void check_word_indexes(const fold_tables *view, const fold_tables *parsed) {
     const fold_section *original[] = {&view->ja_words, &view->ja_names,   &view->ja_counters,
@@ -968,6 +988,7 @@ static void test_default_view_matches_loader(void) {
     CHECK(view->abjad_word_longest == parsed->abjad_word_longest);
     CHECK(view->rule_names_digest == parsed->rule_names_digest);
     check_rule_indexes(view, parsed);
+    check_prefix_indexes(view);
     check_word_indexes(view, parsed);
     for (uint32_t i = 0; i < view->brahmic_blocks.count; i++) {
         const unsigned char *row = view->brahmic_blocks.data + (size_t)i * 16u;

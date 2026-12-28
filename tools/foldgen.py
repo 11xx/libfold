@@ -761,6 +761,34 @@ def word_indexes(data: bytes, sections: dict) -> list[str]:
     return lines
 
 
+def prefix_indexes(data: bytes, sections: dict, names: list[tuple[str, str]]) -> list[str]:
+    """Keep the two BMP letters that order word and rhyme lists together in one comparison key."""
+    pool = sections["POOL"][0]
+    lists = {"brahmic_indic_words", "brahmic_tamil_parts", "brahmic_khmer_words", "brahmic_khmer_map_words",
+             "brahmic_burmese_words", "brahmic_burmese_rhymes"}
+    lines = []
+    pointers = []
+    for i, (kind, name) in enumerate(names):
+        if kind != "sequence" or name not in lists:
+            continue
+        first, count = struct.unpack_from("<II", data, sections["RDIR"][0] + 8 * i)
+        pairs = []
+        for row in range(first, first + count):
+            key, = struct.unpack_from("<I", data, sections["RULE"][0] + 8 * row)
+            start = pool + (key >> 8)
+            word = data[start:start + (key & 255)].decode()
+            pairs.append((ord(word[0]) << 16) | ord(word[1]))
+        if pairs != sorted(pairs):
+            sys.exit(f"{name}: sequence prefixes out of order")
+        lines.append(f"static const uint32_t {name}_prefixes[] = {{")
+        for at in range(0, count, 8):
+            lines.append("    " + ", ".join(f"0x{pair:08x}" for pair in pairs[at:at + 8]) + ",")
+        lines.append("};")
+        pointers.append(f"    [FOLD_SEQUENCE_{name.upper()} - FOLD_RULE_FIRST_SEQUENCE] = {name}_prefixes,")
+    return lines + ["static const uint32_t *const sequence_prefixes[FOLD_RULE_FIRST_SPELLING - FOLD_RULE_FIRST_SEQUENCE] = {",
+                    *pointers, "};"]
+
+
 def c_view(data: bytes, names: list[tuple[str, str]]) -> str:
     """Emit the positions and lookup indexes for a compiled-in blob."""
     sections = {}
@@ -777,6 +805,7 @@ def c_view(data: bytes, names: list[tuple[str, str]]) -> str:
         lines += [f"#define FOLD_VIEW_{name}_OFFSET {offset}u", f"#define FOLD_VIEW_{name}_COUNT {count}u"]
     lines += letter_indexes(data, sections, names)
     lines += word_indexes(data, sections)
+    lines += prefix_indexes(data, sections, names)
     return "\n".join(lines) + "\n"
 
 

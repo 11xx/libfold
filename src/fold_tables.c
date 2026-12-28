@@ -1293,6 +1293,10 @@ static bool rule_record(const fold_tables *t, uint32_t id, uint32_t first, uint3
     return bsearch_pair_key(&t->rules, range.begin, range.count, first, second, &idx);
 }
 
+const uint32_t *fold_internal_prefixes(const fold_tables *t, fold_rule_sequence list) {
+    return t == &default_tables ? sequence_prefixes[(unsigned)list - FOLD_RULE_FIRST_SEQUENCE] : NULL;
+}
+
 bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second) {
     /* In an indexed pair the two letters belong to the same 128-scalar block. */
     if (t == &default_tables && rule_index[pairs].count != 0) {
