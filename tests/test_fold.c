@@ -84,8 +84,8 @@ static void check_text_eq(const char *input, const char *expected, int line) {
 static void check_segments_eq(const char *a, const char *b, int line) {
     fold_result ra = {0};
     fold_result rb = {0};
-    if (fold_segments(NULL, NULL, a, strlen(a), NULL, &ra) != FOLD_OK ||
-        fold_segments(NULL, NULL, b, strlen(b), NULL, &rb) != FOLD_OK) {
+    if (fold_segments(NULL, NULL, a, strlen(a), NULL, NULL, &ra) != FOLD_OK ||
+        fold_segments(NULL, NULL, b, strlen(b), NULL, NULL, &rb) != FOLD_OK) {
         fail_at(__FILE__, line, "fold_segments", "call failed");
     }
     if (ra.text_len != rb.text_len || memcmp(ra.text, rb.text, ra.text_len) != 0) {
@@ -181,10 +181,13 @@ static void check_corpus_row(const char *line, size_t line_len) {
         }
         expected_seg_bytes += field_lens[i + 1u] + (i > 0u ? 1u : 0u);
     }
+    bool all_complete = all.complete;
     fold_all_free(NULL, &all);
 
     fold_result segs = {0};
-    CHECK(fold_segments(NULL, NULL, input, input_len, NULL, &segs) == FOLD_OK);
+    bool complete = !all_complete;
+    CHECK(fold_segments(NULL, NULL, input, input_len, NULL, &complete, &segs) == FOLD_OK);
+    CHECK(complete == all_complete);
     CHECK(segs.text_len == expected_seg_bytes);
     size_t off = 0;
     for (size_t i = 1u; i < nfields; i++) {
@@ -644,8 +647,8 @@ static void check_tables_match_default(const fold_tables *mem_t) {
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);
 
-        CHECK(fold_segments(NULL, NULL, samples[i], slen, NULL, &a) == FOLD_OK);
-        CHECK(fold_segments(mem_t, NULL, samples[i], slen, NULL, &b) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, samples[i], slen, NULL, NULL, &a) == FOLD_OK);
+        CHECK(fold_segments(mem_t, NULL, samples[i], slen, NULL, NULL, &b) == FOLD_OK);
         CHECK(a.text_len == b.text_len && memcmp(a.text, b.text, a.text_len) == 0);
         fold_result_free(NULL, &a);
         fold_result_free(NULL, &b);
@@ -912,8 +915,8 @@ static void test_marks_are_not_jamo(void) {
         int marked_len = snprintf(marked, sizeof marked, "%s\xCC\x81", jamo[i]);
         fold_result alone = {0};
         fold_result with_mark = {0};
-        CHECK(fold_segments(tables, NULL, jamo[i], strlen(jamo[i]), NULL, &alone) == FOLD_OK);
-        CHECK(fold_segments(tables, NULL, marked, (size_t)marked_len, NULL, &with_mark) == FOLD_OK);
+        CHECK(fold_segments(tables, NULL, jamo[i], strlen(jamo[i]), NULL, NULL, &alone) == FOLD_OK);
+        CHECK(fold_segments(tables, NULL, marked, (size_t)marked_len, NULL, NULL, &with_mark) == FOLD_OK);
         CHECK_MSG(alone.text_len > 0 && strncmp(with_mark.text, alone.text, alone.text_len) == 0, with_mark.text);
         fold_result_free(NULL, &alone);
         fold_result_free(NULL, &with_mark);
@@ -938,7 +941,7 @@ static void test_long_runs_stay_linear(void) {
         }
         clock_t start = clock();
         fold_result r = {0};
-        CHECK(fold_segments(NULL, NULL, text, len, NULL, &r) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, text, len, NULL, NULL, &r) == FOLD_OK);
         double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
         CHECK_MSG(seconds < (double)MAX_SECONDS, "fold_segments time grows faster than its input");
         fold_result_free(NULL, &r);
@@ -1059,8 +1062,9 @@ static void test_arena_and_oom(void) {
             .src_index_len = 99u,
             .src_index_cap = 111u,
         };
-        fold_status st = fold_segments(NULL, &small_alloc, src, strlen(src), NULL, &res);
-        CHECK(st == FOLD_NO_MEMORY);
+        bool complete = i % 2u == 0u;
+        fold_status st = fold_segments(NULL, &small_alloc, src, strlen(src), NULL, &complete, &res);
+        CHECK(st == FOLD_NO_MEMORY && complete == (i % 2u == 0u));
         CHECK(res.text == &sentinel_char && res.text_len == 77u && res.text_cap == 88u && res.src_index_len == 99u);
     }
 
@@ -1096,7 +1100,7 @@ static void test_invalid_utf8(void) {
         CHECK(r.src_index_len == utf8_scalar_count(r.text, r.text_len));
         fold_result_free(NULL, &r);
 
-        CHECK(fold_segments(NULL, NULL, cases[i].bytes, cases[i].len, NULL, &r) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, cases[i].bytes, cases[i].len, NULL, NULL, &r) == FOLD_OK);
         CHECK(strstr(r.text, fffd) != NULL);
         fold_result_free(NULL, &r);
 
@@ -1136,7 +1140,7 @@ static void test_profile_flags(void) {
         };
         for (size_t i = 0; i < sizeof full_cases / sizeof full_cases[0]; i++) {
             fold_result r = {0};
-            CHECK(fold_segments(NULL, NULL, full_cases[i].in, strlen(full_cases[i].in), NULL, &r) == FOLD_OK);
+            CHECK(fold_segments(NULL, NULL, full_cases[i].in, strlen(full_cases[i].in), NULL, NULL, &r) == FOLD_OK);
             CHECK(strcmp(r.text, full_cases[i].exp) == 0);
             fold_result_free(NULL, &r);
         }
@@ -1146,7 +1150,7 @@ static void test_profile_flags(void) {
     {
         const char *takahashi = "\xE9\xAB\x99\xE6\xA9\x8B";
         fold_result r = {0};
-        CHECK(fold_segments(NULL, NULL, takahashi, strlen(takahashi), NULL, &r) == FOLD_OK);
+        CHECK(fold_segments(NULL, NULL, takahashi, strlen(takahashi), NULL, NULL, &r) == FOLD_OK);
         CHECK(strstr(r.text, "\x1F"
                              "takahashi") != NULL);
         fold_result_free(NULL, &r);
@@ -1193,7 +1197,7 @@ static void check_chosen(const char *text, const char *names, const char *expect
     fold_convention_set set = named_set(names);
     fold_options options = {.conventions = &set};
     fold_result r = {0};
-    CHECK(fold_segments(NULL, NULL, text, strlen(text), &options, &r) == FOLD_OK);
+    CHECK(fold_segments(NULL, NULL, text, strlen(text), &options, NULL, &r) == FOLD_OK);
     for (size_t i = 0; i < r.text_len; i++) {
         r.text[i] = r.text[i] == '\x1F' ? '|' : r.text[i];
     }
@@ -1289,6 +1293,39 @@ static void test_tone_key_sources(void) {
         check_src_index_eq(&all.items[1], expected[e].map, strlen(expected[e].reading), __LINE__);
         fold_all_free(NULL, &all);
     }
+}
+
+/* A cut list says so, on every path to a result. */
+static void test_segments_complete(void) {
+    static const char taipei[] = "\u53f0\u5317 \u53f0\u5317 \u53f0\u5317 \u53f0\u5317";
+    const fold_convention_set none = {0};
+    const fold_options primary = {.conventions = &none};
+    const struct {
+        const char *text;
+        const fold_options *options;
+        bool complete;
+    } expected[] = {
+        {taipei, NULL, false}, /* 台北 four times */
+        {taipei, &primary, true}, {"\u53f0\u5317", NULL, true},
+        {"\u0431", NULL, true}, /* One reading. */
+        {"plain", NULL, true},    {"", NULL, true},
+    };
+    for (size_t i = 0; i < sizeof expected / sizeof expected[0]; i++) {
+        const char *text = expected[i].text;
+        bool complete = !expected[i].complete;
+        fold_result r = {0};
+        CHECK(fold_segments(NULL, NULL, text, strlen(text), expected[i].options, &complete, &r) == FOLD_OK);
+        CHECK_MSG(complete == expected[i].complete, text);
+        fold_all_result all = {0};
+        CHECK(fold_all(NULL, NULL, text, strlen(text), expected[i].options, &all) == FOLD_OK);
+        CHECK_MSG(all.complete == complete, text);
+        fold_all_free(NULL, &all);
+        fold_result_free(NULL, &r);
+    }
+    const fold_options reserved = {.reserved = {1}};
+    bool complete = false;
+    fold_result r = {0};
+    CHECK(fold_segments(NULL, NULL, "a", 1, &reserved, &complete, &r) == FOLD_INVALID_ARGUMENT && !complete);
 }
 
 /* Two maps share a style. Each word takes the one that spells its letters, and credits only that one. */
@@ -1508,7 +1545,7 @@ static void test_convention_arguments(void) {
     fold_options unknown = {.reserved = {0, 1}};
     fold_result r = {0};
     fold_all_result readings = {0};
-    CHECK(fold_segments(NULL, NULL, "a\xC3\xBC", 3, &unknown, &r) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_segments(NULL, NULL, "a\xC3\xBC", 3, &unknown, NULL, &r) == FOLD_INVALID_ARGUMENT);
     CHECK(token_text(NULL, "a", 1, FOLD_TOKENS_INDEX, &unknown, &r) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_all(NULL, NULL, "a", 1, &unknown, &readings) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_cache_signature(NULL, &unknown) == 0);
@@ -1568,7 +1605,7 @@ static void test_vietnamese_letter_with_an_alternate(void) {
         CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
         static const char dang[] = "\xC4\x90\xC4\x83ng";
         fold_result r = {0};
-        CHECK(fold_segments(tables, NULL, dang, sizeof dang - 1, NULL, &r) == FOLD_OK);
+        CHECK(fold_segments(tables, NULL, dang, sizeof dang - 1, NULL, NULL, &r) == FOLD_OK);
         CHECK_MSG(strcmp(r.text, "dang") == 0, r.text);
         fold_result_free(NULL, &r);
     }
@@ -1749,6 +1786,7 @@ int main(void) {
     test_tables_with_unusual_rules();
     test_convention_defaults();
     test_cyrillic_companions();
+    test_segments_complete();
     test_tone_key_sources();
     test_shared_cyrillic_maps();
     test_catalogue_words();

@@ -62,7 +62,8 @@ static int32_t check_fold_ops(const fold_allocator *alloc) {
         fold_cache_signature(NULL, &options) != fold_cache_signature(NULL, NULL)) {
         return 99;
     }
-    if (fold_segments(NULL, alloc, muller, cstr_len(muller), &options, &res) != FOLD_OK) {
+    bool complete = false;
+    if (fold_segments(NULL, alloc, muller, cstr_len(muller), &options, &complete, &res) != FOLD_OK || !complete) {
         return 14;
     }
     if (!str_eq(res.text, res.text_len, "muller\x1Fmueller\x1Fmiller")) {

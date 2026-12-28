@@ -21,7 +21,7 @@ static fold_status run_text(const line *in, fold_result *out) {
 }
 
 static fold_status run_segments(const line *in, fold_result *out) {
-    return fold_segments(NULL, NULL, in->text, in->len, NULL, out);
+    return fold_segments(NULL, NULL, in->text, in->len, NULL, NULL, out);
 }
 
 static fold_status time_tokens(const line *in, uint32_t kinds) {

@@ -2434,7 +2434,7 @@ static bool primary_only(const fold_options *options) {
 }
 
 fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src, size_t src_len,
-                          const fold_options *options, fold_result *out) {
+                          const fold_options *options, bool *complete, fold_result *out) {
     if (out == NULL || (src == NULL && src_len > 0) || !fold_internal_valid_options(options)) {
         return FOLD_INVALID_ARGUMENT;
     }
@@ -2448,11 +2448,13 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
     if (st != FOLD_OK) {
         return st;
     }
-    if (fold_internal_fold_ascii(&resolved_alloc, src, src_len, false, out, &st)) {
+    bool ascii = fold_internal_fold_ascii(&resolved_alloc, src, src_len, false, out, &st);
+    if (ascii || primary_only(options)) {
+        st = ascii ? st : decoded_primary(t, &resolved_alloc, src, src_len, false, out);
+        if (st == FOLD_OK && complete != NULL) {
+            *complete = true;
+        }
         return st;
-    }
-    if (primary_only(options)) {
-        return decoded_primary(t, &resolved_alloc, src, src_len, false, out);
     }
     fold_decoded in;
     st = fold_internal_decode(t, &resolved_alloc, src, src_len, false, &in);
@@ -2467,10 +2469,14 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
     if (st != FOLD_OK) {
         return st;
     }
+    bool whole = all.complete;
     if (all.count == 1) {
         *out = all.items[0];
         all.items[0] = (fold_result){0};
         fold_all_free(&resolved_alloc, &all);
+        if (complete != NULL) {
+            *complete = whole;
+        }
         return FOLD_OK;
     }
     size_t total = all.count > 0 ? all.count - 1 : 0;
@@ -2498,6 +2504,9 @@ fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc
     }
     joined[pos] = '\0';
     fold_all_free(&resolved_alloc, &all);
+    if (complete != NULL) {
+        *complete = whole;
+    }
     *out = (fold_result){
         .text = joined,
         .text_len = pos,

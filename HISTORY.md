@@ -56,3 +56,15 @@ It could make `wang wangfei` look like a phrase in the name.
 The [token graph](docs/search.md) keeps the places before and after each
 word. Taking `wang` then `fei` reaches the same place as taking `wangfei`
 in one step. Both paths cover the same name.
+
+## Knowing when a list was cut
+
+Every ambiguous word multiplies the readings of a name. A text that says
+台北 four times already has more of them than a list should hold. An index
+built from a cut list misses the readings that were left out, and nothing
+in the text itself shows that.
+
+`fold_all`, `fold_segments` and `fold_tokens` each report whether their
+list is complete. The count of readings can't tell, because each script
+has limits of its own. An application can keep the few texts with a cut
+list aside and search their originals as well.

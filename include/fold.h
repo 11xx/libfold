@@ -23,8 +23,9 @@
  *   same allocator. The items, texts, maps, style and convention arrays of a list
  *   belong to the list: do not free them alone or change its pointers, counts
  *   or capacities.
- * - Out-parameters: must be non-NULL and are left unchanged on failure. Success
- *   overwrites them, so free an earlier result first.
+ * - Out-parameters: must be non-NULL unless a function says otherwise, and are
+ *   left unchanged on failure. Success overwrites them, so free an earlier
+ *   result first.
  * - Thread safety: all functions are reentrant and hold no mutable global
  *   state. Tables may be shared across threads. Each call needs an output of
  *   its own and an allocator that is private to the thread or safe to share.
@@ -302,9 +303,10 @@ FOLD_API fold_status fold_text(const fold_tables *tables, const fold_allocator *
                                fold_result *out);
 
 /* Primary fold followed by distinct alternate readings joined by U+001F. At most 128 readings are returned, so
- * long ambiguous text gets a selection of its combinations. */
+ * long ambiguous text gets a selection of its combinations. complete then receives false, with the meaning it has in
+ * fold_all_result. Pass NULL if it does not matter. */
 FOLD_API fold_status fold_segments(const fold_tables *tables, const fold_allocator *alloc, const char *src,
-                                   size_t src_len, const fold_options *options, fold_result *out);
+                                   size_t src_len, const fold_options *options, bool *complete, fold_result *out);
 
 /* The readings fold_segments returns, each with a scalar source-index map and the conventions it uses, primary
  * first. A text that two script variants spell alike is listed once, under the first of them. A letter that several

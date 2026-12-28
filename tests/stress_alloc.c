@@ -83,7 +83,7 @@ static fold_status run(const stress_call *call, const fold_tables *t, const fold
     case CALL_NFC:
         return fold_normalize_nfc(t, alloc, text, len, &out->one);
     case CALL_SEGMENTS:
-        return fold_segments(t, alloc, text, len, call->options, &out->one);
+        return fold_segments(t, alloc, text, len, call->options, NULL, &out->one);
     case CALL_ALL:
         return fold_all(t, alloc, text, len, call->options, &out->all);
     case CALL_CENSUS:

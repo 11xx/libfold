@@ -4,23 +4,25 @@ Keep the original text for display and for rebuilding the index. Different
 names can share a search spelling, so a fold cannot identify a record.
 
 `fold_status` is a `uint32_t`. Only `FOLD_OK` means success. Treat unknown
-values as failures. On success, check the result's `complete` flag before
-saving readings from `fold_all` or tokens from `fold_tokens`. If it's false,
-a search of the index alone can miss a match. Keep those records available
-for a fallback search.
+values as failures. On success, check the `complete` flag before saving
+readings from `fold_all` or `fold_segments`, or tokens from `fold_tokens`.
+If it's false, a search of the index alone can miss a match. Keep those
+records available for a fallback search.
 
 ## Substring search
 
-Index the readings from `fold_all` separately. Fold the query with `fold_text`
-and look for it inside each reading. For example, `sakamoto` matches the
-first part of `sakamotoryuichi`. Check for an empty folded query first.
+Index the readings from `fold_all` separately. `fold_segments` gives the
+same readings in one buffer without the source maps, and sets the `bool`
+its `complete` argument points to. Fold the query with `fold_text` and
+look for it inside each reading. For example, `sakamoto` matches the first
+part of `sakamotoryuichi`. Check for an empty folded query first.
 The letter ʔ folds to an empty string, which matches every string in
 many substring searches.
 
 `fold_all` returns at most 128 readings, primary first. It can leave out
-readings even below that count. In that case `fold_all_result.complete`
-is false. The `capped` flag from `fold_census` describes only the choice
-of Chinese readings.
+readings even below that count, as for a text that repeats 台北 four times.
+In that case `complete` is false. The `capped` flag from `fold_census`
+describes only the choice of Chinese readings.
 
 To highlight 坂本 in 坂本龍一, use the matching reading's `src_index`.
 Convert UTF-8 byte offsets in the reading to Unicode scalar positions

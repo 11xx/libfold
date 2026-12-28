@@ -362,7 +362,7 @@ static int process_line(const cli_args *args, const fold_options *options, const
     if (mode == CLI_MODE_PRIMARY) {
         st = fold_text(NULL, NULL, line, len, &res);
     } else {
-        st = fold_segments(NULL, NULL, line, len, options, &res);
+        st = fold_segments(NULL, NULL, line, len, options, NULL, &res);
     }
     if (st != FOLD_OK) {
         return report_failure("fold", st);

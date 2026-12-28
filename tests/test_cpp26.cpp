@@ -63,7 +63,10 @@ static void test_segments_and_all() {
     fold_convention convention{};
     check(fold_convention_at(nullptr, 0, &convention) == FOLD_OK && convention.is_default, __LINE__);
     fold_result seg{};
-    check(fold_segments(nullptr, nullptr, muller.data(), muller.size(), &options, &seg) == FOLD_OK, __LINE__);
+    bool complete = false;
+    check(fold_segments(nullptr, nullptr, muller.data(), muller.size(), &options, &complete, &seg) == FOLD_OK,
+          __LINE__);
+    check(complete, __LINE__);
     const std::string expected =
         std::string("muller") + FOLD_SEGMENT_SEPARATOR + "mueller" + FOLD_SEGMENT_SEPARATOR + "miller";
     check(std::string_view(seg.text, seg.text_len) == expected, __LINE__);

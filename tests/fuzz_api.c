@@ -189,6 +189,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
     fold_all_result all = {0};
     fold_token_list tokens = {0};
     fold_census_info census = {0};
+    bool complete = false;
     fold_status st = FOLD_OK;
     switch (op & 7u) {
     case 0:
@@ -198,7 +199,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_text(NULL, &alloc, src, len, &res);
         break;
     case 2:
-        st = fold_segments(NULL, &alloc, src, len, options, &res);
+        st = fold_segments(NULL, &alloc, src, len, options, (data[2] & 1u) ? &complete : NULL, &res);
         break;
     case 3:
         st = fold_all(NULL, &alloc, src, len, options, &all);
