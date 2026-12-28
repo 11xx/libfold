@@ -510,7 +510,7 @@ Motörhead	motorhead	motoerhead
 שלום	שלומ	shlom	shalom
 תורה	תורה	tora	torah
 תּוֹרָה	תורה	tora	torah
-חיים	חיימ	chaym	haim
+חיים	חיימ	chaym	haim	chaim
 ג׳ורג׳	ג'ורג'	jorj
 ދިވެހި	ދިވެހި	dhivehi	divehi
 # Mro is phonetically mapped in other.json; Linear A remains native surface (Tier E).
@@ -1780,17 +1780,17 @@ Straẞe	strasse
 پڑھنا	پڑهنا	prhna	parhna	padhna
 چلنا	چلنا	chlna	chalna
 گھڑی	گهڑي	ghri	ghari	gharee
-מלך	מלכ	mlkh	melech
+מלך	מלכ	mlkh	melech	melekh
 גשם	גשמ	gshm	geshem
 נשר	נשר	nshr	nesher
 רגל	רגל	rgl	regel
 מעט	מעט	mt	mat
-חודש	חודש	chodsh	hodesh
+חודש	חודש	chodsh	hodesh	chodesh
 בוקר	בוקר	bokr	boker
 שומר	שומר	shomr	shomer
 סיפור	סיפור	sifor	sipur
 עמוד	עמוד	amod	amud
-חלום	חלומ	chlom	halom
+חלום	חלומ	chlom	halom	chalom
 מגדל	מגדל	mgdl	migdal
 לכתוב	לכתוב	lkhtov	lichtov	likhtov
 ללמוד	ללמוד	llmod	lilmod
@@ -1839,7 +1839,7 @@ Straẞe	strasse
 רובע	רובע	rova	roba
 קודש	קודש	kodsh	kodesh
 לזכור	לזכור	lzkhor	lizkhor
-לחשוב	לחשוב	lchshov	lachshov
+לחשוב	לחשוב	lchshov	lachshov	lahshov
 דיבור	דיבור	divor	divur
 חוף	חופ	chof	hof
 חוט	חוט	chot	hut
@@ -1889,7 +1889,7 @@ Straẞe	strasse
 علیزاده	عليزاده	lizadh	alizadeh
 השלום	השלומ	hshlom	hashalom
 והשלום	והשלומ	vhshlom	vehashalom
-בשלום	בשלומ	bshlom	beshalom
+בשלום	בשלומ	bshlom	beshalom	bashalom
 ובשלום	ובשלומ	vvshlom	uveshalom
 העיר	העיר	hir	hair
 השמש	השמש	hshmsh	hashemesh
@@ -1983,8 +1983,8 @@ Straẞe	strasse
 כתיבה	כתיבה	ktiva
 זיכרונות	זיכרונות	zikhronot
 גיטרה	גיטרה	gitra	gitara
-ירח	ירח	yrch	yareah
-חברים	חברימ	chvrim	haverim
+ירח	ירח	yrch	yareah	yareach
+חברים	חברימ	chvrim	haverim	chaverim
 הילדים	הילדימ	hildim	hayeladim
 סופרת	סופרת	sofrt	soferet
 אלוהים	אלוהימ	alohim	elohim
@@ -2020,7 +2020,7 @@ Straẞe	strasse
 أصالة نصري	اصاله نصري	asala nsri	asala nasri	assala nasri
 کمی نور	كمي نور	kmi nur	kami nur	kami nour
 בסוף	בסופ	bsof	besof	basof
-בספר	בספר	bsfr	besefer
+בספר	בספר	bsfr	besefer	basefer
 שר	שר	shr	sar	shar
 שָׂר	שר	sar
 שָׁר	שר	shar
@@ -2028,7 +2028,7 @@ Straẞe	strasse
 בוב	בוב	bov	buv	bob
 גוב	גוב	gov	guv	gob
 טוב	טוב	tov
-נחף	נחפ	nchf	nahf
+נחף	נחפ	nchf	nahf	nachf
 גלילית	גלילית	glilit	galilit
 חצור הגלילית	חצור הגלילית	chtsor hglilit	hatzor haglilit	hatzor hagalilit
 לה	לה	la	lah
@@ -2375,15 +2375,15 @@ Straẞe	strasse
 איינשטיין	איינשטיינ	aynshtayn	einstein
 שפירא	שפירא	shfira	shapira
 רוזנברג	רוזנברג	roznvrg	rosenberg
-ירוחם	ירוחמ	yrochm	yeruham
+ירוחם	ירוחמ	yrochm	yeruham	yerucham
 אילת	אילת	aylt	eilat
 שדרות	שדרות	shdrot	sderot
-תחנת	תחנת	tchnt	tahanat
+תחנת	תחנת	tchnt	tahanat	tachanat
 הופעה	הופעה	hofa	hofaa
 מתגעגע	מתגעגע	mtgga	mitgagea
 ילדות	ילדות	yldot	yaldut
-במיוחד	במיוחד	bmivchd	bimyuchad
-מלחמת	מלחמת	mlchmt	milhemet
+במיוחד	במיוחד	bmivchd	bimyuchad	bimyuhad
+מלחמת	מלחמת	mlchmt	milhemet	milchemet
 ספר	ספר	sfr	sefer
 # A letter of Persian or Urdu in the text selects their readings of a shared spelling.
 محمود	محمود	mhmud	mahmud	mahmoud
@@ -2396,3 +2396,9 @@ Straẞe	strasse
 شُكرا	شكرا	shukra
 # A prefix of two letters needs a stem of three.
 ناشر	ناشر	nashr	nashir	nasher
+# A Hebrew row with one reading also gets the other spelling of het or a soft kaf.
+שחור	שחור	shchor	shahor	shachor
+חבר	חבר	chvr	haver	chaver
+# A prefix read with and without the article, and a shape of its own that keeps one reading.
+לשלום	לשלומ	lshlom	leshalom	lashalom
+לשמור	לשמור	lshmor	lishmor

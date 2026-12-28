@@ -214,9 +214,26 @@ def load_abjad_words(directory: pathlib.Path) -> list[tuple[str, list[str], str]
                     sys.exit(f"{label}: only a Persian or Urdu reading can be regional")
             elif flag and flag != "exact":
                 sys.exit(f"{label}: fourth field must be exact, regional or article")
+            if language == "hebrew" and fields[1] == fields[2]:
+                fields[2] = hebrew_variant(fields[0], fields[1])
             group = distinct if flag == "exact" else regional if flag == "regional" else words
             group.append((label, fields[:3], flag))
     return words + regional + distinct
+
+
+def hebrew_variant(word: str, reading: str) -> str:
+    """The other common spelling of a guttural: h or ch for het, ch or kh for a soft kaf."""
+    het = word.count("ח")
+    soft = len(re.findall("[כך]", word))
+    if het and not soft:
+        if reading.count("ch") == het:
+            return reading.replace("ch", "h")
+        single = "(?<![cgkpst])h"
+        if "ה" not in word and len(re.findall(single, reading)) == het:
+            return re.sub(single, "ch", reading)
+    elif soft and not het and "'" not in word:
+        return reading.replace("ch", "kh")
+    return reading
 
 
 def toneless_pinyin(reading: str) -> Optional[str]:

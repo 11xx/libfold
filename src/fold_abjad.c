@@ -436,6 +436,15 @@ static void put_prefix(const fold_tables *t, const fold_unit *u, abjad_affix pre
     }
 }
 
+/* After l or m, a stem shaped CCoC is an infinitive or a noun of that shape, not a participle read with u. */
+static bool is_hebrew_shape(const fold_tables *t, const fold_unit *u, size_t n, abjad_affix prefix, fold_word word) {
+    if (prefix.letters != 1 || n != 5 || u[3].cp != 0x05D5u || (u[0].cp != 0x05DCu && u[0].cp != 0x05DEu)) {
+        return false;
+    }
+    fold_str_view reading = fold_pool_view(t, word.value);
+    return memchr(reading.data, 'u', reading.len) != NULL;
+}
+
 static bool known_stem(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
                        abjad_affix suffix, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -448,7 +457,8 @@ static bool known_stem(const fold_ctx *ctx, const fold_unit *u, size_t n, int st
     if (!hebrew && !article && prefix.letters == 2 && len < 3) {
         return false; /* An Arabic-script word of four letters rarely splits in the middle. */
     }
-    if (!find_abjad_word(ctx, u + prefix.letters, len, !hebrew, &word)) {
+    if (!find_abjad_word(ctx, u + prefix.letters, len, !hebrew, &word) ||
+        (hebrew && suffix.letters == 0 && is_hebrew_shape(t, u, n, prefix, word))) {
         return false;
     }
     if (hebrew && (prefix.variant || suffix.variant || (word.value != word.alternate && (word.alternate & 0xffu)))) {

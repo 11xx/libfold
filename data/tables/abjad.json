@@ -159,8 +159,8 @@
         "קריית=kiryat", "קרית=kiryat", "גבעת=givat", "כפר=kfar",
         "בית=beit", "רמת=ramat", "בני=bnei", "וה=veha",
         "וב=uve", "ול=ule", "מה=meha", "שה=sheha",
-        "לה=leha", "ו=ve", "ה=ha", "ב=be",
-        "כ=ke", "ל=le", "מ=mi", "ש=she"
+        "לה=leha", "ו=ve", "ה=ha", "ב=be/ba",
+        "כ=ke/ka", "ל=le/la", "מ=mi", "ש=she"
       ],
       "hebrew_suffixes": [
         "יים=iyim", "ים=im", "ות=ot", "יה=iya",

@@ -179,7 +179,8 @@ share the Hong Kong word data with the customary Cantonese convention.
   of a ta marbuta. A `regional` row ends its key with `+`. It directly follows
   the plain key when there is one, and only a text with an ArabicFa letter
   reads it. Arabic-script reading 3 and Hebrew reading 4 use `alternate`
-  when present and fall back to `value`. Arabic-script reading 4 and
+  when present and fall back to `value`. A Hebrew row that repeats its
+  reading gets a derived `alternate` when it spells het or a soft kaf. Arabic-script reading 4 and
   Hebrew reading 3 derive catalogue forms from reading 2, including
   words composed from a known stem and affixes.
 - **Thai and Lao (`THWD`).** The `value` field holds space-separated

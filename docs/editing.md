@@ -263,6 +263,8 @@ counting from one. Put the more specific shape first. The optional last
 spelling is for the common Arabic-script reading or the Hebrew variant.
 For Hebrew homographs put the second vocalization in the last column
 of the word row. Repeat the first spelling for an unambiguous word.
+The generator then adds the other usual spelling of het, h or ch, and
+of a soft kaf, ch or kh. A row with two different readings stays as written.
 A final letter in `word_letters` must match in the source even when
 other letters fold. This separates Arabic ة from Persian ه.
 Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
@@ -272,6 +274,9 @@ Use `!` after the equals sign for an Arabic clitic that cannot attach
 in a text with Persian or Urdu letters. For example `ف=!fa` can match
 فكتاب but cannot split فریماه. Apart from the article, a prefix of two
 letters needs a stem of at least three, so ناشر is not split after نا.
+In Hebrew, `ב=be/ba` covers the prefix with and without the article.
+A five-letter word such as לשמור keeps its own shape when the stem after
+ל or מ would be a participle read with u.
 A final tilde in an Arabic prefix copies a sun consonant and otherwise
 writes l. A whole word wins over a prefix or suffix and the remaining
 stem must have its own entry. Longer affixes are tried first. Use

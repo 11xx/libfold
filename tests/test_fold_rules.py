@@ -53,6 +53,14 @@ class RuleLists(unittest.TestCase):
             loaded = [(row, flag) for _, row, flag in foldgen.load_abjad_words(pathlib.Path(folder))]
         self.assertEqual(loaded, [(["ب", "b", "b"], ""), (["ب", "ba", "be"], "regional")])
 
+    def test_hebrew_variants(self) -> None:
+        for word, reading, variant in (("שחור", "shachor", "shahor"), ("רחמים", "rahamim", "rachamim"),
+                                       ("הלכה", "halacha", "halakha"), ("שלום", "shalom", "shalom"),
+                                       ("החבר", "hahaver", "hahaver"), ("חכם", "chacham", "chacham"),
+                                       ("כתב", "katav", "katav")):
+            with self.subTest(word=word):
+                self.assertEqual(foldgen.hebrew_variant(word, reading), variant)
+
     def test_abjad_shape_positions(self) -> None:
         rules = foldgen.Rules()
         rules.load("abjad", {"sequences": {"arabic_patterns": [["CاCC", "1a3i4"], ["CCC", "1a23"]]}})
