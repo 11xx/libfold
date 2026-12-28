@@ -521,22 +521,12 @@ static bool has_word_choices(fold_script family, int style) {
            (family == FOLD_SCRIPT_BRAHMIC && (style == 3 || style == 4));
 }
 
-/* A run has a space only before a repetition sign. */
-static bool has_written_space(const unit_vec *units) {
-    size_t i = 0;
-    while (i < units->len && units->data[i].cp != ' ') {
-        ++i;
-    }
-    return i < units->len;
-}
-
 /* The first pass counts the variable positions. Repeated words must agree with the choice they repeat. */
 static void read_variable_words(const pass_spec *p, const unit_vec *units, const fold_ctx *ctx, fold_script family,
                                 uint32_t src, uint32_t end, bool joined, fold_out *out) {
     fold_graph *g = ctx->graph;
-    /* Thai alternatives change a word's spelling without moving its boundaries. Two passes cover every edge.
-     * The ordinary enumerator joins the words on each side of a written space in every combination. */
-    bool edges = family == FOLD_SCRIPT_THAI && !(joined && has_written_space(units));
+    /* Thai alternatives change a word's spelling without moving its boundaries. Two passes cover every edge. */
+    bool edges = family == FOLD_SCRIPT_THAI;
     fold_pinyin_plan choices = {.kind = edges ? FOLD_PLAN_WORD_EDGES : FOLD_PLAN_NONE};
     fold_ctx words = *ctx;
     words.pinyin = &choices;
@@ -551,8 +541,7 @@ static void read_variable_words(const pass_spec *p, const unit_vec *units, const
         dispatch_run(p->t, family, false, units, p->styles, &words, out);
         limit = edges ? (choices.cursor > 0 ? 2u : 1u) : 1u << choices.cursor;
         g->own_nodes = own_nodes || (!edges && choices.cursor != 0);
-        bool join_pass = joined && (!edges || choices.cursor < 2);
-        if (fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, end, g->kind, join_pass)) {
+        if (fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, end, g->kind, joined)) {
             any = true;
         }
     }
@@ -595,7 +584,7 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     g->run_source_end = src_end;
     g->is_literal = false;
     fold_out_mark mark = fold_internal_out_mark(out);
-    bool joins = g->joins && units->len >= 2 && units->len <= FOLD_MAX_JOINED_RUN;
+    bool joins = g->joins && units->len >= 2;
     bool extra_han = family == FOLD_SCRIPT_HAN && p->styles[family] > FOLD_HAN_PINYIN_STYLE;
     /* The syllables already in the graph also spell the joined reading. */
     bool syllables = joins && (extra_han || family == FOLD_SCRIPT_TIBETAN || family == FOLD_SCRIPT_LAO ||
@@ -615,7 +604,7 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
         !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
     }
-    if (joins && japanese) {
+    if (joins && japanese && units->len <= FOLD_MAX_JOINED_RUN) {
         join_japanese_run(p, units, ctx, out);
     }
     g->is_literal = true;

@@ -776,6 +776,7 @@ static void test_joined_readings(void) {
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35", /* ไปเพชรบุรี */
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46",
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35\u0e46",
+        "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46\u0e23\u0e2d", /* ไปเพชรบุรี ๆรอ */
         "\u0e17\u0e35\u0e48\u0e41\u0e1f\u0e19 \u0e46 \u0e23\u0e2d", /* ที่แฟน ๆ รอ */
         "\u0ea5\u0eb2\u0ea7\u0ea7\u0ebd\u0e87\u0e88\u0eb1\u0e99 \u0ec6",
         "\u0ea7\u0ebd\u0e87\u0e88\u0eb1\u0e99", /* ວຽງຈັນ */
@@ -828,6 +829,25 @@ static void test_selected_joins(void) {
         const fold_options options = {.conventions = &set};
         (void)check_selected_ways(cases[i].text, &options);
         check_join_credits(cases[i].text);
+    }
+}
+
+/* The limit holds for each side of a written space on its own. */
+static void test_long_joins(void) {
+    static const char *const words[][2] = {
+        {"\u0e44\u0e1b", " \u0e46"}, /* ไป and its repetition */
+        {"\u0ec4\u0e9b", " \u0ec6"}, /* ໄປ */
+    };
+    for (size_t k = 0; k < 2; k++) {
+        char text[256] = "";
+        for (size_t i = 0; i < FOLD_MAX_JOINED_RUN / 2; i++) {
+            strcat(text, words[k][0]);
+        }
+        CHECK_MSG(check_selected_ways(text, NULL) > 0, text);
+        strcat(text, words[k][1]);
+        CHECK_MSG(check_selected_ways(text, NULL) > 0, text);
+        strcat(text, words[k][0]);
+        CHECK_MSG(check_selected_ways(text, NULL) > 1, text);
     }
 }
 
@@ -1312,6 +1332,7 @@ void test_tokens(void) {
     test_kana_credits();
     test_joined_readings();
     test_selected_joins();
+    test_long_joins();
     test_ways_are_readings();
     test_han_spellings();
     test_written_breaks();

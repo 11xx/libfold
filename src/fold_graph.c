@@ -482,10 +482,10 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
         /* The space before a repetition sign is written, and no join crosses it. */
         bool ends = !more || (next_from > word_to && g->cps[next_from - 1u] == ' ');
         if (joined && (ends || has_apostrophe(scan.text, &word, &next))) {
-            if (ends) {
+            if (ends && word_to - all.begin <= FOLD_MAX_JOINED_RUN) {
                 add_joined(g, out, &all, mark.text + word.end, after, word_to);
             }
-            if (!ends || side.count < all.count) {
+            if ((!ends || side.count < all.count) && word_to - side.begin <= FOLD_MAX_JOINED_RUN) {
                 add_joined(g, out, &side, mark.text + word.end, after, word_to);
             }
             side = (joined_words){.first = mark.text + next.begin, .from = after, .begin = next_from, .kind = kind};
@@ -609,7 +609,7 @@ static bool intersect_edge(const fold_edge_styles *a, const fold_edge_styles *b,
     return true;
 }
 
-/* No join crosses a character that is kept as it is. The words after it are joined on their own. */
+/* No join crosses a written space or a character kept as it is. The words after it are joined on their own. */
 static void begin_after(join_walk *w, uint32_t node, size_t spelled) {
     size_t i = 0;
     while (i < w->start_count && w->starts[i].node != node) {
@@ -641,8 +641,11 @@ static bool spells_token(const join_walk *w, const fold_token *token, size_t *sp
 /* Follow the ways on from a node after the words of the path so far. Returns whether one of them ends. */
 static bool walk_paths(join_walk *w, uint32_t node, size_t steps, size_t spelled, const fold_edge_styles *styles) {
     const fold_graph *g = w->g;
-    if (node == w->to) {
+    uint32_t cut = g->nodes[node].cut;
+    bool past_first = steps > 0 && cut > g->edges[w->path[0] - 1].token.begin;
+    if (node == w->to || (past_first && g->cps[cut - 1u] == ' ')) {
         add_joined_path(w, steps, styles);
+        begin_after(w, node, spelled);
         return true;
     }
     bool ends = false;
