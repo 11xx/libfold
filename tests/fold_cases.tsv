@@ -947,15 +947,15 @@ Cœur de Pirate	coeur de pirate
 தாம்பரம்	தாம்பரம்	thambaram	tambaram	tamparam
 கும்பகோணம்	கும்பகோணம்	kumbagonam	kumbakonam	kumpakonam
 ஆம்பூர்	ஆம்பூர்	ambur	amboor	ampur
-காஞ்சிபுரம்	காஞ்சிபுரம்	kanjiburam	kanjipuram	kanchipuram	kancipuram
+காஞ்சிபுரம்	காஞ்சிபுரம்	kanjiburam	kanjipuram	kancipuram	kanchipuram
 ஷங்கர்	ஷங்கர்	shangar	shankar	sankar
-நண்பன்	நண்பன்	nanpan	nanban
-வந்த	வந்த	vanda	vantha	vanta
+நண்பன்	நண்பன்	nanban	nanpan
+வந்த	வந்த	vanda	vantha	vanta	vandha
 வண்டி	வண்டி	vandi	vanti
 அன்பே	அன்பே	anbe	anpe
 அம்மா	அம்மா	amma
 கரூர்	கரூர்	karur	karoor
-கங்கை	கங்கை	kangai	kankai
+கங்கை	கங்கை	kangai	kankai	gangai
 # Burmese medial ha, open vowels, closed rhymes and voicing after nasals.
 ကို	ကို	ko	kui
 ကိုက်	ကိုက်	kaik	kok	kuik
@@ -2052,16 +2052,16 @@ Straẞe	strasse
 മഞ്ഞ	മഞ്ഞ	manja	manna
 മാമാങ്കം	മാമാങ്കം	mamankam	mamangam
 மாமாங்கம்	மாமாங்கம்	mamangam	mamankam
-அவசியம்	அவசியம்	avasiyam	avachiyam	avaciyam
-அரசன்	அரசன்	arasan	arachan	aracan
-இசை	இசை	isai	ichai	icai
-சூர்யா	சூர்யா	surya	churya	soorya	curya
+அவசியம்	அவசியம்	avasiyam	avaciyam
+அரசன்	அரசன்	arasan	aracan
+இசை	இசை	isai	icai
+சூர்யா	சூர்யா	surya	churya	soorya	curya	suriya
 சென்னை	சென்னை	sennai	chennai	cennai
-பஞ்சாப்	பஞ்சாப்	panjap	panchap	pancap	punjab
-தங்கம்	தங்கம்	thangam	tangam	tankam
-செந்தில்	செந்தில்	sendil	chendil	senthil	centil
-கார்த்திக்	கார்த்திக்	karttik	kartthik	karthik
-பச்சை	பச்சை	pacchai	paccai	pachai
+பஞ்சாப்	பஞ்சாப்	panjap	pancap	punjab
+தங்கம்	தங்கம்	thangam	tangam	thankam	tankam
+செந்தில்	செந்தில்	sendil	chendil	senthil	centil	sendhil
+கார்த்திக்	கார்த்திக்	karthik	karttik
+பச்சை	பச்சை	pachai	paccai
 அக்கா	அக்கா	akka
 நாடு	நாடு	nadu	natu
 
@@ -2071,8 +2071,8 @@ Straẞe	strasse
 প্রদীপ	প্রদীপ	pradip	pradipa	prodip	pradeep
 প্রদীপের	প্রদীপের	pradiper	pradipera	prodiper
 আগৰৱালা	আগৰৱালা	agarvala	agaravala	agorowala	agarawala	agarwala
-சந்திரசேகரன்	சந்திரசேகரன்	sandirasegaran	chandirachekaran	santhirachekaran	cantiracekaran	chandrasekaran
-சீனிவாசன்	சீனிவாசன்	sinivasan	chinivachan	seenivachan	cinivacan	srinivasan
+சந்திரசேகரன்	சந்திரசேகரன்	sandirasegaran	chandirasekaran	santhirasekaran	cantiracekaran	chandrasekaran
+சீனிவாசன்	சீனிவாசன்	sinivasan	chinivasan	seenivasan	cinivacan	srinivasan
 రెడ్డి	రెడ్డి	reddi	reddy
 शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	siva dilli	shiv dillee	shiw delhi	shiv delhi	siv dilli
 안녕 दिल्ली	annyeong दिल्ली	annyeong dilli	annyeong dillee	annyong दिल्ली	ahnnyeong दिल्ली	annyong dilli	annyong dillee	ahnnyeong dilli	ahnnyeong dillee	annyeong delhi	annyong delhi	ahnnyeong delhi
@@ -2179,22 +2179,22 @@ Straẞe	strasse
 ভাত	ভাত	bhat	bhata
 ভোর	ভোর	bhor	bhora
 സിനിമ	സിനിമ	sinima	cinema
-போதும்	போதும்	podhum	potum	pothum
+போதும்	போதும்	podhum	podum	pothum	potum
 மாலை	மாலை	malai
 ਅੰਮ੍ਰਿਤਸਰ	ਅੰਮ੍ਰਿਤਸਰ	ammritsar	ammritasara	amritsar
 চলচ্চিত্র	চলচ্চিত্র	chalachchitr	chalachchitra	cholochchitro	calaccitra	calaccitr
-திரைப்படம்	திரைப்படம்	thiraippadam	tiraippatam
+திரைப்படம்	திரைப்படம்	thiraippadam	tiraippadam	tiraippatam
 মনের	মনের	maner	manera	moner
 মন	মন	man	mana	mon
 প্রীতম	প্রীতম	pritam	pritama	pritom
 
 राम	राम	ram	rama	raam
 
-தஞ்சாவூர்	தஞ்சாவூர்	thanjavur	tanjavur	tanchavoor	tancavur	tanchavur
+தஞ்சாவூர்	தஞ்சாவூர்	thanjavur	tanjavur	thanjavoor	tancavur	thanchavoor
 திண்டிவனம்	திண்டிவனம்	thindivanam	tindivanam	tintivanam
-ஜலகண்டாபுரம்	ஜலகண்டாபுரம்	jalagandaburam	jalakandapuram	jalakantapuram
+ஜலகண்டாபுரம்	ஜலகண்டாபுரம்	jalagandaburam	jalakandapuram	jalakantapuram	jalagandapuram
 திருநெல்வேலி	திருநெல்வேலி	thirunelveli	tirunelveli
-சந்திரன்	சந்திரன்	sandiran	chandiran	santhiran	cantiran
+சந்திரன்	சந்திரன்	sandiran	chandiran	santhiran	cantiran	chandran
 
 ᬓᭀ	ᬓᭀ	ko
 ᬓᭀ	ᬓᭀ	ko
@@ -2249,3 +2249,23 @@ Straẞe	strasse
 បាយ	បាយ	bay	bayo	baay	bai
 គីមហួរ	គីមហួរ	kimohuar	kimohuaro	keemhuor	kiimohuar	kimhour
 លោកគីមហួរ	លោកគីមហួរ	lokakimohuar	lokakimohuaro	loukkeemhuor	lookakiimohuar	lokkimhour
+
+வெற்றி	வெற்றி	vetri	verri	vettri
+ஒன்று	ஒன்று	ondru	onru
+முத்துக்குமார்	முத்துக்குமார்	muthukkumar	muttukkumar	muthukumar
+நீலாங்கரை	நீலாங்கரை	nilangarai	neelankarai	nilankarai	neelangarai
+ராஜேந்திரன்	ராஜேந்திரன்	rajendiran	rajenthiran	rajentiran	rajendran
+பிரியா	பிரியா	piriya	priya
+பிரிவு	பிரிவு	pirivu
+தர்பார்	தர்பார்	tharbar	tarpar	tharpar
+ஃபிரீ	ஃபிரீ	firi	firee	hpiri
+எஃகு	எஃகு	ehgu	ehku
+ஈஸ்வரன்	ஈஸ்வரன்	isvaran	eeswaran	eswaran
+நாகப்பட்டினம்	நாகப்பட்டினம்	nagappattinam	nakappattinam	nagapattinam
+பொய்	பொய்	poy	poi
+பாடல்	பாடல்	padal	patal
+குருவி	குருவி	kuruvi	guruvi
+சூப்பர்	சூப்பர்	suppar	chuppar	sooppar	cuppar	super
+லவ்	லவ்	lav	love
+ஸ்டாலின்	ஸ்டாலின்	stalin
+ராய்ப்பூர்	ராய்ப்பூர்	rayppur	rayppoor	raipur

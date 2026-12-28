@@ -283,10 +283,21 @@ For the South Asian scripts in `indic-scholarly`, list one independent vowel per
 under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
 ज्ञान (`jnana`), and omit length and accent marks. For northern letters in
 `catalogue_short`, both final schwa spellings are available. The default selection includes catalogue spellings. Choose
-`--conventions indic-scholarly` to test that reading alone. Tamil
-`indic-written` uses dental t and voices stops after a nasal, as in
-Tindivanam. Use `tamil_alternative` for clusters with a second common
-spelling and `tamil_short` to keep the vowels short in that spelling. For Khmer, `khmer_letter` accompanies
+`--conventions indic-scholarly` to test that reading alone. The
+opt-in `indic-long` spelling writes a long a twice, as in kaadhal.
+
+Tamil letters leave voicing open, so each convention takes a different
+customary set. `indic-spoken` voices single stops (`spoken_medial`),
+`indic-written` is the map style with initial ch and dental d
+(`written_medial`), and `indic-common` has th and long vowels
+(`common_medial`). Doubled stops and nasals before a stop are in `clusters`,
+with `tamil_common_cluster` for the common spelling. The optional name
+spelling uses `tamil_name_cluster`, reads a closing ய as i and drops the
+i written after an initial ப before ர. In `tamil_parts`, give stems and
+endings such as `குமார்=kumar`. They match from the start of a word and
+once at its end, where a doubled stop at the join is written once
+(முத்துக்குமார், `muthukumar`). Put a word that must stand alone, such as a
+borrowed title word, in `indic_words`. For Khmer, `khmer_letter` accompanies
 doubled long vowels. For Burmese, edit `burmese_letter` and the paired
 vowel signs in `burmese_vowel`. Use `burmese_local_sign` for a vowel spelling
 confined to the customary reading, such as `ar` for an open long a.

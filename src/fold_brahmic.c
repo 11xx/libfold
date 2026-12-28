@@ -4,9 +4,12 @@ enum {
     BRAHMIC_STACK_CAP = 64,
     BRAHMIC_SCHOLARLY = 4,
     BRAHMIC_CONS_CAP = 32,
-    BRAHMIC_LOCAL = 5,
-    BURMESE_LOCAL = 6,
-    INDIC_NAME = 7,
+    BRAHMIC_LONG = 5,
+    BRAHMIC_LOCAL = 6,
+    BURMESE_LOCAL = 7,
+    INDIC_NAME = 8,
+    TAMIL_NAME = 9,
+    TAMIL_LONG = 10,
     BRAHMIC_VOWEL_CAP = 16,
 };
 
@@ -79,6 +82,10 @@ static bool brahmic_has_coda(const brahmic_syllable *s) {
     return s->nasal_coda || s->coda != '\0';
 }
 
+static bool is_tamil_name(int style) {
+    return style == TAMIL_NAME || style == TAMIL_LONG;
+}
+
 static void append_chars(char *dst, size_t *len, size_t cap, const char *src, size_t src_len) {
     size_t avail = cap - *len;
     size_t copy = src_len < avail ? src_len : avail;
@@ -106,14 +113,16 @@ static void spell_vowel(const char *v, size_t v_len, int style, uint32_t src, fo
     for (size_t k = 0; k < v_len; ++k) {
         char c = v[k];
         if (k + 1 < v_len && v[k + 1] == c && is_vowel_letter(c)) {
-            if (style == 3 && (c == 'i' || c == 'u')) {
+            if ((style == 3 || style == BRAHMIC_LONG) && (c == 'i' || c == 'u')) {
                 char long_ch = c == 'i' ? 'e' : 'o';
                 if (out_len + 2 <= sizeof buf) {
                     buf[out_len++] = long_ch;
                     buf[out_len++] = long_ch;
                 }
-            } else if (out_len + 1 <= sizeof buf) {
-                buf[out_len++] = c;
+            } else {
+                for (int copies = style == BRAHMIC_LONG ? 2 : 1; copies > 0 && out_len < sizeof buf; --copies) {
+                    buf[out_len++] = c;
+                }
             }
             ++k;
             continue;
@@ -299,21 +308,33 @@ static void name_spelling(const fold_tables *t, brahmic_syllable *word, size_t n
     }
 }
 
+/* A closing y joins its vowel. The i written to break an initial cluster is silent, unless i follows again. */
+static void tamil_name(const fold_tables *t, brahmic_syllable *word, size_t n) {
+    for (size_t k = 1; k < n; ++k) {
+        fold_str roman;
+        if (word[k].kind == BRAHMIC_VOWEL_NONE &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_CODA, word[k].base, &roman)) {
+            word[k].consonant_len = 0;
+            append_view(word[k].consonant, &word[k].consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, roman));
+        }
+    }
+    if (n > 2 && word[0].vowel_len == 1 && word[0].vowel[0] == 'i' && word[1].kind != BRAHMIC_VOWEL_NONE &&
+        !(word[1].vowel_len == 1 && word[1].vowel[0] == 'i') &&
+        fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_ELIDED, word[0].base, word[1].base)) {
+        word[0].deleted = true;
+    }
+}
+
 static void emit_word(const fold_tables *t, brahmic_syllable *syl, size_t n, int style, fold_brahmic_reading reading,
                       fold_out *out) {
     if (style == INDIC_NAME) {
         name_spelling(t, syl, n);
-        for (size_t k = 1; k < n; ++k) {
-            if (syl[k - 1].kind == BRAHMIC_VOWEL_NONE &&
-                fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_SHORT, syl[k - 1].base, syl[k].base)) {
-                style = 1;
-                break;
-            }
-        }
+    } else if (is_tamil_name(style)) {
+        tamil_name(t, syl, n);
     }
     if (style != 2) {
         if (reading == FOLD_BRAHMIC_NORTH || reading == FOLD_BRAHMIC_BENGALI) {
-            delete_schwas(syl, n, style == 3 || style == INDIC_NAME);
+            delete_schwas(syl, n, style == 3 || style == INDIC_NAME || style == BRAHMIC_LONG);
             if (reading == FOLD_BRAHMIC_BENGALI && (style == 3 || style == INDIC_NAME) && n > 0 &&
                 fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_BASE, syl[0].base)) {
                 style = bengali_common(t, syl, n, style == INDIC_NAME);
@@ -341,6 +362,10 @@ static void emit_word(const fold_tables *t, brahmic_syllable *syl, size_t n, int
                 bool closed = k + 2 == n && (syl[k + 1].deleted || syl[k + 1].kind == BRAHMIC_VOWEL_NONE);
                 spelling =
                     closed && s->vowel_len == 2 && s->vowel[0] == 'a' && s->vowel[1] == 'a' ? BRAHMIC_SCHOLARLY : 3;
+            } else if (style == TAMIL_NAME || ((style == TAMIL_LONG || style == BRAHMIC_LONG) && k + 1 == n)) {
+                spelling = 3;
+            } else if (style == TAMIL_LONG) {
+                spelling = BRAHMIC_LONG;
             }
             spell_vowel(s->vowel, s->vowel_len, spelling, s->vowel_src, out);
         }
@@ -414,11 +439,16 @@ static bool cluster_spelling(const fold_tables *t, uint32_t first, uint32_t seco
     if (style == INDIC_NAME && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_NAME_CLUSTER, first, second)) {
         return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_NAME_CLUSTER, first, spelling);
     }
-    if (((style == 1 || style == 2) && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_NASAL, first, second)) ||
-        (style == 3 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_COMMON_NASAL, first, second))) {
-        return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_NASAL, first, spelling);
+    if (!fold_internal_brahmic_pair(t, &t->brahmic_clusters, first, second, spelling)) {
+        return false;
     }
-    return fold_internal_brahmic_pair(t, &t->brahmic_clusters, first, second, spelling);
+    if (is_tamil_name(style) && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_NAME_CLUSTER, first, second)) {
+        return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_NAME_CLUSTER, first, spelling);
+    }
+    if (style == 3 && fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_COMMON_CLUSTER, first, second)) {
+        return fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_COMMON_CLUSTER, first, spelling);
+    }
+    return true;
 }
 
 static bool ends_in_nasal(const brahmic_syllable *s) {
@@ -748,16 +778,35 @@ static fold_str_view joined_sound(const fold_tables *t, const brahmic_unit *u, s
     return sound;
 }
 
+/* A stop between vowels softens, and so does one after a sound in tamil_voiced_after. */
 static fold_str_view single_stop(const fold_tables *t, uint32_t base, int style, const brahmic_syllable *word,
                                  size_t len, fold_str_view sound) {
-    fold_str spelling;
-    fold_rule_spelling list = len == 0 ? FOLD_SPELLING_BRAHMIC_SPOKEN_INITIAL : FOLD_SPELLING_BRAHMIC_SPOKEN_MEDIAL;
-    if (style == 3) {
-        list = len == 0 ? FOLD_SPELLING_BRAHMIC_COMMON_INITIAL : FOLD_SPELLING_BRAHMIC_COMMON_DENTAL;
-    } else if (style != 1 || (len > 0 && word[len - 1].kind == BRAHMIC_VOWEL_NONE)) {
+    bool spoken = style == 1 || is_tamil_name(style);
+    bool common = style == 3 || style == BRAHMIC_LONG;
+    bool joined = len > 0 && word[len - 1].kind == BRAHMIC_VOWEL_NONE;
+    fold_rule_spelling list = FOLD_SPELLING_BRAHMIC_WRITTEN_MEDIAL;
+    if (common) {
+        list = len == 0 ? FOLD_SPELLING_BRAHMIC_COMMON_INITIAL
+                        : (joined ? FOLD_SPELLING_BRAHMIC_COMMON_DENTAL : FOLD_SPELLING_BRAHMIC_COMMON_MEDIAL);
+    } else if (spoken && len == 0) {
+        list = FOLD_SPELLING_BRAHMIC_SPOKEN_INITIAL;
+    } else if (spoken && (!joined || fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_VOICED_AFTER,
+                                                             word[len - 1].base, base))) {
+        list = FOLD_SPELLING_BRAHMIC_SPOKEN_MEDIAL;
+    } else if (is_tamil_name(style)) {
+        list = FOLD_SPELLING_BRAHMIC_COMMON_DENTAL;
+    } else if (style != 2 || len == 0 || joined) {
         return sound;
     }
+    fold_str spelling;
     return fold_internal_rule_spelling(t, list, base, &spelling) ? fold_pool_view(t, spelling) : sound;
+}
+
+/* The aytham before a stop spells a borrowed sound: ஃப is f. */
+static bool loan_sound(const fold_tables *t, const brahmic_unit *u, size_t k, fold_str *spelling) {
+    return k > 0 && u[k - 1].known && u[k - 1].letter.role == FOLD_BRAHMIC_VISARGA &&
+           fold_internal_rule_has(t, FOLD_SET_BRAHMIC_TAMIL_AYTHAM, u[k - 1].cp) &&
+           fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_TAMIL_LOAN, u[k].cp, spelling);
 }
 
 static size_t parse_consonant(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k,
@@ -771,7 +820,7 @@ static size_t parse_consonant(const fold_tables *t, const brahmic_unit *u, size_
         .base = base_cp,
         .src = u[k].src,
     };
-    fold_str_view sound = fold_pool_view(t, style == 3 ? c->alt : c->roman);
+    fold_str_view sound = fold_pool_view(t, style == 3 || style == BRAHMIC_LONG ? c->alt : c->roman);
     fold_brahmic_char next;
     bool has_next = k + 1 < n && letter_at(&u[k + 1], &next);
     if (has_next && next.role == FOLD_BRAHMIC_NONE && reading == FOLD_BRAHMIC_PLAIN &&
@@ -790,6 +839,10 @@ static size_t parse_consonant(const fold_tables *t, const brahmic_unit *u, size_
     }
     if (reading == FOLD_BRAHMIC_SOUTH && sound.len > 0 && !(has_next && next.role == FOLD_BRAHMIC_VIRAMA)) {
         sound = single_stop(t, base_cp, style, word, *word_len, sound);
+    }
+    fold_str loan;
+    if (reading == FOLD_BRAHMIC_SOUTH && loan_sound(t, u, k, &loan)) {
+        sound = fold_pool_view(t, loan);
     }
     if (*geminate_next && sound.len > 0 &&
         !(style == INDIC_NAME && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_SINGLE_ASPIRATE, base_cp))) {
@@ -1151,6 +1204,10 @@ static bool khmer_start(const fold_tables *t, uint32_t cp) {
            fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_KHMER_INDEPENDENT, cp, &roman);
 }
 
+static bool tamil_start(const fold_tables *t, uint32_t cp) {
+    return fold_internal_rule_has(t, FOLD_SET_BRAHMIC_TAMIL_LETTERS, cp);
+}
+
 static bool word_start(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k) {
     if (k + 1 < n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BURMESE_BASE, u[k].cp)) {
         fold_brahmic_char next;
@@ -1183,6 +1240,47 @@ static void local_run(const fold_tables *t, fold_rule_sequence list, const brahm
         fold_internal_out_put_bytes(out, reading.data, reading.len, u[k].src);
         k += len;
         start = k;
+    }
+    if (start < n) {
+        read_part(t, u + start, n - start, style, 0, word, out);
+    }
+}
+
+/* Letters that open a consonant cluster, or continue one, belong to the same part. */
+static bool part_boundary(const fold_tables *t, const brahmic_unit *u, size_t n, size_t k) {
+    fold_brahmic_char next;
+    return k == n ||
+           (word_start(t, u, n, k) && (k + 2 >= n || !letter_at(&u[k + 1], &next) || next.role != FOLD_BRAHMIC_VIRAMA));
+}
+
+/* Parts are read from the start of a word, and once more at its end. A stop doubled at that last join is linking. */
+static void tamil_run(const fold_tables *t, const brahmic_unit *u, size_t n, int style, brahmic_syllable *word,
+                      fold_out *out) {
+    size_t start = 0;
+    fold_str_view reading;
+    while (n - start >= 2) {
+        size_t len = match_word(t, FOLD_SEQUENCE_BRAHMIC_TAMIL_PARTS, u + start, n - start, &reading);
+        if (len == 0 || !part_boundary(t, u, n, start + len)) {
+            break;
+        }
+        fold_internal_out_put_bytes(out, reading.data, reading.len, u[start].src);
+        start += len;
+    }
+    for (size_t k = start + 1; k + 1 < n; ++k) {
+        if (!word_start(t, u, n, k) ||
+            match_word(t, FOLD_SEQUENCE_BRAHMIC_TAMIL_PARTS, u + k, n - k, &reading) != n - k) {
+            continue;
+        }
+        fold_brahmic_char before;
+        bool joined = letter_at(&u[k - 1], &before) && before.role == FOLD_BRAHMIC_VIRAMA;
+        bool linked = joined && k > start + 2 && u[k - 2].cp == u[k].cp;
+        fold_str cluster;
+        if (joined && !linked && k > 1 && cluster_spelling(t, u[k - 2].cp, u[k].cp, style, &cluster)) {
+            continue;
+        }
+        read_part(t, u + start, k - start - (linked ? 2 : 0), style, 0, word, out);
+        fold_internal_out_put_bytes(out, reading.data, reading.len, u[k].src);
+        return;
     }
     if (start < n) {
         read_part(t, u + start, n - start, style, 0, word, out);
@@ -1230,10 +1328,6 @@ static void name_variant(const fold_ctx *ctx, const brahmic_unit *u, size_t n, s
     if (split == n) {
         size_t k = 0;
         while (k < n && !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_NAME_CLUES, u[k].cp)) {
-            if (k > 0 && k + 1 < n && fold_internal_rule_has(t, FOLD_SET_BRAHMIC_TAMIL_VIRAMA, u[k].cp) &&
-                fold_internal_rule_pair(t, FOLD_PAIRS_BRAHMIC_TAMIL_ALTERNATIVE, u[k - 1].cp, u[k + 1].cp)) {
-                break;
-            }
             ++k;
         }
         if (k == n) {
@@ -1264,6 +1358,16 @@ static void read_run(const fold_ctx *ctx, const brahmic_unit *u, size_t n, int s
         }
         return;
     }
+    if (style == BRAHMIC_LONG) {
+        if (tamil_start(t, u[0].cp)) {
+            tamil_run(t, u, n, TAMIL_LONG, word, out);
+            return;
+        }
+        if (burmese_start(t, u[0].cp) || khmer_start(t, u[0].cp) ||
+            fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_BASE, u[0].cp)) {
+            style = 3;
+        }
+    }
     bool choices =
         style == 3 && n >= 2 && (second != NULL || (ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE));
     fold_str_view reading;
@@ -1288,6 +1392,10 @@ static void read_run(const fold_ctx *ctx, const brahmic_unit *u, size_t n, int s
         if (choices && match_word(t, FOLD_SEQUENCE_BRAHMIC_INDIC_WORDS, u, n, &reading) == n) {
             fold_out_mark regular = fold_internal_out_mark(out);
             fold_internal_out_put_bytes(out, reading.data, reading.len, u[0].src);
+            choose_local(ctx, begin, regular, out, second);
+        } else if (choices && tamil_start(t, u[0].cp)) {
+            fold_out_mark regular = fold_internal_out_mark(out);
+            tamil_run(t, u, n, TAMIL_NAME, word, out);
             choose_local(ctx, begin, regular, out, second);
         } else if (choices) {
             name_variant(ctx, u, n, split, word, begin, out, second);

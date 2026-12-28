@@ -83,7 +83,7 @@ MAX_HAN_READINGS = 16
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
-    "Brahmic": {1, 2, 3, 4}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
+    "Brahmic": {1, 2, 3, 4, 5}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
     "Han": {3, 4, 5, 6, 7, 8}, "Hangul": {1, 2, 3},
 }
 
@@ -807,7 +807,7 @@ class Rules:
                         isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
                     sys.exit(f"{label}: {name} needs sound, French, geographic and phrase spellings")
             return [(v, 0) for name in THAI_VOWELS for v in rows[name]]
-        alphabets = {"indic_words": "ऀ-෿", "khmer_words": "ក-៓", "burmese_words": "က-႟"}
+        alphabets = {"indic_words": "ऀ-෿", "tamil_parts": "஀-௿", "khmer_words": "ក-៓", "burmese_words": "က-႟"}
         name = label.removeprefix("brahmic rules: sequences.")
         if name in alphabets:
             letters = "[" + alphabets[name] + "]{2,}"

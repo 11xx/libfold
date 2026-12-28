@@ -1222,6 +1222,9 @@ static void test_indic_choices(void) {
     check_chosen("চট্টোপাধ্যায়", "indic-scholarly", "চট্টোপাধ্যায়|cattopadhyay");
     check_chosen("திண்டிவனம்", "indic-written", "திண்டிவனம்|tindivanam");
     check_chosen("ஜலகண்டாபுரம்", "indic-written", "ஜலகண்டாபுரம்|jalakandapuram");
+    check_chosen("காதல் வானம்", "indic-long", "காதல் வானம்|kaadhal vaanam");
+    check_chosen("प्यार", "indic-long", "प्यार|pyaar");
+    check_chosen("বাংলা ភ្នំពេញ", "indic-long", "বাংলা ភ្នំពេញ|bangla phnumpenh");
     check_chosen("திண்டிவனம்", "indic-scholarly", "திண்டிவனம்|tintivanam");
     check_chosen("தமிழ்", "indic-scholarly", "தமிழ்|tamil");
     check_chosen("កា គី យូ", "indic-scholarly", "កា គី យូ|kaa kii yuu");
