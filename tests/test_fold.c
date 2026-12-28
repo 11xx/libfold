@@ -951,10 +951,11 @@ static void check_prefix_indexes(const fold_tables *view) {
 
 /* Every dictionary word and the prefix at its first scalar must have the same search bounds. */
 static void check_word_indexes(const fold_tables *view, const fold_tables *parsed) {
-    const fold_section *original[] = {&view->ja_words, &view->ja_names,   &view->ja_counters,
-                                      &view->zh_words, &view->thai_words, &view->cyrillic_words};
-    const fold_section *loaded[] = {&parsed->ja_words, &parsed->ja_names,   &parsed->ja_counters,
-                                    &parsed->zh_words, &parsed->thai_words, &parsed->cyrillic_words};
+    const fold_section *original[] = {&view->ja_words,   &view->ja_names,       &view->ja_counters, &view->zh_words,
+                                      &view->thai_words, &view->cyrillic_words, &view->abjad_words};
+    const fold_section *loaded[] = {&parsed->ja_words,   &parsed->ja_names,   &parsed->ja_counters,
+                                    &parsed->zh_words,   &parsed->thai_words, &parsed->cyrillic_words,
+                                    &parsed->abjad_words};
     for (size_t i = 0; i < sizeof original / sizeof *original; ++i) {
         for (size_t j = 0; j < original[i]->count; ++j) {
             fold_str_view key = fold_pool_view(view, fold_read_u32(original[i]->data, 12u * j));

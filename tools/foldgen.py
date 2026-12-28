@@ -739,7 +739,7 @@ def word_indexes(data: bytes, sections: dict) -> list[str]:
     """The first scalar of a dictionary key bounds the search in the sorted word table."""
     lines = []
     pool = sections["POOL"][0]
-    for name in ("JWRD", "JNAM", "JCNT", "CWRD", "THWD", "CYRW"):
+    for name in ("JWRD", "JNAM", "JCNT", "CWRD", "THWD", "CYRW", "ABJW"):
         offset, count, stride = sections[name]
         initial = []
         for i in range(count):

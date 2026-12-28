@@ -752,6 +752,7 @@ static fold_alpha_range word_range(const fold_tables *t, const fold_section *sec
                               : sec == &t->zh_words       ? &CWRD_index
                               : sec == &t->thai_words     ? &THWD_index
                               : sec == &t->cyrillic_words ? &CYRW_index
+                              : sec == &t->abjad_words    ? &ABJW_index
                                                           : NULL;
     if (index == NULL) {
         return all;
