@@ -1567,6 +1567,93 @@ static void test_tables_reject_bad_conventions(void) {
     free(blob);
 }
 
+/* The primary fold hands a character only to the handler of its script, with at least one letter. */
+static void test_tables_reject_entries_without_a_reader(void) {
+    enum { KIND_SCRIPT = 4, DECOMP = 1 << 8, SCRIPT_SHIFT = 3, HAN_WITHOUT_ROW = 0x4E00 };
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    void *storage = malloc(fold_tables_storage_size());
+    CHECK(storage != NULL);
+    for (uint32_t script = 0; script < FOLD_SCRIPT_COUNT; script++) {
+        bool read = script == FOLD_SCRIPT_ARMENIAN || script == FOLD_SCRIPT_HAN || script == FOLD_SCRIPT_HANGUL;
+        uint32_t entry = (uint32_t)KIND_SCRIPT | script << SCRIPT_SHIFT;
+        if (script != FOLD_SCRIPT_KANA) {
+            CHECK((load_with_entry(blob, size, storage, 0x0436u, entry) == FOLD_OK) == read);
+        }
+    }
+    uint32_t han = (uint32_t)KIND_SCRIPT | (uint32_t)FOLD_SCRIPT_HAN << SCRIPT_SHIFT;
+    CHECK(load_with_entry(blob, size, storage, HAN_WITHOUT_ROW, han) == FOLD_OK);
+    CHECK(load_with_entry(blob, size, storage, HAN_WITHOUT_ROW, han | DECOMP) == FOLD_INVALID_TABLES);
+    for (size_t longest = 0; longest <= 4u; longest++) {
+        CHECK(load_with_u32(blob, size, storage, "META", longest, FOLD_MAX_WORD_LENGTH) == FOLD_OK);
+        CHECK(load_with_u32(blob, size, storage, "META", longest, FOLD_MAX_WORD_LENGTH + 1) == FOLD_INVALID_TABLES);
+    }
+    free(storage);
+    free(blob);
+}
+
+static void fold_every_way(const fold_tables *tables, const char *text, size_t len) {
+    const fold_convention_set every = fold_conventions_all();
+    const fold_options options = {.conventions = &every};
+    fold_all_result all = {0};
+    CHECK(fold_all(tables, NULL, text, len, &options, &all) == FOLD_OK);
+    fold_all_free(NULL, &all);
+    fold_token_list tokens = {0};
+    CHECK(fold_tokens(tables, NULL, text, len, FOLD_TOKENS_INDEX, &options, &tokens) == FOLD_OK);
+    fold_tokens_free(NULL, &tokens);
+}
+
+/* Tables may list nothing where the shipped ones do, and any letters where the shipped ones have ASCII. */
+static void test_tables_with_unusual_rules(void) {
+    enum { LONGEST_STRING = 255 };
+    static const char title[] = "白蛇传说";
+    static const char tibetan[] = "ཀ ཁ ག ང ཅ ཆ ཇ ཉ ཏ ཐ ད ན པ ཕ བ མ ཙ ཚ ཛ ཝ ཞ ཟ ཡ ར ལ ཤ ས ཧ";
+    size_t size = 0;
+    unsigned char *blob = load_mzft_bytes_from_inc(FOLD_TABLE_INC_PATH, &size);
+    fold_tables storage = {0};
+    const fold_tables *tables = NULL;
+    unsigned char *lists = blob_section(blob, "RDIR");
+
+    uint32_t longest = get_u32(blob_section(blob, "META"));
+    put_u32(blob_section(blob, "META"), 0);
+    CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
+    char titles[(sizeof title - 1) * 30];
+    for (size_t i = 0; i < sizeof titles; i++) {
+        titles[i] = title[i % (sizeof title - 1)];
+    }
+    fold_every_way(tables, titles, sizeof titles);
+    put_u32(blob_section(blob, "META"), longest);
+
+    unsigned char *list = lists + (size_t)FOLD_SEQUENCE_BRAHMIC_BENGALI_INHERENT * 8u;
+    uint32_t begin = get_u32(list);
+    uint32_t count = get_u32(list + 4);
+    put_u32(list, storage.rules.count);
+    put_u32(list + 4, 0);
+    CHECK(fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
+    CHECK(fold_internal_rule_sequence(tables, FOLD_SEQUENCE_BRAHMIC_BENGALI_INHERENT, 0).len == 0);
+    put_u32(list, begin);
+    put_u32(list + 4, count);
+
+    /* Make the onset of one bare letter a long string of letters that are not ASCII. */
+    list = lists + (size_t)FOLD_SEQUENCE_TIBETAN_SPOKEN_ONSETS * 8u;
+    unsigned char *pool = blob_section(blob, "POOL");
+    bool found = false;
+    for (uint32_t i = 0; i < get_u32(list + 4) && !found; i++) {
+        unsigned char *record = blob_section(blob, "RULE") + (size_t)(get_u32(list) + i) * 8u;
+        uint32_t at = get_u32(record) >> 8;
+        found = pool[at + 1] == '=' && at + LONGEST_STRING < storage.pool_size;
+        if (found) {
+            put_u32(record, at << 8 | LONGEST_STRING);
+            for (uint32_t k = 2; k + 1 < LONGEST_STRING; k += 2) {
+                memcpy(pool + at + k, "\xC3\xA9", 2);
+            }
+        }
+    }
+    CHECK(found && fold_tables_from_memory(blob, size, &storage, sizeof storage, &tables) == FOLD_OK);
+    fold_every_way(tables, tibetan, sizeof tibetan - 1);
+    free(blob);
+}
+
 int main(void) {
     test_profile_flags();
     test_golden_corpus();
@@ -1582,6 +1669,8 @@ int main(void) {
     test_default_view_matches_loader();
     test_tables_reject_bad_rules();
     test_tables_reject_bad_conventions();
+    test_tables_reject_entries_without_a_reader();
+    test_tables_with_unusual_rules();
     test_convention_defaults();
     test_cyrillic_companions();
     test_choosing_conventions();

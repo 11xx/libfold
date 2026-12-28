@@ -223,7 +223,11 @@ static void speak_syllable(const fold_tables *t, const fold_plain_syllable *syl,
     }
     if (onset.len > 0) {
         uint32_t src = syl->src;
-        if (onset.len > split && !fold_internal_out_put_bytes(out, onset.data, onset.len - split, src)) {
+        /* Each byte needs an entry of the index, whatever letters the tables hold. */
+        for (size_t k = split; k < onset.len; ++k) {
+            fold_internal_out_put_bytes(out, onset.data + k, 1, src);
+        }
+        if (out->status != FOLD_OK) {
             return;
         }
         char *text = out->text + mark.text;
@@ -257,7 +261,8 @@ static void finish_syllable(const fold_tables *t, const fold_plain_syllable *syl
     if (style >= TIBETAN_SPOKEN && !syl->coda) {
         unsigned char previous = space_text_pos > run_start ? (unsigned char)out->text[space_text_pos - 1] : 0;
         speak_syllable(t, syl, start, style, previous, out);
-        if (style == TIBETAN_SPOKEN && out->status == FOLD_OK && previous != 0 && out->len > start.text &&
+        if (style == TIBETAN_SPOKEN && out->status == FOLD_OK && previous != 0 && previous < 0x80u &&
+            out->len > start.text && (unsigned char)out->text[start.text] < 0x80u &&
             fold_internal_rule_pair(t, FOLD_PAIRS_TIBETAN_SPOKEN_DOUBLES, (unsigned char)out->text[space_text_pos - 1],
                                     (unsigned char)out->text[start.text])) {
             out->text[space_text_pos - 1] = out->text[start.text];

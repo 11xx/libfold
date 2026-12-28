@@ -264,7 +264,13 @@ static bool validate_jamo_payload(uint32_t payload) {
     return kind < sizeof kind_counts / sizeof kind_counts[0] && index < kind_counts[kind] && !is_absent_final;
 }
 
-static bool validate_entry(const fold_tables *t, uint32_t e) {
+/* Whether the primary fold leaves a character to the handler of its script. The others need chosen conventions. */
+static bool has_primary_handler(fold_script script) {
+    return script == FOLD_SCRIPT_ARMENIAN || script == FOLD_SCRIPT_KANA || script == FOLD_SCRIPT_HAN ||
+           script == FOLD_SCRIPT_HANGUL;
+}
+
+static bool validate_entry(const fold_tables *t, uint32_t cp, uint32_t e) {
     fold_kind kind = fold_kind_of(e);
     if (kind > FOLD_KIND_EXPAND || (unsigned)fold_script_of(e) >= FOLD_SCRIPT_COUNT) {
         return false;
@@ -279,6 +285,13 @@ static bool validate_entry(const fold_tables *t, uint32_t e) {
             !holds_no_expansion(t, fold_pool_slice(t, fold_payload_of(e), fold_length_of(e)))) {
             return false;
         }
+    }
+    if (kind == FOLD_KIND_SCRIPT && !has_primary_handler(fold_script_of(e))) {
+        return false;
+    }
+    /* A handler gets at least one letter for each character of its script. */
+    if (fold_has_decomp(e) && fold_internal_decomp_of(t, cp).len == 0u) {
+        return false;
     }
     /* The Hangul and kana handlers read the payload of every entry of their script. */
     if (fold_script_of(e) == FOLD_SCRIPT_HANGUL) {
@@ -320,7 +333,7 @@ static bool validate_sorted_ranges(const fold_section *sec) {
 static bool validate_japanese(const fold_tables *t) {
     if (t->chinese_longest > FOLD_MAX_WORD_LENGTH || t->japanese_word_longest > FOLD_MAX_WORD_LENGTH ||
         t->japanese_name_longest > FOLD_MAX_WORD_LENGTH || t->japanese_counter_longest > FOLD_MAX_WORD_LENGTH ||
-        t->thai_longest > FOLD_MAX_WORD_LENGTH) {
+        t->japanese_oku_stem_longest > FOLD_MAX_WORD_LENGTH || t->thai_longest > FOLD_MAX_WORD_LENGTH) {
         return false;
     }
     for (uint32_t i = 0; i < t->ja_okurigana.count; i++) {
@@ -346,12 +359,13 @@ static bool validate_core_and_han(const fold_tables *t) {
         return false;
     }
     for (uint32_t i = 0; i < t->bmp.count; i++) {
-        if (!validate_entry(t, fold_read_u32(t->bmp.data, (size_t)i * 4u))) {
+        if (!validate_entry(t, i, fold_read_u32(t->bmp.data, (size_t)i * 4u))) {
             return false;
         }
     }
     for (uint32_t i = 0; i < t->astral.count; i++) {
-        if (!validate_entry(t, fold_read_u32(t->astral.data, (size_t)i * 8u + 4u))) {
+        const unsigned char *p = t->astral.data + (size_t)i * 8u;
+        if (!validate_entry(t, fold_read_u32(p, 0), fold_read_u32(p, 4))) {
             return false;
         }
     }

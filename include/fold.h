@@ -220,9 +220,9 @@ FOLD_API const fold_tables *fold_tables_default(void);
 FOLD_API size_t fold_tables_storage_size(void);
 FOLD_API size_t fold_tables_storage_align(void);
 
-/* Validate an MZFT byte buffer into caller storage of fold_tables_storage_size() bytes, aligned to
- * fold_tables_storage_align(). Keep storage and data unchanged while the tables are in use, and release both yourself.
- * An accepted buffer is safe to fold with. Whether its readings make sense is up to the generator. */
+/* Validate an MZFT buffer into storage of fold_tables_storage_size() bytes, aligned to fold_tables_storage_align().
+ * Keep both unchanged while the tables are in use, and release them yourself. Folding with an accepted buffer stays in
+ * bounds and comes to an end, but its readings are not checked: compare a checksum first if it could be damaged. */
 FOLD_API fold_status fold_tables_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                              const fold_tables **out);
 

@@ -510,7 +510,8 @@ static size_t segment_chinese_forward(const fold_tables *t, const char *keys, co
 /* The last letter of a listed title of three letters or more can begin the next word instead, as in 白蛇 传说. Returns
  * where the longest such title that ends at k begins, or k. */
 static size_t title_start(const fold_tables *t, const uint32_t *simp, size_t n, const uint64_t *lengths, size_t k) {
-    if (k + 1 >= n || !fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
+    if (t->chinese_longest == 0u || k + 1 >= n ||
+        !fold_internal_rule_pair(t, FOLD_PAIRS_ZH_TITLE_RELEASES, simp[k], simp[k + 1])) {
         return k;
     }
     size_t reach = t->chinese_longest - 1u < k ? t->chinese_longest - 1u : k;

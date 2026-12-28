@@ -27,12 +27,21 @@ For the digest, the generator hashes each section's tag, count, record
 size and payload in directory order. It skips offsets and alignment
 padding. The loader reads the stored digest without recomputing it.
 
-The loader checks string references, script IDs, Japanese verb classes
-and the order of script block ranges. Hangul and kana entries must have
-kind `Script` and a payload their handler can index. No `Expand` or `DCMP`
-string may hold a scalar of kind `Expand`. Rule list numbers must agree
-with the compiled reader. The generator is responsible for dictionary
-order and the meaning of each spelling.
+An accepted buffer is safe: every call stays within the buffer and its own
+storage, and comes to an end. For that, the loader checks string references,
+script IDs, Japanese verb classes, word lengths of at most 63 letters and
+the order of script block ranges. Only Armenian, kana, Han and Hangul
+entries may have kind `Script`. Kana and Hangul entries must have it, with
+a payload their handler can index. An entry with a decomposition must have
+a `DCMP` row that is not empty. No `Expand` or `DCMP` string may hold a
+scalar of kind `Expand`. Rule list numbers must agree with the compiled
+reader, and a list may be empty.
+
+An accepted buffer can still be damaged. A changed letter or a dictionary
+out of order loads and gives wrong readings, and the stored digest does not
+reveal it. Where a file could be damaged, compare a checksum of all of it
+before loading. The generator is responsible for dictionary order and the
+meaning of each spelling.
 
 ## Packed UTF-8 String References (`fold_str`)
 

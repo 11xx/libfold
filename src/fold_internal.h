@@ -957,6 +957,9 @@ static inline uint32_t fold_internal_rule_count(const fold_tables *t, fold_rule_
 
 static inline fold_str_view fold_internal_rule_sequence(const fold_tables *t, fold_rule_sequence sequences,
                                                         uint32_t index) {
+    if (index >= fold_internal_rule_count(t, sequences)) {
+        return (fold_str_view){.data = "", .len = 0};
+    }
     uint32_t first = fold_read_u32(t->rule_directory.data, (size_t)sequences * 8u);
     return fold_pool_view(t, fold_read_u32(t->rules.data, (size_t)(first + index) * 8u));
 }
