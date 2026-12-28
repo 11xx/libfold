@@ -885,6 +885,9 @@ static void test_ways_are_readings(void) {
     fold_convention_set extended = fold_conventions_default(NULL);
     fold_conventions_add(&extended, FOLD_ID_INDIC_SCHOLARLY);
     (void)check_selected_ways("शिव প্রদীপ పంచతంత్రం", &(fold_options){.conventions = &extended});
+    fold_convention_set longer = {0};
+    fold_conventions_add(&longer, FOLD_ID_INDIC_LONG);
+    (void)check_selected_ways("প্রদীপ မြန်မာ ភ្នំពេញ காதல்", &(fold_options){.conventions = &longer});
     /* The same optional final vowel at the stack limit and on the general path. */
     char indic[3 * 65 + 1];
     for (size_t k = 0; k < 65; k++) {

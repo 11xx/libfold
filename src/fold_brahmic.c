@@ -1455,6 +1455,9 @@ static void name_variant(const fold_ctx *ctx, const brahmic_unit *u, size_t n, s
 static void read_run(const fold_ctx *ctx, const brahmic_unit *u, size_t n, int style, brahmic_syllable *word,
                      fold_out *out, fold_out_mark *second) {
     const fold_tables *t = ctx->tables;
+    /* The long spelling can fall back to the common letters below, but not to the customary words beside them. */
+    bool choices =
+        style == 3 && n >= 2 && (second != NULL || (ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE));
     if (style == BRAHMIC_SCHOLARLY && n > 0 && !khmer_start(t, u[0].cp)) {
         if (burmese_start(t, u[0].cp)) {
             burmese_letters(t, u, n, out);
@@ -1477,8 +1480,6 @@ static void read_run(const fold_ctx *ctx, const brahmic_unit *u, size_t n, int s
             style = 3;
         }
     }
-    bool choices =
-        style == 3 && n >= 2 && (second != NULL || (ctx->pinyin != NULL && ctx->pinyin->kind == FOLD_PLAN_NONE));
     fold_str_view reading;
     bool burmese = choices && burmese_start(t, u[0].cp);
     if (choices && (burmese || khmer_start(t, u[0].cp))) {
