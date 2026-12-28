@@ -350,6 +350,24 @@ static void credit_style(const fold_ctx *ctx, fold_script script, int style, fol
     }
 }
 
+/* The conventions that a reading in one style can use. */
+fold_convention_set fold_internal_style_conventions(const fold_selection *selection, fold_script group, int style) {
+    fold_script script = group == FOLD_SCRIPT_HAN && style < FOLD_HAN_PINYIN_STYLE ? FOLD_SCRIPT_KANA : group;
+    if (group != FOLD_SCRIPT_HAN || style <= FOLD_HAN_PINYIN_STYLE) {
+        return selection->styles[script][style];
+    }
+    /* A run that is no listed name keeps its preferred reading. */
+    fold_convention_set used = {0};
+    if (style == FOLD_HAN_LOCAL_STYLE) {
+        used = selection->styles[script][FOLD_HAN_PINYIN_STYLE];
+    }
+    uint32_t id = selection->han_extra[style - FOLD_HAN_WADE_GILES_STYLE];
+    if (id != 0) {
+        fold_conventions_add(&used, id - 1u);
+    }
+    return used;
+}
+
 static void dispatch_run(const fold_tables *t, fold_script family, bool coalesce_ja, const unit_vec *units,
                          const uint8_t styles[FOLD_STYLE_ARRAY_LEN], const fold_ctx *ctx, fold_out *out) {
     if (coalesce_ja) {
@@ -540,7 +558,8 @@ static void read_variable_words(const pass_spec *p, const unit_vec *units, const
     }
     g->own_nodes = own_nodes;
     if (edges && joined && choices.cursor >= 2 && out->status == FOLD_OK) {
-        (void)fold_internal_graph_join(g, g->run_from, g->run_to, NULL);
+        fold_convention_set allowed = fold_internal_style_conventions(p->selection, family, p->styles[family]);
+        (void)fold_internal_graph_join(g, g->run_from, g->run_to, &allowed);
     }
     g->complete = g->complete && !choices.capped;
     if (!any) {
@@ -696,7 +715,6 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
     if (to_graph) {
         /* Words that are not in the graph yet have no part in what the run used. */
         p->graph->pending = fold_internal_out_mark(out);
-        fold_internal_conventions_join(&p->graph->credited, &out->conventions);
         out->conventions = (fold_convention_set){0};
     }
     if (out->len > text || spaced) {
@@ -2228,18 +2246,6 @@ static bool shares_wylie(const fold_part *part, const fold_graph *g, unsigned st
     return true;
 }
 
-/* Japanese and Chinese join their own runs. Where Chinese leaves kana as the primary fold, a short part has several. */
-static void join_chinese_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_graph *g,
-                              const fold_out *out) {
-    if (styles[FOLD_SCRIPT_HAN] >= FOLD_HAN_PINYIN_STYLE && (part->mask & fold_mask_of(FOLD_SCRIPT_KANA)) != 0u &&
-        part->end - part->begin <= FOLD_MAX_JOINED_CHOICES &&
-        fold_internal_is_han_or_kana(g->tables, g->cps[part->begin])) {
-        fold_convention_set used = g->credited;
-        fold_internal_conventions_join(&used, &out->conventions);
-        (void)fold_internal_graph_join(g, part->from, part->to, &used);
-    }
-}
-
 /* A single Hebrew part has one pending edge. A common reading without a second spelling credits the variant too. */
 static void credit_hebrew_variant(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_graph *g,
                                   fold_out *out) {
@@ -2288,7 +2294,6 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         g->at_source = part->begin;
         g->part_end = part->to;
         g->pending = (fold_out_mark){0};
-        g->credited = (fold_convention_set){0};
         if (part->selection == NULL || !read_prepared(&spec, g->cps, part->begin, part->end, out)) {
             (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
         }
@@ -2304,7 +2309,6 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         }
     }
     g->complete = g->complete && !choices.capped;
-    join_chinese_part(part, styles, g, out);
 }
 
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,

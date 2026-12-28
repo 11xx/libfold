@@ -539,17 +539,21 @@ typedef struct join_walk {
     uint32_t path[MAX_JOIN_STEPS]; /* Edges, counted from one. */
     size_t edge_limit;
     size_t added;
-    const fold_convention_set *used; /* Of the reading that the ways belong to, or NULL for those of the words. */
+    const fold_convention_set *allowed; /* What the reading that the ways belong to can use. */
     bool all_joined;
 } join_walk;
 
+/* Join the words of a way that all of them stand on, without the conventions that only other readings of them use. */
 static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *styles) {
     fold_graph *g = w->g;
+    if (steps < 2) {
+        return;
+    }
     size_t text_begin = g->text_len;
     fold_convention_set used = {0};
     for (size_t i = 0; i < steps; i++) {
         const fold_token token = g->edges[w->path[i] - 1].token;
-        if (token.conventions != 0 && w->used == NULL) {
+        if (token.conventions != 0) {
             fold_internal_conventions_join(&used, conventions_of(g, &token));
         }
         if (!append_token(g, &token)) {
@@ -559,12 +563,15 @@ static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *
     if (g->text_len == text_begin) {
         return; /* Silent letters alone, as in a long vowel mark on its own. */
     }
-    const fold_token first = g->edges[w->path[0] - 1].token;
-    uint32_t end = g->edges[w->path[steps - 1] - 1].token.end;
+    for (size_t i = 0; i < sizeof used.bits / sizeof used.bits[0]; i++) {
+        used.bits[i] &= w->allowed->bits[i];
+    }
+    const fold_token begin = g->edges[w->path[0] - 1].token;
+    const fold_token end = g->edges[w->path[steps - 1] - 1].token;
     fold_edge_styles kept = g->styles;
     g->styles = *styles;
-    (void)add_edge(g, first.from, w->to, text_begin, first.begin, end, end, g->kind | FOLD_TOKEN_JOINED,
-                   w->used != NULL ? w->used : &used);
+    (void)add_edge(g, begin.from, end.to, text_begin, begin.begin, end.end, end.end,
+                   FOLD_TOKEN_READING | FOLD_TOKEN_JOINED, &used);
     g->styles = kept;
     w->added++;
 }
@@ -596,9 +603,7 @@ static bool intersect_edge(const fold_edge_styles *a, const fold_edge_styles *b,
 static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edge_styles *styles) {
     const fold_graph *g = w->g;
     if (node == w->to) {
-        if (steps >= 2) {
-            add_joined_path(w, steps, styles);
-        }
+        add_joined_path(w, steps, styles);
         return;
     }
     for (uint32_t i = g->nodes[node].first_edge; i != 0 && i <= w->edge_limit; i = g->edges[i - 1].next) {
@@ -621,11 +626,11 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edg
     }
 }
 
-/* Add the letters met on each way from one node to another as one token. For short stretches: the ways multiply. used
- * holds the conventions of the reading, or is NULL to take those of the words. Returns false when a way has characters
- * that are kept as written, and so is not joined. */
-bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *used) {
-    join_walk walk = {.g = g, .to = to, .edge_limit = g->edge_count, .used = used, .all_joined = true};
+/* Add the letters met on each way from one node to another as one token, in the reading of g->styles, which can use the
+ * conventions in allowed. For short stretches: the ways multiply. Returns false when a way has characters that are kept
+ * as written, and so is not joined. */
+bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed) {
+    join_walk walk = {.g = g, .to = to, .edge_limit = g->edge_count, .allowed = allowed, .all_joined = true};
     if (g->status == FOLD_OK && g->joins) {
         walk_paths(&walk, from, 0, &g->styles);
     }

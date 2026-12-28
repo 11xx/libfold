@@ -642,6 +642,46 @@ static void check_credit(const char *text, const char *letters, const char *name
     fold_tokens_free(NULL, &list);
 }
 
+/* Whether a list has a token of the same letters in the same place. */
+static bool has_same_token(const fold_token_list *list, const char *text, const fold_token *token) {
+    for (size_t i = 0; i < list->count; i++) {
+        const fold_token *other = &list->items[i];
+        if (other->byte_begin == token->byte_begin && other->byte_end == token->byte_end &&
+            other->text_len == token->text_len &&
+            memcmp(list->text + other->text, text + token->text, token->text_len) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Each convention that a joined word credits spells it alone. A listed local name can stand among words of another. */
+static void check_join_credits(const char *text) {
+    fold_convention_set local = {0};
+    CHECK(fold_conventions_find(NULL, "chinese-local-names", 19, &local) == FOLD_OK);
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    for (uint32_t id = 0; id < FOLD_MAX_CONVENTIONS; id++) {
+        fold_convention_set alone = {0};
+        fold_conventions_add(&alone, id);
+        const fold_options options = {.conventions = &alone};
+        fold_token_list single = {0};
+        for (size_t i = 0; i < list.count; i++) {
+            const fold_token *token = &list.items[i];
+            fold_convention_set used = fold_token_conventions(&list, token);
+            if ((token->kind & FOLD_TOKEN_JOINED) == 0u || !fold_conventions_has(&used, id) ||
+                !fold_conventions_is_empty(&(fold_convention_set){{used.bits[0] & local.bits[0]}})) {
+                continue;
+            }
+            CHECK(single.count > 0 ||
+                  fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, &options, &single) == FOLD_OK);
+            CHECK_MSG(has_same_token(&single, list.text, token), text);
+        }
+        fold_tokens_free(NULL, &single);
+    }
+    fold_tokens_free(NULL, &list);
+}
+
 /* Chinese leaves kana as the primary fold does, so a Han convention has no part in it on either side. */
 static void test_kana_credits(void) {
     if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u) {
@@ -686,6 +726,7 @@ static void test_joined_readings(void) {
         "\u53f0\u5317\u306e\u591c", /* 台北の夜 */
         "\u540e\u6765\u7684\u6211\u4eec", /* 后来的我们 */
         "\u6f22\U000e0100\u5b57\u306e\u6b4c", /* A variant selector ends no word. */
+        "\u6771\u4eac\U000e0100\u306e\u6b4c", /* 東京の歌 */
         "\u6b4c \u337b", /* A space before a character that stands for two is not between them. */
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35", /* ไปเพชรบุรี */
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46",
@@ -702,6 +743,7 @@ static void test_joined_readings(void) {
         size_t least = !han || (fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u ? 1u : 0u;
         CHECK_MSG(check_selected_ways(texts[i], NULL) >= least, texts[i]);
         CHECK_MSG(check_selected_ways(texts[i], &options) >= least, texts[i]);
+        check_join_credits(texts[i]);
     }
     check_place("\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46", "paiphetburee", 0, 30, false);
     check_place("O'M\u00fcller", "omueller", 0, 9, false);
@@ -714,6 +756,9 @@ static void test_joined_readings(void) {
         check_credit("\u5c71\u4e0a\u306e\u6b4c", "sanjonouta", "japanese-hepburn");
         check_credit("\u5c71\u4e0a\u306e\u6b4c", "sanjounouta", "japanese-wapuro");
         check_place("\u6f22\U000e0100\u5b57", "kanji", 0, 10, false);
+        /* 王東京さくら, where the part after the mark is joined on its own too. */
+        check_selected_place("\u738b\U000e0100\u6771\u4eac\u3055\u304f\u3089", "chinese-pinyin", "dongjingsakura", 7,
+                             22, false);
     }
 }
 

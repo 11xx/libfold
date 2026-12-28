@@ -502,21 +502,48 @@ static uint32_t read_primary(fold_graph *g, const fold_decoded *in, uint32_t kin
     return mask;
 }
 
-/* A mark that chooses the form of a Han character ends its part without a break. Join the short parts around it. */
-static void join_marked_parts(const part_list *parts, fold_graph *g) {
-    for (size_t i = 0; i < parts->count; i++) {
-        const fold_part *first = &parts->items[i];
+/* Join the words of short parts that stand without a break. Japanese joins its own runs, and Chinese its Han alone, so
+ * a part by itself is joined where one Chinese style reads both Han and kana. */
+static void join_stretch(const fold_part *first, const fold_part *last, const fold_selection *selection,
+                         fold_graph *g) {
+    uint32_t mask = 0;
+    for (const fold_part *part = first; part <= last; part++) {
+        mask |= part->mask;
+    }
+    bool both = (mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u && (mask & fold_mask_of(FOLD_SCRIPT_KANA)) != 0u;
+    if (last->end - first->begin > FOLD_MAX_JOINED_CHOICES || (first == last && !both)) {
+        return;
+    }
+    for (int style = first == last ? FOLD_HAN_PINYIN_STYLE : 0; style <= FOLD_HAN_LOCAL_STYLE; style++) {
+        fold_convention_set allowed = fold_internal_style_conventions(selection, FOLD_SCRIPT_HAN, style);
+        if (style > 0 && fold_conventions_is_empty(&allowed)) {
+            continue;
+        }
+        uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {[FOLD_SCRIPT_HAN] = (uint8_t)style};
+        set_styles(g, mask, styles);
+        (void)fold_internal_graph_join(g, first->from, last->to, &allowed);
+    }
+}
+
+/* A mark that chooses the form of a Han character ends its part without a break. Join each part and all of them. */
+static void join_parts(const part_list *parts, const fold_selection *selection, fold_graph *g) {
+    const uint32_t scripts = fold_mask_of(FOLD_SCRIPT_HAN) | fold_mask_of(FOLD_SCRIPT_KANA);
+    const fold_part *end = parts->items + parts->count;
+    for (const fold_part *first = parts->items; first < end; first++) {
+        if ((first->mask & scripts) == 0u) {
+            continue;
+        }
         const fold_part *last = first;
-        while (last->written_end > last->end && last + 1 < parts->items + parts->count &&
-               last[1].begin == last->written_end && fold_internal_is_han_or_kana(g->tables, g->cps[last->begin]) &&
-               fold_internal_is_han_or_kana(g->tables, g->cps[last[1].begin])) {
+        join_stretch(first, first, selection, g);
+        while (last->written_end > last->end && last + 1 < end && last[1].begin == last->written_end &&
+               (last[1].mask & scripts) != 0u) {
             last++;
+            join_stretch(last, last, selection, g);
         }
-        if (last > first && last->end - first->begin <= FOLD_MAX_JOINED_CHOICES) {
-            memset(&g->styles, 0xFF, sizeof g->styles);
-            (void)fold_internal_graph_join(g, first->from, last->to, NULL);
+        if (last > first) {
+            join_stretch(first, last, selection, g);
         }
-        i = (size_t)(last - parts->items);
+        first = last;
     }
 }
 
@@ -542,7 +569,7 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
             parts.items[i].selection = &selection;
             read_alternates(&parts.items[i], g, out);
         }
-        join_marked_parts(&parts, g);
+        join_parts(&parts, &selection, g);
         fold_internal_end_readings(&selection, g->alloc);
     }
     if ((kinds & (FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER)) != 0u) {

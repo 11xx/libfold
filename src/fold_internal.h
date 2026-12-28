@@ -728,7 +728,6 @@ typedef struct fold_graph {
     uint32_t at; /* Node before what was not added yet. */
     uint32_t at_source;
     fold_out_mark pending;
-    fold_convention_set credited; /* What the reading of the part used before that. */
     uint32_t run_from; /* The run being read, for the handlers that add its words themselves. */
     uint32_t run_to;
     uint32_t run_source_end;
@@ -941,7 +940,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined);
 void fold_internal_graph_silence(fold_graph *g, uint32_t from, uint32_t to, uint32_t begin, uint32_t end);
 void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, uint32_t to, char suffix, uint32_t end);
-bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *used);
+bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed);
 
 static inline fold_out_mark fold_internal_out_mark(const fold_out *out) {
     return (fold_out_mark){.text = out->len, .index = out->idx_len};
@@ -1007,6 +1006,7 @@ void fold_internal_decoded_free(const fold_allocator *alloc, fold_decoded *in);
 bool fold_internal_is_han_or_kana(const fold_tables *t, uint32_t cp);
 size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t len, size_t begin);
 /* Add the words of a part to the graph, read in one style per script. Adds the part's scripts to mask. */
+fold_convention_set fold_internal_style_conventions(const fold_selection *selection, fold_script group, int style);
 void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t *mask,
                              fold_graph *g, fold_out *out);
 /* Kana follows Han: both are read in one language at a time. */
