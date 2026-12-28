@@ -67,6 +67,8 @@ in the convention. The length of a stretch decides which joins it has:
 
 A short run of Han beside kana is also joined by itself. With a variation
 selector inside, the limit for Han and kana is 8 in every convention.
+Text with kana that runs for more than 64 characters without a written break
+has Japanese joins for its short groups of Han only.
 `complete` stays true past these limits. For a long name, follow the
 individual words even if there is no join across the whole name.
 

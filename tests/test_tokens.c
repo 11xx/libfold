@@ -423,6 +423,21 @@ static size_t han_letters(const ways *w, uint32_t begin, uint32_t end) {
     return letters;
 }
 
+/* How many characters two places in the source have between them, without marks that have no sound. */
+static size_t sounded(const ways *w, uint32_t begin, uint32_t end) {
+    const fold_tables *t = fold_tables_default();
+    size_t count = 0;
+    for (size_t at = begin; at < end;) {
+        uint32_t cp = 0;
+        at += fold_internal_decode_utf8(w->source, end, at, &cp);
+        count += fold_kind_of(fold_internal_entry_for(t, cp)) == FOLD_KIND_DROP &&
+                         fold_internal_cluster_ext(t, cp) == FOLD_CEXT_EXTEND
+                     ? 0u
+                     : 1u;
+    }
+    return count;
+}
+
 /* A token from the first word to the last that a way in these styles can take, spelled like this unless letters is
  * NULL. */
 static bool has_whole(const ways *w, const fold_token *first, const fold_token *last, const char *letters, size_t len,
@@ -480,7 +495,8 @@ static void check_stretch(ways *w, size_t first, size_t end, const fold_style_se
     if (words < 2) {
         return;
     }
-    if (script != 0 && last->end - begin->begin > limit) {
+    if (script != 0 && (script == (uint32_t)FOLD_SCRIPT_HAN ? sounded(w, begin->byte_begin, last->byte_end)
+                                                            : last->end - begin->begin) > limit) {
         if (script == (uint32_t)FOLD_SCRIPT_HAN) {
             check_long_stretch(w, begin, last, styles);
         }
@@ -494,11 +510,16 @@ static void check_stretch(ways *w, size_t first, size_t end, const fold_style_se
     CHECK_MSG(false, w->source);
 }
 
+/* A character without a reading, which is searched by itself. */
+static bool is_kept(const ways *w, const fold_token *token) {
+    return (token->kind & FOLD_TOKEN_UNSPACED) != 0u && !is_latin_token(w, token);
+}
+
 static void check_stretches(ways *w, size_t words, const fold_style_set *styles) {
     size_t first = 0;
     for (size_t i = 1; i <= words; i++) {
-        if (i == words || (w->path[i]->kind & FOLD_TOKEN_BREAK) != 0u ||
-            joined_script(w, w->path[i]) != joined_script(w, w->path[i - 1]) ||
+        if (i == words || (w->path[i]->kind & FOLD_TOKEN_BREAK) != 0u || is_kept(w, w->path[i]) ||
+            is_kept(w, w->path[i - 1]) || joined_script(w, w->path[i]) != joined_script(w, w->path[i - 1]) ||
             (joined_script(w, w->path[i]) == 0 && w->path[i]->begin == w->path[i - 1]->end)) {
             check_stretch(w, first, i, styles);
             first = i;
@@ -828,6 +849,11 @@ static void test_selected_joins(void) {
         {"\u738b\u83f2\u3063\u3066\u8a00\u3046", "ja"}, /* 王菲って言う */
         {"\u5fc3\u306e\u738b\u83f2\u3063\u3066\u8a00\u3046\u591c\u306e\u6b4c", "ja"}, /* 心の王菲って言う夜の歌 */
         {"\u6771\u4eac\u306e\u6b4c\u6771\u4eac\u306e\u6b4c\u6771\u4eac", "ja"}, /* 東京の歌東京の歌東京 */
+        /* A character without a reading ends a stretch, and the limits hold for each one. */
+        {"\u3055\u304f\u3089\u3053\u83f2\u5c71\u4e0a\u306e\u6b4c", "ja"}, /* さくらこ菲山上の歌 */
+        {"\u53f0\u5317\u738b\u53f0\u5357", "hokkien-places"}, /* 台北王台南 */
+        /* ページ書き込み保護, where 込 has no pinyin */
+        {"\u30da\u30fc\u30b8\u66f8\u304d\u8fbc\u307f\u4fdd\u8b77", "chinese-pinyin"},
     };
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         fold_convention_set set = {0};
@@ -835,6 +861,37 @@ static void test_selected_joins(void) {
         const fold_options options = {.conventions = &set};
         (void)check_selected_ways(cases[i].text, &options);
         check_join_credits(cases[i].text);
+    }
+    check_selected_place(cases[5].text, "ja", "sanjonouta", 15, 27, false);
+    check_selected_place(cases[5].text, "ja", "yamauenouta", 15, 27, false);
+    check_selected_place(cases[6].text, "hokkien-places", "taipak", 0, 6, false);
+    check_selected_place(cases[6].text, "hokkien-places", "tailam", 9, 15, false);
+    check_selected_place(cases[7].text, "chinese-pinyin", "mibaohu", 18, 27, false);
+    /* 你好你好你好你好 with a mark, which is no letter of the eight. */
+    check_selected_place("\u4f60\U000e0100\u597d\u4f60\u597d\u4f60\u597d\u4f60\u597d", "chinese-pinyin",
+                         "nihaonihaonihaonihao", 0, 28, false);
+}
+
+/* The primary fold of one word that a mark divides is joined as the primary fold, with no reading asked for. */
+static void test_primary_join(void) {
+    static const char text[] = "\u3042\ufe00\u3044"; /* あい */
+    const fold_convention_set none = {0};
+    const fold_options options = {.conventions = &none};
+    static const uint32_t kinds[] = {FOLD_TOKENS_INDEX, FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED};
+    for (size_t k = 0; k < 2; k++) {
+        fold_token_list list = {0};
+        CHECK(fold_tokens(NULL, NULL, text, sizeof text - 1, kinds[k], &options, &list) == FOLD_OK);
+        size_t found = 0;
+        for (size_t i = 0; i < list.count; i++) {
+            const fold_token *token = &list.items[i];
+            if ((token->kind & FOLD_TOKEN_JOINED) != 0u) {
+                CHECK(token->text_len == 2 && memcmp(list.text + token->text, "ai", 2) == 0);
+                CHECK((token->kind & FOLD_TOKEN_FOLD) != 0u && (token->kind & FOLD_TOKEN_READING) == 0u);
+                found++;
+            }
+        }
+        CHECK(found == 1);
+        fold_tokens_free(NULL, &list);
     }
 }
 
@@ -1349,6 +1406,7 @@ void test_tokens(void) {
     test_kana_credits();
     test_joined_readings();
     test_selected_joins();
+    test_primary_join();
     test_long_joins();
     test_ways_are_readings();
     test_han_spellings();

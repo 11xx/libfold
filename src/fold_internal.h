@@ -940,8 +940,11 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined);
 void fold_internal_graph_silence(fold_graph *g, uint32_t from, uint32_t to, uint32_t begin, uint32_t end);
 void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, uint32_t to, char suffix, uint32_t end);
-void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed,
-                              fold_str_view spelling);
+bool fold_internal_is_as_written(const fold_graph *g, const fold_token *token);
+bool fold_internal_edges_agree(const fold_edge_styles *a, const fold_edge_styles *b);
+void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed);
+void fold_internal_graph_join_run(fold_graph *g, const fold_convention_set *allowed, fold_str_view spelling,
+                                  const fold_unit *units, size_t unit_count);
 
 static inline fold_out_mark fold_internal_out_mark(const fold_out *out) {
     return (fold_out_mark){.text = out->len, .index = out->idx_len};

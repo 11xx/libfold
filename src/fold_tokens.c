@@ -502,8 +502,47 @@ static uint32_t read_primary(fold_graph *g, const fold_decoded *in, uint32_t kin
     return mask;
 }
 
-/* Join the words of short parts that stand without a break. Japanese joins its own runs, and Chinese its Han alone, so
- * a part by itself is joined where one Chinese style reads both Han and kana. */
+/* The word at a place that keeps a character of these styles as it is written, or NULL. */
+static const fold_token *kept_at(const fold_graph *g, uint32_t node) {
+    for (uint32_t i = g->nodes[node].first_edge; i != 0; i = g->edges[i - 1].next) {
+        const fold_graph_edge *edge = &g->edges[i - 1];
+        if ((edge->token.kind & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) != 0u &&
+            (edge->token.kind & FOLD_TOKEN_JOINED) == 0u && fold_internal_is_as_written(g, &edge->token) &&
+            fold_internal_edges_agree(&edge->styles, &g->styles)) {
+            return &edge->token;
+        }
+    }
+    return NULL;
+}
+
+/* Join each short stretch of these parts between the characters that the reading of g->styles keeps. */
+static void join_between_kept(const fold_part *first, const fold_part *last, const fold_convention_set *allowed,
+                              fold_graph *g) {
+    uint32_t from = first->from;
+    size_t letters = 0;
+    for (uint32_t at = first->begin; at < last->end && g->status == FOLD_OK; at++) {
+        uint32_t node = at == first->begin ? first->from : g->cuts[at];
+        const fold_token *kept = node != 0 ? kept_at(g, node) : NULL;
+        if (kept != NULL) {
+            uint32_t next = kept->to;
+            at = kept->end - 1u;
+            if (letters <= FOLD_MAX_JOINED_CHOICES) {
+                fold_internal_graph_join(g, from, node, allowed);
+            }
+            from = next;
+            letters = 0;
+        } else if (!is_unread_mark(g->tables, g->cps[at])) {
+            letters++;
+        }
+    }
+    if (letters <= FOLD_MAX_JOINED_CHOICES) {
+        fold_internal_graph_join(g, from, last->to, allowed);
+    }
+}
+
+/* Join the words of parts that stand without a break. Japanese joins its own runs, and Chinese its Han alone, so a
+ * part by itself is joined where one Chinese style reads both Han and kana. Without a selection, only the primary fold
+ * is joined. */
 static void join_stretch(const fold_part *first, const fold_part *last, const fold_selection *selection,
                          fold_graph *g) {
     uint32_t mask = 0;
@@ -511,17 +550,22 @@ static void join_stretch(const fold_part *first, const fold_part *last, const fo
         mask |= part->mask;
     }
     bool both = (mask & fold_mask_of(FOLD_SCRIPT_HAN)) != 0u && (mask & fold_mask_of(FOLD_SCRIPT_KANA)) != 0u;
-    if (last->end - first->begin > FOLD_MAX_JOINED_CHOICES || (first == last && !both)) {
+    if (!g->joins || (first == last && !both)) {
         return;
     }
-    for (int style = first == last ? FOLD_HAN_PINYIN_STYLE : 0; style <= FOLD_HAN_LOCAL_STYLE; style++) {
-        fold_convention_set allowed = fold_internal_style_conventions(selection, FOLD_SCRIPT_HAN, style);
-        if (style > 0 && fold_conventions_is_empty(&allowed)) {
-            continue;
+    int last_style = selection != NULL ? FOLD_HAN_LOCAL_STYLE : 0;
+    for (int style = first == last ? FOLD_HAN_PINYIN_STYLE : 0; style <= last_style; style++) {
+        fold_convention_set allowed = {0};
+        if (style > 0) {
+            allowed = fold_internal_style_conventions(selection, FOLD_SCRIPT_HAN, style);
+            if (fold_conventions_is_empty(&allowed)) {
+                continue;
+            }
         }
+        g->kind = style > 0 ? FOLD_TOKEN_READING : FOLD_TOKEN_FOLD;
         uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {[FOLD_SCRIPT_HAN] = (uint8_t)style};
         set_styles(g, mask, styles);
-        fold_internal_graph_join(g, first->from, last->to, &allowed, (fold_str_view){0});
+        join_between_kept(first, last, &allowed, g);
     }
 }
 
@@ -571,6 +615,8 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
         }
         join_parts(&parts, &selection, g);
         fold_internal_end_readings(&selection, g->alloc);
+    } else if ((kinds & FOLD_TOKEN_FOLD) != 0u) {
+        join_parts(&parts, NULL, g);
     }
     if ((kinds & (FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER)) != 0u) {
         const uint8_t primary[FOLD_STYLE_ARRAY_LEN] = {0};

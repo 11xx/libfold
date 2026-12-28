@@ -547,7 +547,7 @@ static void read_variable_words(const pass_spec *p, const unit_vec *units, const
     g->own_nodes = own_nodes;
     if (edges && joined && choices.cursor >= 2 && out->status == FOLD_OK) {
         fold_convention_set allowed = fold_internal_style_conventions(p->selection, family, p->styles[family]);
-        fold_internal_graph_join(g, g->run_from, g->run_to, &allowed, (fold_str_view){0});
+        fold_internal_graph_join(g, g->run_from, g->run_to, &allowed);
     }
     g->complete = g->complete && !choices.capped;
     if (!any) {
@@ -555,7 +555,7 @@ static void read_variable_words(const pass_spec *p, const unit_vec *units, const
     }
 }
 
-/* Join the words of a Japanese run in every reading, or those of a longer one in its preferred reading. */
+/* Join the words of each stretch of a Japanese run in every reading, or in its preferred reading if it is long. */
 static void join_japanese_run(const pass_spec *p, const unit_vec *units, const fold_ctx *ctx, fold_out *out) {
     fold_graph *g = p->graph;
     fold_out_mark mark = fold_internal_out_mark(out);
@@ -567,7 +567,7 @@ static void join_japanese_run(const pass_spec *p, const unit_vec *units, const f
     }
     fold_str_view preferred = {.data = out->text + mark.text, .len = out->len - mark.text};
     if (out->status == FOLD_OK) {
-        fold_internal_graph_join(g, g->run_from, g->run_to, &out->conventions, preferred);
+        fold_internal_graph_join_run(g, &out->conventions, preferred, units->data, units->len);
     }
 }
 

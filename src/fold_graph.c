@@ -261,7 +261,7 @@ static uint32_t merge_edge(fold_graph *g, uint32_t from, uint32_t to, const fold
 }
 
 /* Whether a token kept the characters of a script written without spaces. Those are searched one by one. */
-static bool is_as_written(const fold_graph *g, const fold_token *token) {
+bool fold_internal_is_as_written(const fold_graph *g, const fold_token *token) {
     uint32_t cp = 0;
     (void)fold_internal_decode_utf8(g->text, (size_t)token->text + token->text_len, token->text, &cp);
     return cp >= 0x80u && fold_internal_is_unspaced(g->tables, cp);
@@ -290,7 +290,7 @@ static uint32_t add_edge(fold_graph *g, uint32_t from, uint32_t to, size_t text_
         token.conventions = convention_index(g, used);
         g->last_set = token.conventions;
     }
-    if ((kind & FOLD_TOKEN_SURFACE) != 0u && is_as_written(g, &token)) {
+    if ((kind & FOLD_TOKEN_SURFACE) != 0u && fold_internal_is_as_written(g, &token)) {
         token.kind |= FOLD_TOKEN_CHARACTER;
     }
     /* A Thai repetition mark must inherit the spelling of the word on its own incoming path. */
@@ -431,9 +431,16 @@ static bool has_apostrophe(const char *text, const fold_text_word *before, const
     return word->begin > before->end && memchr(text + before->end, '\'', word->begin - before->end) != NULL;
 }
 
+/* Whether a word kept the characters of a script written without spaces. No join takes it. */
+static bool is_kept(const fold_graph *g, const char *text, const fold_text_word *word) {
+    uint32_t cp = 0;
+    (void)fold_internal_decode_utf8(text, word->end, word->begin, &cp);
+    return cp >= 0x80u && fold_internal_is_unspaced(g->tables, cp);
+}
+
 /* Add the words written to out since mark, read from source begin up to end, as one way from a node to another. Returns
- * whether there was a word. joined also adds all of them up to a written space as one token, and those on each side of
- * an apostrophe. */
+ * whether there was a word. joined also adds all of them up to a written space or a character without a reading as one
+ * token, and those on each side of an apostrophe. */
 bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark mark, uint32_t from, uint32_t to,
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined) {
     if (g->status != FOLD_OK || out->status != FOLD_OK) {
@@ -480,7 +487,8 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
             elided.count = 0;
         }
         /* The space before a repetition sign is written, and no join crosses it. */
-        bool ends = !more || (next_from > word_to && g->cps[next_from - 1u] == ' ');
+        bool ends = !more || (next_from > word_to && g->cps[next_from - 1u] == ' ') ||
+                    (joined && (is_kept(g, scan.text, &word) || is_kept(g, scan.text, &next)));
         if (joined && (ends || has_apostrophe(scan.text, &word, &next))) {
             if (ends && word_to - all.begin <= FOLD_MAX_JOINED_RUN) {
                 add_joined(g, out, &all, mark.text + word.end, after, word_to);
@@ -550,11 +558,28 @@ typedef struct join_walk {
     size_t tried;
     const fold_convention_set *allowed; /* What the reading that the ways belong to can use. */
     fold_str_view spelling; /* Of the one way to follow, or empty for every way. */
+    const fold_unit *units; /* The letters of the run that has this spelling. */
+    size_t unit_count;
+    bool is_short; /* The stretch just followed is short enough for every way. */
 } join_walk;
+
+/* Whether the letters between two source positions are few enough to join in every reading. */
+static bool is_short_stretch(const join_walk *w, uint32_t begin, uint32_t end) {
+    size_t letters = 0;
+    for (size_t i = 0; i < w->unit_count; i++) {
+        letters += w->units[i].src >= begin && w->units[i].src < end ? 1u : 0u;
+    }
+    return letters <= FOLD_MAX_JOINED_CHOICES;
+}
 
 /* Join the words of a way that all of them stand on, without the conventions that only other readings of them use. */
 static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *styles) {
     fold_graph *g = w->g;
+    if (steps > 0 && w->spelling.len > 0 &&
+        is_short_stretch(w, g->edges[w->path[0] - 1].token.begin, g->edges[w->path[steps - 1] - 1].token.end)) {
+        w->is_short = true;
+        return;
+    }
     if (steps < 2) {
         return;
     }
@@ -579,8 +604,8 @@ static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *
     const fold_token end = g->edges[w->path[steps - 1] - 1].token;
     fold_edge_styles kept = g->styles;
     g->styles = *styles;
-    (void)add_edge(g, begin.from, end.to, text_begin, begin.begin, end.end, end.end,
-                   FOLD_TOKEN_READING | FOLD_TOKEN_JOINED, &used);
+    (void)add_edge(g, begin.from, end.to, text_begin, begin.begin, end.end, end.end, g->kind | FOLD_TOKEN_JOINED,
+                   &used);
     g->styles = kept;
     w->added++;
 }
@@ -607,6 +632,12 @@ static bool intersect_edge(const fold_edge_styles *a, const fold_edge_styles *b,
         }
     }
     return true;
+}
+
+/* Whether some reading has both. */
+bool fold_internal_edges_agree(const fold_edge_styles *a, const fold_edge_styles *b) {
+    fold_edge_styles both;
+    return intersect_edge(a, b, &both);
 }
 
 /* No join crosses a written space or a character kept as it is. The words after it are joined on their own. */
@@ -658,7 +689,7 @@ static bool walk_paths(join_walk *w, uint32_t node, size_t steps, size_t spelled
             !spells_token(w, &token, &next)) {
             continue;
         }
-        if (is_as_written(g, &token)) {
+        if (fold_internal_is_as_written(g, &token)) {
             add_joined_path(w, steps, &both);
             begin_after(w, token.to, next);
             ends = true;
@@ -678,24 +709,48 @@ static bool walk_paths(join_walk *w, uint32_t node, size_t steps, size_t spelled
     return ends;
 }
 
-/* Join the words on the ways from one node to another in the reading of g->styles, which can use the conventions in
- * allowed. Takes every way, for short stretches as the ways multiply, or the one with this spelling. */
-void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed,
-                              fold_str_view spelling) {
-    if (!g->joins) {
-        return;
+static void join_ways(join_walk *w, uint32_t from, uint32_t to, const fold_convention_set *allowed) {
+    fold_graph *g = w->g;
+    w->to = to;
+    w->starts[0] = (join_start){.node = from};
+    w->start_count = 1;
+    w->edge_limit = g->edge_count;
+    w->added = 0;
+    w->tried = 0;
+    w->allowed = allowed;
+    fold_str_view spelling = w->spelling;
+    for (size_t i = 0; i < w->start_count && g->status == FOLD_OK; i++) {
+        w->is_short = false;
+        (void)walk_paths(w, w->starts[i].node, 0, w->starts[i].spelled, &g->styles);
+        if (w->is_short) {
+            w->spelling = (fold_str_view){0};
+            (void)walk_paths(w, w->starts[i].node, 0, 0, &g->styles);
+            w->spelling = spelling;
+        }
     }
-    join_walk walk; /* Only the used part of its lists is ever written. */
-    walk.g = g;
-    walk.to = to;
-    walk.starts[0] = (join_start){.node = from};
-    walk.start_count = 1;
-    walk.edge_limit = g->edge_count;
-    walk.added = 0;
-    walk.tried = 0;
-    walk.allowed = allowed;
-    walk.spelling = spelling;
-    for (size_t i = 0; i < walk.start_count && g->status == FOLD_OK; i++) {
-        (void)walk_paths(&walk, walk.starts[i].node, 0, walk.starts[i].spelled, &g->styles);
+}
+
+/* Join the words on the ways from one node to another in the reading of g->styles, which can use the conventions in
+ * allowed. Takes every way, for short stretches as the ways multiply. */
+void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed) {
+    if (g->joins) {
+        join_walk walk; /* Only the used part of its lists is ever written. */
+        walk.g = g;
+        walk.spelling = (fold_str_view){0};
+        join_ways(&walk, from, to, allowed);
+    }
+}
+
+/* Join the words of the run being read, which has these letters. A stretch of it is joined in every way if it is
+ * short, and otherwise in the way with this spelling of the run. */
+void fold_internal_graph_join_run(fold_graph *g, const fold_convention_set *allowed, fold_str_view spelling,
+                                  const fold_unit *units, size_t unit_count) {
+    if (g->joins) {
+        join_walk walk; /* Only the used part of its lists is ever written. */
+        walk.g = g;
+        walk.spelling = spelling;
+        walk.units = units;
+        walk.unit_count = unit_count;
+        join_ways(&walk, g->run_from, g->run_to, allowed);
     }
 }
