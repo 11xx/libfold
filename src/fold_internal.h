@@ -1026,9 +1026,7 @@ uint8_t fold_internal_plan_choice(const fold_pinyin_plan *plan, size_t variant);
 /* Folds text that holds only printable ASCII and white space. Returns false, with nothing written, for any other. */
 bool fold_internal_fold_ascii(const fold_allocator *alloc, const char *src, size_t src_len, bool with_index,
                               fold_result *out, fold_status *out_status);
-/* Primary fold of composed scalars; token_spaces separates syllables the way the FTS index does. */
-fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
-                                        size_t len, bool token_spaces, fold_result *out);
+/* Every reading of composed scalars. token_spaces separates syllables the way the token graph does. */
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_selection *selection, fold_all_result *out,

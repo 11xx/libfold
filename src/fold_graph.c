@@ -1,8 +1,8 @@
 #include "fold_internal.h"
 
 /* The words of one text as a graph. A node is a place between words, and an edge is one spelling of the words between
- * two nodes. The styles of a script settle how it is read except for some choices in Chinese, so readings share the
- * node at a source position. Choices that depend on each other keep nodes of their own until they meet again. */
+ * two nodes. Readings share the node at a source position, also where one style of a script has several spellings of a
+ * word. Choices that depend on each other keep nodes of their own until they meet again. */
 
 enum {
     FIRST_CAPACITY = 32,

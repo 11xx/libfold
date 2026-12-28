@@ -2279,13 +2279,6 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
     join_chinese_part(part, styles, g, out);
 }
 
-fold_status fold_internal_primary_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
-                                        size_t len, bool token_spaces, fold_result *out) {
-    pass_spec spec = {.t = t, .alloc = alloc, .styles = k_primary_styles, .token_spaces = token_spaces};
-    uint32_t mask = 0;
-    return fold_pass(&spec, cps, len, NULL, false, &mask, out);
-}
-
 fold_status fold_internal_all_folds_utf32(const fold_tables *t, const fold_allocator *alloc, const uint32_t *cps,
                                           size_t len, const uint32_t *src_map, bool with_index, bool token_spaces,
                                           fold_selection *selection, fold_all_result *out,
