@@ -232,6 +232,26 @@ static void test_golden_corpus(void) {
     CHECK(rows > 150u);
 }
 
+/* A mixed-case text exercises every printable ASCII byte and retained control in the folding table. */
+static void test_ascii_letters(void) {
+    char text[128];
+    size_t len = 0;
+    for (unsigned char c = 0; c < 128; ++c) {
+        if (!fold_internal_is_ascii_dropped(c)) {
+            text[len++] = (char)c;
+        }
+    }
+    fold_result result = {0};
+    CHECK(fold_primary(NULL, NULL, text, len, &result) == FOLD_OK);
+    CHECK(result.text_len == len && result.src_index_len == len);
+    for (size_t i = 0; i < len; ++i) {
+        char c = text[i];
+        CHECK(result.text[i] == (c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c));
+        CHECK(result.src_index[i] == i);
+    }
+    fold_result_free(NULL, &result);
+}
+
 /* Adjacent expansions, script runs and malformed bytes keep their scalar positions across buffer boundaries. */
 static void test_primary_boundaries(void) {
     static const char suffix[] = "\u00df\u3042\xff"
@@ -1847,6 +1867,7 @@ static void test_tables_with_unusual_rules(void) {
 int main(void) {
     test_profile_flags();
     test_golden_corpus();
+    test_ascii_letters();
     test_primary_boundaries();
     test_src_index_basic();
     test_src_index_scripts_and_astral();

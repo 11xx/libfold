@@ -51,15 +51,17 @@ bool fold_internal_fold_ascii(const fold_allocator *alloc, const char *src, size
         *out_status = FOLD_NO_MEMORY;
         return true;
     }
-    if (src_len > 0) {
-        memcpy(text, src, src_len);
-        if (upper) {
-            for (size_t i = 0; i < src_len; i++) {
-                if (text[i] >= 'A' && text[i] <= 'Z') {
-                    text[i] = (char)(text[i] + 0x20);
-                }
-            }
+    if (upper) {
+        static const char lower[] = "\0\0\0\0\0\0\0\0\0\t\n\v\f\r\0\0"
+                                    "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+                                    " !\"#$%&'()*+,-./0123456789:;<=>?@"
+                                    "abcdefghijklmnopqrstuvwxyz[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+        static_assert(sizeof lower == 128, "ASCII letter table");
+        for (size_t i = 0; i < src_len; ++i) {
+            text[i] = lower[(unsigned char)src[i]];
         }
+    } else if (src_len > 0) {
+        memcpy(text, src, src_len);
     }
     text[src_len] = '\0';
 

@@ -853,9 +853,8 @@ static size_t ascii_word_end(const char *text, size_t len, size_t begin) {
 }
 
 /* ASCII has one spelling per word, so its words need no graph. Takes over the folded or copied text. */
-static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *alloc, char *text, size_t len,
+static fold_status ascii_tokens(const fold_tables *t, const fold_allocator *alloc, char *text, size_t len, size_t end,
                                 uint32_t kind, bool joins, fold_token_list *list) {
-    size_t end = ascii_word_end(text, len, 0);
     size_t words = end > 0 ? 1u : 0u;
     size_t joined = 0;
     for (size_t i = end; i < len;) {
@@ -1004,12 +1003,16 @@ static fold_status ordinary_tokens(const fold_tables *t, const fold_allocator *a
     bool joins = (kinds & FOLD_TOKEN_JOINED) != 0u;
     bool fold = (kinds & FOLD_TOKEN_FOLD) != 0u && (kinds & FOLD_TOKEN_SURFACE) == 0u;
     bool surface = (kinds & FOLD_TOKEN_SURFACE) != 0u && (kinds & origins & ~written) == 0u;
-    if ((fold || surface) && src_len > 0 && src_len <= UINT32_MAX / 2u && ascii_word_end(src, src_len, 0) == src_len) {
+    /* Lowercasing leaves word boundaries in place. */
+    size_t first_end = fold || surface ? ascii_word_end(src, src_len, 0) : 0;
+    if (src_len > 0 && src_len <= UINT32_MAX / 2u && first_end == src_len) {
         return single_ascii_word(alloc, src, src_len, fold ? FOLD_TOKEN_FOLD : FOLD_TOKEN_SURFACE, out);
     }
     fold_result ascii = {0};
     if (fold && fold_internal_fold_ascii(alloc, src, src_len, false, &ascii, &st)) {
-        return st == FOLD_OK ? ascii_tokens(t, alloc, ascii.text, ascii.text_len, FOLD_TOKEN_FOLD, joins, out) : st;
+        return st == FOLD_OK
+                   ? ascii_tokens(t, alloc, ascii.text, ascii.text_len, first_end, FOLD_TOKEN_FOLD, joins, out)
+                   : st;
     }
     if (surface && is_plain_ascii(src, src_len)) {
         char *copy = fold_internal_alloc(alloc, src_len + 1, 1);
@@ -1020,7 +1023,7 @@ static fold_status ordinary_tokens(const fold_tables *t, const fold_allocator *a
             memcpy(copy, src, src_len);
         }
         copy[src_len] = '\0';
-        return ascii_tokens(t, alloc, copy, src_len, FOLD_TOKEN_SURFACE, joins, out);
+        return ascii_tokens(t, alloc, copy, src_len, first_end, FOLD_TOKEN_SURFACE, joins, out);
     }
     return tokens_of(t, alloc, src, src_len, kinds, options, out);
 }
