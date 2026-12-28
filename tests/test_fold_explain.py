@@ -80,6 +80,17 @@ class Explain(unittest.TestCase):
                 self.assertIn(local, cli("--graph", "--conventions", "chinese-local-names", text=text))
         for text in ("黎明之前", "梁", "梁朝", "太和正音譜"):
             self.assertEqual(cli("--conventions", "chinese-local-names", text=text), cli("--primary", text=text))
+            # A listed name elsewhere in the text does not change that.
+            for around in ("香港 {}", "{} 香港"):
+                readings = cli("--conventions", "chinese-local-names", text=around.format(text)).strip().split("\x1f")
+                self.assertEqual(readings[1:], [around.format(cli("--primary", text=text).strip()).replace("香港", "hongkong")])
+        graph = cli("--graph", "--conventions", "chinese-local-names", text="香港 黎明之前")
+        self.assertNotIn("liming", graph)
+        self.assertEqual(graph.count("joined"), 1)
+        # With pinyin selected too, the other words are pinyin and credit it.
+        liang = [line for line in cli("--graph", "--conventions", "zh", text="香港 梁").splitlines() if "\tliang\t" in line]
+        self.assertTrue(liang)
+        self.assertTrue(all(line.split("\t")[4] == "chinese-pinyin" for line in liang))
 
     def test_verb_rows_need_a_kana_ending(self) -> None:
         self.assertNotIn("okurigana.tsv", [path.name for _, path, _, _ in explain.table_rows(explain.pieces("重慶"))])

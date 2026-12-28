@@ -336,6 +336,9 @@ static int japanese_style(const uint8_t styles[FOLD_STYLE_ARRAY_LEN]) {
 static void credit_style(const fold_ctx *ctx, fold_script script, int style, fold_out *out) {
     if (style > 0 && ctx->selection != NULL) {
         if (script == FOLD_SCRIPT_HAN && style > FOLD_HAN_PINYIN_STYLE) {
+            if (style == FOLD_HAN_LOCAL_STYLE) {
+                return; /* Credited where a listed name is found. */
+            }
             fold_conventions_add(&out->conventions, ctx->selection->han_extra[style - FOLD_HAN_WADE_GILES_STYLE] - 1u);
             return;
         }
@@ -568,6 +571,8 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     if (p->shared_wylie) {
         credit_style(ctx, FOLD_SCRIPT_TIBETAN, 2, out);
     }
+    /* A run with no listed name keeps its characters, and those are searched one by one. */
+    syllables = syllables && !(extra_han && fold_conventions_is_empty(&out->conventions));
     if (!variable && !japanese && (family != FOLD_SCRIPT_HAN || extra_han) &&
         !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);

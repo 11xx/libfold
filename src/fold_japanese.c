@@ -1487,6 +1487,19 @@ void fold_internal_prepare_han(const fold_tables *t, const uint32_t *cps, size_t
     *id = 0;
 }
 
+/* A run that is no listed name keeps its preferred reading, which is pinyin where that is selected too. */
+static void emit_unlisted_han(const fold_ctx *ctx, const fold_unit *u, size_t n, const uint32_t *cps, fold_out *out) {
+    if (!fold_internal_selected(ctx->selection, FOLD_SCRIPT_HAN, FOLD_HAN_PINYIN_STYLE)) {
+        fold_internal_han(ctx, u, n, 0, out);
+        return;
+    }
+    fold_ctx preferred = *ctx;
+    preferred.pinyin = NULL;
+    preferred.graph = NULL;
+    fold_internal_conventions_join(&out->conventions, &ctx->selection->styles[FOLD_SCRIPT_HAN][FOLD_HAN_PINYIN_STYLE]);
+    fold_chinese_han(&preferred, u, n, cps, out->len, false, out);
+}
+
 static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_t n, const uint32_t *cps, int style,
                                   fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -1494,11 +1507,20 @@ static void emit_han_romanization(const fold_ctx *ctx, const fold_unit *u, size_
     size_t start = out->len;
     fold_str_view word = {0};
     bool after_name = false;
+    if (style == FOLD_HAN_LOCAL_STYLE) {
+        if (han_compound(t, table, cps, n).len == 0) {
+            emit_unlisted_han(ctx, u, n, cps, out);
+            return;
+        }
+        uint32_t id = ctx->selection->han_extra[FOLD_HAN_LOCAL_STYLE - FOLD_HAN_WADE_GILES_STYLE] - 1u;
+        fold_conventions_add(&out->conventions, id);
+    }
     for (size_t i = 0; i < n; ++i) {
         if (word.len == 0) {
             if (i == 0 || style != FOLD_HAN_LOCAL_STYLE) {
                 word = han_compound(t, table, cps + i, n - i);
             }
+            /* Only the designator of a listed place can follow it. */
             if (word.len == 0 && style == FOLD_HAN_LOCAL_STYLE) {
                 fold_ctx preferred = *ctx;
                 preferred.pinyin = NULL;
