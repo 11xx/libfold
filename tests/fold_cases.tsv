@@ -489,7 +489,7 @@ Motörhead	motorhead	motoerhead
 ಕನ್ನಡ	ಕನ್ನಡ	kannada
 ලංකාව	ලංකාව	lankava	lankawa
 မြန်မာ	မြန်မာ	myanma	mranma	myanmar
-ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnompenho	phnumpenh	phnompen
+ភ្នំពេញ	ភ្នំពេញ	phnompenh	phnumpenh	phnompen
 # Arabic keeps a normalized surface (no harakat or tatweel, one alef, one
 # yeh); readings: al- with u/i, then the first-syllable a, then el-/ou/ee/ah.
 مُحَمَّد	محمد	muhammad
@@ -608,11 +608,11 @@ Motörhead	motorhead	motoerhead
 བཛྲ་གུ་རུ་	བཛྲ་གུ་རུ་	badzraguru	padzraguru
 མནྟྲ་	མནྟྲ་	mantra
 # Khmer signs and Myanmar multi-part vowel merges.
-ស៊ីន ស៊ីសាមុត	ស៊ីន ស៊ីសាមុត	sin sisamut	sino sisamuta	seen seesamut	siin siisaamut	sin seesamut
-ហ៊ុន សែន	ហ៊ុន សែន	hun saen	huno saeno	hun sen
-ប៉ៃលិន	ប៉ៃលិន	pailin	pailino
-បាត់ដំបង	បាត់ដំបង	batdambang	batdambango	baatdambang	battambang
-កំពង់ចាម	កំពង់ចាម	kampongcham	kampongchamo	kampongcaam
+ស៊ីន ស៊ីសាមុត	ស៊ីន ស៊ីសាមុត	sin sisamut	seen seesamut	siin siisaamut	sin seesamut
+ហ៊ុន សែន	ហ៊ុន សែន	hun saen	hun sen
+ប៉ៃលិន	ប៉ៃលិន	pailin
+បាត់ដំបង	បាត់ដំបង	batdambang	baatdambang	battambang
+កំពង់ចាម	កំពង់ចាម	kampongcham	kampongcaam
 ကိုကို	ကိုကို	koko	kuikui
 မြို့	မြို့	myo	mro	mrui
 မောင်	မောင်	maung
@@ -1004,7 +1004,7 @@ Cœur de Pirate	coeur de pirate
 គៃ	គៃ	kai	key
 សា	សា	sa	saa
 ស៊ី	ស៊ី	si	see	sii
-ស៊ីន	ស៊ីន	sin	sino	seen	siin
+ស៊ីន	ស៊ីន	sin	seen	siin
 ប៉ា	ប៉ា	pa	paa
 ក្រា	ក្រា	kra	kraa
 គ្រា	គ្រា	kra	krea	kraa
@@ -1012,20 +1012,20 @@ Cœur de Pirate	coeur de pirate
 គ្រៃ	គ្រៃ	krai	krey
 ត្រា	ត្រា	tra	traa
 ព្រៃ	ព្រៃ	prai	prey
-ស្វាយ	ស្វាយ	svay	svayo	svaay
-ស្វាយរៀង	ស្វាយរៀង	svayorieng	svayoriengo	svayrieng	svaayorieng
+ស្វាយ	ស្វាយ	svay	svaay
+ស្វាយរៀង	ស្វាយរៀង	svayorieng	svayrieng	svaayorieng
 ព្រះ	ព្រះ	proh	preah
-ព្រះវិហារ	ព្រះវិហារ	prohvihar	prohviharo	preahvihar	prohvihaar	preahvihear
-កោះកុង	កោះកុង	kohkung	kohkungo	kohkong	koohkung
-ឆ្នាំង	ឆ្នាំង	chhnamng	chhnamngo	chhnang	chnaamng
-កំពង់ឆ្នាំង	កំពង់ឆ្នាំង	kampongchhnamng	kampongchhnamngo	kampongchhnang	kampongchnaamng
-សៀមរាប	សៀមរាប	siemorab	siemoraba	siemreap	siemoraab
-ទុំទាវ	ទុំទាវ	tumtav	tumtavo	tumteav	tumtaav
-ព្រៃវែង	ព្រៃវែង	praivaeng	praivaengo	preyveng
-កំពត	កំពត	kampot	kampota
-កែប	កែប	kaeb	kaeba	kaep	kep
-ជ័យ	ជ័យ	chay	chayo	chey	cay
-បន្ទាយមានជ័យ	បន្ទាយមានជ័យ	bantayomanochay	bantayomanochayo	banteaymeanchey	bantaayomaanocay
+ព្រះវិហារ	ព្រះវិហារ	prohvihar	preahvihar	prohvihaar	preahvihear
+កោះកុង	កោះកុង	kohkung	kaohkong	kohkong	koohkung
+ឆ្នាំង	ឆ្នាំង	chhnamng	chhnang	chnaamng
+កំពង់ឆ្នាំង	កំពង់ឆ្នាំង	kampongchhnamng	kampongchhnang	kampongchnaamng
+សៀមរាប	សៀមរាប	siemorab	siemreap	siemoraab
+ទុំទាវ	ទុំទាវ	tumtav	tumteav	tumtaav
+ព្រៃវែង	ព្រៃវែង	praivaeng	preyveng
+កំពត	កំពត	kampot
+កែប	កែប	kaeb	kep	kaep
+ជ័យ	ជ័យ	chay	chey	cay
+បន្ទាយមានជ័យ	បន្ទាយមានជ័យ	bantayomanochay	banteaymeanchey	bantaayomaanocay
 សីហនុ	សីហនុ	sihanu	seihanu	siihanu	sihanouk
 # Japanese counters retain irregular units before ordinal and duration endings.
 三人	三人	sanren	sannin
@@ -1272,43 +1272,43 @@ Cœur de Pirate	coeur de pirate
 ឱ	ឱ	o	ao
 ឲ	ឲ	o	ao
 ឳ	ឳ	au	ov
-ឯក	ឯក	ek	eka	aek
-អក	អក	ak	aka
+ឯក	ឯក	ek	aek
+អក	អក	ak
 ក្តី	ក្តី	kti	kdei	ktii
 កន្ត្រៃ	កន្ត្រៃ	kantrai
-កណ្តាល	កណ្តាល	kantal	kantalo	kandal	kantaal
-កណ្ដាល	កណ្ដាល	kandal	kandalo	kandaal
-ប្រទេស	ប្រទេស	brotes	brotesa	prates
-ប្រុស	ប្រុស	brus	brusa	pros
-បុរស	បុរស	buros	burosa	boros
-ព្រែក	ព្រែក	praek	praeka	preaek	prek
+កណ្តាល	កណ្តាល	kantal	kandal	kantaal
+កណ្ដាល	កណ្ដាល	kandal	kandaal
+ប្រទេស	ប្រទេស	brotes	prates
+ប្រុស	ប្រុស	brus	pros
+បុរស	បុរស	buros	boros
+ព្រែក	ព្រែក	praek	prek	preaek
 ស្រី	ស្រី	sri	srei	srii	srey
 បន្ទាយស្រី	បន្ទាយស្រី	bantayosri	banteaysrei	bantaayosrii
-ស្ទឹងត្រែង	ស្ទឹងត្រែង	steungotraeng	steungotraengo	stuengtraeng	stungtreng
-ត្បូងឃ្មុំ	ត្បូងឃ្មុំ	tbungokhmum	tboungkhmum	tbuungokhmum
-ដើមដូង	ដើមដូង	doemodung	doemodungo	daeumdoung	doemoduung	daemdoung
-កូន	កូន	kun	kuno	koun	kuun
-គូន	គូន	kun	kuno	kuun
-តឹង	តឹង	teung	teungo	toeng
-ទឹង	ទឹង	teung	teungo	tueng
+ស្ទឹងត្រែង	ស្ទឹងត្រែង	steungotraeng	stoengtreng	stuengtraeng	stungtreng
+ត្បូងឃ្មុំ	ត្បូងឃ្មុំ	tbungokhmum	tbongkhmum	tboungkhmum	tbuungokhmum
+ដើមដូង	ដើមដូង	doemodung	daeumdong	daeumdoung	doemoduung	daemdoung
+កូន	កូន	kun	kon	koun	kuun
+គូន	គូន	kun	kuun
+តឹង	តឹង	teung	toeng
+ទឹង	ទឹង	teung	toeng	tueng
 គឿ	គឿ	kya	koea
 កឿ	កឿ	kya	koea
 កើ	កើ	koe	kaeu
 គើ	គើ	koe	keu
-កោ	កោ	ko	koo
+កោ	កោ	ko	kao	koo
 គោ	គោ	ko	kou	koo
 លំ	លំ	lom	lum
 ដំ	ដំ	dam
 មាត់	មាត់	mat	moat	maat
-មាត	មាត	mat	mata	meat	maat
+មាត	មាត	mat	meat	maat
 មាក់	មាក់	mak	meak	maak
-ម័ក	ម័ក	mak	maka	meak
-ម័ត	ម័ត	mat	mata	moat
-បាត់មក	បាត់មក	batmok	batmoka	baatmok
-ភូមិ៍	ភូមិ៍	phu	phumi	phuu
-ភូមិ	ភូមិ	phumi	phuumi	phum
-ពោធិ៍សាត់	ពោធិ៍សាត់	posat	pothisat	pousat	poosaat	pursat
-រាមកេរ្តិ៍	រាមកេរ្តិ៍	ramoker	ramokerti	reamker	raamoker
+ម័ក	ម័ក	mak	meak
+ម័ត	ម័ត	mat	moat
+បាត់មក	បាត់មក	batmok	baatmok
+ភូមិ៍	ភូមិ៍	phu	phuu
+ភូមិ	ភូមិ	phumi	phum	phuumi
+ពោធិ៍សាត់	ពោធិ៍សាត់	posat	pousat	poosaat	pursat
+រាមកេរ្តិ៍	រាមកេរ្តិ៍	ramoker	reamker	raamoker
 # Bengali and Assamese vowel, conjunct and glide readings
 কলম	কলম	kalam	kalama	kolom
 কালাম	কালাম	kalam	kalama
@@ -2077,30 +2077,30 @@ Straẞe	strasse
 शिव दिल्ली	शिव दिल्ली	shiv dilli	shiva dilli	shiw dillee	siva dilli	shiv dillee	shiw delhi	shiv delhi	siv dilli
 안녕 दिल्ली	annyeong दिल्ली	annyeong dilli	annyeong dillee	annyong दिल्ली	ahnnyeong दिल्ली	annyong dilli	annyong dillee	ahnnyeong dilli	ahnnyeong dillee	annyeong delhi	annyong delhi	ahnnyeong delhi
 
-ខ្មែរ	ខ្មែរ	khmaer	khmaero	khmer
-ភូមិព្រែកកែវ	ភូមិព្រែកកែវ	phumipraekakaev	phumipraekakaevo	phumipreaekkaev	phuumipraekakaev	phumprekkeo
-ក្រុងសៀមរាប	ក្រុងសៀមរាប	krungosiemorab	krungosiemoraba	krongsiemreap	krungosiemoraab
-ភូមិថ្មី	ភូមិថ្មី	phumithmi	phumithmei	phuumithmii	phumthmei
+ខ្មែរ	ខ្មែរ	khmaer	khmer
+ភូមិព្រែកកែវ	ភូមិព្រែកកែវ	phumipraekakaev	phumprekkev	phumipreaekkaev	phuumipraekakaev	phumprekkeo
+ក្រុងសៀមរាប	ក្រុងសៀមរាប	krungosiemorab	krongsiemreap	krungosiemoraab
+ភូមិថ្មី	ភូមិថ្មី	phumithmi	phumthmei	phumithmei	phuumithmii
 ខ្សាច់	ខ្សាច់	khsach	khsaac
-កោះធំ	កោះធំ	kohthom	kohthum	koohthom
-ធ្មេញ	ធ្មេញ	thmenh	thmenho	thmen
-សាលារៀន	សាលារៀន	salarien	salarieno	salearien	saalaarien	salarean
+កោះធំ	កោះធំ	kohthom	kaohthum	kohthum	koohthom
+ធ្មេញ	ធ្មេញ	thmenh	thmen
+សាលារៀន	សាលារៀន	salarien	salearien	saalaarien	salarean
 ប្រាក់	ប្រាក់	brak	prak	braak
-ប្រាប់	ប្រាប់	brab	prab	braab
-ព្រៃកូន	ព្រៃកូន	praikun	praikuno	preykoun	praikuun
-សរសេរ	សរសេរ	saroser	sarosero	sorser
-អរគុណ	អរគុណ	arokun	arokuno	orkun
-បឹងកក់	បឹងកក់	beungokak	boengokak	boeungkak
-គ្រួសារ	គ្រួសារ	kruasar	kruasaro	kruasaar	kruosa
-ឧត្តរមានជ័យ	ឧត្តរមានជ័យ	uttaromanochay	uttaromanochayo	ottaromeanchey	uttaromaanocay	oddarmeanchey
-អាចារ្យ	អាចារ្យ	achary	acharyo	aacaary
-ទឹកដោះគោ	ទឹកដោះគោ	teukadohko	tuekdohkou	teukadoohkoo	teukdohko
-សុខាភិបាល	សុខាភិបាល	sukhaphibal	sukhaphibalo	sokhaphibal	sukhaaphibaal
-ថ្ម	ថ្ម	thm	thmo	thma
+ប្រាប់	ប្រាប់	brab	prap	prab	braab
+ព្រៃកូន	ព្រៃកូន	praikun	preykon	preykoun	praikuun
+សរសេរ	សរសេរ	saroser	sorser
+អរគុណ	អរគុណ	arokun	orkun
+បឹងកក់	បឹងកក់	beungokak	boengkak	boeungkak
+គ្រួសារ	គ្រួសារ	kruasar	kruosar	kruasaar	kruosa
+ឧត្តរមានជ័យ	ឧត្តរមានជ័យ	uttaromanochay	ottaromeanchey	uttaromaanocay	oddarmeanchey
+អាចារ្យ	អាចារ្យ	achary	aacaary
+ទឹកដោះគោ	ទឹកដោះគោ	teukadohko	toekdaohkou	tuekdohkou	teukadoohkoo	teukdohko
+សុខាភិបាល	សុខាភិបាល	sukhaphibal	sokhaphibal	sukhaaphibaal
+ថ្ម	ថ្ម	thm	thma
 ខ្វះ	ខ្វះ	khvoh	khvah
-នេសាទ	នេសាទ	nesat	nesato	nesaat
-ដាស	ដាស	das	dasa	daas	dah
-ចារ	ចារ	char	charo	caar	cha
+នេសាទ	នេសាទ	nesat	nesaat
+ដាស	ដាស	das	daas	dah
+ចារ	ចារ	char	caar	cha
 ចារី	ចារី	chari	charee	caarii	chary
 
 မင်္ဂလာပါ	မင်္ဂလာပါ	mingalapa	manggalapa	mingalaba
@@ -2245,10 +2245,10 @@ Straẞe	strasse
 ကောင်း	ကောင်း	kaung
 
 ប្រាសាទក្រវាន់	ប្រាសាទក្រវាន់	brasatokrovan	prasatokravoan	braasaatokrovaan	prasatkravan
-បាយ័ន	បាយ័ន	bayan	bayano	bayoan	baayan	bayon
-បាយ	បាយ	bay	bayo	baay	bai
-គីមហួរ	គីមហួរ	kimohuar	kimohuaro	keemhuor	kiimohuar	kimhour
-លោកគីមហួរ	លោកគីមហួរ	lokakimohuar	lokakimohuaro	loukkeemhuor	lookakiimohuar	lokkimhour
+បាយ័ន	បាយ័ន	bayan	bayoan	baayan	bayon
+បាយ	បាយ	bay	baay	bai
+គីមហួរ	គីមហួរ	kimohuar	kimhuor	keemhuor	kiimohuar	kimhour
+លោកគីមហួរ	លោកគីមហួរ	lokakimohuar	loukkimhuor	loukkeemhuor	lookakiimohuar	lokkimhour
 
 வெற்றி	வெற்றி	vetri	verri	vettri
 ஒன்று	ஒன்று	ondru	onru
@@ -2269,3 +2269,13 @@ Straẞe	strasse
 லவ்	லவ்	lav	love
 ஸ்டாலின்	ஸ்டாலின்	stalin
 ராய்ப்பூர்	ராய்ப்பூர்	rayppur	rayppoor	raipur
+
+ភូមិកោះធំ	ភូមិកោះធំ	phumikohthom	phumkaohthum	phumikohthum	phuumikoohthom	phumkohthom
+ស្រែព្រីង	ស្រែព្រីង	sraepring	srepring	sraepreeng	sraepriing
+ត្បូង	ត្បូង	tbung	tbong	tboung	tbuung
+ណារី	ណារី	nari	naree	naarii	nary
+កណ្ណ	កណ្ណ	kann
+ទ្រង់	ទ្រង់	trong	trung
+កាប់	កាប់	kab	kap	kaab
+សំរោងតូច	សំរោងតូច	samrongotuch	samroungtoch	samroungtouch	samroongotuuc	samraongtouch
+ខ្ពស់	ខ្ពស់	khpos	khpuos

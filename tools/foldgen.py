@@ -807,7 +807,8 @@ class Rules:
                         isinstance(v, str) and re.fullmatch("[a-z]+", v) for v in readings):
                     sys.exit(f"{label}: {name} needs sound, French, geographic and phrase spellings")
             return [(v, 0) for name in THAI_VOWELS for v in rows[name]]
-        alphabets = {"indic_words": "ऀ-෿", "tamil_parts": "஀-௿", "khmer_words": "ក-៓", "burmese_words": "က-႟"}
+        alphabets = {"indic_words": "ऀ-෿", "tamil_parts": "஀-௿", "khmer_words": "ក-៓", "khmer_map_words": "ក-៓",
+                     "burmese_words": "က-႟"}
         name = label.removeprefix("brahmic rules: sequences.")
         if name in alphabets:
             letters = "[" + alphabets[name] + "]{2,}"

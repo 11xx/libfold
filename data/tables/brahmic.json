@@ -157,6 +157,9 @@
   "kannada": {
     "finals": {"ೝ": "n"}
   },
+  "khmer": {
+    "consonants": {"ណ": ["n", "a"]}
+  },
   "malayalam": {
     "roles": {"ഄ": "Anusvara"}
   },
@@ -1370,6 +1373,26 @@
         "சார்லஸ்=charles",
         "வில்லியம்ஸ்=williams"
       ],
+      "khmer_map_words": [
+        "ភូមិ=phum",
+        "ពោធិ ពោធិ៍=pou",
+        "វត្ត=voat",
+        "ពង្រ=pongro",
+        "ល្អ=laa",
+        "ទន្លេ=tonle",
+        "កំពង់=kampong",
+        "ដំរី=damrei",
+        "អូរ អូ=ou",
+        "សាលា=sala",
+        "បារាយ បារាយណ៍=baray",
+        "ថ្មពួក=thmapuok",
+        "តាវា=tava",
+        "ព្រះ=preah",
+        "ក្រុង=krong",
+        "ស្រុក=srok",
+        "ខេត្ត=khet",
+        "ព្រែក=prek"
+      ],
       "khmer_words": [
         "កម្ពុជា=kampuchea",
         "ខ្មែរ=khmer",
@@ -1729,7 +1752,6 @@
         "អំពៅ=ampov",
         "អង្ករ=angkor",
         "ស្រូវ=srov",
-        "ឫស្សី=russei",
         "ឬស្សី=russei",
         "ស្ពឺ=speu",
         "ត្រយង=trayang",
@@ -2628,7 +2650,8 @@
         "មង្គលា=mongkola",
         "ម៉ានី=mani",
         "ម៉ានិត=manith",
-        "ម៉ាលីស=malis"
+        "ម៉ាលីស=malis",
+        "ឫស្សី=russei"
       ],
       "burmese_words": [
         "မြန်မာ=myanmar",
@@ -3363,7 +3386,7 @@
       "burmese_vowel": {"ိ": "ု", "ေ": "ါာ"},
       "burmese_tone_asat": {"့": "်"},
       "burmese_palatal": {"ခ": "ျြ"},
-      "khmer_subscript_d": {"ក": "ត", "ណ": "ត", "ន": "ត"},
+      "khmer_subscript_d": {"ក": "ត", "ណ": "ត", "ន": "ត", "ស": "ត"},
       "khmer_wide": {"ែ": "ក"},
       "khmer_short_glide": {"័": "យ"}
     },
@@ -3479,7 +3502,12 @@
         "ះ": "ea"
       },
       "khmer_letter": {"ច": "c", "ជ": "c", "ឆ": "ch", "ឈ": "ch", "ញ": "n"},
-      "khmer_coda": {"ខ": "k", "គ": "k", "ច": "ch", "ជ": "ch", "ដ": "t", "ទ": "t", "ព": "p", "រ": "", "ស": "h"},
+      "khmer_map": {"ោ": "ao", "ែ": "e"},
+      "khmer_map_second": {"ឹ": "oe", "ួ": "uo", "ៅ": "ov"},
+      "khmer_map_closed": {"ូ": "o"},
+      "khmer_map_bantoc": {"ង": "u", "ន": "u", "ប": "u", "ម": "u", "ស": "uo"},
+      "khmer_map_coda": {"ស": "s", "រ": "r"},
+      "khmer_coda": {"ខ": "k", "គ": "k", "ច": "ch", "ជ": "ch", "ដ": "t", "ទ": "t", "ប": "p", "ព": "p", "រ": "", "ស": "h"},
       "khmer_final": {
         "ប": "p"
       }

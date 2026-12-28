@@ -298,7 +298,10 @@ endings such as `குமார்=kumar`. They match from the start of a word 
 once at its end, where a doubled stop at the join is written once
 (முத்துக்குமார், `muthukumar`). Put a word that must stand alone, such as a
 borrowed title word, in `indic_words`. For Khmer, `khmer_letter` accompanies
-doubled long vowels. For Burmese, edit `burmese_letter` and the paired
+doubled long vowels. The Khmer `indic-written` reading follows
+official maps, as in phumkaohthum. It takes the word boundaries
+from `khmer_words` and the vowels from the `khmer_map` spelling lists. Add a
+word to `khmer_map_words` only when those rules miss its map spelling. For Burmese, edit `burmese_letter` and the paired
 vowel signs in `burmese_vowel`. Use `burmese_local_sign` for a vowel spelling
 confined to the customary reading, such as `ar` for an open long a.
 A longer rhyme takes precedence.
