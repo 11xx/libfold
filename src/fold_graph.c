@@ -530,17 +530,26 @@ void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, u
 }
 
 enum {
-    MAX_JOIN_STEPS = 16,
+    MAX_JOIN_STEPS = FOLD_MAX_JOINED_RUN,
+    MAX_JOIN_TRIES = FOLD_MAX_COMBINATIONS * MAX_JOIN_STEPS,
 };
+
+typedef struct join_start {
+    uint32_t node;
+    size_t spelled;
+} join_start;
 
 typedef struct join_walk {
     fold_graph *g;
     uint32_t to;
     uint32_t path[MAX_JOIN_STEPS]; /* Edges, counted from one. */
+    join_start starts[MAX_JOIN_STEPS]; /* Where joined words begin. */
+    size_t start_count;
     size_t edge_limit;
     size_t added;
+    size_t tried;
     const fold_convention_set *allowed; /* What the reading that the ways belong to can use. */
-    bool all_joined;
+    fold_str_view spelling; /* Of the one way to follow, or empty for every way. */
 } join_walk;
 
 /* Join the words of a way that all of them stand on, without the conventions that only other readings of them use. */
@@ -600,39 +609,90 @@ static bool intersect_edge(const fold_edge_styles *a, const fold_edge_styles *b,
     return true;
 }
 
-static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edge_styles *styles) {
+/* No join crosses a character that is kept as it is. The words after it are joined on their own. */
+static void begin_after(join_walk *w, uint32_t node, size_t spelled) {
+    size_t i = 0;
+    while (i < w->start_count && w->starts[i].node != node) {
+        i++;
+    }
+    if (node == w->to || i < w->start_count) {
+        return;
+    }
+    if (i == MAX_JOIN_STEPS) {
+        w->g->complete = false;
+        return;
+    }
+    w->starts[w->start_count++] = (join_start){.node = node, .spelled = spelled};
+}
+
+/* Whether the way to follow goes on with a token. Moves spelled past it. */
+static bool spells_token(const join_walk *w, const fold_token *token, size_t *spelled) {
+    fold_str_view spelling = w->spelling;
+    size_t at = *spelled;
+    while (at < spelling.len && (spelling.data[at] == ' ' || spelling.data[at] == '\'')) {
+        at++;
+    }
+    *spelled = at + token->text_len;
+    return spelling.len == 0 || token->text_len == 0 ||
+           (token->text_len <= spelling.len - at &&
+            memcmp(spelling.data + at, w->g->text + token->text, token->text_len) == 0);
+}
+
+/* Follow the ways on from a node after the words of the path so far. Returns whether one of them ends. */
+static bool walk_paths(join_walk *w, uint32_t node, size_t steps, size_t spelled, const fold_edge_styles *styles) {
     const fold_graph *g = w->g;
     if (node == w->to) {
         add_joined_path(w, steps, styles);
-        return;
+        return true;
     }
+    bool ends = false;
     for (uint32_t i = g->nodes[node].first_edge; i != 0 && i <= w->edge_limit; i = g->edges[i - 1].next) {
-        const fold_token *token = &g->edges[i - 1].token;
+        const fold_token token = g->edges[i - 1].token;
         fold_edge_styles both;
-        if (g->status != FOLD_OK || (token->kind & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) == 0u ||
-            (token->kind & FOLD_TOKEN_JOINED) != 0u || !intersect_edge(styles, &g->edges[i - 1].styles, &both)) {
+        size_t next = spelled;
+        if (g->status != FOLD_OK || (token.kind & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) == 0u ||
+            (token.kind & FOLD_TOKEN_JOINED) != 0u || !intersect_edge(styles, &g->edges[i - 1].styles, &both) ||
+            !spells_token(w, &token, &next)) {
             continue;
         }
-        if (is_as_written(g, token)) {
-            w->all_joined = false;
-            continue;
-        }
-        if (w->added >= FOLD_MAX_COMBINATIONS || steps >= MAX_JOIN_STEPS) {
+        if (is_as_written(g, &token)) {
+            add_joined_path(w, steps, &both);
+            begin_after(w, token.to, next);
+            ends = true;
+        } else if (w->added >= FOLD_MAX_COMBINATIONS || steps >= MAX_JOIN_STEPS || w->tried >= MAX_JOIN_TRIES) {
             w->g->complete = false;
-            return;
+            return true;
+        } else if (token.end - (steps > 0 ? g->edges[w->path[0] - 1].token.begin : token.begin) <=
+                   FOLD_MAX_JOINED_RUN) {
+            w->path[steps] = i;
+            w->tried++;
+            ends = walk_paths(w, token.to, steps + 1, next, &both) || ends;
         }
-        w->path[steps] = i;
-        walk_paths(w, token->to, steps + 1, &both);
+        if (ends && w->spelling.len > 0) {
+            break;
+        }
     }
+    return ends;
 }
 
-/* Add the letters met on each way from one node to another as one token, in the reading of g->styles, which can use the
- * conventions in allowed. For short stretches: the ways multiply. Returns false when a way has characters that are kept
- * as written, and so is not joined. */
-bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed) {
-    join_walk walk = {.g = g, .to = to, .edge_limit = g->edge_count, .allowed = allowed, .all_joined = true};
-    if (g->status == FOLD_OK && g->joins) {
-        walk_paths(&walk, from, 0, &g->styles);
+/* Join the words on the ways from one node to another in the reading of g->styles, which can use the conventions in
+ * allowed. Takes every way, for short stretches as the ways multiply, or the one with this spelling. */
+void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *allowed,
+                              fold_str_view spelling) {
+    if (!g->joins) {
+        return;
     }
-    return walk.all_joined;
+    join_walk walk; /* Only the used part of its lists is ever written. */
+    walk.g = g;
+    walk.to = to;
+    walk.starts[0] = (join_start){.node = from};
+    walk.start_count = 1;
+    walk.edge_limit = g->edge_count;
+    walk.added = 0;
+    walk.tried = 0;
+    walk.allowed = allowed;
+    walk.spelling = spelling;
+    for (size_t i = 0; i < walk.start_count && g->status == FOLD_OK; i++) {
+        (void)walk_paths(&walk, walk.starts[i].node, 0, walk.starts[i].spelled, &g->styles);
+    }
 }

@@ -559,11 +559,27 @@ static void read_variable_words(const pass_spec *p, const unit_vec *units, const
     g->own_nodes = own_nodes;
     if (edges && joined && choices.cursor >= 2 && out->status == FOLD_OK) {
         fold_convention_set allowed = fold_internal_style_conventions(p->selection, family, p->styles[family]);
-        (void)fold_internal_graph_join(g, g->run_from, g->run_to, &allowed);
+        fold_internal_graph_join(g, g->run_from, g->run_to, &allowed, (fold_str_view){0});
     }
     g->complete = g->complete && !choices.capped;
     if (!any) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, end);
+    }
+}
+
+/* Join the words of a Japanese run in every reading, or those of a longer one in its preferred reading. */
+static void join_japanese_run(const pass_spec *p, const unit_vec *units, const fold_ctx *ctx, fold_out *out) {
+    fold_graph *g = p->graph;
+    fold_out_mark mark = fold_internal_out_mark(out);
+    if (units->len > FOLD_MAX_JOINED_CHOICES) {
+        fold_ctx whole = *ctx;
+        whole.token_spaces = false;
+        whole.graph = NULL;
+        dispatch_run(p->t, FOLD_SCRIPT_KANA, true, units, p->styles, &whole, out);
+    }
+    fold_str_view preferred = {.data = out->text + mark.text, .len = out->len - mark.text};
+    if (out->status == FOLD_OK) {
+        fold_internal_graph_join(g, g->run_from, g->run_to, &out->conventions, preferred);
     }
 }
 
@@ -599,16 +615,8 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
         !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
     }
-    if (joins && japanese &&
-        (units->len > FOLD_MAX_JOINED_CHOICES ||
-         !fold_internal_graph_join(g, g->run_from, g->run_to, &out->conventions))) {
-        fold_ctx whole = *ctx;
-        whole.token_spaces = false;
-        whole.graph = NULL;
-        mark = fold_internal_out_mark(out);
-        dispatch_run(p->t, family, japanese, units, p->styles, &whole, out);
-        (void)fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind | FOLD_TOKEN_JOINED,
-                                        false);
+    if (joins && japanese) {
+        join_japanese_run(p, units, ctx, out);
     }
     g->is_literal = true;
     g->at = g->run_to;

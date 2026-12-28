@@ -1184,8 +1184,8 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
             ++end;
         }
         if (end >= begin + 2u && end <= begin + FOLD_MAX_JOINED_CHOICES) {
-            (void)fold_internal_graph_join(g, run_node(ctx, run->u, run->n, begin), run_node(ctx, run->u, run->n, end),
-                                           &out->conventions);
+            fold_internal_graph_join(g, run_node(ctx, run->u, run->n, begin), run_node(ctx, run->u, run->n, end),
+                                     &out->conventions, (fold_str_view){0});
         }
         begin = end;
     }
@@ -3442,7 +3442,8 @@ static void ja_join_han(const fold_ctx *ctx, const ja_keys *jk, const fold_out *
         }
         if (end >= begin + 2u && end <= begin + FOLD_MAX_JOINED_CHOICES && end - begin < jk->n &&
             jk->nodes[begin] != 0 && jk->nodes[end] != 0) {
-            (void)fold_internal_graph_join(ctx->graph, jk->nodes[begin], jk->nodes[end], &out->conventions);
+            fold_internal_graph_join(ctx->graph, jk->nodes[begin], jk->nodes[end], &out->conventions,
+                                     (fold_str_view){0});
         }
         begin = end;
     }

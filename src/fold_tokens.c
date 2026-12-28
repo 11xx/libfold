@@ -521,7 +521,7 @@ static void join_stretch(const fold_part *first, const fold_part *last, const fo
         }
         uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {[FOLD_SCRIPT_HAN] = (uint8_t)style};
         set_styles(g, mask, styles);
-        (void)fold_internal_graph_join(g, first->from, last->to, &allowed);
+        fold_internal_graph_join(g, first->from, last->to, &allowed, (fold_str_view){0});
     }
 }
 

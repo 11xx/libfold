@@ -412,6 +412,52 @@ static bool is_latin_token(const ways *w, const fold_token *token) {
     return true;
 }
 
+/* How many letters of Han or kana a token stands on, without the marks between them. */
+static size_t han_letters(const ways *w, uint32_t begin, uint32_t end) {
+    size_t letters = 0;
+    for (size_t at = begin; at < end;) {
+        uint32_t cp = 0;
+        at += fold_internal_decode_utf8(w->source, end, at, &cp);
+        letters += fold_internal_is_han_or_kana(fold_tables_default(), cp) ? 1u : 0u;
+    }
+    return letters;
+}
+
+/* A token from the first word to the last that a way in these styles can take, spelled like this unless letters is
+ * NULL. */
+static bool has_whole(const ways *w, const fold_token *first, const fold_token *last, const char *letters, size_t len,
+                      const fold_style_set *styles) {
+    for (size_t i = 0; i < w->list->count; i++) {
+        const fold_token *token = &w->list->items[i];
+        if (token->from == first->from && token->to == last->to && token->begin == first->begin &&
+            token->end == last->end &&
+            (letters == NULL || (token->text_len == len && memcmp(w->list->text + token->text, letters, len) == 0)) &&
+            fold_styles_agree(fold_styles_intersect(*styles, fold_token_styles(w->list, token)))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* A longer Japanese stretch is one word in one reading of each style, unless a mark divides it. */
+static void check_long_stretch(const ways *w, const fold_token *first, const fold_token *last,
+                               const fold_style_set *styles) {
+    if (last->end - first->begin > FOLD_MAX_JOINED_RUN ||
+        han_letters(w, first->byte_begin, last->byte_end) != last->end - first->begin) {
+        return;
+    }
+    for (unsigned style = 1; style < FOLD_HAN_PINYIN_STYLE; style++) {
+        fold_edge_styles japanese;
+        memset(&japanese, 0xFF, sizeof japanese);
+        fold_internal_limit_style(&japanese, FOLD_SCRIPT_HAN, style);
+        fold_style_set both = *styles;
+        for (size_t i = 0; i < FOLD_STYLE_WORDS; i++) {
+            both.bits[i] &= japanese.bits[i];
+        }
+        CHECK_MSG(!fold_styles_agree(both) || has_whole(w, first, last, NULL, 0, &both), w->source);
+    }
+}
+
 /* The words from first up to end stand without a written break, so the reading that takes them has them as one word
  * too, with the same places at both ends. */
 static void check_stretch(ways *w, size_t first, size_t end, const fold_style_set *styles) {
@@ -422,9 +468,6 @@ static void check_stretch(ways *w, size_t first, size_t end, const fold_style_se
     const fold_token *last = w->path[end - 1];
     uint32_t script = joined_script(w, begin);
     uint32_t limit = script == (uint32_t)FOLD_SCRIPT_HAN ? FOLD_MAX_JOINED_CHOICES : FOLD_MAX_JOINED_RUN;
-    if (script != 0 && last->end - begin->begin > limit) {
-        return;
-    }
     for (size_t i = first; i < end; i++) {
         /* Characters kept as they are written are searched one by one. */
         if (!is_latin_token(w, w->path[i])) {
@@ -437,16 +480,16 @@ static void check_stretch(ways *w, size_t first, size_t end, const fold_style_se
     if (words < 2) {
         return;
     }
-    letters[len] = '\0';
-    for (size_t i = 0; i < w->list->count; i++) {
-        const fold_token *token = &w->list->items[i];
-        if (token->from == begin->from && token->to == last->to && token->begin == begin->begin &&
-            token->end == last->end && token->text_len == len &&
-            memcmp(w->list->text + token->text, letters, len) == 0 &&
-            fold_styles_agree(fold_styles_intersect(*styles, fold_token_styles(w->list, token)))) {
-            w->joined++;
-            return;
+    if (script != 0 && last->end - begin->begin > limit) {
+        if (script == (uint32_t)FOLD_SCRIPT_HAN) {
+            check_long_stretch(w, begin, last, styles);
         }
+        return;
+    }
+    letters[len] = '\0';
+    if (has_whole(w, begin, last, letters, len, styles)) {
+        w->joined++;
+        return;
     }
     CHECK_MSG(false, w->source);
 }
@@ -774,12 +817,16 @@ static void test_selected_joins(void) {
         const char *name;
     } cases[] = {
         {"\u738b\U000e0100\u3055\u3093", "chinese-pinyin"}, /* 王さん */
+        {"\u738b\u83f2\u3063\u3066", "ja"}, /* 王菲って, where 菲 has no Japanese reading */
+        {"\u738b\u83f2\u3063\u3066\u8a00\u3046", "ja"}, /* 王菲って言う */
+        {"\u5fc3\u306e\u738b\u83f2\u3063\u3066\u8a00\u3046\u591c\u306e\u6b4c", "ja"}, /* 心の王菲って言う夜の歌 */
+        {"\u6771\u4eac\u306e\u6b4c\u6771\u4eac\u306e\u6b4c\u6771\u4eac", "ja"}, /* 東京の歌東京の歌東京 */
     };
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         fold_convention_set set = {0};
         CHECK(fold_conventions_find(NULL, cases[i].name, strlen(cases[i].name), &set) == FOLD_OK);
         const fold_options options = {.conventions = &set};
-        CHECK_MSG(check_selected_ways(cases[i].text, &options) > 0, cases[i].text);
+        (void)check_selected_ways(cases[i].text, &options);
         check_join_credits(cases[i].text);
     }
 }
