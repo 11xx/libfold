@@ -361,10 +361,14 @@ static void test_tokens_have_sources(void) {
 enum {
     MAX_WAYS = 4096,
     MAX_LETTERS = 1024,
+    MAX_WORDS = 512,
 };
 
 typedef struct ways {
     const fold_token_list *list;
+    const char *source;
+    const fold_token *path[MAX_WORDS];
+    size_t joined; /* Stretches of two words or more whose join was found. */
     char letters[MAX_LETTERS];
     char *found[MAX_WAYS];
     size_t count;
@@ -380,9 +384,112 @@ static size_t put_word(char *letters, size_t len, const char *word, size_t word_
     return len;
 }
 
+/* The script of a word, where Han and kana count as one. 0 for a script with spaces, which joins across an apostrophe
+ * between Latin letters alone. */
+static uint32_t joined_script(const ways *w, const fold_token *token) {
+    const fold_tables *t = fold_tables_default();
+    if ((token->kind & FOLD_TOKEN_UNSPACED) == 0u) {
+        return 0;
+    }
+    for (size_t at = token->byte_begin; at < token->byte_end;) {
+        uint32_t cp = 0;
+        at += fold_internal_decode_utf8(w->source, token->byte_end, at, &cp);
+        fold_script script = fold_family_of(fold_script_of(fold_internal_entry_for(t, cp)));
+        if (script != FOLD_SCRIPT_NONE && script != FOLD_SCRIPT_INHERITED) {
+            return (uint32_t)(script == FOLD_SCRIPT_KANA ? FOLD_SCRIPT_HAN : script);
+        }
+    }
+    return UINT32_MAX; /* A symbol that stands for several letters. */
+}
+
+static bool is_latin_token(const ways *w, const fold_token *token) {
+    for (uint32_t i = 0; i < token->text_len; i++) {
+        unsigned char c = (unsigned char)w->list->text[token->text + i];
+        if (c < 'a' || c > 'z') {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* The words from first up to end stand without a written break, so the reading that takes them has them as one word
+ * too, with the same places at both ends. */
+static void check_stretch(ways *w, size_t first, size_t end, const fold_style_set *styles) {
+    char letters[MAX_LETTERS];
+    size_t len = 0;
+    size_t words = 0;
+    const fold_token *begin = w->path[first];
+    const fold_token *last = w->path[end - 1];
+    uint32_t script = joined_script(w, begin);
+    uint32_t limit = script == (uint32_t)FOLD_SCRIPT_HAN ? FOLD_MAX_JOINED_CHOICES : FOLD_MAX_JOINED_RUN;
+    if (script != 0 && last->end - begin->begin > limit) {
+        return;
+    }
+    for (size_t i = first; i < end; i++) {
+        /* Characters kept as they are written are searched one by one. */
+        if (!is_latin_token(w, w->path[i])) {
+            return;
+        }
+        memcpy(letters + len, w->list->text + w->path[i]->text, w->path[i]->text_len);
+        len += w->path[i]->text_len;
+        words += w->path[i]->text_len > 0 ? 1u : 0u;
+    }
+    if (words < 2) {
+        return;
+    }
+    letters[len] = '\0';
+    for (size_t i = 0; i < w->list->count; i++) {
+        const fold_token *token = &w->list->items[i];
+        if (token->from == begin->from && token->to == last->to && token->begin == begin->begin &&
+            token->end == last->end && token->text_len == len &&
+            memcmp(w->list->text + token->text, letters, len) == 0 &&
+            fold_styles_agree(fold_styles_intersect(*styles, fold_token_styles(w->list, token)))) {
+            w->joined++;
+            return;
+        }
+    }
+    CHECK_MSG(false, w->source);
+}
+
+static void check_stretches(ways *w, size_t words, const fold_style_set *styles) {
+    size_t first = 0;
+    for (size_t i = 1; i <= words; i++) {
+        if (i == words || (w->path[i]->kind & FOLD_TOKEN_BREAK) != 0u ||
+            joined_script(w, w->path[i]) != joined_script(w, w->path[i - 1])) {
+            check_stretch(w, first, i, styles);
+            first = i;
+        }
+    }
+}
+
+/* Whether words that agree with each other and with a joined token spell the rest of it. */
+static bool spells_join(const fold_token_list *list, const fold_token *joined, uint32_t from, size_t len,
+                        const fold_style_set *styles) {
+    if (from == joined->to) {
+        return len == joined->text_len;
+    }
+    for (size_t i = 0; i < list->count; i++) {
+        const fold_token *token = &list->items[i];
+        if (token->from != from || token->to > joined->to || (token->kind & FOLD_TOKEN_JOINED) != 0u ||
+            token->text_len > joined->text_len - len || (from == joined->from && token->begin != joined->begin) ||
+            (token->to == joined->to && token->end != joined->end) ||
+            memcmp(list->text + token->text, list->text + joined->text + len, token->text_len) != 0) {
+            continue;
+        }
+        fold_style_set both = fold_styles_intersect(*styles, fold_token_styles(list, token));
+        if (fold_styles_agree(both) && spells_join(list, joined, token->to, len + token->text_len, &both)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /* Collect the words of every coherent way through the graph. */
-static void follow(ways *w, uint32_t from, size_t len, const fold_style_set *styles) {
+static void follow(ways *w, uint32_t from, size_t words, size_t len, const fold_style_set *styles) {
     if (from == w->list->last) {
+        if (words > 0) {
+            check_stretches(w, words, styles);
+        }
         CHECK(w->count < MAX_WAYS);
         w->found[w->count] = malloc(len + 1);
         CHECK(w->found[w->count] != NULL);
@@ -400,8 +507,10 @@ static void follow(ways *w, uint32_t from, size_t len, const fold_style_set *sty
             both = fold_styles_intersect(*styles, both);
         }
         if (fold_styles_agree(both)) {
-            CHECK(len + token->text_len + 1 < MAX_LETTERS);
-            follow(w, token->to, put_word(w->letters, len, w->list->text + token->text, token->text_len), &both);
+            CHECK(len + token->text_len + 1 < MAX_LETTERS && words < MAX_WORDS);
+            w->path[words] = token;
+            follow(w, token->to, words + 1, put_word(w->letters, len, w->list->text + token->text, token->text_len),
+                   &both);
         }
     }
 }
@@ -414,8 +523,9 @@ static bool has_way(const ways *w, const char *letters) {
     return i < w->count;
 }
 
-/* The coherent ways through a text are its readings, no more and no fewer. */
-static void check_selected_ways(const char *text, const fold_options *options) {
+/* The coherent ways through a text are its readings, no more and no fewer, and so are its joined words. Returns how
+ * many stretches of the ways were found as one word. */
+static size_t check_selected_ways(const char *text, const fold_options *options) {
     const fold_tables *t = fold_tables_default();
     fold_allocator alloc;
     CHECK(fold_internal_resolve_alloc(NULL, &alloc) == FOLD_OK);
@@ -430,12 +540,20 @@ static void check_selected_ways(const char *text, const fold_options *options) {
     fold_token_list list = {0};
     uint32_t kinds = FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT;
     CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, options, &list) == FOLD_OK);
+    size_t joined = 0;
     if (all.complete && list.complete) {
         ways *w = calloc(1, sizeof *w);
         ways *readings = calloc(1, sizeof *readings);
         CHECK(w != NULL && readings != NULL);
         w->list = &list;
-        follow(w, 0, 0, NULL);
+        w->source = text;
+        follow(w, 0, 0, 0, NULL);
+        for (size_t i = 0; i < list.count; i++) {
+            const fold_token *token = &list.items[i];
+            fold_style_set styles = fold_token_styles(&list, token);
+            CHECK_MSG((token->kind & FOLD_TOKEN_JOINED) == 0u || spells_join(&list, token, token->from, 0, &styles),
+                      text);
+        }
         for (size_t i = 0; i < all.count; i++) {
             fold_text_scan scan = {.text = all.items[i].text, .len = all.items[i].text_len};
             fold_text_word word;
@@ -455,6 +573,7 @@ static void check_selected_ways(const char *text, const fold_options *options) {
             free(readings->found[i]);
         }
         free(readings);
+        joined = w->joined;
         free(w);
     }
     CHECK(list.text[list.text_len] == '\0');
@@ -471,38 +590,116 @@ static void check_selected_ways(const char *text, const fold_options *options) {
     }
     fold_tokens_free(NULL, &list);
     fold_all_free(&alloc, &all);
+    return joined;
 }
 
 static void check_ways_are_readings(const char *text) {
-    check_selected_ways(text, NULL);
+    (void)check_selected_ways(text, NULL);
+}
+
+/* The bytes of the first token spelled like this, and whether a break stands before it. */
+static void check_place(const char *text, const char *letters, uint32_t begin, uint32_t end, bool has_break) {
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    size_t i = 0;
+    while (i < list.count && (list.items[i].text_len != strlen(letters) ||
+                              memcmp(list.text + list.items[i].text, letters, strlen(letters)) != 0)) {
+        i++;
+    }
+    CHECK_MSG(i < list.count, letters);
+    CHECK_MSG(list.items[i].byte_begin == begin && list.items[i].byte_end == end, letters);
+    CHECK_MSG(((list.items[i].kind & FOLD_TOKEN_BREAK) != 0u) == has_break, letters);
+    fold_tokens_free(NULL, &list);
+}
+
+/* A token spelled like this credits one convention alone. */
+static void check_credit(const char *text, const char *letters, const char *name) {
+    fold_convention_set expected = {0};
+    CHECK(fold_conventions_find(NULL, name, strlen(name), &expected) == FOLD_OK);
+    fold_token_list list = {0};
+    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
+    size_t found = 0;
+    for (size_t i = 0; i < list.count; i++) {
+        const fold_token *token = &list.items[i];
+        if (token->text_len == strlen(letters) && memcmp(list.text + token->text, letters, token->text_len) == 0) {
+            fold_convention_set used = fold_token_conventions(&list, token);
+            CHECK_MSG(memcmp(&used, &expected, sizeof used) == 0, letters);
+            found++;
+        }
+    }
+    CHECK_MSG(found > 0, letters);
+    fold_tokens_free(NULL, &list);
+}
+
+/* Each reading of a short stretch is one word as well, whichever choices it takes. */
+static void test_joined_readings(void) {
+    fold_convention_set all = fold_conventions_all();
+    fold_options options = {.conventions = &all};
+    static const char *const texts[] = {
+        "\u5c71\u4e0a\u306e\u6b4c", /* 山上の歌 */
+        "\u5915\u65e5 \u5c71\u4e0a\u306e\u6b4c",
+        "\u591c\u306b\u99c6\u3051\u308b", /* 夜に駆ける */
+        "\u771f\u3063\u6697", /* 真っ暗, where Chinese has no sound for the kana */
+        "\u53f0\u5317\u306e\u591c", /* 台北の夜 */
+        "\u540e\u6765\u7684\u6211\u4eec", /* 后来的我们 */
+        "\u6f22\U000e0100\u5b57\u306e\u6b4c", /* A variant selector ends no word. */
+        "\u6b4c \u337b", /* A space before a character that stands for two is not between them. */
+        "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35", /* ไปเพชรบุรี */
+        "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46",
+        "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35\u0e46",
+        "\u0e17\u0e35\u0e48\u0e41\u0e1f\u0e19 \u0e46 \u0e23\u0e2d", /* ที่แฟน ๆ รอ */
+        "\u0ea5\u0eb2\u0ea7\u0ea7\u0ebd\u0e87\u0e88\u0eb1\u0e99 \u0ec6",
+        "\u0ea7\u0ebd\u0e87\u0e88\u0eb1\u0e99", /* ວຽງຈັນ */
+        "\u0f56\u0f7c\u0f51\u0f0b\u0f61\u0f72\u0f42", /* བོད་ཡིག */
+        "O'M\u00fcller",
+        "rock'n'r\u00f6ll",
+    };
+    for (size_t i = 0; i < sizeof texts / sizeof texts[0]; i++) {
+        bool han = (unsigned char)texts[i][0] >= 0xE3u && (unsigned char)texts[i][0] <= 0xE9u;
+        size_t least = !han || (fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u ? 1u : 0u;
+        CHECK_MSG(check_selected_ways(texts[i], NULL) >= least, texts[i]);
+        CHECK_MSG(check_selected_ways(texts[i], &options) >= least, texts[i]);
+    }
+    check_place("\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46", "paiphetburee", 0, 30, false);
+    check_place("O'M\u00fcller", "omueller", 0, 9, false);
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
+        check_place("\u5c71\u4e0a\u306e\u6b4c", "sanjonouta", 0, 12, false);
+        check_place("\u5c71\u4e0a\u306e\u6b4c", "sanjounouta", 0, 12, false);
+        check_place("\u5c71\u4e0a\u306e\u6b4c", "yamauenouta", 0, 12, false);
+        check_place("\u5c71\u4e0a\u306e\u6b4c", "yamakaminouta", 0, 12, false);
+        /* A joined word credits its own reading, not every reading that shares one of its words. */
+        check_credit("\u5c71\u4e0a\u306e\u6b4c", "sanjonouta", "japanese-hepburn");
+        check_credit("\u5c71\u4e0a\u306e\u6b4c", "sanjounouta", "japanese-wapuro");
+        check_place("\u6f22\U000e0100\u5b57", "kanji", 0, 10, false);
+    }
 }
 
 static void test_han_spellings(void) {
     fold_convention_set all = fold_conventions_all();
     fold_options options = {.conventions = &all};
-    check_selected_ways("新竹 高雄", &options);
-    check_selected_ways("黎明之前 王家衛", &options);
-    check_selected_ways("香港/台北市 新竹站", &options);
-    check_selected_ways("新竹縣 臺南安平", &options);
-    check_selected_ways("台北市/高雄市", &options);
-    check_selected_ways("香港九龍 張國榮", &options);
-    check_selected_ways("海闊天空/樂隊", &options);
-    check_selected_ways("銀行 音乐", &options);
-    check_selected_ways("音樂/垃圾", &options);
-    check_selected_ways("蕭と蔡", &options);
-    check_selected_ways("Müller 重慶", &options);
-    check_selected_ways("蕭/東京/新竹", &options);
+    (void)check_selected_ways("新竹 高雄", &options);
+    (void)check_selected_ways("黎明之前 王家衛", &options);
+    (void)check_selected_ways("香港/台北市 新竹站", &options);
+    (void)check_selected_ways("新竹縣 臺南安平", &options);
+    (void)check_selected_ways("台北市/高雄市", &options);
+    (void)check_selected_ways("香港九龍 張國榮", &options);
+    (void)check_selected_ways("海闊天空/樂隊", &options);
+    (void)check_selected_ways("銀行 音乐", &options);
+    (void)check_selected_ways("音樂/垃圾", &options);
+    (void)check_selected_ways("蕭と蔡", &options);
+    (void)check_selected_ways("Müller 重慶", &options);
+    (void)check_selected_ways("蕭/東京/新竹", &options);
 }
 
 static void test_ways_are_readings(void) {
     fold_convention_set all = fold_conventions_all();
     fold_options options = {.conventions = &all};
-    check_selected_ways("Nguyễn Thị Hồng", &options);
-    check_selected_ways("Běijīng Shànghǎi", &options);
-    check_selected_ways("Müller Ørsted Ĉiu ĵaŭdo Đorđe", &options);
+    (void)check_selected_ways("Nguyễn Thị Hồng", &options);
+    (void)check_selected_ways("Běijīng Shànghǎi", &options);
+    (void)check_selected_ways("Müller Ørsted Ĉiu ĵaŭdo Đorđe", &options);
     fold_convention_set extended = fold_conventions_default(NULL);
     fold_conventions_add(&extended, FOLD_ID_INDIC_SCHOLARLY);
-    check_selected_ways("शिव প্রদীপ పంచతంత్రం", &(fold_options){.conventions = &extended});
+    (void)check_selected_ways("शिव প্রদীপ పంచతంత్రం", &(fold_options){.conventions = &extended});
     /* The same optional final vowel at the stack limit and on the general path. */
     char indic[3 * 65 + 1];
     for (size_t k = 0; k < 65; k++) {
@@ -540,21 +737,6 @@ static void test_ways_are_readings(void) {
     for (size_t i = 0; i < sizeof divided / sizeof divided[0]; i++) {
         check_ways_are_readings(divided[i]);
     }
-}
-
-/* The bytes of the first token spelled like this, and whether a break stands before it. */
-static void check_place(const char *text, const char *letters, uint32_t begin, uint32_t end, bool has_break) {
-    fold_token_list list = {0};
-    CHECK(fold_tokens(NULL, NULL, text, strlen(text), FOLD_TOKENS_INDEX, NULL, &list) == FOLD_OK);
-    size_t i = 0;
-    while (i < list.count && (list.items[i].text_len != strlen(letters) ||
-                              memcmp(list.text + list.items[i].text, letters, strlen(letters)) != 0)) {
-        i++;
-    }
-    CHECK_MSG(i < list.count, letters);
-    CHECK_MSG(list.items[i].byte_begin == begin && list.items[i].byte_end == end, letters);
-    CHECK_MSG(((list.items[i].kind & FOLD_TOKEN_BREAK) != 0u) == has_break, letters);
-    fold_tokens_free(NULL, &list);
 }
 
 /* Every separator divides words alike, whatever script it comes from. */
@@ -943,6 +1125,7 @@ void test_tokens(void) {
     test_name_sources();
     test_silent_letters_have_sources();
     test_unspaced_scripts_are_marked();
+    test_joined_readings();
     test_ways_are_readings();
     test_han_spellings();
     test_written_breaks();

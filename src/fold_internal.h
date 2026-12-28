@@ -892,6 +892,8 @@ bool fold_internal_valid_str(const fold_tables *t, fold_str s);
 enum {
     FOLD_MAX_COMBINATIONS = 256, /* Of the spellings of one word, or of a short stretch joined into one. */
     FOLD_MAX_JOINED_RUN = 64, /* Letters of a run that is also one token without its breaks. */
+    /* Letters of a stretch of Han or kana that is joined in every reading. A longer Japanese run is joined in one. */
+    FOLD_MAX_JOINED_CHOICES = 8,
 };
 
 typedef struct fold_text_scan {
@@ -933,7 +935,7 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined);
 void fold_internal_graph_silence(fold_graph *g, uint32_t from, uint32_t to, uint32_t begin, uint32_t end);
 void fold_internal_graph_glue(fold_graph *g, size_t first_edge, uint32_t node, uint32_t to, char suffix, uint32_t end);
-void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to);
+bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *used);
 
 static inline fold_out_mark fold_internal_out_mark(const fold_out *out) {
     return (fold_out_mark){.text = out->len, .index = out->idx_len};
@@ -995,6 +997,7 @@ typedef struct fold_part {
 fold_status fold_internal_decode(const fold_tables *t, const fold_allocator *alloc, const char *src, size_t src_len,
                                  bool with_index, fold_decoded *out);
 void fold_internal_decoded_free(const fold_allocator *alloc, fold_decoded *in);
+bool fold_internal_is_han_or_kana(const fold_tables *t, uint32_t cp);
 size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t len, size_t begin);
 /* Add the words of a part to the graph, read in one style per script. Adds the part's scripts to mask. */
 void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t *mask,

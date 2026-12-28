@@ -494,6 +494,24 @@ static uint32_t read_primary(fold_graph *g, const fold_decoded *in, uint32_t kin
     return mask;
 }
 
+/* A mark that chooses the form of a Han character ends its part without a break. Join the short parts around it. */
+static void join_marked_parts(const part_list *parts, fold_graph *g) {
+    for (size_t i = 0; i < parts->count; i++) {
+        const fold_part *first = &parts->items[i];
+        const fold_part *last = first;
+        while (last->written_end > last->end && last + 1 < parts->items + parts->count &&
+               last[1].begin == last->written_end && fold_internal_is_han_or_kana(g->tables, g->cps[last->begin]) &&
+               fold_internal_is_han_or_kana(g->tables, g->cps[last[1].begin])) {
+            last++;
+        }
+        if (last > first && last->end - first->begin <= FOLD_MAX_JOINED_CHOICES) {
+            memset(&g->styles, 0xFF, sizeof g->styles);
+            (void)fold_internal_graph_join(g, first->from, last->to, NULL);
+        }
+        i = (size_t)(last - parts->items);
+    }
+}
+
 static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, const fold_options *options,
                       uint32_t *last, fold_out *out) {
     part_list parts;
@@ -516,6 +534,7 @@ static void read_text(fold_graph *g, const fold_decoded *in, uint32_t kinds, con
             parts.items[i].selection = &selection;
             read_alternates(&parts.items[i], g, out);
         }
+        join_marked_parts(&parts, g);
         fold_internal_end_readings(&selection, g->alloc);
     }
     if ((kinds & (FOLD_TOKEN_SURFACE | FOLD_TOKEN_CHARACTER)) != 0u) {
@@ -714,8 +733,10 @@ static fold_status list_tokens(fold_graph *g, const fold_decoded *in, uint32_t k
     s->number[last] = 1;
     for (size_t i = 0; i < g->edge_count; i++) {
         fold_token *token = &g->edges[i].token;
-        /* Only the space before a repetition sign stands inside a part. */
-        if (token->begin > 0 && g->cps[token->begin - 1u] == ' ') {
+        /* Only the space before a repetition sign stands inside a part. None divides the words of one character. */
+        uint32_t into = g->nodes[token->from].first_into;
+        if (token->begin > 0 && g->cps[token->begin - 1u] == ' ' && into != 0 &&
+            g->edges[into - 1u].token.end < token->begin) {
             g->nodes[token->from].after_break = true;
         }
         if (is_wanted(token, kinds)) {

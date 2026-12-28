@@ -4,7 +4,6 @@ enum {
     KANA_BUF_CAP = 32,
     KANA_READING_CAP = 256,
     HAN_STACK_CAP = 64,
-    HAN_JOINED_STRETCH = 4, /* Letters of a stretch whose readings are joined too: names and short titles. */
     HAN_MAX_CHAR_READINGS = 16, /* The generator refuses more. */
     JA_OKU_MAX_KANA = 16,
     PINYIN_MAX_SPAN_OPTIONS = 64,
@@ -1184,8 +1183,9 @@ static void add_chinese_run(const fold_ctx *ctx, zh_run *run, const zh_segment *
         while (end < run->n && han_char_has_reading(ctx->tables, run->cps[end], run->simp_cps[end])) {
             ++end;
         }
-        if (end >= begin + 2u && end <= begin + HAN_JOINED_STRETCH) {
-            fold_internal_graph_join(g, run_node(ctx, run->u, run->n, begin), run_node(ctx, run->u, run->n, end));
+        if (end >= begin + 2u && end <= begin + FOLD_MAX_JOINED_CHOICES) {
+            (void)fold_internal_graph_join(g, run_node(ctx, run->u, run->n, begin), run_node(ctx, run->u, run->n, end),
+                                           &out->conventions);
         }
         begin = end;
     }
@@ -3411,15 +3411,16 @@ static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, cons
     }
 }
 
-/* Join the words of each short stretch of Han in a Japanese run. */
-static void ja_join_han(const fold_ctx *ctx, const ja_keys *jk) {
+/* Join the words of each short stretch of Han beside kana. A run as a whole is joined by its reader. */
+static void ja_join_han(const fold_ctx *ctx, const ja_keys *jk, const fold_out *out) {
     for (size_t begin = 0; begin < jk->n; ++begin) {
         size_t end = begin;
         while (end < jk->n && is_han_entry(fold_internal_entry_for(ctx->tables, jk->cps[end]))) {
             ++end;
         }
-        if (end >= begin + 2u && end <= begin + HAN_JOINED_STRETCH && jk->nodes[begin] != 0 && jk->nodes[end] != 0) {
-            fold_internal_graph_join(ctx->graph, jk->nodes[begin], jk->nodes[end]);
+        if (end >= begin + 2u && end <= begin + FOLD_MAX_JOINED_CHOICES && end - begin < jk->n &&
+            jk->nodes[begin] != 0 && jk->nodes[end] != 0) {
+            (void)fold_internal_graph_join(ctx->graph, jk->nodes[begin], jk->nodes[end], &out->conventions);
         }
         begin = end;
     }
@@ -3586,7 +3587,7 @@ void fold_internal_japanese_run(const fold_ctx *ctx, const fold_unit *u, size_t 
         emit_japanese_pure_han(ctx, u, &jk, style, out);
     }
     if (ctx->graph != NULL) {
-        ja_join_han(ctx, &jk);
+        ja_join_han(ctx, &jk, out);
     }
 
 cleanup:

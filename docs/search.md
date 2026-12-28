@@ -45,9 +45,15 @@ graph. Here are the choices for 王菲, a name written without a space.
 A phrase follows a path. The next token's `from` must equal the previous
 token's `to`. You can take `wang` then `fei`, or take the **joined** token
 `wangfei` in one step. You can't take `wang` then `wangfei`. Both start at 0.
-A join can also skip an apostrophe, as in `oconnor` for O'Connor. For a
-long name, follow the individual words even if there is no join across
-the whole name.
+A join can also skip an apostrophe, as in `oconnor` for O'Connor.
+
+Joins cover short stretches of one script without a written separator.
+In Thai, Lao and Tibetan, a stretch of up to 64 characters is joined in
+every reading. For Han, with or without kana, the limit is 8 characters.
+A longer Japanese stretch has the join of one reading, and a longer
+Chinese one has none across the whole. `complete` stays true past these
+limits. For a long name, follow the individual words even if there is no
+join across the whole name.
 
 `FOLD_TOKEN_BREAK` marks a written separator before a token. An apostrophe
 alone leaves the flag clear, as for `connor` in O'Connor. `FOLD_TOKEN_UNSPACED`

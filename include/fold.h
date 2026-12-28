@@ -314,7 +314,7 @@ FOLD_API fold_status fold_all(const fold_tables *tables, const fold_allocator *a
 
 /* The words of a text for a search index, however long. kinds needs one of SURFACE, CHARACTER, FOLD and READING, which
  * JOINED and SILENT then add to. SOUND adds keys for the requested FOLD and READING edges, including requested joins.
- * complete tells when a limit left out a spelling. Joins cover short stretches. See docs/search.md. */
+ * complete tells when a limit left out a spelling. Joins cover the short stretches of docs/search.md. */
 FOLD_API fold_status fold_tokens(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                  size_t src_len, uint32_t kinds, const fold_options *options, fold_token_list *out);
 

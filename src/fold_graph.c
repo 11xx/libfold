@@ -429,7 +429,8 @@ static bool has_apostrophe(const char *text, const fold_text_word *before, const
 }
 
 /* Add the words written to out since mark, read from source begin up to end, as one way from a node to another. Returns
- * whether there was a word. joined also adds all of them as one token, and those on each side of an apostrophe. */
+ * whether there was a word. joined also adds all of them up to a written space as one token, and those on each side of
+ * an apostrophe. */
 bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark mark, uint32_t from, uint32_t to,
                                uint32_t begin, uint32_t end, uint32_t kind, bool joined) {
     if (g->status != FOLD_OK || out->status != FOLD_OK) {
@@ -475,14 +476,17 @@ bool fold_internal_graph_words(fold_graph *g, const fold_out *out, fold_out_mark
             add_joined(g, out, &elided, mark.text + word.end, after, word_to);
             elided.count = 0;
         }
-        if (joined && !more) {
-            add_joined(g, out, &all, mark.text + word.end, after, word_to);
-        }
-        if (joined && !more && side.count < all.count) {
-            add_joined(g, out, &side, mark.text + word.end, after, word_to);
-        } else if (joined && more && has_apostrophe(scan.text, &word, &next)) {
-            add_joined(g, out, &side, mark.text + word.end, after, word_to);
+        /* The space before a repetition sign is written, and no join crosses it. */
+        bool ends = !more || (next_from > word_to && g->cps[next_from - 1u] == ' ');
+        if (joined && (ends || has_apostrophe(scan.text, &word, &next))) {
+            if (ends) {
+                add_joined(g, out, &all, mark.text + word.end, after, word_to);
+            }
+            if (!ends || side.count < all.count) {
+                add_joined(g, out, &side, mark.text + word.end, after, word_to);
+            }
             side = (joined_words){.first = mark.text + next.begin, .from = after, .begin = next_from, .kind = kind};
+            all = ends ? side : all;
         }
         if (more && has_break(g, out, mark, &word, &next)) {
             g->nodes[after].after_break = true;
@@ -532,6 +536,8 @@ typedef struct join_walk {
     uint32_t path[MAX_JOIN_STEPS]; /* Edges, counted from one. */
     size_t edge_limit;
     size_t added;
+    const fold_convention_set *used; /* Of the reading that the ways belong to, or NULL for those of the words. */
+    bool all_joined;
 } join_walk;
 
 static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *styles) {
@@ -540,7 +546,7 @@ static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *
     fold_convention_set used = {0};
     for (size_t i = 0; i < steps; i++) {
         const fold_token token = g->edges[w->path[i] - 1].token;
-        if (token.conventions != 0) {
+        if (token.conventions != 0 && w->used == NULL) {
             fold_internal_conventions_join(&used, conventions_of(g, &token));
         }
         if (!append_token(g, &token)) {
@@ -551,7 +557,8 @@ static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *
     uint32_t end = g->edges[w->path[steps - 1] - 1].token.end;
     fold_edge_styles kept = g->styles;
     g->styles = *styles;
-    (void)add_edge(g, first.from, w->to, text_begin, first.begin, end, end, g->kind | FOLD_TOKEN_JOINED, &used);
+    (void)add_edge(g, first.from, w->to, text_begin, first.begin, end, end, g->kind | FOLD_TOKEN_JOINED,
+                   w->used != NULL ? w->used : &used);
     g->styles = kept;
     w->added++;
 }
@@ -592,7 +599,11 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edg
         const fold_token *token = &g->edges[i - 1].token;
         fold_edge_styles both;
         if (g->status != FOLD_OK || (token->kind & g->kind) == 0u || (token->kind & FOLD_TOKEN_JOINED) != 0u ||
-            !intersect_edge(styles, &g->edges[i - 1].styles, &both) || is_as_written(g, token)) {
+            !intersect_edge(styles, &g->edges[i - 1].styles, &both)) {
+            continue;
+        }
+        if (is_as_written(g, token)) {
+            w->all_joined = false;
             continue;
         }
         if (w->added >= FOLD_MAX_COMBINATIONS || steps >= MAX_JOIN_STEPS) {
@@ -604,10 +615,13 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edg
     }
 }
 
-/* Add the letters met on each way from one node to another as one token. For short stretches: the ways multiply. */
-void fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to) {
+/* Add the letters met on each way from one node to another as one token. For short stretches: the ways multiply. used
+ * holds the conventions of the reading, or is NULL to take those of the words. Returns false when a way has characters
+ * that are kept as written, and so is not joined. */
+bool fold_internal_graph_join(fold_graph *g, uint32_t from, uint32_t to, const fold_convention_set *used) {
+    join_walk walk = {.g = g, .to = to, .edge_limit = g->edge_count, .used = used, .all_joined = true};
     if (g->status == FOLD_OK && g->joins) {
-        join_walk walk = {.g = g, .to = to, .edge_limit = g->edge_count};
         walk_paths(&walk, from, 0, &g->styles);
     }
+    return walk.all_joined;
 }
