@@ -269,8 +269,11 @@ word, an equals sign and its everyday spelling. Separate native spellings
 that share a reading with spaces, as in `প্ৰদীপ প্রদীপ=pradeep`. The
 common convention offers this spelling alongside its regular reading.
 For compounds add a suffix to `name_endings` and its last letter to
-`name_final`. For a contextual spelling add the triggering letter to
-`name_clues`. The two parts of a compound lose their schwas independently.
+`name_final`. A suffix that is also a word in `indic_words` keeps that
+spelling, as in గావ్ (`gaon`). For a contextual spelling add the triggering
+letter to `name_clues`. The two parts of a compound lose their schwas
+independently. `name_vowel` gives a vowel sign its spelling in names, and
+`name_glide` lists the letters for y that are silent between i and a.
 
 In `khmer_words` and `burmese_words`, give the everyday spelling of a word or a name part.
 The longest match inside a run wins. An attached vowel or a subscript

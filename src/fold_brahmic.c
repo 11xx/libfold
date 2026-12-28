@@ -68,6 +68,7 @@ typedef struct brahmic_syllable {
     bool nukta;
     bool local_vowel;
     uint32_t base;
+    uint32_t sign;
     uint32_t src;
     uint32_t vowel_src;
     uint32_t coda_src;
@@ -199,6 +200,19 @@ static void bengali_consonant(const fold_tables *t, brahmic_syllable *word, size
     bool joining = s->kind == BRAHMIC_VOWEL_NONE && k + 1 < n;
     fold_str spelling;
     if (s->nukta) {
+        uint32_t before = prev == NULL ? 0 : prev->has_consonant ? prev->sign : prev->base;
+        if (s->kind == BRAHMIC_VOWEL_WRITTEN && s->vowel[0] == 'a' &&
+            fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_I, before)) {
+            s->consonant_len = 0;
+            return;
+        }
+        if (prev != NULL && prev->has_consonant && s->kind == BRAHMIC_VOWEL_WRITTEN &&
+            fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_O, before) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_GLIDE, s->base, &spelling)) {
+            s->consonant_len = 0;
+            append_view(s->consonant, &s->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, spelling));
+            return;
+        }
         if (prev == NULL || !fold_internal_rule_has(t, FOLD_SET_BRAHMIC_BENGALI_WA_VOWEL, prev->base) ||
             !fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_BENGALI_GLIDE, s->base, &spelling)) {
             return;
@@ -301,6 +315,17 @@ static void name_spelling(const fold_tables *t, brahmic_syllable *word, size_t n
             s->consonant_len = 0;
             append_view(s->consonant, &s->consonant_len, BRAHMIC_CONS_CAP, fold_pool_view(t, roman));
         }
+        if (s->kind == BRAHMIC_VOWEL_WRITTEN && s->sign != 0 &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_NAME_VOWEL, s->sign, &roman)) {
+            s->vowel_len = 0;
+            append_view(s->vowel, &s->vowel_len, BRAHMIC_VOWEL_CAP, fold_pool_view(t, roman));
+        }
+        /* The glide in iya is silent in place and family names. */
+        if (unjoined && s->kind == BRAHMIC_VOWEL_WRITTEN && s->vowel_len > 0 && s->vowel[0] == 'a' &&
+            word[k - 1].vowel_len > 0 && word[k - 1].vowel[word[k - 1].vowel_len - 1] == 'i' &&
+            fold_internal_rule_has(t, FOLD_SET_BRAHMIC_NAME_GLIDE, s->base)) {
+            s->consonant_len = 0;
+        }
         if (k + 1 == n && s->kind == BRAHMIC_VOWEL_NONE &&
             fold_internal_rule_spelling(t, FOLD_SPELLING_BRAHMIC_MALAYALAM_FINAL, s->base, &roman)) {
             s->kind = BRAHMIC_VOWEL_WRITTEN;
@@ -399,6 +424,7 @@ static size_t apply_consonant_vowel(const fold_tables *t, const brahmic_unit *u,
                                     brahmic_syllable *s) {
     if (has_next && next->role == FOLD_BRAHMIC_SIGN) {
         ++k;
+        s->sign = u[k].cp;
         fold_str vowel_str = next->roman;
         fold_str merged;
         if (pre->active && fold_internal_brahmic_pair(t, &t->brahmic_merges, pre->cp, u[k].cp, &merged)) {
@@ -1355,6 +1381,17 @@ static void choose_local(const fold_ctx *ctx, fold_out_mark begin, fold_out_mark
     }
 }
 
+/* An ending listed as a word keeps the customary spelling of that word. */
+static void read_ending(const fold_tables *t, const brahmic_unit *u, size_t n, int style, brahmic_syllable *word,
+                        fold_out *out) {
+    fold_str_view reading;
+    if (match_word(t, FOLD_SEQUENCE_BRAHMIC_INDIC_WORDS, u, n, &reading) == n) {
+        fold_internal_out_put_bytes(out, reading.data, reading.len, u[0].src);
+    } else {
+        read_part(t, u, n, style, 0, word, out);
+    }
+}
+
 static void name_variant(const fold_ctx *ctx, const brahmic_unit *u, size_t n, size_t place, brahmic_syllable *word,
                          fold_out_mark begin, fold_out *out, fold_out_mark *second) {
     const fold_tables *t = ctx->tables;
@@ -1378,10 +1415,10 @@ static void name_variant(const fold_ctx *ctx, const brahmic_unit *u, size_t n, s
     fold_out_mark regular = fold_internal_out_mark(out);
     if (split < n) {
         read_part(t, u, split, 1, u[split].cp, word, out);
-        read_part(t, u + split, n - split, 3, 0, word, out);
+        read_ending(t, u + split, n - split, 3, word, out);
     } else if (place < n) {
         read_part(t, u, place, 3, u[place].cp, word, out);
-        read_part(t, u + place, n - place, 1, 0, word, out);
+        read_ending(t, u + place, n - place, 1, word, out);
     } else {
         read_part(t, u, n, INDIC_NAME, 0, word, out);
     }
