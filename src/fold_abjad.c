@@ -718,17 +718,29 @@ static bool try_article_shape(const fold_ctx *ctx, const fold_unit *u, const abj
     return false;
 }
 
-/* Divide the article from the word it is written with. The space belongs to the word's first letter. */
-static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
-    if (out->status != FOLD_OK || n < 3 || u[0].cp != 0x0627u || u[1].cp != 0x0644u || out->len - start.text <= 2 ||
-        memcmp(out->text + start.text, "al", 2) != 0) {
+/* Divide the article from the word it is written with. The space belongs to the word's first letter. Vowel marks can
+ * stand between the letters. A single letter after it belongs to a short word such as alf. */
+static void separate_article(const fold_tables *t, const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
+    if (out->status != FOLD_OK || out->len - start.text <= 2 || memcmp(out->text + start.text, "al", 2) != 0) {
         return;
     }
+    const fold_unit *letters[4];
+    size_t found = 0;
+    for (size_t k = 0; k < n && found < 4; ++k) {
+        fold_abjad_char c;
+        if (!fold_internal_abjad_char(t, u[k].cp, &c) || !is_abjad_mark((fold_abjad_role)c.role)) {
+            letters[found++] = &u[k];
+        }
+    }
+    if (found < 4 || letters[0]->cp != 0x0627u || letters[1]->cp != 0x0644u) {
+        return;
+    }
+    uint32_t stem = letters[2]->src;
     size_t tail = out->len - start.text - 2;
     if (out->with_index && out->idx_len - start.index != tail + 2) {
         return;
     }
-    if (!fold_internal_out_put_cp(out, ' ', u[2].src)) {
+    if (!fold_internal_out_put_cp(out, ' ', stem)) {
         return;
     }
     char *at = out->text + start.text + 2;
@@ -737,11 +749,11 @@ static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, 
     if (out->with_index) {
         uint32_t *source = out->src_index + start.index + 2;
         memmove(source + 1, source, tail * sizeof(*source));
-        source[-2] = u[0].src;
-        source[-1] = u[1].src;
-        source[0] = u[2].src;
-        for (size_t j = 1; j <= tail && source[j] < u[2].src; ++j) {
-            source[j] = u[2].src;
+        source[-2] = letters[0]->src;
+        source[-1] = letters[1]->src;
+        source[0] = stem;
+        for (size_t j = 1; j <= tail && source[j] < stem; ++j) {
+            source[j] = stem;
         }
     }
 }
@@ -849,7 +861,7 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
         fold_out_mark start = fold_internal_out_mark(out);
         arabic_reading(&word, u, n, 2, out);
         catalogue_reading(ctx->tables, u, n, start, out);
-        separate_article(u, n, start, out);
+        separate_article(ctx->tables, u, n, start, out);
     } else {
         arabic_reading(ctx, u, n, style, out);
     }

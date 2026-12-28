@@ -993,6 +993,12 @@ static void test_article_sources(void) {
         check_selected_place(expected[i].text, name, expected[i].key, expected[i].begin, expected[i].end,
                              expected[i].has_break);
     }
+    /* Vowel marks stay with the letter before them: الْكِتَاب and اَلْكِتَاب. */
+    check_selected_place("\u0627\u0644\u0652\u0643\u0650\u062a\u064e\u0627\u0628", name, "al", 0, 6, false);
+    check_selected_place("\u0627\u0644\u0652\u0643\u0650\u062a\u064e\u0627\u0628", name, "kitab", 6, 18, false);
+    check_selected_place("\u0627\u064e\u0644\u0652\u0643\u0650\u062a\u064e\u0627\u0628", name, "al", 0, 8, false);
+    check_selected_place("\u0627\u064e\u0644\u0652\u0643\u0650\u062a\u064e\u0627\u0628", name, "~KTB", 8, 20, false);
+    check_selected_place("\u0627\u0644\u0641", name, "alf", 0, 6, false); /* الف has no article. */
 }
 
 /* A mark lies in the word it is written on, and a separator before a mark in none. */
