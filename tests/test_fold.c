@@ -1393,6 +1393,13 @@ static void test_choosing_conventions(void) {
     check_chosen("κλαμπ", "greek-elot", "klamp|klab");
     check_chosen("Ὅμηρος", "grc", "omeros|homeros");
     check_chosen("Ὅμηρος", "el", "omeros|omiros");
+    /* A rough breathing in one word leaves the modern spelling of another alone. */
+    check_chosen("Γκούρα", "", "gkoyra");
+    check_chosen("Γκούρα", "greek-elot greek-customary greek-ancient", "gkoyra|gkoura|goura");
+    check_chosen("Γκούρα Ὅμηρος", "greek-elot greek-customary greek-ancient",
+                 "gkoyra omeros|gkoura omiros|goura omiros|gkoyra homeros");
+    check_chosen("Ὅμηρος Γκούρα", "greek-elot greek-customary greek-ancient",
+                 "omeros gkoyra|omiros gkoura|omiros goura|homeros gkoyra");
     check_chosen("Ով", "hy", "ov");
     check_chosen("Ով", "hyw", "ov");
     check_chosen("Գավառ", "armenian-formal", "gavar|gavarr");

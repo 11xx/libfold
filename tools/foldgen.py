@@ -81,7 +81,8 @@ MAX_WORD_LENGTH = 63
 MAX_HAN_READINGS = 16
 # The alternate readings each script handler writes. Each needs a convention.
 SCRIPT_READINGS = {
-    "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7}, "Armenian": {1, 2, 3, 4},
+    "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4, 5}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7},
+    "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3, 4, 5}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
     "Han": {3, 4, 5, 6, 7, 8}, "Hangul": {1, 2, 3},
@@ -509,10 +510,7 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
         if not all(isinstance(code, str) and re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
             sys.exit(f"{label}: languages are ISO 639 codes")
-        shared = row["script"] == "LatinAlt" or (
-            row["script"] in ("Greek", "Cyrillic") and row["reading"] == 3
-            or row["script"] == "Cyrillic" and row["reading"] == 7
-        )
+        shared = row["script"] == "LatinAlt" or (row["script"] == "Cyrillic" and row["reading"] in (3, 7))
         if not shared and sum(
                 (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:
             sys.exit(f"{label}: only Latin conventions can share a reading outside the designated shared styles")

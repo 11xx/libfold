@@ -369,8 +369,8 @@ syllable. Test these opt-in readings with native text and an ASCII query.
 
 For a Latin letter expansion, add a matching key under `alternates` in
 [latin.json](../data/tables/latin.json) and map lower-case letters to
-spellings. Latin conventions can share a reading. Greek and Cyrillic
-each use reading 3 for several conventions. Cyrillic reading 7 serves older
+spellings. Latin conventions can share a reading. Cyrillic uses reading 3
+for its national conventions. Cyrillic reading 7 serves older
 Bulgarian and Central Asian spellings. When both are selected by name, a
 letter that only one of `bg_legacy` and `central` spells picks the map of
 its word. The `ky_words` list, gated by

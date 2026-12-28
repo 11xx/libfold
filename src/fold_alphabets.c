@@ -247,14 +247,11 @@ void fold_internal_prepare_alphabets(const fold_tables *t, const uint32_t *cps, 
         selection->styles[FOLD_SCRIPT_GEORGIAN][1] = (fold_convention_set){0};
     }
     if ((mask & fold_mask_of(FOLD_SCRIPT_GREEK)) != 0u) {
-        fold_convention_set *extra = &selection->styles[FOLD_SCRIPT_GREEK][3];
-        if (fold_conventions_has(extra, FOLD_ID_GREEK_ANCIENT) && greek_has_breathing(t, cps, len)) {
-            fold_conventions_remove(extra, FOLD_ID_GREEK_CUSTOMARY);
-        } else {
-            fold_conventions_remove(extra, FOLD_ID_GREEK_ANCIENT);
-            if (fold_internal_selected(selection, FOLD_SCRIPT_GREEK, 1) && !greek_needs_customary(t, cps, len)) {
-                fold_conventions_remove(extra, FOLD_ID_GREEK_CUSTOMARY);
-            }
+        if (!greek_has_breathing(t, cps, len)) {
+            selection->styles[FOLD_SCRIPT_GREEK][5] = (fold_convention_set){0};
+        }
+        if (fold_internal_selected(selection, FOLD_SCRIPT_GREEK, 1) && !greek_needs_customary(t, cps, len)) {
+            selection->styles[FOLD_SCRIPT_GREEK][3] = (fold_convention_set){0};
         }
     }
 }
@@ -325,7 +322,7 @@ static void greek_emit_letters(const fold_tables *t, const fold_greek_style *st,
 void fold_internal_greek(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     fold_greek_style st;
-    if (style == 3 && fold_conventions_has(&ctx->selection->styles[FOLD_SCRIPT_GREEK][3], FOLD_ID_GREEK_ANCIENT)) {
+    if (style == 5) {
         greek_ancient(t, u, n, out);
         return;
     }
