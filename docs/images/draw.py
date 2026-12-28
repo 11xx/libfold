@@ -27,7 +27,7 @@ NAMES = [
     ("เชียงใหม่", "chiangmai", "Noto Serif Thai", "th"),
     ("თბილისი", "tbilisi", "Noto Serif Georgian", "ka"),
 ]
-READINGS = ("東京", "东京", ["toukyou", "tokyo", "dongjing"])
+READINGS = ("東京", "东京", ["dongjing", "toukyou", "tokyo"])
 
 
 def readings(text: str) -> list[str]:

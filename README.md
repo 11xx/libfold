@@ -36,7 +36,7 @@ printf '%s\n' '東京' | build/fold-cli --segments | tr '\037' '\n'
 ```
 
 <p align="center">
-  <img src="docs/images/readings.svg" width="720" alt="東京 folds to 东京, with alternate readings toukyou, tokyo and dongjing.">
+  <img src="docs/images/readings.svg" width="720" alt="東京 folds to 东京, with alternate readings dongjing, toukyou and tokyo.">
 </p>
 
 The primary fold comes first, followed by [alternate readings](HISTORY.md#why-readings-stay-separate).
@@ -44,8 +44,8 @@ Index them separately so a match can't start in one spelling and end in another.
 
 Run `build/fold-cli --conventions latin-german,pt --explain` and type Müller
 to see which convention produced each spelling. German adds `mueller`.
-Portuguese (`pt`) enables the search expansion `miller`, a spelling someone
-might type by ear.
+Selecting Portuguese (`pt`) includes `miller`, a spelling someone might type
+by ear.
 
 ## Find a name in C
 

@@ -117,8 +117,9 @@ typedef struct fold_convention_set {
     uint64_t bits[FOLD_MAX_CONVENTIONS / 64];
 } fold_convention_set;
 
-/* One named way to spell a script in Latin letters. An id keeps its meaning in every version. The strings belong to
- * the tables, live as long as they do, and have no terminating NUL; languages holds ISO 639 codes and spaces. */
+/* One named way to spell a script in Latin letters. Its id and name keep their meaning in every version. The strings
+ * belong to the tables, live as long as they do, and have no terminating NUL; languages holds ISO 639 codes and
+ * spaces. */
 typedef struct fold_convention {
     uint32_t id;
     bool is_expansion; /* A spelling people type although it does not follow the letter, such as miller for Müller. */

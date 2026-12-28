@@ -242,9 +242,10 @@ Arabic, Persian and Urdu often share a spelling and read it differently.
 Put the Arabic reading in the ordinary row, with a common Persian or Urdu
 one second. Then add a row in `persian.tsv` or `urdu.tsv` with the flag
 `regional`, the Urdu reading first and the Persian one second. It applies
-when the text contains a letter that only Persian or Urdu uses. The
-catalogue convention looks for that letter in the word alone. For example
-`محمود` alone reads mahmud or mahmoud, and beside `کریمی` mehmood or mahmoud.
+when the text contains a letter marked as Persian or Urdu. The catalogue
+convention checks only the word itself. For example, the formal reading of
+`محمود` changes from `mahmud` to `mehmood` beside `کریمی`. The common reading
+stays `mahmoud` and the catalogue reading stays `mahmud`.
 Without an ordinary row, Arabic text keeps the reading of its shapes.
 
 Write words without vowel marks. A superscript alef, or fathatan beside
@@ -266,10 +267,10 @@ For Hebrew homographs put the second vocalization in the last column
 of the word row. Repeat the first spelling for an unambiguous word.
 The generator then adds the other usual spelling of het, h or ch, and
 of a soft kaf, ch or kh. A row with two different readings stays as written.
-A final letter in `word_letters` must match in the source even when
-other letters fold. An ordinary row for a word in ة also serves the same
-word typed with ه, as in مكتبة and مكتبه. Mark the row `exact` and add one
-for the other spelling to separate them, as for مدرسة and مدرسه.
+For a word ending in ة, the generator keeps both the original ending and
+its folded form ه. An ordinary row for مكتبة therefore also covers مكتبه.
+To give the two spellings different readings, mark the row ending in ة
+`exact` and add a separate row ending in ه, as for مدرسة and مدرسه.
 Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
 The article ال is set aside when the rest of the word has a shape, so
 الناجح follows the shape of ناجح. Shapes do not combine with other
@@ -329,9 +330,9 @@ under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
 ज्ञान (`jnana`), and omit length and accent marks. For northern letters in
 `catalogue_short`, both final schwa spellings are available. The default selection includes catalogue spellings. Choose
 `--conventions indic-scholarly` to test that reading alone. The
-opt-in `indic-long` spelling writes a long a inside a word twice, as in
-kaadhal. A final one stays single, and so does one in a listed Tamil part
-such as kumar.
+opt-in `indic-long` convention writes an internal long a as `aa`, as in
+காதல் (`kaadhal`). A final long a stays single, as in மாலா (`maala`). Listed
+Tamil parts keep their spelling, as in குமார் (`kumar`).
 
 Tamil letters leave voicing open, so each convention takes a different
 customary set. `indic-spoken` voices single stops (`spoken_medial`),
