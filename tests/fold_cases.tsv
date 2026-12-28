@@ -2037,7 +2037,6 @@ Straẞe	strasse
 زیادہ	زياده	zyadh	zyada	ziyada
 خياطة	خياطه	khyata	khiyata	khiyatah
 سياحة	سياحه	syaha	siyaha	siyahah
-النتيجة	النتيجه	alntija	alnatija	elnateejah
 
 अञ्जलि	अञ्जलि	anjali
 गङ्गा	गङ्गा	ganga
@@ -2346,6 +2345,7 @@ Straẞe	strasse
 高すぎる	高sugiru	takasugiru	gaosugiru
 大きすぎる	大kisugiru	ookisugiru	okisugiru	dakisugiru	daikisugiru
 大きい	大kii	ookii	okii	dakii	daikii
+النتيجة	النتيجه	alntija	alnatija	annateeja
 # Arabic personal names, article spellings of places and title words
 أشواق	اشواق	ashwaq
 أنفال	انفال	anfal
@@ -2408,3 +2408,7 @@ Straẞe	strasse
 עצמו	עצמו	atsmo	atzmo
 בעצמו	בעצמו	btsmo	beatzmo	baatzmo
 כמון	כמונ	kmon	kamon
+# The article stands before a shape, but a word that only begins with its letters stays whole.
+الناجح	الناجح	alnajh	alnajih	annajeh
+المناضل	المناضل	almnadl	almunadil	elmonadel
+الماس	الماس	almas	elmas

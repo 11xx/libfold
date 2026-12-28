@@ -683,6 +683,23 @@ static bool joined_affixes(const fold_ctx *ctx, const fold_unit *u, size_t n, in
     return used < n && try_affixes(ctx, compact, used, style, false, out);
 }
 
+/* The article before a stem that has no entry of its own but the shape of a word. */
+static bool try_article_shape(const fold_ctx *ctx, const fold_unit *u, const abjad_letter *w, size_t n, int style,
+                              fold_out *out) {
+    if (style < 2 || n < 5 || u[0].cp != 0x0627u || u[1].cp != 0x0644u) {
+        return false;
+    }
+    fold_out_mark start = fold_internal_out_mark(out);
+    abjad_affix article = {.letters = 2, .spelling = {.data = style == 3 ? "a~" : "al", .len = 2}};
+    put_prefix(ctx->tables, u, article, out);
+    if (try_pattern(ctx, w + 2, n - 2, style, false, out)) {
+        return true;
+    }
+    out->len = start.text;
+    out->idx_len = start.index;
+    return false;
+}
+
 /* Divide the article from the word it is written with. The space belongs to the word's first letter. */
 static void separate_article(const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
     if (out->status != FOLD_OK || n < 3 || u[0].cp != 0x0627u || u[1].cp != 0x0644u || out->len - start.text <= 2 ||
@@ -790,8 +807,10 @@ static void arabic_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, in
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
     bool persian = (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u;
-    bool found = count == n ? try_affixes(ctx, u, n, style, false, out) || try_pattern(ctx, w, count, style, false, out)
-                            : joined_affixes(ctx, u, n, style, out);
+    bool found = count == n
+                     ? try_affixes(ctx, u, n, style, false, out) || try_pattern(ctx, w, count, style, false, out) ||
+                           try_article_shape(ctx, u, w, count, style, out)
+                     : joined_affixes(ctx, u, n, style, out);
     if (!found) {
         emit_arabic_letters(ctx->tables, w, count, style, persian, out);
     }

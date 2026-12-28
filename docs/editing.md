@@ -268,6 +268,9 @@ of a soft kaf, ch or kh. A row with two different readings stays as written.
 A final letter in `word_letters` must match in the source even when
 other letters fold. This separates Arabic ة from Persian ه.
 Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
+The article ال is set aside when the rest of the word has a shape, so
+الناجح follows the shape of ناجح. Shapes do not combine with other
+prefixes: a word needs its own row before و or ب can stand in front.
 
 Affixes in `abjad.json` use `letters=reading` or `letters=reading/common`.
 Use `!` after the equals sign for an Arabic clitic that cannot attach
