@@ -667,18 +667,88 @@ class Binary:
         return header + directory + body
 
 
-def c_view(data: bytes) -> str:
-    """Emit the digest, META words and section positions of a blob as C macros."""
+def letter_indexes(data: bytes, sections: dict, names: list[tuple[str, str]]) -> list[str]:
+    """Index dense membership rules by bit and spelling rules by one-based row number."""
+    positions = [0]
+    bits = []
+    lines = ["static const letter_index rule_index[FOLD_RULE_COUNT] = {"]
+
+    def index(section, first, count):
+        offset, _, stride = sections[section]
+        keys = [struct.unpack_from("<I", data, offset + i * stride)[0] for i in range(first, first + count)]
+        if not keys or keys[-1] - keys[0] >= 255:
+            return 0
+        start = len(positions)
+        positions.extend([0] * (keys[-1] - keys[0] + 1))
+        for i, key in enumerate(keys):
+            positions[start + key - keys[0]] = i + 1
+        return f"{{{keys[0]}, {keys[-1] - keys[0] + 1}, {start}}}"
+
+    for i, (kind, name) in enumerate(names):
+        first, count = struct.unpack_from("<II", data, sections["RDIR"][0] + 8 * i)
+        if kind in ("letters", "spelling"):
+            start = index("RULE", first, count)
+        elif kind in ("set", "pairs"):
+            keys = [struct.unpack_from("<II", data, sections["RULE"][0] + 8 * j)
+                    for j in range(first, first + count)]
+            if kind == "pairs":
+                if any(a >> 7 != b >> 7 for a, b in keys):
+                    continue
+                values = [(a << 7) | (b & 127) for a, b in keys]
+            else:
+                values = [a for a, _ in keys]
+            base = min(values)
+            span = max(values) - base + 1
+            # Limit a bitmap to 2 KiB and roughly two words per member.
+            if span > 16384 or span > 128 * len(values) + 64:
+                continue
+            start = f"{{{base}, {span}, {len(bits)}}}"
+            words = [0] * ((span + 63) // 64)
+            for value in values:
+                word, bit = divmod(value - base, 64)
+                words[word] |= 1 << bit
+            bits.extend(words)
+        else:
+            continue
+        if start:
+            lines.append(f"    [FOLD_{kind.upper()}_{name.upper()}] = {start},")
+    lines += ["};", "static const letter_index cyrillic_index[FOLD_VIEW_ALPH_COUNT] = {"]
+    offset, count, stride = sections["CYRS"]
+    for first, size in struct.iter_unpack("<II", data[offset:offset + count * stride]):
+        start = index("ALPH", first, size)
+        if start:
+            lines.append(f"    [{first}] = {start},")
+    lines += ["};", "static const uint8_t letter_rows[] = {"]
+    for i in range(0, len(positions), 24):
+        lines.append("    " + ", ".join(map(str, positions[i:i + 24])) + ",")
+    lines += ["};", "static const uint64_t rule_bits[] = {"]
+    lines.extend(f"    [{i}] = UINT64_C(0x{bits[i]:016x})," for i in range(len(bits)) if bits[i])
+    offset, count, stride = sections["BRHB"]
+    width = 8 if count <= 255 else 32
+    lines += ["};", f"static const uint{width}_t brahmic_pages[] = {{"]
+    for i in range(count):
+        first, last = struct.unpack_from("<II", data, offset + i * stride)
+        for page in range((first + 31) // 32, (last + 1) // 32):
+            lines.append(f"    [{page}] = {i + 1},")
+    lines.append("};")
+    return lines
+
+
+def c_view(data: bytes, names: list[tuple[str, str]]) -> str:
+    """Emit the positions and lookup indexes for a compiled-in blob."""
+    sections = {}
     _, _, digest, section_count = struct.unpack_from("<4sIII", data)
     lines = [f"#define FOLD_VIEW_DIGEST UINT32_C(0x{digest:08X})"]
     for index in range(section_count):
         tag, offset, count, stride = struct.unpack_from("<4sIII", data, 16 + 16 * index)
         name = tag.decode("ascii").strip()
+        sections[name] = offset, count, stride
         if name == "META":
             words = struct.unpack_from(f"<{stride // 4}I", data, offset)
             lines += [f"#define FOLD_VIEW_META_{word} {value}u" for word, value in enumerate(words)]
             continue
         lines += [f"#define FOLD_VIEW_{name}_OFFSET {offset}u", f"#define FOLD_VIEW_{name}_COUNT {count}u"]
+    lines += letter_indexes(data, sections, names)
     return "\n".join(lines) + "\n"
 
 
@@ -939,6 +1009,8 @@ class Rules:
         return "\n".join([
             *lines,
             "enum {",
+            f"    FOLD_RULE_FIRST_PAIR = {starts['pairs']},",
+            f"    FOLD_RULE_FIRST_LETTER = {starts['letters']},",
             f"    FOLD_RULE_FIRST_SEQUENCE = {starts['sequences']},",
             f"    FOLD_RULE_FIRST_SPELLING = {starts['spellings']},",
             f"    FOLD_RULE_COUNT = {first},",
@@ -2682,7 +2754,7 @@ def main() -> None:
     if args.c_array:
         write_if_changed(args.c_array, c_array_body(data).encode("ascii"))
         view = args.c_array.with_name(f"{args.c_array.stem}_view.inc")
-        write_if_changed(view, c_view(data).encode("ascii"))
+        write_if_changed(view, c_view(data, generator.rules.names()).encode("ascii"))
 
 
 if __name__ == "__main__":

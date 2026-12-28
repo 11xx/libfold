@@ -966,9 +966,15 @@ static size_t find_ending(const fold_tables *t, const brahmic_unit *u, size_t n,
     if (n < 4 || !fold_internal_rule_has(t, finals, u[n - 1].cp)) {
         return n;
     }
+    /* Most endings differ even in the last byte of the final letter. */
+    char last[4];
+    size_t width = fold_internal_encode_utf8(u[n - 1].cp, last);
     uint32_t count = fold_internal_rule_count(t, list);
     for (uint32_t i = 0; i < count; ++i) {
         fold_str_view ending = fold_internal_rule_sequence(t, list, i);
+        if (ending.len < width || ending.data[ending.len - 1] != last[width - 1]) {
+            continue;
+        }
         size_t k = n;
         size_t end = ending.len;
         while (end > 0 && k > 1) {

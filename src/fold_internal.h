@@ -870,6 +870,8 @@ void fold_internal_kana_info(const fold_tables *t, uint32_t id, fold_kana_info *
 bool fold_internal_hangul_surname(const fold_tables *t, const char *key, size_t key_len, fold_hangul_surname *out);
 void fold_internal_greek_style(const fold_tables *t, uint32_t idx, fold_greek_style *out);
 void fold_internal_greek_pair(const fold_tables *t, uint32_t idx, fold_greek_pair *out);
+bool fold_internal_cyrillic_letter(const fold_tables *t, fold_alpha_range range, uint32_t cp, bool initial,
+                                   fold_str *text);
 void fold_internal_cyrillic_style(const fold_tables *t, uint32_t idx, fold_cyrillic_style *out);
 void fold_internal_thai_char(const fold_tables *t, bool is_lao, uint32_t offset, fold_thai_char *out);
 fold_str_view fold_internal_thai_vowel(const fold_tables *t, uint32_t vowel, uint32_t style);

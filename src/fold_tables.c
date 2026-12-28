@@ -2,6 +2,12 @@
 
 #include <stddef.h>
 
+typedef struct letter_index {
+    uint32_t first;
+    uint32_t count;
+    uint32_t start;
+} letter_index;
+
 #ifdef FOLD_USE_CORE_TABLES
 #include "fold_tables_core_view.inc"
 #else
@@ -1046,6 +1052,43 @@ void fold_internal_greek_pair(const fold_tables *t, uint32_t idx, fold_greek_pai
     };
 }
 
+/* Row numbers start at one. Missing letters and letters outside the range both give zero. */
+static uint32_t letter_row(const letter_index *index, uint32_t cp) {
+    uint32_t offset = cp - index->first;
+    return offset < index->count ? letter_rows[index->start + offset] : 0;
+}
+
+/* Cyrillic rows are sorted single letters. The second key of an alphabet row is always zero here. */
+bool fold_internal_cyrillic_letter(const fold_tables *t, fold_alpha_range range, uint32_t cp, bool initial,
+                                   fold_str *text) {
+    const unsigned char *rows = t->alpha_rules.data + (size_t)range.begin * 16u;
+    if (t == &default_tables && range.count != 0 && cyrillic_index[range.begin].count != 0) {
+        uint32_t index = letter_row(&cyrillic_index[range.begin], cp);
+        if (index == 0) {
+            return false;
+        }
+        *text = fold_read_u32(rows, (index - 1u) * 16u + (initial ? 8u : 12u));
+        return true;
+    }
+    uint32_t lo = 0;
+    uint32_t hi = range.count;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2u;
+        const unsigned char *row = rows + (size_t)mid * 16u;
+        uint32_t key = fold_read_u32(row, 0);
+        if (cp == key) {
+            *text = fold_read_u32(row, initial ? 8u : 12u);
+            return true;
+        }
+        if (cp < key) {
+            hi = mid;
+        } else {
+            lo = mid + 1u;
+        }
+    }
+    return false;
+}
+
 void fold_internal_cyrillic_style(const fold_tables *t, uint32_t idx, fold_cyrillic_style *out) {
     const unsigned char *p = t->cyrillic_styles.data + (size_t)(idx < t->cyrillic_styles.count ? idx : 0u) * 32u;
     *out = (fold_cyrillic_style){
@@ -1117,10 +1160,20 @@ fold_str fold_internal_abjad_const(const fold_tables *t, uint32_t idx) {
     return fold_read_u32(t->abjad_consts.data, (size_t)idx * 4u);
 }
 
+/* Complete 32-scalar pages in the built-in tables name their block directly. */
+static bool brahmic_block(const fold_tables *t, uint32_t cp, uint32_t *index) {
+    uint32_t page = cp / 32u;
+    if (t == &default_tables && page < sizeof brahmic_pages / sizeof *brahmic_pages && brahmic_pages[page] != 0) {
+        *index = brahmic_pages[page] - 1u;
+        return true;
+    }
+    return bsearch_range(&t->brahmic_blocks, cp, index);
+}
+
 bool fold_internal_brahmic_char_ex(const fold_tables *t, uint32_t cp, fold_brahmic_char *out,
                                    fold_brahmic_reading *out_reading, uint32_t *out_script_id) {
     uint32_t block_idx = 0;
-    if (!bsearch_range(&t->brahmic_blocks, cp, &block_idx)) {
+    if (!brahmic_block(t, cp, &block_idx)) {
         return false;
     }
     const unsigned char *b = t->brahmic_blocks.data + (size_t)block_idx * 16u;
@@ -1153,7 +1206,7 @@ bool fold_internal_brahmic_char(const fold_tables *t, uint32_t cp, fold_brahmic_
 
 uint32_t fold_internal_brahmic_script_id(const fold_tables *t, uint32_t cp) {
     uint32_t block_idx = 0;
-    if (!bsearch_range(&t->brahmic_blocks, cp, &block_idx)) {
+    if (!brahmic_block(t, cp, &block_idx)) {
         return 0;
     }
     const unsigned char *b = t->brahmic_blocks.data + (size_t)block_idx * 16u;
@@ -1164,7 +1217,9 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
                                 fold_str *out_roman) {
     (void)t;
     uint32_t idx = 0;
-    if (!bsearch_pair_key(sec, 0, sec->count, first, second, &idx)) {
+    if (sec->count == 0 || first < fold_read_u32(sec->data, 0) ||
+        first > fold_read_u32(sec->data, (size_t)(sec->count - 1u) * 12u) ||
+        !bsearch_pair_key(sec, 0, sec->count, first, second, &idx)) {
         return false;
     }
     *out_roman = fold_read_u32(sec->data, (size_t)idx * 12u + 8u);
@@ -1174,6 +1229,11 @@ bool fold_internal_brahmic_pair(const fold_tables *t, const fold_section *sec, u
 static fold_alpha_range rule_range(const fold_tables *t, uint32_t id) {
     const unsigned char *p = t->rule_directory.data + (size_t)id * 8u;
     return (fold_alpha_range){.begin = fold_read_u32(p, 0), .count = fold_read_u32(p, 4)};
+}
+
+static bool rule_bit(const letter_index *index, uint32_t key) {
+    uint32_t bit = key - index->first;
+    return bit < index->count && (rule_bits[index->start + bit / 64u] & (UINT64_C(1) << (bit % 64u))) != 0;
 }
 
 static bool rule_record(const fold_tables *t, uint32_t id, uint32_t first, uint32_t second) {
@@ -1188,6 +1248,11 @@ static bool rule_record(const fold_tables *t, uint32_t id, uint32_t first, uint3
 }
 
 bool fold_internal_rule_pair(const fold_tables *t, fold_rule_pairs pairs, uint32_t first, uint32_t second) {
+    /* In an indexed pair the two letters belong to the same 128-scalar block. */
+    if (t == &default_tables && rule_index[pairs].count != 0) {
+        return first <= 0x10FFFFu && (first >> 7) == (second >> 7) &&
+               rule_bit(&rule_index[pairs], (first << 7) | (second & 127u));
+    }
     return rule_record(t, (uint32_t)pairs, first, second);
 }
 
@@ -1196,6 +1261,14 @@ static bool rule_value(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t 
     const unsigned char *rows = t->rules.data + (size_t)range.begin * 8u;
     uint32_t lo = 0;
     uint32_t hi = range.count;
+    if (t == &default_tables && rule_index[id].count != 0) {
+        uint32_t index = letter_row(&rule_index[id], cp);
+        if (index == 0) {
+            return false;
+        }
+        *out = fold_read_u32(rows, (index - 1u) * 8u + 4u);
+        return true;
+    }
     if (hi == 0 || cp < fold_read_u32(rows, 0) || cp > fold_read_u32(rows, (size_t)(hi - 1) * 8u)) {
         return false;
     }
@@ -1215,6 +1288,9 @@ static bool rule_value(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t 
 }
 
 bool fold_internal_rule_has(const fold_tables *t, fold_rule_set set, uint32_t cp) {
+    if (t == &default_tables && rule_index[set].count != 0) {
+        return rule_bit(&rule_index[set], cp);
+    }
     uint32_t value = 0;
     return rule_value(t, (uint32_t)set, cp, &value) && value == 0u;
 }

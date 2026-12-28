@@ -404,6 +404,8 @@ typedef enum fold_rule_spelling {
 } fold_rule_spelling;
 
 enum {
+    FOLD_RULE_FIRST_PAIR = 129,
+    FOLD_RULE_FIRST_LETTER = 188,
     FOLD_RULE_FIRST_SEQUENCE = 197,
     FOLD_RULE_FIRST_SPELLING = 258,
     FOLD_RULE_COUNT = 389,

@@ -465,28 +465,6 @@ static bool national_spelling(const fold_tables *t, uint32_t id, uint32_t prev, 
     return fold_internal_rule_spelling(t, spellings, cp, text);
 }
 
-/* Cyrillic rows are sorted single letters. The second key of an alphabet row is always zero here. */
-static bool cyrillic_letter(const fold_tables *t, fold_alpha_range range, uint32_t cp, bool initial, fold_str *text) {
-    const unsigned char *rows = t->alpha_rules.data + (size_t)range.begin * 16u;
-    uint32_t lo = 0;
-    uint32_t hi = range.count;
-    while (lo < hi) {
-        uint32_t mid = lo + (hi - lo) / 2u;
-        const unsigned char *row = rows + (size_t)mid * 16u;
-        uint32_t key = fold_read_u32(row, 0);
-        if (cp == key) {
-            *text = fold_read_u32(row, initial ? 8u : 12u);
-            return true;
-        }
-        if (cp < key) {
-            hi = mid;
-        } else {
-            lo = mid + 1u;
-        }
-    }
-    return false;
-}
-
 static bool regional_pair(const fold_tables *t, uint32_t id, uint32_t cp, uint32_t next, fold_str *text) {
     if (id == FOLD_ID_CYRILLIC_OSSETIAN) {
         return fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_OS_PAIR, cp, next) &&
@@ -542,7 +520,7 @@ static void cyrillic_national(const fold_ctx *ctx, const fold_unit *u, size_t n,
             continue;
         }
         if (national_spelling(t, id, prev, cp, next, j + 1 == n, &text) ||
-            (table.count != 0 && cyrillic_letter(t, table, cp, prev == 0, &text))) {
+            (table.count != 0 && fold_internal_cyrillic_letter(t, table, cp, prev == 0, &text))) {
             fold_internal_out_put_str(out, t, text, u[i].src);
         } else {
             fold_internal_emit_primary(t, &u[i], out);
@@ -667,8 +645,8 @@ void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, i
         }
         fold_str text;
         if ((be_common && fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_BE_COMMON, u[k].cp, &text)) ||
-            (language.count != 0 && cyrillic_letter(t, language, u[k].cp, at_start, &text)) ||
-            cyrillic_letter(t, st.map, u[k].cp, at_start, &text)) {
+            (language.count != 0 && fold_internal_cyrillic_letter(t, language, u[k].cp, at_start, &text)) ||
+            fold_internal_cyrillic_letter(t, st.map, u[k].cp, at_start, &text)) {
             fold_internal_out_put_str(out, t, text, u[k].src);
         } else {
             fold_internal_emit_primary(t, &u[k], out);

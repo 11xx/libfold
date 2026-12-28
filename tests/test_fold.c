@@ -869,6 +869,46 @@ static bool same_range(fold_alpha_range a, fold_alpha_range b) {
     return a.begin == b.begin && a.count == b.count;
 }
 
+/* Each indexed rule must agree with binary search on its members and at neighboring keys. */
+static void check_rule_indexes(const fold_tables *view, const fold_tables *parsed) {
+    for (uint32_t id = 0; id < FOLD_RULE_COUNT; id++) {
+        if (id >= FOLD_RULE_FIRST_SEQUENCE && id < FOLD_RULE_FIRST_SPELLING) {
+            continue;
+        }
+        uint32_t first = fold_read_u32(view->rule_directory.data, (size_t)id * 8u);
+        uint32_t count = fold_read_u32(view->rule_directory.data, (size_t)id * 8u + 4u);
+        for (uint32_t i = 0; i < count; ++i) {
+            const unsigned char *row = view->rules.data + (size_t)(first + i) * 8u;
+            uint32_t cp = fold_read_u32(row, 0);
+            uint32_t other = fold_read_u32(row, 4);
+            for (uint32_t delta = 0; delta <= 1; ++delta) {
+                if (id < FOLD_RULE_FIRST_PAIR) {
+                    fold_rule_set set = (fold_rule_set)id;
+                    CHECK(fold_internal_rule_has(view, set, cp + delta) ==
+                          fold_internal_rule_has(parsed, set, cp + delta));
+                } else if (id < FOLD_RULE_FIRST_LETTER) {
+                    fold_rule_pairs pairs = (fold_rule_pairs)id;
+                    CHECK(fold_internal_rule_pair(view, pairs, cp, other + delta) ==
+                          fold_internal_rule_pair(parsed, pairs, cp, other + delta));
+                    CHECK(fold_internal_rule_pair(view, pairs, cp, other + 128) ==
+                          fold_internal_rule_pair(parsed, pairs, cp, other + 128));
+                } else if (id < FOLD_RULE_FIRST_SEQUENCE) {
+                    fold_rule_letters letters = (fold_rule_letters)id;
+                    CHECK(fold_internal_rule_letter(view, letters, cp + delta) ==
+                          fold_internal_rule_letter(parsed, letters, cp + delta));
+                } else {
+                    fold_rule_spelling spelling = (fold_rule_spelling)id;
+                    fold_str a = 0;
+                    fold_str b = 0;
+                    CHECK(fold_internal_rule_spelling(view, spelling, cp + delta, &a) ==
+                          fold_internal_rule_spelling(parsed, spelling, cp + delta, &b));
+                    CHECK(a == b);
+                }
+            }
+        }
+    }
+}
+
 /* The compiled-in view must equal what the loader reads from the same bytes. */
 static void test_default_view_matches_loader(void) {
     size_t size = 0;
@@ -885,6 +925,13 @@ static void test_default_view_matches_loader(void) {
     CHECK(view->japanese_counter_longest == parsed->japanese_counter_longest);
     CHECK(view->abjad_word_longest == parsed->abjad_word_longest);
     CHECK(view->rule_names_digest == parsed->rule_names_digest);
+    check_rule_indexes(view, parsed);
+    for (uint32_t i = 0; i < view->brahmic_blocks.count; i++) {
+        const unsigned char *row = view->brahmic_blocks.data + (size_t)i * 16u;
+        for (uint32_t cp = fold_read_u32(row, 0); cp <= fold_read_u32(row, 4); cp++) {
+            CHECK(fold_internal_brahmic_script_id(view, cp) == fold_internal_brahmic_script_id(parsed, cp));
+        }
+    }
     CHECK(same_range(view->armenian_eastern, parsed->armenian_eastern));
     CHECK(same_range(view->armenian_western, parsed->armenian_western));
     CHECK(same_range(view->latin_styles[0], parsed->latin_styles[0]) &&
