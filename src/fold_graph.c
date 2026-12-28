@@ -556,6 +556,9 @@ static void add_joined_path(join_walk *w, size_t steps, const fold_edge_styles *
             return;
         }
     }
+    if (g->text_len == text_begin) {
+        return; /* Silent letters alone, as in a long vowel mark on its own. */
+    }
     const fold_token first = g->edges[w->path[0] - 1].token;
     uint32_t end = g->edges[w->path[steps - 1] - 1].token.end;
     fold_edge_styles kept = g->styles;

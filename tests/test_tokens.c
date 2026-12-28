@@ -775,8 +775,9 @@ static void test_ways_are_readings(void) {
     check_ways_are_readings("\u4e00\u4eba \u4e8c\u4eba \u4e00\u4eba");
     /* An unspaced character divides the words around it even if it is not heard or stands for several, and the suffix
      * r can be all that tells two ways to divide a text apart. */
-    static const char *const divided[] = {"A\u30fcB",         "\u3063b",  "\u3300a",           "\u3314A",
-                                          "\u65e5\177\u00e4", "a\u0ec6b", "\u957f\u5973\u513f"};
+    static const char *const divided[] = {
+        "A\u30fcB",           "\u3063b",      "\u3300a",     "\u3314A", "\u65e5\177\u00e4", "a\u0ec6b",
+        "\u957f\u5973\u513f", "\u30fc\u0301", "\u3063\u200d"};
     for (size_t i = 0; i < sizeof divided / sizeof divided[0]; i++) {
         check_ways_are_readings(divided[i]);
     }
