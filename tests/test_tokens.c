@@ -642,6 +642,38 @@ static void check_credit(const char *text, const char *letters, const char *name
     fold_tokens_free(NULL, &list);
 }
 
+/* Chinese leaves kana as the primary fold does, so a Han convention has no part in it on either side. */
+static void test_kana_credits(void) {
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u) {
+        return;
+    }
+    static const char *const texts[] = {"\u53f0\u5317\u3068", "\u3068\u53f0\u5317"}; /* 台北と, と台北 */
+    static const char *const names[] = {"chinese-local-names", "yue", "chinese-pinyin"};
+    for (size_t i = 0; i < 6; i++) {
+        fold_convention_set set = {0};
+        CHECK(fold_conventions_find(NULL, names[i / 2], strlen(names[i / 2]), &set) == FOLD_OK);
+        const fold_options options = {.conventions = &set};
+        fold_token_list list = {0};
+        CHECK(fold_tokens(NULL, NULL, texts[i % 2], 9, FOLD_TOKENS_INDEX | FOLD_TOKEN_SOUND, &options, &list) ==
+              FOLD_OK);
+        size_t kana = 0;
+        for (size_t k = 0; k < list.count; k++) {
+            const fold_token *token = &list.items[k];
+            fold_convention_set used = fold_token_conventions(&list, token);
+            const char *letters = list.text + token->text;
+            if (token->end == token->begin + 1u && ((token->text_len == 2 && memcmp(letters, "to", 2) == 0) ||
+                                                    (token->text_len == 3 && memcmp(letters, "~TU", 3) == 0))) {
+                CHECK_MSG(fold_conventions_is_empty(&used), names[i / 2]);
+                kana++;
+            } else if (letters[0] != '~' && (unsigned char)letters[0] < 0x80u) {
+                CHECK_MSG(!fold_conventions_is_empty(&used), names[i / 2]);
+            }
+        }
+        CHECK(kana >= 2);
+        fold_tokens_free(NULL, &list);
+    }
+}
+
 /* Each reading of a short stretch is one word as well, whichever choices it takes. */
 static void test_joined_readings(void) {
     fold_convention_set all = fold_conventions_all();
@@ -1162,6 +1194,7 @@ void test_tokens(void) {
     test_name_sources();
     test_silent_letters_have_sources();
     test_unspaced_scripts_are_marked();
+    test_kana_credits();
     test_joined_readings();
     test_ways_are_readings();
     test_han_spellings();

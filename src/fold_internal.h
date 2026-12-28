@@ -727,6 +727,7 @@ typedef struct fold_graph {
     uint32_t at; /* Node before what was not added yet. */
     uint32_t at_source;
     fold_out_mark pending;
+    fold_convention_set credited; /* What the reading of the part used before that. */
     uint32_t run_from; /* The run being read, for the handlers that add its words themselves. */
     uint32_t run_to;
     uint32_t run_source_end;

@@ -691,7 +691,10 @@ static size_t read_run(const pass_spec *p, const uint32_t *cps, size_t n, size_t
         fold_internal_conventions_join(&out->conventions, &earlier);
     }
     if (to_graph) {
+        /* Words that are not in the graph yet have no part in what the run used. */
         p->graph->pending = fold_internal_out_mark(out);
+        fold_internal_conventions_join(&p->graph->credited, &out->conventions);
+        out->conventions = (fold_convention_set){0};
     }
     if (out->len > text || spaced) {
         *prev_spaced = spaced; /* A character without a sound still divides the words around it. */
@@ -2219,7 +2222,9 @@ static void join_chinese_part(const fold_part *part, const uint8_t styles[FOLD_S
     if (styles[FOLD_SCRIPT_HAN] >= FOLD_HAN_PINYIN_STYLE && (part->mask & fold_mask_of(FOLD_SCRIPT_KANA)) != 0u &&
         part->end - part->begin <= FOLD_MAX_JOINED_CHOICES &&
         fold_internal_is_han_or_kana(g->tables, g->cps[part->begin])) {
-        (void)fold_internal_graph_join(g, part->from, part->to, &out->conventions);
+        fold_convention_set used = g->credited;
+        fold_internal_conventions_join(&used, &out->conventions);
+        (void)fold_internal_graph_join(g, part->from, part->to, &used);
     }
 }
 
@@ -2258,6 +2263,7 @@ void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_ST
         g->at_source = part->begin;
         g->part_end = part->to;
         g->pending = (fold_out_mark){0};
+        g->credited = (fold_convention_set){0};
         if (part->selection == NULL || !read_prepared(&spec, g->cps, part->begin, part->end, out)) {
             (void)run_pass(&spec, g->cps, part->begin, part->end, -1, mask, out);
         }
