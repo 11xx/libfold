@@ -192,7 +192,7 @@ after the input, primary first, in output order. Use a literal tab between
 fields. The row for 三線 includes both the Japanese and Chinese readings.
 
 ```text
-三線	三线	sanshin	sanxian
+三線	三线	sanxian	sanshin
 ```
 
 Regeneration needs Python 3.10 or later. The full check also uses Git,
@@ -242,7 +242,8 @@ Arabic, Persian and Urdu often share a spelling and read it differently.
 Put the Arabic reading in the ordinary row, with a common Persian or Urdu
 one second. Then add a row in `persian.tsv` or `urdu.tsv` with the flag
 `regional`, the Urdu reading first and the Persian one second. It applies
-when the text contains a letter that only Persian or Urdu uses. For example
+when the text contains a letter that only Persian or Urdu uses. The
+catalogue convention looks for that letter in the word alone. For example
 `محمود` alone reads mahmud or mahmoud, and beside `کریمی` mehmood or mahmoud.
 Without an ordinary row, Arabic text keeps the reading of its shapes.
 
@@ -266,7 +267,9 @@ of the word row. Repeat the first spelling for an unambiguous word.
 The generator then adds the other usual spelling of het, h or ch, and
 of a soft kaf, ch or kh. A row with two different readings stays as written.
 A final letter in `word_letters` must match in the source even when
-other letters fold. This separates Arabic ة from Persian ه.
+other letters fold. An ordinary row for a word in ة also serves the same
+word typed with ه, as in مكتبة and مكتبه. Mark the row `exact` and add one
+for the other spelling to separate them, as for مدرسة and مدرسه.
 Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
 The article ال is set aside when the rest of the word has a shape, so
 الناجح follows the shape of ناجح. Shapes do not combine with other
@@ -326,7 +329,9 @@ under `spellings.scholarly`. Catalogue keys keep conjunct letters, as in
 ज्ञान (`jnana`), and omit length and accent marks. For northern letters in
 `catalogue_short`, both final schwa spellings are available. The default selection includes catalogue spellings. Choose
 `--conventions indic-scholarly` to test that reading alone. The
-opt-in `indic-long` spelling writes a long a twice, as in kaadhal.
+opt-in `indic-long` spelling writes a long a inside a word twice, as in
+kaadhal. A final one stays single, and so does one in a listed Tamil part
+such as kumar.
 
 Tamil letters leave voicing open, so each convention takes a different
 customary set. `indic-spoken` voices single stops (`spoken_medial`),

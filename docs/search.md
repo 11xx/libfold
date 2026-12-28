@@ -24,6 +24,10 @@ readings even below that count, as for a text that repeats 台北 four times.
 In that case `complete` is false. The `capped` flag from `fold_census`
 describes only the choice of Chinese readings.
 
+The work for `fold_all` grows with the length of the text times the number
+of its readings. Use it for names and titles. For a longer or untrusted
+text, use `fold_tokens`, which reads each word on its own.
+
 To highlight 坂本 in 坂本龍一, use the matching reading's `src_index`.
 Convert UTF-8 byte offsets in the reading to Unicode scalar positions
 before looking them up. Each entry points to a scalar in the original.
@@ -36,7 +40,8 @@ to whole character clusters. For a whole word, use the token's byte range.
 
 Call `fold_tokens` with `FOLD_TOKENS_INDEX` for word search. A token is one
 spelling of a word or group of words. Each token connects two places in a
-graph. Here are the choices for 王菲, a name written without a space.
+graph. Here are the pinyin choices for 王菲, a name written without a space.
+The default conventions add others, such as Cantonese `wong`.
 
 | From | To | Spelling | Original text |
 | --- | --- | --- | --- |

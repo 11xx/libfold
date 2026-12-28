@@ -175,8 +175,9 @@ share the Hong Kong word data with the customary Cantonese convention.
   unless an `exact` row in `abjad/*.tsv` preserves the original spelling. Reading 2
   uses `value` in all three scripts. An Arabic `article` row prefixes al
   to `value` and keeps the bare spelling in `alternate`. The generator also emits a key retaining
-  a final `word_letters` character, so a folded he cannot supply the reading
-  of a ta marbuta. A `regional` row ends its key with `+`. It directly follows
+  a final `word_letters` character beside the folded one. An `exact` row has
+  only the original key, so a folded he cannot supply the reading of a ta
+  marbuta. A `regional` row ends its key with `+`. It directly follows
   the plain key when there is one, and only a text with an ArabicFa letter
   reads it. Arabic-script reading 3 and Hebrew reading 4 use `alternate`
   when present and fall back to `value`. A Hebrew row that repeats its
@@ -221,7 +222,8 @@ The following groups of sequences use a different order.
 
 - Abjad affixes store space-separated `letters=reading/common` entries,
   with the second spelling optional. A leading `!` on the first spelling
-  restricts the affix to words without Persian or Urdu letters. Suffix
+  restricts the affix to texts without Persian or Urdu letters, or for the
+  catalogue reading to such words. Suffix
   letters run in reverse order. The edge code point modulo the record
   count selects a bucket. Longer affixes come first within the bucket.
 - Abjad patterns store space-separated `shape=reading/common` entries.
