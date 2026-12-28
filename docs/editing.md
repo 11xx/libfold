@@ -152,7 +152,7 @@ These weaker endings allow a map spelling without assigning a language to neighb
 
 | Text | Where to look under `data/tables/` |
 | --- | --- |
-| Thai and Lao | `words` and `lao.words` in `thai.json`. Use `names` and `phrases` beside `words` for readings specific to those conventions. The generator derives prefixes from all three lists. |
+| Thai and Lao | `words` and `lao.words` in `thai.json`. Use `names` and `phrases` beside `words` for readings specific to those conventions. Write Lao ໝ and ໜ as ຫມ and ຫນ in keys. The generator derives prefixes from all three lists. |
 | Arabic, Persian, Urdu and Hebrew | `words` in `abjad.json`. Check `distinct_words` when original letters distinguish Arabic-script words with the same primary fold. |
 | Yiddish, Syriac and Thaana | The Hebrew, Syriac and Thaana tables in `abjad.json` |
 | Indic and other Brahmic scripts | `brahmic.json`, including `rules.sequences.burmese_rhymes` for Burmese |
