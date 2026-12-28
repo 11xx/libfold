@@ -445,6 +445,17 @@ static bool is_hebrew_shape(const fold_tables *t, const fold_unit *u, size_t n, 
     return memchr(reading.data, 'u', reading.len) != NULL;
 }
 
+/* A short word ending in ين or ون, or a participle ending in ه but not ته, has the shape of a word
+   rather than an ending. */
+static bool is_arabic_shape(const fold_unit *u, size_t n, abjad_affix prefix, abjad_affix suffix) {
+    if (prefix.letters != 0 || suffix.letters == 0) {
+        return false;
+    }
+    uint32_t last = u[n - 1].cp;
+    return (n == 4 && last == 0x0646u && (u[2].cp == 0x064Au || u[2].cp == 0x0648u)) ||
+           (n == 5 && last == 0x0647u && u[1].cp == 0x0627u && u[3].cp != 0x062Au);
+}
+
 static bool known_stem(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
                        abjad_affix suffix, fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -457,6 +468,13 @@ static bool known_stem(const fold_ctx *ctx, const fold_unit *u, size_t n, int st
     if (!hebrew && !article && prefix.letters == 2 && len < 3) {
         return false; /* An Arabic-script word of four letters rarely splits in the middle. */
     }
+    if (!hebrew && is_arabic_shape(u, n, prefix, suffix)) {
+        return false;
+    }
+    /* A final tilde asks for the first reading of the stem, as the article does. */
+    fold_str_view ending = suffix.spelling;
+    bool formal = ending.len != 0 && ending.data[ending.len - 1] == '~';
+    ending.len -= formal ? 1u : 0u;
     if (!find_abjad_word(ctx, u + prefix.letters, len, !hebrew, &word) ||
         (hebrew && suffix.letters == 0 && is_hebrew_shape(t, u, n, prefix, word))) {
         return false;
@@ -465,9 +483,9 @@ static bool known_stem(const fold_ctx *ctx, const fold_unit *u, size_t n, int st
         out->hebrew_variant = true;
     }
     put_prefix(t, u, prefix, out);
-    put_word(t, u + prefix.letters, len, article ? 2 : style, word, out);
+    put_word(t, u + prefix.letters, len, article || formal ? 2 : style, word, out);
     if (suffix.letters) {
-        fold_internal_out_put_bytes(out, suffix.spelling.data, suffix.spelling.len, u[n - suffix.letters].src);
+        fold_internal_out_put_bytes(out, ending.data, ending.len, u[n - suffix.letters].src);
     }
     return true;
 }

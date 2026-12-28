@@ -129,7 +129,7 @@
 آیلین	aylin	aylin
 آینده	ayandeh	ayandeh
 آینه	ayeneh	ayene	exact
-آیه	ayeh	aye	exact
+آیه	ayeh	aya	exact
 آیین	ayin	aeen	regional
 آیینه	ayineh	ayine	exact
 اب	ab	aab	regional
@@ -275,9 +275,9 @@
 اقا	aqa	agha
 اقبالی	eghbali	iqbali	regional
 اقتصادی	eghtesadi	iqtisadi	regional
-اقدام	aqdam	eghdam
+اقدام	iqdam	eghdam	regional
 اقدامی	eghdami	eghdami	regional
-اقدس	iqdas	aghdas
+اقدس	aghdas	aqdas	regional
 اقلید	eghlid	eqlid	regional
 اقیانوس	oghyanus	oghyanus
 الان	alan	alan
@@ -468,6 +468,7 @@
 ببینم	bebinam	bebinam
 ببینید	bebinid	bebinid	regional
 بت	bot	bot
+بجای	bejaye	bajaye	regional
 بجنورد	bojnurd	bojnord
 بخارا	bokhara	bukhara
 بخند	bekhand	bekhand
@@ -485,7 +486,7 @@
 بدهم	bedaham	bedaham
 بدون	bedun	bedoon	regional
 بدی	badi	baddi	exact
-بدیعی	badiei	badiei	regional
+بدیعی	badiei	badii	regional
 بذار	badhar	bezar
 بذرافشان	badhrafshan	bazrafshan
 بر	bar	bar
@@ -611,7 +612,7 @@
 بهرخ	behrokh	behrokh
 بهرنگ	behrang	behrang
 بهره	bahreh	bahre
-بهروز	behrouz	behrooz
+بهروز	behruz	behrouz
 بهزاد	bihzad	behzad
 بهشاد	behshad	behshad
 بهشت	behesht	behesht
@@ -805,6 +806,7 @@
 توی	tuye	tooye	regional
 تویسرکان	tuyserkan	tuyserkan
 تکرار	tekrar	tekrar	exact
+تکراری	tekrari	takrari	regional
 تکنواز	taknavaz	taknavaz
 تکنوازی	taknavazi	taknavazi
 تکیه	tekyeh	tekih	exact
@@ -848,7 +850,7 @@
 جذبات	jazbaat	jazbat	regional
 جردن	jordan	jordan
 جریان	jaryan	jarian	regional
-جزیره	jazireh	jazireh	exact
+جزیره	jazireh	jazira	exact
 جستجو	jostoju	jostojoo
 جشنواره	jashnvareh	jashnvareh
 جعبه	jabeh	jabe
@@ -982,6 +984,7 @@
 حیف	heyf	heif	regional
 حیوانات	heyvanat	heyvanat	exact
 خائن	khaen	khain	regional
+خاتمه	khatemeh	khateme
 خاتمی	khatami	khatami	regional
 خادمی	khademi	khademi	regional
 خارجی	khareji	khareji	exact
@@ -1070,7 +1073,7 @@
 خوابها	khabha	khabha
 خوابیدن	khabidan	khabidan
 خوابیده	khabideh	khabideh
-خواجه	khajeh	khajeh
+خواجه	khajeh	khwaja
 خواجهنوری	khajehnouri	khajehnouri
 خواست	khast	khast
 خواستم	khastam	khastam
@@ -1193,7 +1196,7 @@
 دخترم	dokhtaram	dokhtaram
 دخترک	dokhtarak	dokhtarak	regional
 درآمد	daramad	daramad
-دراز	diraz	deraz
+دراز	daraz	deraz	regional
 درباره	darbareh	darbareh
 دربارهالی	darbareyeeli	darbareyeeli
 دربند	darband	darband
@@ -1278,7 +1281,7 @@
 دمنه	demneh	demneh
 دموکراسی	demokrasi	demokrasi	regional
 دمپایی	dampaei	dampayi	regional
-دنا	dena	dena
+دنا	dena	dena	regional
 دنبال	donbal	donbal
 دندون	dandun	dandoon
 دنیام	donyam	donyam	regional
@@ -1293,6 +1296,7 @@
 دهل	dohol	dohol
 دهلران	dehloran	dehloran
 دهم	dahom	dahom
+دهن	dahan	dahan
 دهه	daheh	daheh
 دوازده	davazdah	davazdah
 دوازدهم	davazdahom	davazdahom
@@ -1353,6 +1357,7 @@
 ذبیحالله	zabihollah	zabihollah
 ذره	dhura	zarreh
 ذلت	zillat	zillat	regional
+ذهبی	zahabi	dhahabi	exact
 ذهن	dhahn	zehn
 ذوالفقاری	zolfaghari	zolfaghari	regional
 ذوالقدر	zolghadr	zolghadr
@@ -1549,6 +1554,7 @@
 زایندهرود	zayandehrud	zayandehrood
 زاییدن	zayidan	zayidan
 زبانه	zabaneh	zabaneh
+زبون	zabun	zaboon	regional
 زبونم	zabunam	zabunam
 زحمت	zahmat	zahmat
 زدن	zadan	zadan
@@ -1653,7 +1659,7 @@
 سبزوار	sabzevar	sabzevar
 سبلان	sabalan	sabalan
 ستار	sattar	satar	regional
-ستاره	setareh	setare
+ستاره	setareh	sitara
 ستارهای	setarei	setarei
 ستارهها	setarehha	setareha
 ستارگان	setaregan	setaregan
@@ -1661,7 +1667,6 @@
 ستایش	setayesh	setayesh	regional
 ستایشی	setayeshi	setayeshi	regional
 ستوده	sotoudeh	sotoudeh
-ستون	sotun	sotoon	regional
 سجده	sejdeh	sejdeh
 سحرخیز	saharkhiz	saharkhiz
 سحرش	sehrish	sehrish	regional
@@ -1706,7 +1711,6 @@
 سرگرمی	sargarmi	sargarmi
 سریال	serial	serial
 سزار	sizar	sezar
-سطح	sath	sath	regional
 سعادت	saadat	saadat
 سعیده	saeedeh	saeideh	exact
 سعیدی	saeedi	saeedi
@@ -1736,7 +1740,7 @@
 سمندریان	samandarian	samandarian
 سمواتی	samavati	samavati
 سمیرم	semirom	semirom
-سمیعی	samiei	samiei	regional
+سمیعی	samiei	samii	regional
 سمیه	somayeh	somayyeh	exact
 سنتور	santur	santoor	regional
 سنقر	sanqar	sonqor
@@ -1753,6 +1757,7 @@
 سهیل	soheil	soheyl	exact
 سهیلا	soheila	soheyla	regional
 سهیلی	soheili	suhayli	exact
+سو	sau	su	regional
 سوئد	sued	sued
 سوئیس	suis	suis
 سوادکوه	savadkuh	savadkouh
@@ -1907,6 +1912,7 @@
 شعبانیان	shabanian	shabanyan	regional
 شعری	sheri	sheri	exact
 شعله	shula	sholeh
+شفاهی	shafahi	shefahi	regional
 شفت	shaft	shaft	regional
 شفیعی	shafiei	shafiei	regional
 شفیعیان	shafieian	shafieian	regional
@@ -1922,7 +1928,6 @@
 شماست	shomast	shomast
 شمسالواعظین	shamsolvaezin	shamsolvaezin	regional
 شمسایی	shamsaei	shamsayi	regional
-شمع	shama	sham	regional
 شمیران	shemiran	shemiran
 شن	shen	shen
 شنا	shena	shena
@@ -1955,7 +1960,6 @@
 شهروز	shahrouz	shahrooz
 شهروند	shahrvand	shahrvand
 شهروندان	shahrvandan	shahrvandan
-شهريار	shahriyar	shahriar	regional
 شهرکرد	shahrekord	shahrekord
 شهری	shahri	shahri	exact
 شهریار	shahriar	shahryar	exact
@@ -1987,6 +1991,7 @@
 شکستن	shekastan	shekastan
 شکسته	shekasteh	shekaste
 شکلات	shokolat	shokolat
+شکلک	sheklak	shaklak	exact
 شکم	shekam	shekam	regional
 شکنجه	shekanjeh	shekanjeh
 شکوری	shakouri	shakuri	regional
@@ -2064,6 +2069,7 @@
 صمیمانه	samimaneh	samimaneh
 صنایع	sanaye	sanay	regional
 صندلی	sandali	sandali
+صندوقدار	sanduqdar	sandughdar
 صنعتی	sanati	sanati
 صوتی	soti	suti	exact
 صورتی	surati	soorati	exact
@@ -2174,7 +2180,6 @@
 عسکریان	askarian	askarian
 عسگرپور	asgarpour	asgarpour
 عسگری	asgari	asgari
-عشرت	ishrat	eshrat	regional
 عشقت	eshghet	eshghet	regional
 عشقم	ashqam	eshgham
 عشقه	ashqeh	eshgheh
@@ -2262,6 +2267,8 @@
 فائزه	faezeh	faezeh	exact
 فائقه	faegheh	faegheh	regional
 فاخته	fakhteh	fakhteh
+فاخره	fakhereh	fakhira
+فاصله	faseleh	fasele
 فاطمه	fatima	fatemeh
 فتاحی	fattahi	fatahi	regional
 فتانه	fattaneh	fattaneh
@@ -2324,6 +2331,7 @@
 فرهادپور	farhadpur	farhadpour
 فرهادی	farhadi	farhadi
 فرهادیان	farhadian	farhadyan	regional
+فرهان	farhan	farhan
 فرهمند	farahmand	farahmand
 فرهنگ	farhang	farhang
 فرهنگستان	farhangistan	farhangestan
@@ -2350,7 +2358,7 @@
 فریبرز	fariborz	fariborz
 فریدالدین	farideddin	fareededdin	regional
 فریده	farideh	farideh	exact
-فریدون	fereydoun	fereidoun
+فریدون	fereydun	fereydoun
 فریدونشهر	fereydunshahr	fereydounshahr	regional
 فریدونکنار	fereydunkenar	fereydoonkenar
 فرینوش	farinoush	farinush	regional
@@ -2359,8 +2367,8 @@
 فشم	fasham	fasham
 فضا	fiza	faza	regional
 فضای	fazaye	fazay	regional
+فضایی	fazaei	fazayi	exact
 فضلالله	fazlollah	fazlollah
-فطرت	fitrat	fetrat	regional
 فعالیت	faaliat	faaliat	regional
 فقیه	faghih	faqih	exact
 فقیهی	faghihi	faqihi	regional
@@ -2420,7 +2428,7 @@
 قالیباف	ghalibaf	qalibaf	regional
 قالیچه	ghalicheh	ghalicheh
 قانعی	ghanei	ghanei	regional
-قاهره	qahereh	ghahereh
+قاهره	ghahereh	qahereh	regional
 قاچاق	qachaq	ghachagh
 قایق	ghayegh	qayq	regional
 قباد	qabad	ghobad
@@ -2468,7 +2476,7 @@
 قصه	ghesseh	ghesse	regional
 قصهها	ghesseha	ghesseha
 قصههای	ghessehaye	ghessehhaye	regional
-قصیده	ghasideh	ghasideh	exact
+قصیده	ghasideh	qasida	exact
 قطره	qatra	ghatreh
 قطعات	qatat	ghataat
 قطعه	qita	gheteh
@@ -2536,6 +2544,7 @@
 لاجوردی	lajevardi	lajevardi
 لادن	ladan	ladan
 لار	lar	lar
+لازمه	lazemeh	lazemeh	regional
 لالایی	lalaei	lalayi	regional
 لالجین	lalejin	lalejin
 لاله	laleh	lale
@@ -2548,6 +2557,7 @@
 لایه	layeh	layh	regional
 لبانت	labanat	labanat
 لبخند	labkhand	labkhand
+لبنانی	lobnani	lubnani	exact
 لحظه	lahza	lahzeh
 لحظهها	lahzaha	lahzeha
 لحظههای	lahzehaye	lahzehaye
@@ -2606,6 +2616,7 @@
 ماریه	marieh	marih	exact
 مازندران	mazandaran	mazandaran
 مازیار	maziar	maziyar
+ماسه	masa	maseh
 ماسوله	masouleh	masuleh
 مالزی	malezi	malezi	regional
 مالکی	maleki	maliki	exact
@@ -2623,7 +2634,7 @@
 ماهرخ	mahrokh	mahrokh
 ماهعسل	maheasal	maheasal
 ماهمنیر	mahmonir	mahmonir
-ماهور	mahour	mahoor
+ماهور	mahur	mahoor
 ماهک	mahak	mahak	regional
 ماهی	mahi	mahi
 ماهیسیاه	mahisiah	mahisyah	regional
@@ -2849,6 +2860,7 @@
 مغازه	maghazeh	maghazeh
 مغول	mughul	moghol
 مغولستان	mogholestan	mogholestan
+مفتون	maftun	maftoon	regional
 مفید	mofid	mofid	exact
 مفیدی	mofidi	mofidi	regional
 مقابل	moghabel	muqabil	regional
@@ -2910,11 +2922,11 @@
 منظومه	manzumeh	manzoomeh	regional
 منم	manam	manam
 منو	manu	mano	regional
-منوچهر	manouchehr	manoochehr
+منوچهر	manuchehr	manouchehr
 منوچهریان	manouchehrian	manouchehrian
 منیره	monireh	monireh	exact
 منیژه	manijeh	manizheh
-مه	meh	meh
+مه	mah	meh
 مهآلود	mehalud	mehalud	regional
 مهاباد	mahabad	mahabad
 مهاجران	mohajeran	mohajeran
@@ -2976,6 +2988,7 @@
 مهندسی	mohandesi	mohandesi
 مهوش	mahvash	mahvash
 مهیار	mahyar	mahyar
+مهیب	mahib	moheeb	exact
 مهینبانو	mahinbanoo	mahinbanu	regional
 مهینترابی	mahintorabi	mahintorabi
 مو	mu	moo
@@ -3047,6 +3060,7 @@
 میرزایی	mirzaei	mirzayi	regional
 میرسد	miresad	miresad
 میرشکاک	mirshakak	mirshakak
+میرقصی	miraghsi	miraqsi
 میرم	miram	miram
 میرهاشمی	mirhashemi	mirhashemi
 میرود	miravad	miravad
@@ -3429,7 +3443,6 @@
 هنرپیشه	honarpisheh	honarpisheh
 هنری	honari	honari
 هنوز	hanuz	hanooz
-هنگام	hengam	hengam
 هنگامه	hengameh	hengameh
 هوادار	havadar	hawadar
 هواداران	havadaran	havadaran
@@ -3443,7 +3456,7 @@
 هوش	hush	hoosh
 هوشمند	houshmand	hooshmand
 هوشمندی	houshmandi	houshmandi
-هوشنگ	houshang	hooshang
+هوشنگ	hushang	houshang
 هوشیار	houshyar	hooshyar	exact
 هومن	houman	hooman
 هوو	havu	havu
@@ -3787,7 +3800,7 @@
 کاشمر	kashmar	kashmar
 کاظمزاده	kazemzadeh	kazimzadeh	regional
 کاظمیان	kazemian	kazemian
-کافه	kafeh	cafe	exact
+کافه	kafe	cafe	exact
 کامبیز	kambiz	kambiz
 کاملیا	kamelia	kamelia
 کامپیوتر	kampiuter	computer
@@ -3816,6 +3829,7 @@
 کد	kod	code	regional
 کدام	kodam	kodam	regional
 کدخدایی	kadkhodaei	kadkhodaei
+کده	kadeh	kade	exact
 کدوم	kodum	kodoom	regional
 کدیور	kadivar	kadivar
 کربلایی	karbalaei	karbalaei
@@ -3863,7 +3877,7 @@
 کلاه	kolah	kolah	regional
 کلاهقرمزی	kolahghermezi	kolahghermezi
 کلبه	kolbeh	kolbeh	exact
-کلمه	kalameh	kalameh	exact
+کلمه	kalameh	kalima	exact
 کلهر	kalhor	kalhor	regional
 کلیبر	kaleybar	kaleybar
 کلیسا	kelisa	kelisa
@@ -3913,6 +3927,7 @@
 کهنه	kohneh	kohneh	regional
 کهکشان	kahkeshan	kahkeshan
 کهگیلویه	kohgiluyeh	kohgiloyeh	regional
+کهیر	kahir	kaheer	exact
 کوثری	kosari	kosari
 کودتا	kudeta	koodeta
 کودک	kudak	koodak
@@ -3976,7 +3991,7 @@
 گاراژ	garazh	garaj
 گاوخونی	gavkhuni	gavkhooni	regional
 گدا	geda	geda
-گدایی	gedaei	gedaei	regional
+گدایی	gadaei	gadayi	regional
 گذاشت	gazasht	gozasht
 گذاشتن	gozashtan	gozashtan
 گذر	gazar	gozar
@@ -4062,7 +4077,7 @@
 گنجهای	ganjei	ganjei
 گنجوی	ganjavi	ganjavi
 گندمزار	gandomzar	gandomzar
-گنده	gondeh	gondeh
+گنده	gandeh	gondeh
 گهواره	gahvareh	gahvareh
 گوارا	govara	govara
 گواهی	gavahi	gavahi	exact

@@ -83,7 +83,6 @@
 أربعين	arbain	arbaeen
 أربيل	arbil	erbil
 أردني	urduni	ordoni
-أرسلان	arslan	arslan	exact
 أروى	arwa	arwa
 أرى	ara	ara
 أريانة	ariana	ariana
@@ -314,6 +313,7 @@
 إيلينا	elena	iylina
 إيمي	amy	amy
 إيناس	inas	enas
+إيني	ini	iyni
 ابتدائي	ibtidai	ibtidai
 ابتسام	ibtisam	ibtisam
 ابتسامة	ibtisama	ibtisama
@@ -625,6 +625,7 @@
 الرمل	raml	raml	article
 الرملة	ramla	ramla	article
 الروح	alruh	alruh
+الرومي	alrumi	elroumi
 الرياض	alriyad	alriyaz
 الريان	alrayyan	alrayyan
 الريف	rif	rif	article
@@ -673,7 +674,7 @@
 الشاذلي	chadli	chadli	article
 الشارقة	alshariqa	ashshariqah
 الشافعي	alshafii	alshafii
-الشام	sham	sham	article
+الشام	ashsham	sham
 الشامسي	shamsi	shamsi	article
 الشامي	alshami	alshami
 الشدياق	shidyaq	shidyaq	article
@@ -900,7 +901,7 @@
 النجف	najaf	najaf	article
 النجفي	najafi	najafi	article
 النسائي	nasai	nasai
-النصر	nasr	nasr
+النصر	alnasr	annasr
 النعيمي	nuaimi	nuaimi	article
 النقب	naqab	naqab	article
 النمسا	alnimsa	alnimsa
@@ -1290,6 +1291,7 @@
 تحيات	tahiyyat	tahyat
 تحية	tahiya	tahiyya
 تخرج	takharruj	takharruj
+تخمين	takhmin	takhmeen
 تدمر	tadmur	tadmur
 تذاكر	tadhakir	tadhakir
 تذكر	tadhakkar	tadhakkar
@@ -1344,7 +1346,7 @@
 تعرفين	taarfin	taarfin
 تعز	taiz	taiz
 تعلم	taallam	talam
-تعليق	taaliq	taaliq
+تعليق	taliq	taaliq
 تعليقات	taaliqat	taaliqat
 تعليم	talim	talim
 تعليمي	talimi	talimy
@@ -1589,7 +1591,7 @@
 جنيه	gineh	gineh
 جهات	jihat	jihat
 جهاد	jihad	jehad
-جهاز	jihaz	jihaz
+جهاز	jihaz	jahaz
 جهة	jiha	jiha
 جهد	juhd	jahd
 جهينة	juhayna	juhayna
@@ -2043,7 +2045,7 @@
 دروس	durus	dorous
 درويش	darwish	darwish
 دريد	duraid	duraid
-دستور	dustur	dostour
+دستور	dustur	dastur
 دسوق	desouk	desouk
 دسوقي	desouki	desouki
 دعاء	dua	doaa
@@ -2078,6 +2080,7 @@
 دموع	dumu	domoue
 دمى	duma	duma
 دمياط	dimyat	dimyat
+دنا	dana	dena
 دندنة	dandana	dandana
 دنقل	dunqul	donqol
 دنقلا	dongola	dongola
@@ -2234,13 +2237,13 @@
 رحل	rahal	rahal
 رحلات	rihlat	rihlat
 رحلة	rihla	rehla
-رحلت	rahalt	rihlat
+رحلت	rahalt	rehlat
 رحماني	rahmani	rahmani
 رحمتك	rahmatak	rahmatak
 رحمن	rahman	rehman
 رحيل	rahil	raheel
 رحيم	rahim	raheem
-رد	radd	rod
+رد	radd	rad
 رداء	rida	rida
 ردود	rudud	rudud
 ردينة	rudaina	rudaina
@@ -2348,7 +2351,7 @@
 زاهد	zahid	zahed
 زاهر	zahir	zaher
 زاوية	zawiya	zawia
-زبون	zubun	zubun
+زبون	zubun	zabun
 زبيدة	zubayda	zoubida
 زبير	zubayr	zoubir
 زجاج	zujaj	zujaj
@@ -2479,7 +2482,7 @@
 ستار	sitar	sattar
 ستة	sitta	setta
 ستر	sitr	sattar
-ستون	situn	sotun
+ستون	situn	sutun
 ستين	sittin	settin
 سجائر	sajair	sajair
 سجادة	sajjada	sajada
@@ -2508,7 +2511,7 @@
 سرية	sirriya	sirriya
 سطات	settat	settat
 سطام	sattam	sattam
-سطح	sath	sateh
+سطح	sath	satah
 سطور	sutur	sotour
 سطيف	setif	setif
 سعاد	suad	souad
@@ -2578,7 +2581,7 @@
 سماهر	samaher	samaher
 سمر	samar	samar
 سمرقند	samarqand	samarghand
-سمع	samia	samia
+سمع	samia	sama
 سمعان	semaan	semaan
 سمعت	samit	semeat
 سمعني	sammaani	sammaani
@@ -2790,7 +2793,7 @@
 شكيب	shakib	chakib
 شلبي	shalabi	shalaby
 شلهوب	shalhoub	shalhub
-شماس	chammas	chammas
+شماس	shammas	chammas
 شمال	shimal	shamal
 شمالي	shamali	shimali
 شمالية	shamaliya	shamaliya
@@ -2808,7 +2811,7 @@
 شهرة	shuhra	shohra	exact
 شهرزاد	shahrazad	shahrzad
 شهريا	shahriyan	shahriyan
-شهريار	shahrayar	shahriyar
+شهريار	shahriyar	shahriar
 شهلا	shahla	shahla
 شهور	shuhur	shohour
 شهية	shahiya	shahiyya
@@ -2982,7 +2985,7 @@
 ضباء	duba	duba
 ضبط	dabt	zabt
 ضحك	dahik	dehk
-ضحكة	dihka	dehka
+ضحكة	dahka	dehka
 ضحكت	dahikt	dehket
 ضحكتك	dihktak	dehketak
 ضحكتي	dehketi	dehketi
@@ -3430,7 +3433,7 @@
 عمرك	umrak	omrak
 عمرنا	umruna	omrena
 عمرو	amr	amr
-عمري	umri	omari
+عمري	umri	omri
 عمل	amal	amal
 عملاق	imlaq	imlaq
 عملة	umla	umla
@@ -3465,7 +3468,6 @@
 عنوان	unwan	unwaan
 عني	anni	anny
 عنيزة	unayza	unaizah
-عهد	ahd	ahd
 عهود	ohoud	ohoud
 عوائل	awail	awail
 عواد	awwad	awwad
@@ -3600,6 +3602,7 @@
 فاصل	fasil	fasel
 فاضل	fadil	fazel
 فاطمة	fatima	fatma	exact
+فاعلي	faili	faeli
 فاكر	faker	fakir
 فاكهة	fakiha	fakeha
 فالح	falih	faleh
@@ -3698,7 +3701,7 @@
 فكري	fikry	fikry
 فل	full	full
 فلاح	falah	fallah
-فلاحة	fallaha	falaha
+فلاحة	filaha	fallaha
 فلافل	falafil	falafel
 فلسطين	filastin	felestin
 فلسطيني	filastini	falasteeni
@@ -3787,6 +3790,7 @@
 قالولي	qalouli	alouli
 قانون	qanun	ghanun
 قانوني	qanuni	ghanuny
+قاهره	qahira	ghahereh
 قايل	qayel	qayl
 قباني	qabbani	qabbani
 قبر	qabr	qabar
@@ -4052,6 +4056,7 @@
 كلبة	kalba	kalba
 كلثوم	kulthum	kalthoum
 كلثوميات	kulthumiyat	kulthumiyat
+كلك	kullak	kollak
 كلما	kullama	kullama
 كلمات	kalimat	kalimat
 كلمة	kalima	kalima
@@ -4132,6 +4137,8 @@
 لاجئين	lajiin	lajin
 لاحول	lahawla	lahawla
 لازم	lazim	lazem
+لازمة	lazima	lazma	exact
+لازمه	lazima	lazma
 لاعب	laib	laeb
 لاعبين	laibin	laibin
 لافتة	lafita	lafeta
@@ -4285,7 +4292,7 @@
 مارية	mariya	maria
 ماريو	mario	mario
 مازن	mazin	mazen
-ماسة	masa	massa
+ماسة	masa	massa	exact
 ماسونية	masuniya	masunia
 ماشية	mashya	mashia
 ماضي	madi	madi
@@ -4325,7 +4332,7 @@
 متزوج	mutazawwij	mutazawwij
 متزوجة	mutazawwija	mutazawwija
 متطور	mutatawwir	mutatawwir
-متعب	meteb	meteb
+متعب	mutib	miteb
 متعبة	mutiba	mutiba
 متعة	mutaa	motaa
 متعدد	mutaaddid	mutaaddid
@@ -4559,7 +4566,7 @@
 مسافرة	musafira	msafra
 مستحيل	mustahil	mostahil
 مستحيلة	mustahila	mustahila
-مستخدم	mustakhdam	mustakhdam
+مستخدم	mustakhdim	mustakhdam
 مستشار	mustashar	mustashar
 مستشفى	mustashfa	mustashfa
 مستشفيات	mustashfayat	mustashfayat
@@ -4767,6 +4774,7 @@
 مغنية	mughanniya	mughanniya
 مفاجأة	mufajaa	mufajaa
 مفتاح	miftah	meftah
+مفتون	maftun	maftoun
 مفتي	mufti	mufti
 مفكر	mufakkir	mufakkir
 مفلح	muflih	muflih
@@ -5062,7 +5070,7 @@
 نائم	naim	nayem	exact
 نائمة	naima	naima
 نابض	nabid	nabed
-نابل	nabeul	nabeul
+نابل	nabeul	nabil
 نابلس	nablus	nablus
 ناجح	najih	naguih
 ناجحة	najiha	najeha
@@ -5140,8 +5148,10 @@
 ندى	nada	nada
 نديم	nadim	nadim
 ندين	nadine	nadine
+نذري	nadhri	nazri
 نذير	nadir	nadir
 نرجس	narjis	narjis
+نرمي	narmi	nermi
 نريد	nurid	nurid
 نزار	nizar	nizar
 نزل	nazal	nazal
@@ -5154,7 +5164,6 @@
 نسائية	nisaiya	nisaiya
 نسبة	nisba	nisba
 نستنا	nestana	nestana
-نسخ	nusakh	nusakh
 نسخة	nuskha	nuskha	exact
 نسر	nasr	nesr
 نسرين	nisrin	nesreen
@@ -5556,6 +5565,7 @@
 وهران	wahran	vahran
 وهراني	wahrani	ouahrani
 وهم	wahm	wahm
+وهمنا	wahamna	wehamna
 وهن	wahn	wahn
 وهيب	wahib	wahib
 وهيبة	wahiba	wahiba

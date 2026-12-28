@@ -135,7 +135,6 @@
 اداکار	adakar	adakar
 اداکارہ	adakara	adakara
 ادب	adab	adab
-ادریس	idrees	edris	exact
 ادھار	udhaar	udhar	regional
 ادھر	idhar	udhar	regional
 ادھورا	adhoora	adhura	regional
@@ -225,8 +224,8 @@
 افغانستان	afghanistan	afghanistan
 اقبال	iqbal	iqbal
 اقبالیات	iqbaliyat	iqbaliyat	regional
-اقدام	eghdam	iqdam	regional
-اقدس	aghdas	aqdas	regional
+اقدام	aqdam	iqdam
+اقدس	iqdas	aqdas
 اقرا	iqra	iqra
 اقراء	iqra	iqra
 البتہ	albatta	albatta	exact
@@ -432,6 +431,7 @@
 بتائیں	bataen	batayn	regional
 بتانا	batana	batana
 بتول	batoul	batool	regional
+بجائے	bajaye	bajae	regional
 بجرنگی	bajrangi	bajrangi
 بجلی	bijli	bijli	regional
 بجٹ	budget	budget
@@ -465,7 +465,7 @@
 برق	bargh	barq	regional
 برقع	barqa	burqa
 برما	burma	burma
-بری	buri	buri	exact
+بری	buri	bari	exact
 بریانی	biryani	biryani	regional
 بریلوی	barelvi	barailvi
 بریلی	bareilly	bareilly	regional
@@ -474,6 +474,7 @@
 بزنجو	bizenjo	bizenjo
 بس	bas	bas	regional
 بستر	bestar	bistar
+بستہ	basta	basta	exact
 بستی	basti	basti
 بسم	bism	besm
 بسمہ	bisma	bisma	exact
@@ -511,7 +512,7 @@
 بنانا	banana	banana
 بنایا	banaya	banaya
 بنتا	banta	banta
-بنتی	banti	banti	exact
+بنتی	banti	binti	exact
 بندش	bandish	bandish
 بندہ	banda	banda	exact
 بنوں	bannu	bannu
@@ -591,6 +592,7 @@
 بھینس	bhains	bhains	regional
 بھیڑ	bheer	bheed	regional
 بھیگی	bheegi	bhigi	regional
+بہ	be	bah	exact
 بہادر	bahadur	bahador	exact
 بہار	bahar	bihar	exact
 بہاریں	baharein	baharain	regional
@@ -599,7 +601,7 @@
 بہاولپور	bahawalpur	bahawalpur
 بہت	bohat	bahut	exact
 بہترین	behtareen	behtreen	exact
-بہرام	behram	behram	exact
+بہرام	behram	bahram	exact
 بہن	behen	behen
 بہنوں	behno	behnon
 بی	bi	bi
@@ -627,6 +629,7 @@
 بیٹی	beti	beti
 بیٹیاں	betiyan	betiyaan	regional
 بیٹے	bete	bite	regional
+بیکر	baker	bekar
 بیگ	beg	baig
 بیگانہ	begana	begana
 بیگم	begum	begum
@@ -676,9 +679,9 @@
 تجھکو	tujhko	tujhko	regional
 تجھے	tujhe	tujhe
 تحریر	tehreer	tahrir	exact
-تحریم	tehreem	tehreem	regional
-تحریک	tehreek	tehrik	exact
-تحسین	tehseen	tahseen	exact
+تحریم	tehreem	tahrim	regional
+تحریک	tehreek	tahrik	exact
+تحسین	tehseen	tahsin	exact
 تحصیل	tehsil	tahsil
 تحفہ	tohfa	tohfa	exact
 تحقیق	tehqeeq	tahghigh	exact
@@ -710,6 +713,7 @@
 تلاش	talash	talaash
 تلاوت	tilawat	tilawat
 تلوار	talwar	talwaar
+تلک	tilak	talak	exact
 تلہگنگ	talagang	talagang
 تم	tum	tum
 تماشا	tamasha	tamaasha
@@ -749,7 +753,7 @@
 تھیٹر	theatre	theatre
 تھیں	theen	thin	regional
 تھے	the	thay
-تہذیب	tehzeeb	tehzeeb	exact
+تہذیب	tehzeeb	tahzib	exact
 تہمینہ	tehmina	tehmina	exact
 تہوار	tehwar	tehwar	regional
 تیار	tayyar	taiyar	exact
@@ -818,6 +822,7 @@
 جانوروں	janwaron	janwaron
 جانی	jani	jaani
 جانے	jane	jaane
+جاوی	javi	jawi	regional
 جاوید	javed	javid	exact
 جاپان	japan	japan
 جاگ	jag	jaag
@@ -833,8 +838,9 @@
 جدائی	judai	judaai
 جذبات	jadhbat	jazbaat
 جرات	jurrat	jorat
+جرسی	jersey	jarsi	regional
 جرم	jurm	jurm
-جرمن	german	german
+جرمن	german	jarman
 جرمنی	germany	germany
 جرگہ	jirga	jirga	exact
 جزیرہ	jazeera	jazira	exact
@@ -845,6 +851,7 @@
 جشن	jashn	jashan
 جعفرآباد	jaffarabad	jafarabad	regional
 جعفری	jafri	jafari
+جعلی	jali	jaali	regional
 جلد	jaldi	jald
 جلسه	jalaseh	jalaseh	regional
 جلسہ	jalsa	jalsa	exact
@@ -875,7 +882,7 @@
 جنتی	jannati	janati
 جنرل	general	general
 جنم	janam	janam
-جنوبی	junoobi	jonubi	exact
+جنوبی	junubi	jonubi	exact
 جنوری	january	janwari
 جنون	junoon	jonun	regional
 جنوں	junoon	jinnon
@@ -886,6 +893,7 @@
 جنہیں	jinhein	jinhein	regional
 جنید	junaid	junaid
 جنیوا	geneva	geneva
+جهاز	jahaz	jahaz	regional
 جو	jo	ju	regional
 جواب	jawab	javab	regional
 جوان	jawan	javan	regional
@@ -960,6 +968,7 @@
 حاله	haleh	hale	regional
 حب	hub	hubb	regional
 حبا	haba	hiba
+حبشی	habshi	habashi	regional
 حبہ	hiba	hiba	exact
 حج	hajj	haj	regional
 حجاب	hejab	hijab	regional
@@ -998,7 +1007,7 @@
 حق	haq	hagh	regional
 حقوق	huqooq	hoghugh	regional
 حقیقت	haqiqat	haghighat
-حقیقی	haqeeqi	haghighi	exact
+حقیقی	haqiqi	haghighi	exact
 حل	hal	hal	regional
 حلقہ	halqa	halqa	exact
 حلما	helma	helma	regional
@@ -1068,6 +1077,7 @@
 خرید	kharid	khareed	regional
 خزانہ	khazana	khazana	exact
 خزاں	khizan	khizaan
+خستہ	khasta	khasta	exact
 خسرو	khusro	khosrow
 خشک	khushk	khoshk	regional
 خصوصی	khasoosi	khosusi	regional
@@ -1085,6 +1095,7 @@
 خلیل	khalil	khaleel	exact
 خمار	khumar	khomar	regional
 خمسه	khamseh	khamseh	regional
+خمسہ	khamsa	khamsa	exact
 خنجراب	khunjerab	khunjerab
 خندہ	khanda	khanda	exact
 خواب	khwab	khab
@@ -1144,6 +1155,7 @@
 دباؤ	dabao	dabao
 دبنگ	dabangg	dabang
 در	dar	dur
+دراز	daraz	daraaz
 درانی	durrani	durrani	regional
 دربدر	darbadar	darbadar
 درجہ	darja	darja	exact
@@ -1206,6 +1218,7 @@
 دنیائے	duniyaye	duniyaye	regional
 دنیاوی	dunyavi	dunyavi	regional
 دنیاپور	dunyapur	donyapoor	regional
+دهلیز	dehleez	dahliz	regional
 دو	do	du
 دوا	dawa	dava
 دوائی	dawai	dawai
@@ -1248,7 +1261,7 @@
 دھمال	dhamaal	dhamal
 دھماکہ	dhamaka	dhamaka	exact
 دھمکی	dhamki	dhamki
-دھن	dhun	dhan
+دھن	dhun	dhan	exact
 دھند	dhund	dhund
 دھواں	dhuan	dhuaan
 دھوبی	dhobi	dhubi	regional
@@ -1265,7 +1278,7 @@
 دہشتگردی	dehshatgardi	dehshatgardi
 دہلوی	dehlvi	dehlavi
 دہلی	dehli	dilli
-دہلیز	dehleez	dehleez	regional
+دہلیز	dehleez	dehleez	exact
 دی	di	dey
 دیئے	diye	die	regional
 دیا	diya	dia
@@ -1332,7 +1345,7 @@
 ذکی	zaki	zaki	exact
 ذکیہ	zakia	zakia	exact
 ذہن	zehen	zehn	exact
-ذہنی	zehni	zehni	regional
+ذہنی	zehni	zahni	regional
 ذیب	zeb	dhib	exact
 ذیشان	zeeshan	dhishan
 رئیسانی	raisani	raysani	regional
@@ -1543,9 +1556,9 @@
 زور	zur	zor
 زوہیب	zohaib	zohaib	regional
 زویا	zoya	zuya	regional
-زہر	zehar	zeher	exact
+زہر	zehar	zahr	exact
 زہرہ	zohra	zohra	exact
-زہری	zehri	zehri	regional
+زہری	zehri	zahri	regional
 زہیر	zuhair	zuhayr	exact
 زیادہ	zyada	ziyada
 زیارت	ziarat	ziyarat
@@ -1623,6 +1636,7 @@
 ستم	sitam	setam
 ستمبر	september	sitambar
 ستمگر	sitamgar	sitamgar
+ستون	sutun	sotun	regional
 سجاد	sajjad	sajad
 سجاول	sujawal	sujawal
 سجدہ	sajda	sajda	exact
@@ -1662,7 +1676,6 @@
 سعدیہ	sadia	sadia
 سعودی	saudi	saudia	exact
 سعودیہ	saudia	saudia	exact
-سعید	saeed	saeid	exact
 سعیدہ	saeeda	saeeda	exact
 سفارت	sifarat	sefarat
 سفارتخانہ	sifaratkhana	sifaratkhana	exact
@@ -1692,6 +1705,7 @@
 سمجھو	samjho	samjhu	regional
 سمجھوتہ	samjhota	samjhota	exact
 سمجھے	samjhe	samjhe	regional
+سمع	sama	sama	regional
 سمعیہ	samia	samia	exact
 سمن	suman	saman
 سمندر	samandar	samundar
@@ -1734,7 +1748,7 @@
 سنی	sunny	sunni	regional
 سنیل	suneel	suneel	regional
 سنیں	sunein	sunen	regional
-سو	sau	su
+سو	sau	so
 سوئس	swiss	swiss
 سوئٹزرلینڈ	switzerland	switzerland
 سوئی	sui	suy	regional
@@ -1802,6 +1816,7 @@
 سکھا	sikha	sikha	regional
 سکھاؤ	sikhao	sikhao
 سکھر	sukkur	sukkur
+سکھی	sakhi	sukhi
 سکینہ	sakina	sakina	exact
 سکے	sake	sikke	regional
 سگریٹ	cigarette	cigarette
@@ -1868,6 +1883,7 @@
 شان	shaan	shaan
 شانزہ	shanza	shanza	exact
 شانگلہ	shangla	shangla	exact
+شانہ	shana	shaana	exact
 شاپنگ	shopping	shopping
 شاگرد	shagird	shagerd
 شاہانہ	shahana	shahana	exact
@@ -1924,7 +1940,7 @@
 شمال	shomal	shumal	regional
 شمالی	shumali	shimali	exact
 شمشاد	shamshad	shamshad
-شمع	shama	shama
+شمع	shama	sham
 شمعون	shamoon	shamun	regional
 شملہ	shimla	shimla	exact
 شمیم	shamim	shameem
@@ -1942,7 +1958,6 @@
 شور	shor	shoor
 شوق	shauq	shogh	regional
 شوقین	shauqeen	shaukeen	regional
-شوکت	shaukat	shaukat	exact
 شوگر	sugar	sugar
 شکار	shikar	shekar	regional
 شکارپور	shikarpur	shikarpur	regional
@@ -1955,14 +1970,14 @@
 شکرگڑھ	shakargarh	shakargarh
 شکریہ	shukriya	shukriya
 شکست	shikast	shekast
-شکل	shakal	shekl	exact
+شکل	shakl	shakal	exact
 شکن	shikan	shikan	regional
 شکور	shakoor	shakur	regional
 شکوہ	shikwa	shikwa
 شکوے	shikwe	shikwe
 شکیل	shakil	shakeel
 شگفتہ	shagufta	shagufta
-شہد	shahad	shehad	exact
+شہد	shahd	shehad	exact
 شہدادکوٹ	shahdadkot	shahdadkut	regional
 شہربانو	shahrbano	sheharbano	exact
 شہروز	shahroz	shehroz	exact
@@ -2041,6 +2056,7 @@
 صلہ	sila	sila	exact
 صمد	samad	samad
 صندوق	sandooq	sandugh	regional
+صندوقدار	sandughdar	sandoghdar	regional
 صنعت	sanat	sanat
 صنم	sanam	sanam
 صنوبر	sanober	senobar	regional
@@ -2192,6 +2208,7 @@
 عداوت	adawat	adawat
 عدت	adat	iddat
 عده	edeh	edeh	regional
+عدو	adu	adoo	regional
 عدیل	adeel	adil
 عذرا	azra	uzra
 عراق	iraq	eragh
@@ -2203,7 +2220,7 @@
 عزت	ezzat	izzat	regional
 عزیر	uzair	uzair
 عسکری	askari	askri	exact
-عشرت	ashrat	ishrat
+عشرت	ishrat	eshrat
 عشقم	eshgham	eshqam	regional
 عشقمرشد	ishqmurshid	ishqmurshid
 عشقه	eshgheh	eshgheh	regional
@@ -2265,7 +2282,6 @@
 عورتیں	aurtein	auratein	regional
 عوض	iwaz	avaz	regional
 عکاشہ	ukasha	okasha	exact
-عہد	ahad	ehad	exact
 عہدوفا	ehdewafa	ehdewafa
 عہدہ	ohda	ohda	exact
 عیان	ayan	ayan	regional
@@ -2386,7 +2402,7 @@
 فضول	fuzool	fozul	regional
 فضہ	fizza	fidda	exact
 فضیلت	fazilat	fazilat
-فطرت	fatrat	fitrat
+فطرت	fitrat	fetrat
 فطور	fitoor	fitoor	regional
 فقیر	faqir	faghir	exact
 فلسطین	falasteen	felestin	exact
@@ -2644,7 +2660,7 @@
 لگاؤ	lagao	lagao
 لگائے	lagaye	lagae	regional
 لگتا	lagta	lagta
-لہجہ	lehja	lehja	exact
+لہجہ	lehja	lahja	exact
 لہر	lehar	lehar	regional
 لہریں	lehrein	lehrein	regional
 لہو	lahu	lahoo	regional
@@ -2687,6 +2703,7 @@
 مارچ	march	march
 ماریہ	maria	maria	exact
 مارے	mare	maare
+ماسه	maseh	mase	regional
 ماسٹر	master	master
 ماسکو	moscow	moscow
 ماضی	mazi	maazi	exact
@@ -2775,7 +2792,7 @@
 مدد	madad	madad
 مددگار	madadgar	madadgar
 مدرسه	madreseh	madrese	regional
-مدرسہ	madrassa	madarsa	exact
+مدرسہ	madrasa	madrassa	exact
 مدعی	muddai	muddai	regional
 مدھر	madhur	madhur	regional
 مدھم	madham	maddham	regional
@@ -2786,6 +2803,7 @@
 مذہب	mazhab	mazhab	exact
 مذہبی	mazhabi	mazhabi
 مر	mar	mar	regional
+مرئی	marei	marai	regional
 مرا	mera	mara
 مراد	murad	morad	regional
 مراکش	marrakesh	marakesh	exact
@@ -2808,7 +2826,7 @@
 مروت	marwat	murawwat
 مرچ	mirch	mirch
 مرچیں	mirchein	mirchein	regional
-مری	marri	murree	regional
+مری	murree	meri	regional
 مرید	mureed	murid	regional
 مریدکے	muridke	muridke	regional
 مریض	mareez	mariz	exact
@@ -2890,7 +2908,7 @@
 معمولی	mamuli	mamooli	regional
 معنی	mani	maani	exact
 معیار	mayar	meyar	regional
-معین	moeen	moin	exact
+معین	moein	moin	exact
 معینالدین	moinuddin	moinuddin	regional
 مغرور	maghrur	maghroor	regional
 مغل	mughal	mughal
@@ -2930,7 +2948,7 @@
 ملنگ	malang	malang
 ملنے	milne	milne
 ملو	milo	milo
-ملک	malik	malek	exact
+ملک	malik	mulk	exact
 ملکہ	malika	malka	exact
 ملکی	mulki	maleki	exact
 ملی	mili	melli
@@ -3055,7 +3073,7 @@
 مہنگائی	mehngai	mehngai	regional
 مہنگی	mehngi	mehngi	regional
 مہوش	mehwish	mehwish	exact
-مہک	mehak	mehak	regional
+مہک	mehak	mahak	regional
 مہکتی	mehakti	mehakti
 مہینوں	mahinon	maheenon	regional
 مہینہ	mahina	maheena
@@ -3141,6 +3159,7 @@
 ناک	naak	nak	regional
 ناگ	nag	naag
 ناگن	nagin	naagin
+ناہر	nahar	naahar	regional
 ناہید	naheed	nahid	exact
 نبوت	nabuwat	nabuwat
 نبھا	nibha	nibha	regional
@@ -3156,7 +3175,7 @@
 نجم	najam	najam	regional
 نجمه	najmeh	najmeh	regional
 نجمہ	najma	najma	exact
-نجومی	najoomi	najoomi	regional
+نجومی	nujumi	nojumi	regional
 نجیب	najeeb	najib	exact
 ندا	neda	nida
 ندرت	nudrat	nudrat
@@ -3228,12 +3247,13 @@
 نمائندہ	numainda	numainda
 نماز	namaz	namaaz
 نمایاں	numayan	numayan
-نمبر	number	number
+نمبر	number	nambar
 نمرا	nimra	nimra
 نمرہ	nimra	nimra	exact
 نمونہ	namoona	namoona	exact
 نندیا	nindiya	nindiya	regional
 ننکانہ	nankana	nankana	exact
+نهادی	nihadi	nahadi	regional
 نو	nau	now
 نواب	nawab	nawab
 نوابزادہ	nawabzada	nawabzada	exact
@@ -3288,6 +3308,7 @@
 نگین	nageen	negin
 نہ	na	nah	exact
 نہا	naha	naha	exact
+نہال	nihal	nehal	exact
 نہر	nehar	nehar	exact
 نہلے	nehle	nehle	regional
 نہیں	nahin	nahi
@@ -3299,7 +3320,7 @@
 نیزہ	neza	neza	exact
 نیشنل	national	national
 نیلم	neelam	neelum
-نیلوفر	nilofar	niloufar
+نیلوفر	nilofar	nilufar
 نیلی	neeli	nili	exact
 نین	nain	nain	regional
 نینا	naina	nina	regional
@@ -3316,7 +3337,9 @@
 نیکی	neki	niki
 نیہا	neha	niha	regional
 هاله	haleh	haleh	regional
+هرجایی	harjai	harjayi	regional
 هقهق	heghhegh	heghhegh	regional
+هنگام	hengam	hangam
 وائرس	virus	virus
 وائرل	viral	viral
 واجد	wajid	wajid
@@ -3505,7 +3528,7 @@
 پرچھائی	parchai	parchhai
 پرچھائیاں	parchaiyan	parchhaiyan
 پری	pari	pari
-پریت	preet	prit	regional
+پریت	preet	parit	regional
 پریزاد	parizaad	parizad	regional
 پریشان	pareshan	parishan	regional
 پریشانی	pareshani	parishani	regional
@@ -3575,7 +3598,7 @@
 پہ	pe	pe	exact
 پہاڑ	pahar	pahad
 پہلا	pahla	pehla
-پہلوان	pehlwan	pahalwan	exact
+پہلوان	pehlwan	pahlwan	exact
 پہلی	pahli	pehli
 پہلے	pehle	pehlay
 پہن	pehen	pehen	regional
@@ -3583,7 +3606,7 @@
 پہنچ	pahunch	pahunch
 پہنچا	pahuncha	pahuncha
 پہنچے	pahunche	pahunche
-پہچان	pehchan	pehchaan	regional
+پہچان	pehchan	pahchan	regional
 پہیلی	paheli	pahili	regional
 پی	pee	pi	regional
 پیا	piya	pya	regional
@@ -3627,6 +3650,7 @@
 چاند	chand	chand
 چانڈیو	chandio	chandio
 چاول	chawal	chawal
+چاولی	chawli	chaoli	regional
 چاٹ	chat	chaat
 چاچڑ	chachar	chachar
 چاہ	chah	chaah	exact
@@ -3773,6 +3797,7 @@
 کائنات	kainat	kainat	regional
 کابل	kabol	kabul	exact
 کاجل	kajal	kaajal	regional
+کاذب	kazib	kazeb	exact
 کار	kar	car	regional
 کارخانہ	karkhana	karkhana
 کارنامہ	karnama	karnama
@@ -3869,9 +3894,9 @@
 کلر	kallar	kalar	regional
 کلفٹن	clifton	clifton
 کلمات	kalmat	kalamat	exact
-کلمہ	kalma	kalma	exact
+کلمہ	kalma	kalima	exact
 کلو	kilo	kilo	regional
-کلک	click	click
+کلک	click	click	exact
 کلکتہ	kolkata	calcutta	exact
 کلی	kali	koli	exact
 کلیات	kulliyat	kulliyat	regional
@@ -3934,7 +3959,7 @@
 کویت	kuwait	koveyt
 کٹ	kit	cut	regional
 کٹھمنڈو	kathmandu	kathmandu
-کٹی	kitty	kitty	regional
+کٹی	katti	kitty	regional
 کپ	cup	cup
 کپتان	kaptan	kaptaan	regional
 کپڑا	kapra	kapda	regional
@@ -3994,7 +4019,7 @@
 کہیں	kahin	kaheen	regional
 کہے	kahe	kahe
 کی	ki	key
-کیا	kya	kia
+کیا	kya	kiya
 کیانی	kiani	kyani
 کیبل	cable	cable
 کیجئے	kijiye	kije	regional
@@ -4126,7 +4151,7 @@
 گوہر	gohar	gauhar	exact
 گٹار	guitar	guitar
 گٹکا	gutka	gutka	regional
-گپ	gup	gup
+گپ	gup	gap
 گپشپ	gupshup	gupshup
 گڈ	good	good
 گڈو	guddu	guddu
@@ -4154,7 +4179,7 @@
 گھوڑے	ghore	ghode	regional
 گھٹا	ghata	ghata
 گھڑی	ghari	ghadi
-گہرا	gehra	gehra	regional
+گہرا	gehra	gahra	regional
 گہرائی	gehrai	gehrai	regional
 گہری	gehri	gehri	regional
 گہرے	gehre	gehre	regional
@@ -4198,7 +4223,7 @@
 ہدایتکار	hidayatkar	hidayatkar	regional
 ہدیہ	hadiya	hadia	exact
 ہراج	hiraj	hiraj	regional
-ہرجائی	harjai	harjay	regional
+ہرجائی	harjai	harjay	exact
 ہرنائی	harnai	harnay	regional
 ہرگز	hargiz	hargiz	exact
 ہزار	hazar	hazaar	exact

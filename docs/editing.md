@@ -271,6 +271,8 @@ Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
 The article ال is set aside when the rest of the word has a shape, so
 الناجح follows the shape of ناجح. Shapes do not combine with other
 prefixes: a word needs its own row before و or ب can stand in front.
+A four-letter word ending in ين or ون, such as رزين, and a five-letter
+one shaped like فاصله are not split into a stem and a suffix.
 
 Affixes in `abjad.json` use `letters=reading` or `letters=reading/common`.
 Use `!` after the equals sign for an Arabic clitic that cannot attach
@@ -281,7 +283,7 @@ In Hebrew, `ב=be/ba` covers the prefix with and without the article.
 A five-letter word such as לשמור keeps its own shape when the stem after
 ל or מ would be a participle read with u.
 A final tilde in an Arabic prefix copies a sun consonant and otherwise
-writes l. A whole word wins over a prefix or suffix and the remaining
+writes l. After a suffix it asks for the first reading of the stem. A whole word wins over a prefix or suffix and the remaining
 stem must have its own entry. Longer affixes are tried first. Use
 `short_prefix` and `short_suffix` for single letters allowed on a
 three-letter stem. The Persian ezafe needs a written link, such as
