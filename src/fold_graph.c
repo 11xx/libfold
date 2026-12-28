@@ -609,8 +609,8 @@ static void walk_paths(join_walk *w, uint32_t node, size_t steps, const fold_edg
     for (uint32_t i = g->nodes[node].first_edge; i != 0 && i <= w->edge_limit; i = g->edges[i - 1].next) {
         const fold_token *token = &g->edges[i - 1].token;
         fold_edge_styles both;
-        if (g->status != FOLD_OK || (token->kind & g->kind) == 0u || (token->kind & FOLD_TOKEN_JOINED) != 0u ||
-            !intersect_edge(styles, &g->edges[i - 1].styles, &both)) {
+        if (g->status != FOLD_OK || (token->kind & (FOLD_TOKEN_FOLD | FOLD_TOKEN_READING)) == 0u ||
+            (token->kind & FOLD_TOKEN_JOINED) != 0u || !intersect_edge(styles, &g->edges[i - 1].styles, &both)) {
             continue;
         }
         if (is_as_written(g, token)) {

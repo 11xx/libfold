@@ -727,6 +727,8 @@ static void test_joined_readings(void) {
         "\u540e\u6765\u7684\u6211\u4eec", /* 后来的我们 */
         "\u6f22\U000e0100\u5b57\u306e\u6b4c", /* A variant selector ends no word. */
         "\u6771\u4eac\U000e0100\u306e\u6b4c", /* 東京の歌 */
+        "\u6f22\U000e0100\u304d\u3083", /* 漢きゃ, where the kana is read alike in every style */
+        "\u738b\U000e0100\u3055\u3093", /* 王さん */
         "\u6b4c \u337b", /* A space before a character that stands for two is not between them. */
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35", /* ไปเพชรบุรี */
         "\u0e44\u0e1b\u0e40\u0e1e\u0e0a\u0e23\u0e1a\u0e38\u0e23\u0e35 \u0e46",
@@ -759,6 +761,26 @@ static void test_joined_readings(void) {
         /* 王東京さくら, where the part after the mark is joined on its own too. */
         check_selected_place("\u738b\U000e0100\u6771\u4eac\u3055\u304f\u3089", "chinese-pinyin", "dongjingsakura", 7,
                              22, false);
+    }
+}
+
+/* A stretch is joined in its own reading, whatever else is selected. */
+static void test_selected_joins(void) {
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) == 0u) {
+        return;
+    }
+    static const struct {
+        const char *text;
+        const char *name;
+    } cases[] = {
+        {"\u738b\U000e0100\u3055\u3093", "chinese-pinyin"}, /* 王さん */
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        fold_convention_set set = {0};
+        CHECK(fold_conventions_find(NULL, cases[i].name, strlen(cases[i].name), &set) == FOLD_OK);
+        const fold_options options = {.conventions = &set};
+        CHECK_MSG(check_selected_ways(cases[i].text, &options) > 0, cases[i].text);
+        check_join_credits(cases[i].text);
     }
 }
 
@@ -1242,6 +1264,7 @@ void test_tokens(void) {
     test_unspaced_scripts_are_marked();
     test_kana_credits();
     test_joined_readings();
+    test_selected_joins();
     test_ways_are_readings();
     test_han_spellings();
     test_written_breaks();
