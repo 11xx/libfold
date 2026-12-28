@@ -1232,6 +1232,9 @@ static fold_status prepare_capped_choices(fold_pinyin_plan *plan) {
             run_count = (size_t)plan->runs[i] + 1;
         }
     }
+    if (run_count > SIZE_MAX / sizeof(run_group)) {
+        return FOLD_OVERFLOW;
+    }
     run_group *groups = fold_internal_alloc(plan->alloc, run_count * sizeof(run_group), alignof(run_group));
     if (groups == NULL) {
         return FOLD_NO_MEMORY;
