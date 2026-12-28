@@ -515,10 +515,12 @@ static const fold_token *kept_at(const fold_graph *g, uint32_t node) {
     return NULL;
 }
 
-/* Join each short stretch of these parts between the characters that the reading of g->styles keeps. */
+/* Join each short stretch of these parts between the characters that the reading of g->styles keeps. Chinese reads kana
+ * as the primary fold does, so with needs_han a stretch of kana alone has no join of its own. */
 static void join_between_kept(const fold_part *first, const fold_part *last, const fold_convention_set *allowed,
-                              fold_graph *g) {
+                              bool needs_han, fold_graph *g) {
     uint32_t from = first->from;
+    bool joins = !needs_han;
     size_t letters = 0;
     for (uint32_t at = first->begin; at < last->end && g->status == FOLD_OK; at++) {
         uint32_t node = at == first->begin ? first->from : g->cuts[at];
@@ -526,16 +528,18 @@ static void join_between_kept(const fold_part *first, const fold_part *last, con
         if (kept != NULL) {
             uint32_t next = kept->to;
             at = kept->end - 1u;
-            if (letters <= FOLD_MAX_JOINED_CHOICES) {
+            if (joins && letters <= FOLD_MAX_JOINED_CHOICES) {
                 fold_internal_graph_join(g, from, node, allowed);
             }
             from = next;
             letters = 0;
+            joins = !needs_han;
         } else if (!is_unread_mark(g->tables, g->cps[at])) {
             letters++;
+            joins = joins || fold_script_of(fold_internal_entry_for(g->tables, g->cps[at])) == FOLD_SCRIPT_HAN;
         }
     }
-    if (letters <= FOLD_MAX_JOINED_CHOICES) {
+    if (joins && letters <= FOLD_MAX_JOINED_CHOICES) {
         fold_internal_graph_join(g, from, last->to, allowed);
     }
 }
@@ -565,7 +569,7 @@ static void join_stretch(const fold_part *first, const fold_part *last, const fo
         g->kind = style > 0 ? FOLD_TOKEN_READING : FOLD_TOKEN_FOLD;
         uint8_t styles[FOLD_STYLE_ARRAY_LEN] = {[FOLD_SCRIPT_HAN] = (uint8_t)style};
         set_styles(g, mask, styles);
-        join_between_kept(first, last, &allowed, g);
+        join_between_kept(first, last, &allowed, style >= FOLD_HAN_PINYIN_STYLE, g);
     }
 }
 

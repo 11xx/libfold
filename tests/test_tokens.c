@@ -872,15 +872,19 @@ static void test_selected_joins(void) {
                          "nihaonihaonihaonihao", 0, 28, false);
 }
 
-/* The primary fold of one word that a mark divides is joined as the primary fold, with no reading asked for. */
+/* The primary fold of one word that a mark divides is joined as the primary fold, also where Chinese is read, which has
+ * no reading of kana. */
 static void test_primary_join(void) {
     static const char text[] = "\u3042\ufe00\u3044"; /* あい */
-    const fold_convention_set none = {0};
-    const fold_options options = {.conventions = &none};
+    fold_convention_set sets[2] = {0};
+    if ((fold_tables_profile_flags(NULL) & FOLD_PROFILE_FULL) != 0u) {
+        CHECK(fold_conventions_find(NULL, "chinese-pinyin", 14, &sets[1]) == FOLD_OK);
+    }
     static const uint32_t kinds[] = {FOLD_TOKENS_INDEX, FOLD_TOKEN_FOLD | FOLD_TOKEN_JOINED};
-    for (size_t k = 0; k < 2; k++) {
+    for (size_t k = 0; k < 4; k++) {
+        const fold_options options = {.conventions = &sets[k / 2]};
         fold_token_list list = {0};
-        CHECK(fold_tokens(NULL, NULL, text, sizeof text - 1, kinds[k], &options, &list) == FOLD_OK);
+        CHECK(fold_tokens(NULL, NULL, text, sizeof text - 1, kinds[k % 2], &options, &list) == FOLD_OK);
         size_t found = 0;
         for (size_t i = 0; i < list.count; i++) {
             const fold_token *token = &list.items[i];
