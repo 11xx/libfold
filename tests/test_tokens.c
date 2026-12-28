@@ -585,6 +585,8 @@ static size_t check_selected_ways(const char *text, const fold_options *options)
     uint32_t kinds = FOLD_TOKEN_FOLD | FOLD_TOKEN_READING | FOLD_TOKEN_JOINED | FOLD_TOKEN_SILENT;
     CHECK(fold_tokens(NULL, NULL, text, strlen(text), kinds, options, &list) == FOLD_OK);
     size_t joined = 0;
+    fold_convention_set pinyin = {0};
+    CHECK(fold_conventions_find(NULL, "chinese-pinyin", 14, &pinyin) == FOLD_OK);
     if (all.complete && list.complete) {
         ways *w = calloc(1, sizeof *w);
         ways *readings = calloc(1, sizeof *readings);
@@ -596,6 +598,10 @@ static size_t check_selected_ways(const char *text, const fold_options *options)
             const fold_token *token = &list.items[i];
             fold_style_set styles = fold_token_styles(&list, token);
             CHECK_MSG((token->kind & FOLD_TOKEN_JOINED) == 0u || spells_join(&list, token, token->from, 0, &styles),
+                      text);
+            fold_convention_set used = fold_token_conventions(&list, token);
+            CHECK_MSG((token->kind & FOLD_TOKEN_JOINED) == 0u || memcmp(&used, &pinyin, sizeof used) != 0 ||
+                          han_letters(w, token->byte_begin, token->byte_end) <= FOLD_MAX_JOINED_CHOICES,
                       text);
         }
         for (size_t i = 0; i < all.count; i++) {
@@ -849,6 +855,8 @@ static void test_long_joins(void) {
         strcat(text, words[k][0]);
         CHECK_MSG(check_selected_ways(text, NULL) > 1, text);
     }
+    /* 香港 你好你好你好你好你, where a local name beside a run leaves it the limit of pinyin. */
+    (void)check_selected_ways("\u9999\u6e2f \u4f60\u597d\u4f60\u597d\u4f60\u597d\u4f60\u597d\u4f60", NULL);
 }
 
 static void test_han_spellings(void) {

@@ -49,13 +49,21 @@ token's `to`. You can take `wang` then `fei`, or take the **joined** token
 `wangfei` in one step. You can't take `wang` then `wangfei`. Both start at 0.
 A join can also skip an apostrophe, as in `oconnor` for O'Connor.
 
-Joins cover short stretches of one script without a written separator.
-In Thai, Lao and Tibetan, a stretch of up to 64 characters is joined in
-every reading. For Han, with or without kana, the limit is 8 characters.
-A longer Japanese stretch has the join of one reading, and a longer
-Chinese one has none across the whole. `complete` stays true past these
-limits. For a long name, follow the individual words even if there is no
-join across the whole name.
+Joins cover stretches of one script, where Han and kana count as one.
+A written space ends a stretch, and so does a character without a reading
+in the convention. The length of a stretch decides which joins it has:
+
+| Reading | Joined in every reading | Longer stretches |
+| --- | --- | --- |
+| Thai, Lao, Tibetan | up to 64 characters | no join |
+| Japanese | up to 8 | up to 64, the preferred reading of each convention |
+| Pinyin | up to 8 | no join |
+| Wade-Giles, Jyutping, Hong Kong, Hokkien, a listed local name | up to 64, or 8 with kana | no join |
+
+A short run of Han beside kana is also joined by itself. With a variation
+selector inside, the limit for Han and kana is 8 in every convention.
+`complete` stays true past these limits. For a long name, follow the
+individual words even if there is no join across the whole name.
 
 `FOLD_TOKEN_BREAK` marks a written separator before a token. An apostrophe
 alone leaves the flag clear, as for `connor` in O'Connor. `FOLD_TOKEN_UNSPACED`

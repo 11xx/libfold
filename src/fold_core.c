@@ -572,6 +572,16 @@ static void join_japanese_run(const pass_spec *p, const unit_vec *units, const f
     }
 }
 
+/* Whether a Han run is one word too in a style other than pinyin. A run that is no listed name has the limit of pinyin
+ * where it is read as that, and otherwise keeps its characters, which are searched one by one. */
+static bool joins_han(const pass_spec *p, size_t len, const fold_out *out) {
+    if (p->styles[FOLD_SCRIPT_HAN] == FOLD_HAN_LOCAL_STYLE && len > FOLD_MAX_JOINED_CHOICES) {
+        uint32_t id = p->selection->han_extra[FOLD_HAN_LOCAL_STYLE - FOLD_HAN_WADE_GILES_STYLE];
+        return id != 0 && fold_conventions_has(&out->conventions, id - 1u);
+    }
+    return !fold_conventions_is_empty(&out->conventions);
+}
+
 /* Read a run of a script written without spaces into the graph: its words, and all of it as one token. The handlers
  * for Japanese and Chinese add their words themselves, with every choice. */
 static void read_run_words(const pass_spec *p, fold_script family, bool japanese, const unit_vec *units, uint32_t src,
@@ -598,8 +608,7 @@ static void read_run_words(const pass_spec *p, fold_script family, bool japanese
     if (p->shared_wylie) {
         credit_style(ctx, FOLD_SCRIPT_TIBETAN, 2, out);
     }
-    /* A run with no listed name keeps its characters, and those are searched one by one. */
-    syllables = syllables && !(extra_han && fold_conventions_is_empty(&out->conventions));
+    syllables = syllables && (!extra_han || joins_han(p, units->len, out));
     if (!variable && !japanese && (family != FOLD_SCRIPT_HAN || extra_han) &&
         !fold_internal_graph_words(g, out, mark, g->run_from, g->run_to, src, src_end, g->kind, syllables)) {
         fold_internal_graph_silence(g, g->run_from, g->run_to, src, src_end);
