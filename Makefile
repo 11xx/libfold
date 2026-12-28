@@ -73,7 +73,7 @@ FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.
 
 .PHONY: FORCE all lib wasm tables install check check-style check-tables tables-full tables-core fresh-full fresh-core check-install clean fuzz bench \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
-	test-asan test-wasm32 test-python
+	test-asan test-stress stress test-wasm32 test-python
 
 all: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc $(BUILD_DIR)/fold-cli
 
@@ -240,6 +240,44 @@ test-asan: | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_cpp26_asan
 	$(BUILD_DIR)/test_cpp26_asan
 
+# Failing allocations, damaged tables, hostile text and time against length, under the sanitizers.
+STRESS_OBJ_DIR := $(BUILD_DIR)/stress/$(FOLD_DATA_PROFILE)
+STRESS := $(BUILD_DIR)/stress_$(FOLD_DATA_PROFILE)
+STRESS_CC := $(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+	-fno-omit-frame-pointer $(INC_FLAGS) $(PROFILE_DEFINE)
+STRESS_OBJS := $(patsubst %.c,$(STRESS_OBJ_DIR)/%.o,$(notdir $(LIB_SRCS) $(wildcard tests/stress*.c)))
+
+$(STRESS_OBJ_DIR)/%.o: src/%.c $(LIB_HEADERS) $(TABLE_INC)
+	@mkdir -p $(dir $@)
+	$(STRESS_CC) -c $< -o $@
+
+$(STRESS_OBJ_DIR)/%.o: tests/%.c tests/stress.h tests/check.h $(LIB_HEADERS) $(TABLE_INC)
+	@mkdir -p $(dir $@)
+	$(STRESS_CC) -c $< -o $@
+
+$(STRESS): $(STRESS_OBJS)
+	$(STRESS_CC) $(STRESS_OBJS) -o $@
+
+test-stress: $(STRESS)
+	$(STRESS)
+
+# The long form, about a minute for each part. STRESS_SEED picks other damaged tables.
+STRESS_SEED ?= 1000
+STRESS_PARTS := 0 1 2
+STRESS_JOBS := $(STRESS_PARTS:%=stress-allocations-%) $(STRESS_PARTS:%=stress-tables-%) stress-growth
+.PHONY: $(STRESS_JOBS)
+
+stress: $(STRESS_JOBS)
+
+$(filter stress-allocations-%,$(STRESS_JOBS)): stress-allocations-%: $(STRESS)
+	$(STRESS) allocations $* $(words $(STRESS_PARTS))
+
+$(filter stress-tables-%,$(STRESS_JOBS)): stress-tables-%: $(STRESS)
+	$(STRESS) tables $(STRESS_SEED)$*0000 4000
+
+stress-growth: $(STRESS)
+	$(STRESS) growth 4000
+
 test-wasm32: $(WASM_OBJ_DIR)/libfold.a | $(BUILD_DIR)
 	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -DFOLD_FREESTANDING -msimd128 -O2 \
 		-nostdlib -Wl,--no-entry -Wl,--export-all \
@@ -375,7 +413,7 @@ fuzz: | $(BUILD_DIR)
 bench:
 	$(PYTHON) tools/bench.py $(if $(AGAINST),--against $(AGAINST))
 
-check: check-style check-tables test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-wasm32 check-install
+check: check-style check-tables test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-stress test-wasm32 check-install
 	@echo "ALL CHECKS PASSED"
 
 clean:

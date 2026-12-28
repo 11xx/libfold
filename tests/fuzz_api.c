@@ -52,6 +52,15 @@ static void tracked_free(void *user, void *ptr, size_t old_size, size_t align) {
     free(h);
 }
 
+static void *tracked_realloc(void *user, void *ptr, size_t old_size, size_t new_size, size_t align) {
+    void *next = tracked_alloc(user, new_size, align);
+    if (next != NULL && ptr != NULL) {
+        memcpy(next, ptr, old_size < new_size ? old_size : new_size);
+        tracked_free(user, ptr, old_size, align);
+    }
+    return next;
+}
+
 static size_t encode(uint32_t cp, char *out) {
     if (cp < 0x80u) {
         out[0] = (char)cp;
@@ -135,6 +144,26 @@ static void check_tokens(const fold_token_list *list, size_t src_scalars, size_t
     }
 }
 
+/* The table defaults, every convention, or a set that depends on the input. */
+static fold_convention_set pick_conventions(unsigned choice, unsigned a, unsigned b) {
+    fold_convention_set set = fold_conventions_all();
+    uint64_t state = ((uint64_t)a << 8 | b) * UINT64_C(0x9E3779B97F4A7C15);
+    for (size_t i = 0; i < sizeof set.bits / sizeof set.bits[0] && choice > 1u; i++) {
+        state = (state ^ (state >> 29)) * UINT64_C(0xBF58476D1CE4E5B9);
+        set.bits[i] &= choice == 2u ? state : state & (state >> 7) & (state >> 13);
+    }
+    return set;
+}
+
+/* Every way to ask for the primary fold agrees. */
+static void check_primary(const char *src, size_t len, const fold_result *primary) {
+    fold_result text = {0};
+    require(fold_text(NULL, NULL, src, len, &text) == FOLD_OK, "fold_text failed");
+    require(text.text_len == primary->text_len && memcmp(text.text, primary->text, text.text_len) == 0,
+            "two primary folds differ");
+    fold_result_free(NULL, &text);
+}
+
 int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size);
 
 int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
@@ -145,6 +174,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
     bool inject = (data[1] & 1u) != 0u;
     tracking track = {.fail_at = inject ? (size_t)(data[1] >> 1) + ((op & 32u) != 0u ? data[2] : 0u) : SIZE_MAX};
     fold_allocator alloc = {.alloc = tracked_alloc, .free = tracked_free, .user = &track};
+    alloc.realloc = (size & 1u) != 0u ? tracked_realloc : NULL;
+    fold_convention_set chosen = pick_conventions((op >> 3) & 3u, data[1], data[2]);
+    fold_options some = {.conventions = &chosen};
+    const fold_options *options = ((op >> 3) & 3u) != 0u ? &some : NULL;
 
     char text[TEXT_CAP];
     size_t len = decode_input(data + 3, size - 3, (op & 128u) != 0u, text);
@@ -165,10 +198,10 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_text(NULL, &alloc, src, len, &res);
         break;
     case 2:
-        st = fold_segments(NULL, &alloc, src, len, NULL, &res);
+        st = fold_segments(NULL, &alloc, src, len, options, &res);
         break;
     case 3:
-        st = fold_all(NULL, &alloc, src, len, NULL, &all);
+        st = fold_all(NULL, &alloc, src, len, options, &all);
         break;
     case 4:
         st = fold_census(NULL, &alloc, src, len, &census);
@@ -177,7 +210,8 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         st = fold_normalize_nfc(NULL, &alloc, src, len, &res);
         break;
     default:
-        st = fold_tokens(NULL, &alloc, src, len, (data[2] & 63u) | ((op & 1u) ? FOLD_TOKEN_SOUND : 0u), NULL, &tokens);
+        st = fold_tokens(NULL, &alloc, src, len, (data[2] & 63u) | ((op & 1u) ? FOLD_TOKEN_SOUND : 0u), options,
+                         &tokens);
         break;
     }
 
@@ -187,7 +221,11 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, size_t size) {
         require(st == FOLD_NO_MEMORY || st == FOLD_INVALID_ARGUMENT, "unexpected status");
     } else {
         require(track.calls <= track.fail_at, "allocation failure reported as success");
+        if ((op & 7u) <= 1u) {
+            check_primary(src, len, &res);
+        }
         if ((op & 7u) == 3u) {
+            check_primary(src, len, &all.items[0]);
             for (size_t i = 0; i < all.count; i++) {
                 check_result(&all.items[i], scalar_count(src, len), true);
             }
