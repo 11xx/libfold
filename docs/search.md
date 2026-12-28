@@ -176,8 +176,8 @@ the defaults, copy them with `fold_conventions_default(tables)`, then use
 to drop an ID. Pass the set in `fold_options.conventions`. Each
 `fold_convention` reports its membership in the defaults through `is_default`.
 
-Conventions added after 1.0 stay off by default throughout 1.x.
-`fold_conventions_all()` includes those too. In the CLI, compare
+Patch versions never change which conventions are on by default.
+`fold_conventions_all()` includes the others too. In the CLI, compare
 `--conventions default,NAME`, `--conventions all` and `--conventions NAME`.
 The last form uses only the named selection. An explicit copy of the
 defaults produces the same cache signature as NULL.

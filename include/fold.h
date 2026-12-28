@@ -3,11 +3,11 @@
  * tokenization library. Released into the public domain under The Unlicense.
  *
  * Standing API defaults:
- * - Compatibility: every 1.x release keeps the functions, the size and layout
- *   of the public records, and the meaning of each constant declared here.
- *   Additions come as new functions, new constants and new convention ids.
- *   Conventions added after 1.0 are off by default throughout 1.x. Upgrading
- *   alone never opts an index into a new convention.
+ * - Compatibility: before 1.0 a minor version, such as 0.4, can change this
+ *   interface, and the shared library then has another name. Patch versions
+ *   keep the functions, the size and layout of the public records, the meaning
+ *   of each constant declared here and the default conventions. The id and name
+ *   of a convention keep their meaning in every version.
  * - Encoding: all text inputs and outputs are UTF-8 (const char * + byte len).
  *   Each byte that cannot be decoded reads as one U+FFFD. Lengths are in bytes
  *   unless named *_scalars or src_index_len (Unicode scalar counts). Output
@@ -112,7 +112,7 @@ enum {
     FOLD_MAX_CONVENTIONS = 256,
 };
 
-/* A set of conventions by id. Ids are below FOLD_MAX_CONVENTIONS in every 1.x release. */
+/* A set of conventions by id. Ids are below FOLD_MAX_CONVENTIONS in every release with this interface. */
 typedef struct fold_convention_set {
     uint64_t bits[FOLD_MAX_CONVENTIONS / 64];
 } fold_convention_set;

@@ -83,8 +83,9 @@ out readings. Before saving an index, check the result's `complete` flag.
 ## Reference
 
 See [fold.h](include/fold.h) for the C API and `build/fold-cli --help` for CLI options.
-The 1.x releases preserve the C interface and the binary layout of the
-public structs defined in 1.0.
+libfold is a pre-release. Until 1.0, a minor version such as 0.4 can change
+the C interface, and its release notes say what to update. Patch versions
+such as 0.3.1 never do.
 
 Read [Indexing text](docs/search.md) for phrase search and highlighting, or
 [Editing the language data](docs/editing.md) to change a reading.
