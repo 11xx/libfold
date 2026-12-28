@@ -8,6 +8,13 @@ typedef struct letter_index {
     uint32_t start;
 } letter_index;
 
+typedef struct word_index {
+    uint32_t first;
+    uint32_t last;
+    uint32_t shift;
+    const uint32_t *rows;
+} word_index;
+
 #ifdef FOLD_USE_CORE_TABLES
 #include "fold_tables_core_view.inc"
 #else
@@ -733,6 +740,35 @@ bool fold_internal_find_rule(const fold_tables *t, fold_alpha_range range, uint3
     return true;
 }
 
+/* A page starts at its first dictionary key and ends just before the first key of the next page. */
+static fold_alpha_range word_range(const fold_tables *t, const fold_section *sec, const char *key, size_t len) {
+    fold_alpha_range all = {.count = sec->count};
+    if (t != &default_tables || len == 0) {
+        return all;
+    }
+    const word_index *index = sec == &t->ja_words         ? &JWRD_index
+                              : sec == &t->ja_names       ? &JNAM_index
+                              : sec == &t->ja_counters    ? &JCNT_index
+                              : sec == &t->zh_words       ? &CWRD_index
+                              : sec == &t->thai_words     ? &THWD_index
+                              : sec == &t->cyrillic_words ? &CYRW_index
+                                                          : NULL;
+    if (index == NULL) {
+        return all;
+    }
+    uint32_t cp = 0;
+    fold_internal_decode_utf8(key, len, 0, &cp);
+    if (cp == 0xFFFDu) {
+        return all;
+    }
+    uint32_t page = (cp < 0x10000u ? cp : 0xFFFFu) >> index->shift;
+    if (page < index->first || page > index->last) {
+        return (fold_alpha_range){.begin = page < index->first ? 0 : sec->count};
+    }
+    const uint32_t *rows = index->rows + (page - index->first);
+    return (fold_alpha_range){.begin = rows[0], .count = rows[1] - rows[0]};
+}
+
 /* Compare the word at index, cut to the length of the prefix, with the prefix. */
 static int compare_word_prefix(const fold_tables *t, const fold_section *sec, uint32_t index, const char *prefix,
                                size_t len) {
@@ -757,14 +793,19 @@ static uint32_t search_word_prefix(const fold_tables *t, const fold_section *sec
 }
 
 uint32_t fold_internal_first_prefix(const fold_tables *t, const fold_section *sec, const char *prefix, size_t len) {
-    return search_word_prefix(t, sec, 0, sec->count, prefix, len, false);
+    fold_alpha_range range = word_range(t, sec, prefix, len);
+    return search_word_prefix(t, sec, range.begin, range.begin + range.count, prefix, len, false);
 }
 
 uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *sec, uint32_t longest, const char *keys,
                                     const size_t *offsets, size_t n, size_t first) {
     uint64_t lengths = 0;
-    uint32_t lo = 0;
-    uint32_t hi = sec->count;
+    if (first >= n || longest == 0) {
+        return 0;
+    }
+    fold_alpha_range range = word_range(t, sec, keys + offsets[first], offsets[first + 1] - offsets[first]);
+    uint32_t lo = range.begin;
+    uint32_t hi = lo + range.count;
     for (size_t length = 1; length <= longest && length <= n - first; length++) {
         const char *prefix = keys + offsets[first];
         size_t len = offsets[first + length] - offsets[first];
@@ -791,6 +832,11 @@ uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *se
 static uint32_t word_position(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len) {
     uint32_t lo = 0;
     uint32_t hi = sec->count;
+    if (hi > 256u) {
+        fold_alpha_range range = word_range(t, sec, key, key_len);
+        lo = range.begin;
+        hi = lo + range.count;
+    }
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2u;
         fold_str cur = fold_read_u32(sec->data, (size_t)mid * 12u);

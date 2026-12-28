@@ -909,6 +909,28 @@ static void check_rule_indexes(const fold_tables *view, const fold_tables *parse
     }
 }
 
+/* Every dictionary word and the prefix at its first scalar must have the same search bounds. */
+static void check_word_indexes(const fold_tables *view, const fold_tables *parsed) {
+    const fold_section *original[] = {&view->ja_words, &view->ja_names,   &view->ja_counters,
+                                      &view->zh_words, &view->thai_words, &view->cyrillic_words};
+    const fold_section *loaded[] = {&parsed->ja_words, &parsed->ja_names,   &parsed->ja_counters,
+                                    &parsed->zh_words, &parsed->thai_words, &parsed->cyrillic_words};
+    for (size_t i = 0; i < sizeof original / sizeof *original; ++i) {
+        for (size_t j = 0; j < original[i]->count; ++j) {
+            fold_str_view key = fold_pool_view(view, fold_read_u32(original[i]->data, 12u * j));
+            uint32_t cp = 0;
+            size_t len = fold_internal_decode_utf8(key.data, key.len, 0, &cp);
+            CHECK(fold_internal_first_prefix(view, original[i], key.data, len) ==
+                  fold_internal_first_prefix(parsed, loaded[i], key.data, len));
+            fold_word a = {0};
+            fold_word b = {0};
+            CHECK(fold_internal_find_word(view, original[i], key.data, key.len, &a));
+            CHECK(fold_internal_find_word(parsed, loaded[i], key.data, key.len, &b));
+            CHECK(a.key == b.key && a.value == b.value && a.alternate == b.alternate);
+        }
+    }
+}
+
 /* The compiled-in view must equal what the loader reads from the same bytes. */
 static void test_default_view_matches_loader(void) {
     size_t size = 0;
@@ -926,6 +948,7 @@ static void test_default_view_matches_loader(void) {
     CHECK(view->abjad_word_longest == parsed->abjad_word_longest);
     CHECK(view->rule_names_digest == parsed->rule_names_digest);
     check_rule_indexes(view, parsed);
+    check_word_indexes(view, parsed);
     for (uint32_t i = 0; i < view->brahmic_blocks.count; i++) {
         const unsigned char *row = view->brahmic_blocks.data + (size_t)i * 16u;
         for (uint32_t cp = fold_read_u32(row, 0); cp <= fold_read_u32(row, 4); cp++) {

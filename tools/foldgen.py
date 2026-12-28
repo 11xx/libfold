@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import bisect
 import hashlib
 import json
 import pathlib
@@ -734,6 +735,32 @@ def letter_indexes(data: bytes, sections: dict, names: list[tuple[str, str]]) ->
     return lines
 
 
+def word_indexes(data: bytes, sections: dict) -> list[str]:
+    """The first scalar of a dictionary key bounds the search in the sorted word table."""
+    lines = []
+    pool = sections["POOL"][0]
+    for name in ("JWRD", "JNAM", "JCNT", "CWRD", "THWD", "CYRW"):
+        offset, count, stride = sections[name]
+        initial = []
+        for i in range(count):
+            key, = struct.unpack_from("<I", data, offset + i * stride)
+            start = pool + (key >> 8)
+            initial.append(ord(data[start:start + (key & 255)].decode()[0]))
+        # Index individual letters for small alphabets and pages of 128 characters for Han.
+        # Supplementary characters share the last page.
+        shift = 0 if initial and initial[-1] - initial[0] < 512 else 7
+        pages = [min(cp, 0xffff) >> shift for cp in initial]
+        if pages != sorted(pages):
+            sys.exit(f"{name}: dictionary keys out of order")
+        first, last = (pages[0], pages[-1]) if pages else (0, 0)
+        rows = [bisect.bisect_left(pages, page) for page in range(first, last + 2)]
+        lines.append(f"static const uint32_t {name}_rows[] = {{")
+        for i in range(0, len(rows), 16):
+            lines.append("    " + ", ".join(map(str, rows[i:i + 16])) + ",")
+        lines += ["};", f"static const word_index {name}_index = {{{first}, {last}, {shift}, {name}_rows}};"]
+    return lines
+
+
 def c_view(data: bytes, names: list[tuple[str, str]]) -> str:
     """Emit the positions and lookup indexes for a compiled-in blob."""
     sections = {}
@@ -749,6 +776,7 @@ def c_view(data: bytes, names: list[tuple[str, str]]) -> str:
             continue
         lines += [f"#define FOLD_VIEW_{name}_OFFSET {offset}u", f"#define FOLD_VIEW_{name}_COUNT {count}u"]
     lines += letter_indexes(data, sections, names)
+    lines += word_indexes(data, sections)
     return "\n".join(lines) + "\n"
 
 
