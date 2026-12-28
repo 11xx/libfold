@@ -350,7 +350,6 @@ static void credit_style(const fold_ctx *ctx, fold_script script, int style, fol
     }
 }
 
-/* The conventions that a reading in one style can use. */
 fold_convention_set fold_internal_style_conventions(const fold_selection *selection, fold_script group, int style) {
     fold_script script = group == FOLD_SCRIPT_HAN && style < FOLD_HAN_PINYIN_STYLE ? FOLD_SCRIPT_KANA : group;
     if (group != FOLD_SCRIPT_HAN || style <= FOLD_HAN_PINYIN_STYLE) {

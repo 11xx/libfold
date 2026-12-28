@@ -1006,8 +1006,9 @@ fold_status fold_internal_decode(const fold_tables *t, const fold_allocator *all
 void fold_internal_decoded_free(const fold_allocator *alloc, fold_decoded *in);
 bool fold_internal_is_han_or_kana(const fold_tables *t, uint32_t cp);
 size_t fold_internal_part_end(const fold_tables *t, const uint32_t *cps, size_t len, size_t begin);
-/* Add the words of a part to the graph, read in one style per script. Adds the part's scripts to mask. */
+/* The conventions that a reading in one style of a script group can use. */
 fold_convention_set fold_internal_style_conventions(const fold_selection *selection, fold_script group, int style);
+/* Add the words of a part to the graph, read in one style per script. Adds the part's scripts to mask. */
 void fold_internal_read_part(const fold_part *part, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], uint32_t *mask,
                              fold_graph *g, fold_out *out);
 /* Kana follows Han: both are read in one language at a time. */
