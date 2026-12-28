@@ -1281,6 +1281,16 @@ static void test_shared_cyrillic_maps(void) {
     check_credited("Жан", "bg ky", "jan", "cyrillic-central-asian");
 }
 
+/* A Persian letter in another word does not change the catalogue spelling of an Arabic one. */
+static void test_catalogue_words(void) {
+    static const char name[] = "arabic-catalogue";
+    check_chosen("ثَوْب", name, "ثوب|tawb");
+    check_chosen("ثَوْب کتاب", name, "ثوب كتاب|tawb kitab");
+    check_chosen("کتاب ثَوْب", name, "كتاب ثوب|kitab tawb");
+    /* In a word of its own, the Persian letter still decides. */
+    check_chosen("ثَوْبک", name, "ثوبك|sawbk");
+}
+
 static void test_choosing_conventions(void) {
     check_chosen("Müller", "", "muller");
     check_chosen("Nguyễn", "latin-telex", "nguyen|nguyeenx");
@@ -1714,6 +1724,7 @@ int main(void) {
     test_convention_defaults();
     test_cyrillic_companions();
     test_shared_cyrillic_maps();
+    test_catalogue_words();
     test_choosing_conventions();
     test_indic_choices();
     test_readings_name_their_conventions();

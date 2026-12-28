@@ -758,8 +758,15 @@ static void arabic_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, in
 
 void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     if (style == 4) {
+        /* A catalogue spells each word by its own letters, whatever language the words beside it are in. */
+        uint32_t regional = fold_mask_of(FOLD_SCRIPT_ARABIC_FA);
+        fold_ctx word = *ctx;
+        word.mask &= ~regional;
+        for (size_t i = 0; i < n; ++i) {
+            word.mask |= fold_mask_of(fold_script_of(u[i].entry)) & regional;
+        }
         fold_out_mark start = fold_internal_out_mark(out);
-        arabic_reading(ctx, u, n, 2, out);
+        arabic_reading(&word, u, n, 2, out);
         catalogue_reading(ctx->tables, u, n, start, out);
         separate_article(u, n, start, out);
     } else {
