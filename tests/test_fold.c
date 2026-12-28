@@ -1265,6 +1265,32 @@ static void test_indic_choices(void) {
     fold_tokens_free(NULL, &list);
 }
 
+/* The key of a tone stands at the end of its syllable or word, and points to the vowel that has the mark. */
+static void test_tone_key_sources(void) {
+    static const struct {
+        const char *text;
+        const char *name;
+        const char *reading;
+        uint32_t map[9];
+    } expected[] = {
+        {"H\u01ceo", "latin-pinyin-numbers", "hao3", {0, 1, 2, 1}},
+        {"Ha\u030co", "latin-pinyin-numbers", "hao3", {0, 1, 3, 1}},
+        {"B\u011bij\u012bng", "latin-pinyin-numbers", "bei3jing1", {0, 1, 2, 1, 3, 4, 5, 6, 4}},
+        {"Vi\u1ec7t", "latin-telex", "vieetj", {0, 1, 2, 2, 3, 2}},
+        {"Vie\u0323\u0302t", "latin-telex", "vieetj", {0, 1, 2, 2, 5, 2}},
+        {"Nguy\u1ec5n", "latin-telex", "nguyeenx", {0, 1, 2, 3, 4, 4, 5, 4}},
+    };
+    for (size_t e = 0; e < sizeof expected / sizeof expected[0]; e++) {
+        fold_convention_set set = named_set(expected[e].name);
+        const fold_options options = {.conventions = &set};
+        fold_all_result all = {0};
+        CHECK(fold_all(NULL, NULL, expected[e].text, strlen(expected[e].text), &options, &all) == FOLD_OK);
+        CHECK_MSG(all.count == 2 && strcmp(all.items[1].text, expected[e].reading) == 0, expected[e].reading);
+        check_src_index_eq(&all.items[1], expected[e].map, strlen(expected[e].reading), __LINE__);
+        fold_all_free(NULL, &all);
+    }
+}
+
 /* Two maps share a style. Each word takes the one that spells its letters, and credits only that one. */
 static void test_shared_cyrillic_maps(void) {
     static const char both[] = "cyrillic-bulgarian-legacy cyrillic-central-asian";
@@ -1723,6 +1749,7 @@ int main(void) {
     test_tables_with_unusual_rules();
     test_convention_defaults();
     test_cyrillic_companions();
+    test_tone_key_sources();
     test_shared_cyrillic_maps();
     test_catalogue_words();
     test_choosing_conventions();

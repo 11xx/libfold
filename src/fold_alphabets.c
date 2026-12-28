@@ -513,6 +513,7 @@ static void keyboard(const fold_ctx *ctx, const fold_unit *u, size_t n, int styl
     const fold_tables *t = ctx->tables;
     fold_internal_conventions_join(&out->conventions, &ctx->selection->styles[FOLD_SCRIPT_LATIN_ALT][style]);
     uint32_t tone = 0;
+    uint32_t marked = 0; /* The key of a tone comes from the vowel that has its mark. */
     size_t end = n;
     for (size_t i = 0; i < n; i++) {
         uint32_t cp = u[i].cp;
@@ -531,10 +532,11 @@ static void keyboard(const fold_ctx *ctx, const fold_unit *u, size_t n, int styl
         }
         if (mark) {
             tone = mark;
+            marked = u[i].src;
             end = style == 3 ? n - 1 : pinyin_end(t, u, n, i);
         }
         if (i == end) {
-            fold_internal_out_put_cp(out, tone, u[i].src);
+            fold_internal_out_put_cp(out, tone, marked);
         }
     }
 }
