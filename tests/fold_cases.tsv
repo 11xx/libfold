@@ -1883,7 +1883,7 @@ Straẞe	strasse
 نورآباد	نوراباد	nurabad	nourabad
 گلستان	گلستان	glstan	golestan
 محمدعلی	محمدعلي	mhmdli	mohammadali
-رضاپور	رضاپور	rdapur	ridapur	rezapoor
+رضاپور	رضاپور	rdapur	razapur	rezapoor
 حسنپور	حسنپور	hsnpur	hasanpur	hassanpoor
 میرحسن	ميرحسن	mirhsn	mirhasan	mirhassan
 علیزاده	عليزاده	lizadh	alizadeh
@@ -2385,3 +2385,14 @@ Straẞe	strasse
 במיוחד	במיוחד	bmivchd	bimyuchad
 מלחמת	מלחמת	mlchmt	milhemet
 ספר	ספר	sfr	sefer
+# A letter of Persian or Urdu in the text selects their readings of a shared spelling.
+محمود	محمود	mhmud	mahmud	mahmoud
+محمود کریمی	محمود كريمي	mhmud krimi	mehmood karimi	mahmoud karimi
+محمود كريمي	محمود كريمي	mhmud krimi	mahmud karimi	mahmoud karimi
+# A superscript alef or a final fathatan still finds the word, and other marks spell it out.
+مصطفیٰ	مصطفي	mstfya	mustafa	mostafa
+شكراً	شكرا	shkran	shukran	shokran
+كتاباً	كتابا	ktaban	kataban
+شُكرا	شكرا	shukra
+# A prefix of two letters needs a stem of three.
+ناشر	ناشر	nashr	nashir	nasher

@@ -236,7 +236,19 @@ The files `abjad/arabic.tsv`, `abjad/persian.tsv`, `abjad/urdu.tsv`,
 in Unicode order. Write two lowercase Latin readings after the word,
 separated by tabs. Repeat a single reading. Put shared spellings in
 one file only. Add a fourth field `exact` when original letters
-distinguish a word from an existing entry with the same primary fold.
+distinguish a word from another with the same primary fold.
+
+Arabic, Persian and Urdu often share a spelling and read it differently.
+Put the Arabic reading in the ordinary row, with a common Persian or Urdu
+one second. Then add a row in `persian.tsv` or `urdu.tsv` with the flag
+`regional`, the Urdu reading first and the Persian one second. It applies
+when the text contains a letter that only Persian or Urdu uses. For example
+`محمود` alone reads mahmud or mahmoud, and beside `کریمی` mehmood or mahmoud.
+Without an ordinary row, Arabic text keeps the reading of its shapes.
+
+Write words without vowel marks. A superscript alef, or fathatan beside
+a final alef when the first reading ends in n, still finds the entry.
+Any other mark spells out the word instead.
 
 For Arabic names commonly written with or without the article in Latin
 letters, enter the full native name, the two stem readings and the flag
@@ -257,8 +269,9 @@ Use `shared_patterns` for a fallback shared by Arabic, Persian and Urdu.
 
 Affixes in `abjad.json` use `letters=reading` or `letters=reading/common`.
 Use `!` after the equals sign for an Arabic clitic that cannot attach
-to words with Persian or Urdu letters. For example `ف=!fa` can match
-فكتاب but cannot split فریماه.
+in a text with Persian or Urdu letters. For example `ف=!fa` can match
+فكتاب but cannot split فریماه. Apart from the article, a prefix of two
+letters needs a stem of at least three, so ناشر is not split after نا.
 A final tilde in an Arabic prefix copies a sun consonant and otherwise
 writes l. A whole word wins over a prefix or suffix and the remaining
 stem must have its own entry. Longer affixes are tried first. Use

@@ -176,7 +176,9 @@ share the Hong Kong word data with the customary Cantonese convention.
   uses `value` in all three scripts. An Arabic `article` row prefixes al
   to `value` and keeps the bare spelling in `alternate`. The generator also emits a key retaining
   a final `word_letters` character, so a folded he cannot supply the reading
-  of a ta marbuta. Arabic-script reading 3 and Hebrew reading 4 use `alternate`
+  of a ta marbuta. A `regional` row ends its key with `+`. It directly follows
+  the plain key when there is one, and only a text with an ArabicFa letter
+  reads it. Arabic-script reading 3 and Hebrew reading 4 use `alternate`
   when present and fall back to `value`. Arabic-script reading 4 and
   Hebrew reading 3 derive catalogue forms from reading 2, including
   words composed from a known stem and affixes.

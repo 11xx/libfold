@@ -39,10 +39,19 @@ class RuleLists(unittest.TestCase):
     def test_abjad_readings_require_sorted_unique_words_and_known_flags(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "arabic.tsv"
-            for rows in ("ب\tb\tb\nا\ta\ta", "ب\tb\tb\nب\tb\tb", "ب\tb\tb\nا\ta\ta\tother", "ب\tb\tb\tinvalid"):
+            for rows in ("ب\tb\tb\nا\ta\ta", "ب\tb\tb\nب\tb\tb", "ب\tb\tb\nا\ta\ta\tother", "ب\tb\tb\tinvalid", "ب\tb\tb\tregional"):
                 with self.subTest(rows=rows), self.assertRaises(SystemExit):
                     path.write_text(rows, encoding="utf-8")
                     foldgen.load_abjad_words(path.parent)
+
+    def test_abjad_regional_readings_follow_the_plain_word(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("arabic", "persian", "urdu", "hebrew", "syriac"):
+                (pathlib.Path(folder) / f"{name}.tsv").write_text("", encoding="utf-8")
+            (pathlib.Path(folder) / "arabic.tsv").write_text("ب\tb\tb\n", encoding="utf-8")
+            (pathlib.Path(folder) / "urdu.tsv").write_text("ب\tba\tbe\tregional\n", encoding="utf-8")
+            loaded = [(row, flag) for _, row, flag in foldgen.load_abjad_words(pathlib.Path(folder))]
+        self.assertEqual(loaded, [(["ب", "b", "b"], ""), (["ب", "ba", "be"], "regional")])
 
     def test_abjad_shape_positions(self) -> None:
         rules = foldgen.Rules()

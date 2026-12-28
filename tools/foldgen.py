@@ -188,9 +188,14 @@ def tsv_rows(path: pathlib.Path, columns: int | tuple[int, ...], *, sections: tu
             yield (line_number, fields, section) if sections else (line_number, fields)
 
 
-def load_abjad_words(directory: pathlib.Path) -> list[tuple[str, list[str], bool]]:
+# A single byte that no native spelling has, so a regional record sorts directly after the plain one.
+ABJAD_REGIONAL_MARK = "+"
+
+
+def load_abjad_words(directory: pathlib.Path) -> list[tuple[str, list[str], str]]:
     words = []
     distinct = []
+    regional = []
     for language in ("arabic", "persian", "urdu", "hebrew", "syriac"):
         path = directory / (language + ".tsv")
         previous = ""
@@ -204,11 +209,14 @@ def load_abjad_words(directory: pathlib.Path) -> list[tuple[str, list[str], bool
                 if language != "arabic" or not fields[0].startswith("ال") or not fields[1]:
                     sys.exit(f"{label}: expected an Arabic name beginning with ال")
                 fields[1] = "al" + fields[1]
+            elif flag == "regional":
+                if language not in ("persian", "urdu"):
+                    sys.exit(f"{label}: only a Persian or Urdu reading can be regional")
             elif flag and flag != "exact":
-                sys.exit(f"{label}: fourth field must be exact or article")
-            exact = flag == "exact"
-            (distinct if exact else words).append((label, fields[:3], exact))
-    return words + distinct
+                sys.exit(f"{label}: fourth field must be exact, regional or article")
+            group = distinct if flag == "exact" else regional if flag == "regional" else words
+            group.append((label, fields[:3], flag))
+    return words + regional + distinct
 
 
 def toneless_pinyin(reading: str) -> Optional[str]:
@@ -2404,33 +2412,39 @@ class Generator:
             + [ps(s) for s in self.abjad["hebrew"]["final_he"]]
         )
         abjad_word_table: dict[str, tuple[str, str]] = {}
+        kept_endings: dict[str, tuple[str, str]] = {}
         word_letters = self.abjad["rules"]["sets"]["word_letters"]
         abjad_sources = set()
-        for label, row, exact in self.abjad_words:
+        exact_words = {ucd.normalize("NFC", row[0]) for _, row, flag in self.abjad_words if flag == "exact"}
+        for label, row, flag in self.abjad_words:
             raw_word, formal, common = row
             if not all(re.fullmatch("[a-z]+", text) for text in (formal, common)):
                 sys.exit(f"{label}: expected lowercase Latin spellings")
             nfc_word = ucd.normalize("NFC", raw_word)
-            if nfc_word in abjad_sources:
+            source = nfc_word + (ABJAD_REGIONAL_MARK if flag == "regional" else "")
+            if source in abjad_sources:
                 sys.exit(f"{label}: repeated original spelling {nfc_word!r}")
-            abjad_sources.add(nfc_word)
+            abjad_sources.add(source)
             parts = [self.primary_text(ch) for ch in nfc_word]
             if any(p is None for p in parts):
                 sys.exit(f"{label} {raw_word!r} contains handler-only character")
             key = "".join(parts)
             if not key:
                 sys.exit(f"{label} {raw_word!r} primary-folds to empty string")
-            if exact:
-                if key == nfc_word or key not in abjad_word_table:
-                    sys.exit(f"{label} {raw_word!r} must distinguish an existing folded word")
+            if flag == "regional":
+                key = (nfc_word if nfc_word in exact_words else key) + ABJAD_REGIONAL_MARK
+            elif flag == "exact":
+                if key == nfc_word:
+                    sys.exit(f"{label} {raw_word!r} has no letters that fold")
                 key = nfc_word
             old_formal, old_common = abjad_word_table.get(key, ("", ""))
             if (formal and old_formal and formal != old_formal) or (common and old_common and common != old_common):
                 sys.exit(f"{label} {raw_word!r} conflicts with existing entry for {key!r}")
             abjad_word_table[key] = (old_formal or formal, old_common or common)
-            if not exact and nfc_word[-1] in word_letters:
-                # Retain the source ending for guarded lookups, including words with a folded initial.
-                abjad_word_table["".join(parts[:-1]) + nfc_word[-1]] = abjad_word_table[key]
+            if nfc_word[-1] in word_letters:
+                kept_endings.setdefault("".join(parts[:-1]) + nfc_word[-1], abjad_word_table[key])
+        # Retain the source ending for guarded lookups, including words with a folded initial.
+        abjad_word_table = kept_endings | abjad_word_table
         abjad_word_records, abjad_word_longest = build_word_records(abjad_word_table)
 
         # Tibetan.

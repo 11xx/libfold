@@ -781,8 +781,8 @@ uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *se
     return lengths;
 }
 
-bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
-                             fold_word *out) {
+/* The index of the first record that does not sort before a word. */
+static uint32_t word_position(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len) {
     uint32_t lo = 0;
     uint32_t hi = sec->count;
     while (lo < hi) {
@@ -794,19 +794,53 @@ bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, cons
             hi = mid;
         }
     }
-    if (lo < sec->count) {
-        const unsigned char *p = sec->data + (size_t)lo * 12u;
-        fold_str cur = fold_read_u32(p, 0);
-        if (compare_pool_bytes(t, cur, key, key_len) == 0) {
-            *out = (fold_word){
-                .key = cur,
-                .value = fold_read_u32(p, 4),
-                .alternate = fold_read_u32(p, 8),
-            };
+    return lo;
+}
+
+static bool word_matches(const fold_tables *t, const fold_section *sec, uint32_t index, const char *key,
+                         size_t key_len) {
+    return index < sec->count &&
+           compare_pool_bytes(t, fold_read_u32(sec->data, (size_t)index * 12u), key, key_len) == 0;
+}
+
+static fold_word read_word(const fold_section *sec, uint32_t index) {
+    const unsigned char *p = sec->data + (size_t)index * 12u;
+    return (fold_word){
+        .key = fold_read_u32(p, 0),
+        .value = fold_read_u32(p, 4),
+        .alternate = fold_read_u32(p, 8),
+    };
+}
+
+bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
+                             fold_word *out) {
+    uint32_t index = word_position(t, sec, key, key_len);
+    if (!word_matches(t, sec, index, key, key_len)) {
+        return false;
+    }
+    *out = read_word(sec, index);
+    return true;
+}
+
+bool fold_internal_find_abjad_word(const fold_tables *t, char *key, size_t key_len, bool regional, fold_word *out) {
+    const fold_section *sec = &t->abjad_words;
+    uint32_t index = word_position(t, sec, key, key_len);
+    bool plain = word_matches(t, sec, index, key, key_len);
+    if (regional) {
+        /* No other key starts with a word and an ASCII byte, so the marked record follows the plain one or takes its
+           place. */
+        key[key_len] = '+';
+        uint32_t marked = index + (plain ? 1u : 0u);
+        if (marked < sec->count && (fold_read_u32(sec->data, (size_t)marked * 12u) & 0xFFu) == key_len + 1u &&
+            word_matches(t, sec, marked, key, key_len + 1u)) {
+            *out = read_word(sec, marked);
             return true;
         }
     }
-    return false;
+    if (plain) {
+        *out = read_word(sec, index);
+    }
+    return plain;
 }
 
 uint16_t fold_internal_han_pinyin_id(const fold_tables *t, uint32_t cp) {

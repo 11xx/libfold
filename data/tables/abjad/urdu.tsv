@@ -1,5 +1,5 @@
-# Public domain, hand-authored Urdu readings. Shared words have one entry.
-# word<TAB>first reading<TAB>second reading[<TAB>exact for a distinct source spelling]
+# Public domain, hand-authored Urdu readings. Shared words have one ordinary entry.
+# word<TAB>first reading<TAB>second reading[<TAB>exact or regional]
 آئی	aayi	ai
 آئے	aaye	aye
 آج	aj	aaj
@@ -291,6 +291,8 @@
 رحمان	rahman	rehman
 رحمت	rehmat	rehmat
 رزاق	razzaq	razzaq
+رضا	raza	reza	regional
+رضوان	rizwan	rezvan	regional
 روزانہ	rozana	rozana
 روشنی	roshni	roshni
 رکھا	rakha	rakha
@@ -508,12 +510,14 @@
 محبت	mohabbat	muhabbat
 محبوب	mahboob	mahboob
 محفل	mehfil	mehfil
+محمود	mehmood	mahmoud	regional
 مخدوم	makhdoom	makhdoom
 مدثر	mudassir	mudassir
 مردان	mardan	mardan
 مرزا	mirza	mirza
 مرنا	marna	marna
 مستی	masti	masti
+مسعود	masood	masoud	regional
 مسلم	muslim	muslim
 مسلمان	musalman	muslim
 مشتاق	mushtaq	mushtaq

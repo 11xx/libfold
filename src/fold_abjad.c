@@ -269,15 +269,30 @@ static void emit_arabic_letters(const fold_tables *t, const abjad_letter *w, siz
     }
 }
 
-/* Exact letters can distinguish words which share a primary key. Pointing takes precedence over both lookups. */
-static bool find_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, bool exact, fold_word *word) {
+/* The marks a word entry already accounts for: a superscript alef, and fathatan beside a final alef. */
+static bool is_entry_mark(const fold_unit *u, size_t n, size_t k, bool *tanwin) {
+    if (u[k].cp != 0x064Bu) {
+        return u[k].cp == 0x0670u;
+    }
+    *tanwin = n > 2 && ((k + 1 == n && u[k - 1].cp == 0x0627u) || (k + 2 == n && u[k + 1].cp == 0x0627u));
+    return *tanwin;
+}
+
+/* Exact letters can distinguish words which share a primary key. Other pointing takes precedence over both lookups.
+   Persian or Urdu letters anywhere in the text select the reading those languages give a shared spelling. */
+static bool find_abjad_word(const fold_ctx *ctx, const fold_unit *u, size_t n, bool exact, fold_word *word) {
+    const fold_tables *t = ctx->tables;
     char key[ABJAD_KEY_CAP];
     size_t len = 0;
     bool changed = false;
+    bool tanwin = false;
     for (size_t k = 0; k < n; ++k) {
         fold_abjad_char c;
         if (exact && fold_internal_abjad_char(t, u[k].cp, &c) && is_abjad_mark((fold_abjad_role)c.role)) {
-            return false;
+            if (!is_entry_mark(u, n, k, &tanwin)) {
+                return false;
+            }
+            continue;
         }
         fold_kind kind = fold_kind_of(u[k].entry);
         if (kind == FOLD_KIND_DROP) {
@@ -290,7 +305,7 @@ static bool find_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, 
                 cp = fold_payload_of(u[k].entry);
             }
         }
-        if (len > sizeof key - 4) {
+        if (len > sizeof key - 5) {
             return false;
         }
         len += fold_internal_encode_utf8(cp, key + len);
@@ -298,10 +313,13 @@ static bool find_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, 
     if (len == 0) {
         return false;
     }
-    if (fold_internal_find_word(t, &t->abjad_words, key, len, word)) {
-        return true;
+    bool regional = (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u;
+    if (fold_internal_find_abjad_word(t, key, len, regional, word) ||
+        (exact && changed && find_abjad_word(ctx, u, n, false, word))) {
+        fold_str_view reading = fold_pool_view(t, word->value);
+        return !tanwin || (reading.len > 0 && reading.data[reading.len - 1] == 'n');
     }
-    return exact && changed && find_abjad_word(t, u, n, false, word);
+    return false;
 }
 
 static bool put_spelling(const fold_unit *u, size_t n, fold_str_view reading, fold_out *out) {
@@ -321,9 +339,10 @@ static bool put_word(const fold_tables *t, const fold_unit *u, size_t n, int sty
     return put_spelling(u, n, reading, out);
 }
 
-static bool try_abjad_word(const fold_tables *t, const fold_unit *u, size_t n, int style, bool exact, fold_out *out) {
+static bool try_abjad_word(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool exact, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     fold_word word;
-    if (style < 2 || t->abjad_words.count == 0u || !find_abjad_word(t, u, n, exact, &word)) {
+    if (style < 2 || t->abjad_words.count == 0u || !find_abjad_word(ctx, u, n, exact, &word)) {
         return false;
     }
     if (!exact && word.value != word.alternate && (word.alternate & 0xffu)) {
@@ -417,25 +436,25 @@ static void put_prefix(const fold_tables *t, const fold_unit *u, abjad_affix pre
     }
 }
 
-static bool known_stem(const fold_tables *t, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
+static bool known_stem(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
                        abjad_affix suffix, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     fold_word word;
-    if (prefix.arabic_only || suffix.arabic_only) {
-        for (size_t k = 0; k < n; ++k) {
-            if (fold_script_of(u[k].entry) == FOLD_SCRIPT_ARABIC_FA) {
-                return false;
-            }
-        }
+    if ((prefix.arabic_only || suffix.arabic_only) && (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u) {
+        return false;
     }
     size_t len = n - prefix.letters - suffix.letters;
-    if (!find_abjad_word(t, u + prefix.letters, len, !hebrew, &word)) {
+    bool article = prefix.spelling.len && prefix.spelling.data[prefix.spelling.len - 1] == '~';
+    if (!hebrew && !article && prefix.letters == 2 && len < 3) {
+        return false; /* An Arabic-script word of four letters rarely splits in the middle. */
+    }
+    if (!find_abjad_word(ctx, u + prefix.letters, len, !hebrew, &word)) {
         return false;
     }
     if (hebrew && (prefix.variant || suffix.variant || (word.value != word.alternate && (word.alternate & 0xffu)))) {
         out->hebrew_variant = true;
     }
     put_prefix(t, u, prefix, out);
-    bool article = prefix.spelling.len && prefix.spelling.data[prefix.spelling.len - 1] == '~';
     put_word(t, u + prefix.letters, len, article ? 2 : style, word, out);
     if (suffix.letters) {
         fold_internal_out_put_bytes(out, suffix.spelling.data, suffix.spelling.len, u[n - suffix.letters].src);
@@ -443,8 +462,9 @@ static bool known_stem(const fold_tables *t, const fold_unit *u, size_t n, int s
     return true;
 }
 
-static bool try_suffix(const fold_tables *t, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
+static bool try_suffix(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool hebrew, abjad_affix prefix,
                        fold_out *out) {
+    const fold_tables *t = ctx->tables;
     if (n - prefix.letters < 4) {
         return false;
     }
@@ -454,14 +474,15 @@ static bool try_suffix(const fold_tables *t, const fold_unit *u, size_t n, int s
     while (next_rule(&rows, &row)) {
         abjad_affix suffix;
         if (match_affix(t, row, u + prefix.letters, n - prefix.letters, true, style, &suffix) &&
-            known_stem(t, u, n, style, hebrew, prefix, suffix, out)) {
+            known_stem(ctx, u, n, style, hebrew, prefix, suffix, out)) {
             return true;
         }
     }
     return false;
 }
 
-static bool try_affixes(const fold_tables *t, const fold_unit *u, size_t n, int style, bool hebrew, fold_out *out) {
+static bool try_affixes(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool hebrew, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     if (style < 2 || n < 4 || n > ABJAD_KEY_CAP) {
         return false;
     }
@@ -472,12 +493,12 @@ static bool try_affixes(const fold_tables *t, const fold_unit *u, size_t n, int 
     while (next_rule(&rows, &row)) {
         abjad_affix prefix;
         if (match_affix(t, row, u, n, false, style, &prefix) &&
-            (known_stem(t, u, n, style, hebrew, prefix, none, out) ||
-             try_suffix(t, u, n, style, hebrew, prefix, out))) {
+            (known_stem(ctx, u, n, style, hebrew, prefix, none, out) ||
+             try_suffix(ctx, u, n, style, hebrew, prefix, out))) {
             return true;
         }
     }
-    return try_suffix(t, u, n, style, hebrew, none, out);
+    return try_suffix(ctx, u, n, style, hebrew, none, out);
 }
 
 static fold_rule_sequence word_patterns(const fold_tables *t, const abjad_letter *w, size_t n, bool hebrew) {
@@ -591,7 +612,8 @@ static bool try_pattern(const fold_ctx *ctx, const abjad_letter *w, size_t n, in
            (!hebrew && pattern_in(t, w, n, style, FOLD_SEQUENCE_ABJAD_SHARED_PATTERNS, group, out));
 }
 
-static bool try_ezafe(const fold_tables *t, const fold_unit *u, size_t n, fold_out *out) {
+static bool try_ezafe(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     fold_str ending;
     if (n < 2 || !fold_internal_rule_spelling(t, FOLD_SPELLING_ABJAD_EZAFE, u[n - 1].cp, &ending)) {
         return false;
@@ -614,7 +636,7 @@ static bool try_ezafe(const fold_tables *t, const fold_unit *u, size_t n, fold_o
         }
     }
     fold_word word;
-    if (!find_abjad_word(t, u, len, true, &word)) {
+    if (!find_abjad_word(ctx, u, len, true, &word)) {
         return false;
     }
     fold_str_view stem = fold_pool_view(t, (word.alternate & 0xffu) ? word.alternate : word.value);
@@ -631,7 +653,8 @@ static bool try_ezafe(const fold_tables *t, const fold_unit *u, size_t n, fold_o
     return true;
 }
 
-static bool joined_affixes(const fold_tables *t, const fold_unit *u, size_t n, int style, fold_out *out) {
+static bool joined_affixes(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     fold_unit compact[ABJAD_STACK_CAP];
     if (style < 2 || n > ABJAD_STACK_CAP) {
         return false;
@@ -647,7 +670,7 @@ static bool joined_affixes(const fold_tables *t, const fold_unit *u, size_t n, i
         }
         compact[used++] = u[i];
     }
-    return used < n && try_affixes(t, compact, used, style, false, out);
+    return used < n && try_affixes(ctx, compact, used, style, false, out);
 }
 
 /* Divide the article from the word it is written with. The space belongs to the word's first letter. */
@@ -745,7 +768,7 @@ static void catalogue_reading(const fold_tables *t, const fold_unit *u, size_t n
 }
 
 static void arabic_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
-    if ((style == 3 && try_ezafe(ctx->tables, u, n, out)) || try_abjad_word(ctx->tables, u, n, style, true, out)) {
+    if ((style == 3 && try_ezafe(ctx, u, n, out)) || try_abjad_word(ctx, u, n, style, true, out)) {
         return;
     }
     abjad_letter stack_buf[ABJAD_STACK_CAP];
@@ -757,9 +780,8 @@ static void arabic_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, in
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
     bool persian = (ctx->mask & fold_mask_of(FOLD_SCRIPT_ARABIC_FA)) != 0u;
-    bool found =
-        count == n ? try_affixes(ctx->tables, u, n, style, false, out) || try_pattern(ctx, w, count, style, false, out)
-                   : joined_affixes(ctx->tables, u, n, style, out);
+    bool found = count == n ? try_affixes(ctx, u, n, style, false, out) || try_pattern(ctx, w, count, style, false, out)
+                            : joined_affixes(ctx, u, n, style, out);
     if (!found) {
         emit_arabic_letters(ctx->tables, w, count, style, persian, out);
     }
@@ -927,9 +949,8 @@ static void hebrew_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, in
     }
     bool pointed = false;
     size_t count = collect_abjad_letters(ctx->tables, u, n, w, &pointed, 0);
-    if (count != n ||
-        (!try_abjad_word(ctx->tables, u, n, style, false, out) && !try_affixes(ctx->tables, u, n, style, true, out) &&
-         !try_pattern(ctx, w, count, style, true, out))) {
+    if (count != n || (!try_abjad_word(ctx, u, n, style, false, out) && !try_affixes(ctx, u, n, style, true, out) &&
+                       !try_pattern(ctx, w, count, style, true, out))) {
         emit_hebrew_letters(ctx->tables, w, count, pointed, style == 1 ? 1 : 2, out);
     }
     if (alloc_bytes > 0) {
@@ -948,7 +969,7 @@ void fold_internal_hebrew(const fold_ctx *ctx, const fold_unit *u, size_t n, int
 }
 
 void fold_internal_syriac(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
-    if (style == 2 && try_abjad_word(ctx->tables, u, n, style, true, out)) {
+    if (style == 2 && try_abjad_word(ctx, u, n, style, true, out)) {
         return;
     }
     abjad_letter stack_buf[ABJAD_STACK_CAP];

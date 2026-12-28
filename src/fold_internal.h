@@ -855,6 +855,8 @@ uint64_t fold_internal_word_lengths(const fold_tables *t, const fold_section *se
                                     const size_t *offsets, size_t n, size_t first);
 bool fold_internal_find_word(const fold_tables *t, const fold_section *sec, const char *key, size_t key_len,
                              fold_word *out);
+/* A regional lookup prefers the Persian and Urdu readings of a spelling. The key needs one spare byte at its end. */
+bool fold_internal_find_abjad_word(const fold_tables *t, char *key, size_t key_len, bool regional, fold_word *out);
 uint16_t fold_internal_han_pinyin_id(const fold_tables *t, uint32_t cp);
 bool fold_internal_han_reading_list(const fold_tables *t, uint32_t cp, fold_han_reading_list *out);
 bool fold_internal_ja_kanji(const fold_tables *t, uint32_t cp, fold_ja_kanji *out);
