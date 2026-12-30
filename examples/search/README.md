@@ -45,8 +45,9 @@ Build it again from the titles then.
 
 `unchecked` counts records outside the hits with more spellings than libfold lists. A
 search can miss one of them, so look at their titles in some other way.
-Typed words can also match in any order and apart from each other. Check a phrase in the
-[token graph](../../docs/search.md#words-and-their-places).
+Typed words can also match in any order, apart from each other and in different spellings
+of a record, so New Apple finds New York with the supplied spelling Big Apple. One word
+of a title can answer two typed ones. Check a phrase in the [token graph](../../docs/search.md#words-and-their-places).
 
 ## How well it works
 
@@ -109,6 +110,7 @@ old names, such as 사이공 (Saigon) for Ho Chi Minh City, which no spelling ru
 - **A word too many.** Every typed word has to match, so New York City does not find New York.
 - **Three or more words run together inside a title**, as in `sideofthemoon`.
   A whole title or its beginning works.
-- **Letters written as signs.** P!nk needs Pink as a supplied spelling.
+- **Letters written as signs.** P!nk needs Pink as a supplied spelling. A title made of signs, such as !!!, is
+  found as written, but a supplied spelling made of signs is not.
 - **Which language Han letters are in.** 東京 is spelled the Japanese and the Chinese way, and
   a wrong one can find another title.

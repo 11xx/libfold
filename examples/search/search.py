@@ -223,7 +223,7 @@ CREATE VIRTUAL TABLE words USING fts5(title, readings, joins, supplied, tokenize
 
 # Whole titles first, then whole words in the primary fold, then whole words in any spelling, then unfinished words.
 WHOLE = """SELECT id, title, min(level) AS best FROM keys JOIN names USING (id)
-WHERE (key = ? AND level = 0) OR (key IN ({keys}) AND level > 0) GROUP BY id ORDER BY best, id LIMIT ?"""
+WHERE (key = ? AND level = 0) OR (key IN ({keys}) AND level > 0) GROUP BY id ORDER BY best, size, id LIMIT ?"""
 BEGINS = """SELECT DISTINCT id, title FROM keys JOIN names USING (id)
 WHERE level > 0 AND ({ranges}) ORDER BY size, id LIMIT ?"""
 WORDS = """SELECT names.id, names.title FROM words JOIN names ON names.id = words.rowid
@@ -305,7 +305,7 @@ class Index:
 
 
 def read_records(path: pathlib.Path) -> list[tuple[int, str, list[str]]]:
-    rows = [line.split("\t") for line in path.read_text("utf-8").splitlines() if line and not line.startswith("#")]
+    rows = [line.split("\t") for line in path.read_text("utf-8").split("\n") if line and not line.startswith("#")]
     return [(i, row[0], [text for text in row[1:] if text]) for i, row in enumerate(rows, start=1)]
 
 

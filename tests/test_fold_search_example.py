@@ -28,8 +28,8 @@ def setUpModule() -> None:
         subprocess.run(["make", "--no-print-directory", "search-example"], cwd=ROOT, check=True)
 
 
-def in_browser(records: list, queries: list[str], removed: list[int] = [], limit: int = 20) -> dict:
-    sent = {"wasm": str(WASM), "records": records, "queries": queries, "removed": removed, "limit": limit}
+def in_browser(records: list, queries: list[str], removed: list[int] = [], limit: int = 20, **more: object) -> dict:
+    sent = {"wasm": str(WASM), "records": records, "queries": queries, "removed": removed, "limit": limit, **more}
     ran = subprocess.run([NODE, str(ROOT / "tests" / "search_example.mjs")], input=json.dumps(sent), text=True,
                          capture_output=True, check=True)
     return json.loads(ran.stdout)
@@ -125,6 +125,29 @@ class SearchExampleTests(unittest.TestCase):
             index.db.close()
             with self.assertRaises(ValueError):
                 search.Index(path)
+
+    def test_shorter_whole_titles_come_first(self) -> None:
+        records = [(1, "Long Title", ["Zeta"]), (2, "Li", ["Zeta"])]
+        index = self.open()
+        index.add(records)
+        self.assertEqual([hit.id for hit in index.search("zeta").hits], [2, 1])
+
+    @unittest.skipUnless(NODE, "node not found")
+    def test_browser_keeps_its_index_whole(self) -> None:
+        """A replacement that fails changes nothing, and nothing stays behind for records that are gone."""
+        browser = in_browser([(1, "Boston", ["Hub"])], ["boston", "hub"], failing=[1, "Chicago", []])
+        self.assertEqual([[hit[0] for hit in hits] for hits, _ in browser["found"]], [[1], [1]])
+        self.assertEqual(in_browser([(1, "Boston", ["Hub"])], [], [1])["entries"], 0)
+
+    @unittest.skipUnless(NODE, "node not found")
+    def test_lines_end_alike(self) -> None:
+        text = "# Title\r\nAlpha\r\n\r\nBeta\tB\rGamma\u2028Delta\n"
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory, "names.tsv")
+            path.write_bytes(text.encode())
+            records = search.read_records(path)
+        self.assertEqual(records, [(1, "Alpha", []), (2, "Beta", ["B"]), (3, "Gamma\u2028Delta", [])])
+        self.assertEqual([tuple(record) for record in in_browser([], [], text=text)["read"]], records)
 
     def test_reopen_an_empty_index(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

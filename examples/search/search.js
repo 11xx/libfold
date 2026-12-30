@@ -154,6 +154,15 @@ class Vocabulary {
         return this.entries.get(word);
     }
 
+    forget(word, id) {
+        const records = this.entries.get(word);
+        records.delete(id);
+        if (records.size === 0) {
+            this.entries.delete(word);
+            this.sorted = null;
+        }
+    }
+
     * beginning(letters) {
         this.sorted ??= [...this.entries.keys()].sort();
         let low = 0, high = this.sorted.length;
@@ -178,9 +187,9 @@ export class Index {
 
     // Add or replace a record: an id, a title and the other spellings you have for it.
     add(id, title, supplied = []) {
-        this.remove(id);
         const own = this.fold.spell(title);
         const others = supplied.map(text => this.fold.spell(text));
+        this.remove(id); // Only now, so that a text that can't be spelled leaves the old record in place.
         const spelled = own.paths.length > 0 ? joined(own.paths[0]) : title;
         const name = {id, title, size: [...spelled].length, words: new Set(), keys: new Set(),
                       complete: own.complete && others.every(other => other.complete)};
@@ -206,8 +215,8 @@ export class Index {
 
     remove(id) {
         const name = this.names.get(id);
-        name?.words.forEach(word => this.words.entries.get(word).delete(id));
-        name?.keys.forEach(key => this.keys.entries.get(key).delete(id));
+        name?.words.forEach(word => this.words.forget(word, id));
+        name?.keys.forEach(key => this.keys.forget(key, id));
         this.names.delete(id);
     }
 
@@ -266,9 +275,10 @@ export class Index {
                 if (hits.size < limit && !hits.has(id)) hits.set(id, {id, title: this.names.get(id).title, how: how(id)});
             }
         };
-        const bySize = ids => [...ids].sort((a, b) => this.names.get(a).size - this.names.get(b).size || a - b);
+        const shorter = (a, b) => this.names.get(a).size - this.names.get(b).size || a - b;
+        const bySize = ids => [...ids].sort(shorter);
         take(id => best.get(id) === WRITTEN ? "title" : "spelling",
-             [...best.keys()].sort((a, b) => best.get(a) - best.get(b) || a - b));
+             [...best.keys()].sort((a, b) => best.get(a) - best.get(b) || shorter(a, b)));
         // The primary fold is closest to what was typed, so its matches come before those of the other spellings.
         const anywhere = TITLE | READINGS | JOINS | OTHERS;
         for (const count of new Set([1, keys.length])) {
@@ -291,7 +301,7 @@ export class Index {
 
 // Lines of names.tsv: a title, then its supplied spellings after tabs.
 export function readRecords(text) {
-    return text.split("\n").filter(line => line && !line.startsWith("#")).map((line, i) => {
+    return text.split(/\r\n?|\n/).filter(line => line && !line.startsWith("#")).map((line, i) => {
         const [title, ...supplied] = line.split("\t");
         return [i + 1, title, supplied.filter(Boolean)];
     });
