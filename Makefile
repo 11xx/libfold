@@ -67,7 +67,7 @@ PIC_OBJS := $(patsubst src/%.c,$(PIC_OBJ_DIR)/%.o,$(LIB_SRCS))
 WASM_OBJ_DIR := $(BUILD_DIR)/wasm32/$(FOLD_DATA_PROFILE)
 WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
 
-TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c tests/test_tokens.c
+TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c tests/test_tokens.c tests/test_match.c
 
 FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.h tests/*.c tests/*.cpp examples/*/*.c))
 
@@ -432,6 +432,17 @@ FORMAT_FILES += $(wildcard tools/matchbench/*.c)
 
 check: check-style check-tables test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-stress test-wasm32 check-install
 	@echo "ALL CHECKS PASSED"
+
+# Build links files from learned weights and compare every cost and score with the reference results beside them. The
+# reference is not part of this repository: REFERENCE names its folder, after its own check.sh has run there.
+.PHONY: match-reference
+match-reference: $(BUILD_DIR)/match_reference
+	@test -n "$(REFERENCE)" || { echo "FAIL: set REFERENCE to the folder of the reference" >&2; exit 1; }
+	@mkdir -p $(BUILD_DIR)/match
+	$(BUILD_DIR)/match_reference "$(REFERENCE)" $(BUILD_DIR)/match
+
+$(BUILD_DIR)/match_reference: tools/match_reference.c $(BUILD_DIR)/libfold.a $(LIB_HEADERS)
+	$(CC) $(CLI_CFLAGS) -Isrc tools/match_reference.c $(BUILD_DIR)/libfold.a -o $@
 
 clean:
 	rm -rf $(BUILD_DIR)
