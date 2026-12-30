@@ -178,3 +178,26 @@ replace the ones above for whatever follows. If a rule comes out otherwise than 
 **What the gate can tell.** With enough people in every language, 8,000 leave a little over 0.2 points either way. The gate asks for a
 lead over both AnyAscii tables on people and on places. A tie on people does not meet it, however large the lead on places,
 and then the links stay out of the repository. If the new lead on people comes out nearer 0.2 than 0.6, the list grows first.
+
+## What the second round showed
+
+Added after scoring. The `.json` file has these numbers in place of the first ones. 18,797 items were left to learn from, and the
+largest size is 16,866 items. The new readings change 32 of the 1,506 Japanese spellings of people in the sample.
+
+What the largest tables gain on the sample from Wikidata, in points:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `full` over AnyAscii's full table | 0.6 (0.1 to 1.3) | 2.7 (1.4 to 4.1) |
+| `full` over AnyAscii's small table | 1.5 (0.9 to 2.2) | 5.0 (3.5 to 6.3) |
+| `small` over AnyAscii's small table | 0.9 (0.3 to 1.5) | 3.2 (1.5 to 4.4) |
+| `full` over the links in use | 0.1 (-0.2 to 0.7) | 1.9 (0.7 to 2.8) |
+| `full` with the charge over without it | -0.1 (-0.2 to 0.3) | 0.5 (-0.4 to 1.1) |
+
+- **Every rule comes out as in the first round.** These links go on, in both profiles and at the largest size. No language is behind,
+  and outside Wikidata nothing is either.
+- **The charge stays.** People and places taken together gain 0.4 points, and no range lies below zero. That it helps is still
+  not shown.
+- **The lead on people is small.** Without Telugu it is 0.4 (0.0 to 0.9), and without Thai 0.4 (0.0 to 1.0). In both the low end is at or
+  just below zero. On places it is 1.8 points (0.6 to 3.1) or more without any one language.
+- **The gate does not grow further.** 0.6 is nearer to 0.6 than to 0.2, and every language has its floor.
