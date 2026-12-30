@@ -376,8 +376,8 @@ FOLD_API fold_status fold_match_prepare_text(const fold_links *links, const fold
                                              const fold_allocator *alloc, const char *language, size_t language_len,
                                              const char *text, size_t text_len, fold_match_name **out);
 
-/* The same for readings of your own, with the number of the language. Free either name with fold_match_free and the
- * same allocator. */
+/* The same for readings of your own, with the number of the language. Give each reading once, because the links can
+ * charge a name for every reading it has. Free either name with fold_match_free and the same allocator. */
 FOLD_API fold_status fold_match_prepare(const fold_links *links, const fold_allocator *alloc, uint32_t language,
                                         const fold_match_reading *readings, size_t count, fold_match_name **out);
 
