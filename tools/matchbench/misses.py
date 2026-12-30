@@ -7,6 +7,7 @@ pair that one reader finds and the other misses is set beside the spellings that
 """
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -138,8 +139,6 @@ class People:
         self.which = np.concatenate([self.pairs.true, self.pairs.random])
         self.offered = library_readings(self.pairs.labels)
         self.rival = [trial.anyascii_words(text) for _, text in self.pairs.labels]
-        langs = run.languages_of(self.pairs)
-        self.weights = run.pair_weights(langs)
         words = np.array([len(text.split()) for text in self.rival])
         self.words = words[self.pairs.true].min(1)
 
@@ -163,12 +162,13 @@ class People:
             scores = scores - taken[self.which].sum(1)
         return scores
 
-    def found(self, scores: np.ndarray) -> np.ndarray:
-        count = len(self.pairs.true)
-        return scores[:count] > run.cutoff(scores[count:])
+    @functools.cached_property
+    def draws(self) -> run.Draws:
+        return run.Draws([self.pairs])
 
-    def points(self, share: np.ndarray, other: np.ndarray) -> list[float]:
-        return run.gain(share, other, self.weights, self.pairs.groups)
+    def hits(self, scores: np.ndarray) -> np.ndarray:
+        count = len(self.pairs.true)
+        return self.draws.hits(scores[:count], scores[count:])
 
 
 def score_table(task: tuple[People, str, str, Path, argparse.Namespace]) -> np.ndarray:
@@ -191,28 +191,28 @@ def chance(people: People, hits: dict[str, np.ndarray]) -> dict:
         for side in (0, 1):
             kinds["both readers, same names"].append(r[side] != a[side])
             kinds["both readers, other names"].append(r[side] != a[1 - side])
-            lead.append(people.points(r[side], a[side])[0])
-    mean = {name: np.mean(values, 0) for name, values in kinds.items()}
+            lead.append(people.draws.gain(r[side], a[side]))
+    mean = {name: np.mean(values, 0, np.float32) for name, values in kinds.items()}
     alone = (mean["libfold, other names"] + mean["AnyAscii, other names"]) / 2
-    nothing = np.zeros(len(alone))
-    out: dict[str, object] = {name: people.points(value, nothing) for name, value in mean.items()}
-    out["reader, beyond chance"] = people.points(mean["both readers, other names"], alone)
-    out["same names, against libfold with other names"] = people.points(
-        mean["both readers, same names"], mean["libfold, other names"]
+    points = people.draws.points
+    out: dict[str, object] = {name: points(value) for name, value in mean.items()}
+    out["chance"] = points(alone)
+    out["reader, beyond chance"] = points(mean["both readers, other names"] - alone)
+    out["same names, against libfold with other names"] = points(
+        mean["both readers, same names"] - mean["libfold, other names"]
     )
     out["lead of libfold in each half"] = lead
     for name, part in (("one word", people.words <= 1), ("more words", people.words > 1)):
         if part.any():
-            inside = (people.weights[part], people.pairs.groups[part])
-            out[name] = {n: run.gain(v[part], nothing[part], *inside) for n, v in mean.items()}
+            out[name] = {n: points(v, part) for n, v in mean.items()}
     return out
 
 
-def causes(people: People, scores: dict[str, np.ndarray]) -> dict:
+def causes(people: People, scores: dict[str, np.ndarray], hits: dict[str, np.ndarray]) -> dict:
     """For each kind of pair: whether libfold offers AnyAscii's spelling, and how far below its cutoff the pair is."""
     count = len(people.pairs.true)
-    ours, theirs, added = (scores[name] for name in ("used R.full", "used A.anyplain", "added R.full"))
-    own, other, more = (people.found(s) for s in (ours, theirs, added))
+    names = ("used R.full", "used A.anyplain", "added R.full")
+    own, other, more = (hits[name][0] for name in names)
     offers = np.array(
         [
             text.replace(" ", "") in {reading.replace(" ", "") for reading in offered}
@@ -221,8 +221,8 @@ def causes(people: People, scores: dict[str, np.ndarray]) -> dict:
     )
     both = offers[people.pairs.true].all(1)
     below = {
-        "libfold": run.cutoff(ours[count:]) - ours[:count],
-        "AnyAscii": run.cutoff(theirs[count:]) - theirs[:count],
+        name: run.cutoff(scores[system][count:]) - scores[system][:count]
+        for name, system in zip(("libfold", "AnyAscii"), names, strict=False)
     }
     kinds = {
         "both find": own & other,
@@ -231,7 +231,11 @@ def causes(people: People, scores: dict[str, np.ndarray]) -> dict:
         "neither": ~own & ~other,
     }
     out: dict[str, object] = {}
-    for words, inside in (("all", people.words > 0), ("one word", people.words <= 1), ("more words", people.words > 1)):
+    for words, inside in (
+        ("all", people.words >= 0),
+        ("one word", people.words <= 1),
+        ("more words", people.words > 1),
+    ):
         out[words] = {
             name: {
                 "pairs": int((kind & inside).sum()),
@@ -243,13 +247,19 @@ def causes(people: People, scores: dict[str, np.ndarray]) -> dict:
             }
             for name, kind in kinds.items()
         }
-    missing = Counter()
+    missing: dict[str, dict[str, list[str]]] = {}
     for pair, only in zip(people.pairs.true, kinds["only AnyAscii"], strict=True):
-        if only:
-            missing.update(people.pairs.labels[i][0] for i in pair if not offers[i])
-    out["languages whose spelling is not offered, only AnyAscii"] = dict(missing.most_common())
-    out["libfold over AnyAscii"] = people.points(own, other)
-    out["gain from AnyAscii's spelling as one more reading"] = people.points(more, own)
+        for i in pair[~offers[pair]] if only else ():
+            missing.setdefault(people.pairs.labels[i][0], {})[people.rival[i]] = people.offered[i]
+    counts = {lang: len(found) for lang, found in missing.items()}
+    out["spellings not offered, by language, only AnyAscii"] = dict(sorted(counts.items(), key=lambda x: -x[1]))
+    out["libfold over AnyAscii"] = people.draws.gain(hits["used R.full"], hits["used A.anyplain"])
+    out["gain from AnyAscii's spelling as one more reading"] = people.draws.gain(
+        hits["added R.full"], hits["used R.full"]
+    )
+    for lang, found in missing.items():
+        for spelling, offered in sorted(found.items()):
+            print(f"{lang}\t{spelling}\t{' | '.join(offered)}", file=sys.stderr)
     return out
 
 
@@ -297,9 +307,9 @@ def main() -> None:
     with ProcessPoolExecutor(4) as pool:
         scores = dict(zip((task[1] for task in tasks), pool.map(score_table, tasks), strict=True))
     check_against_library(people, scores["used R.full"], args)
-    hits = {name: people.found(s) for name, s in scores.items()}
-    found = {name: run.share(hit, people.weights) for name, hit in hits.items()}
-    result = {"found": found, "chance": chance(people, hits), "causes": causes(people, scores)}
+    hits = {name: people.hits(s) for name, s in scores.items()}
+    found = {name: run.share(hit[0], people.draws.weights) for name, hit in hits.items()}
+    result = {"found": found, "chance": chance(people, hits), "causes": causes(people, scores, hits)}
     text = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")
