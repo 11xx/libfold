@@ -329,6 +329,53 @@ FOLD_API fold_status fold_census(const fold_tables *tables, const fold_allocator
 FOLD_API fold_status fold_normalize_nfc(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                         size_t src_len, fold_result *out);
 
+/* Matching names between languages. The links are a separate file that says how each language spells a small set of
+ * shared classes, and any two languages meet through those classes. The library does not include such a file. */
+typedef struct fold_links fold_links;
+FOLD_API size_t fold_links_storage_size(void);
+FOLD_API size_t fold_links_storage_align(void);
+
+/* Validate a links buffer, checksum included, into storage of the size and alignment above. Both stay in use as with
+ * fold_tables_from_memory. A file of another version or with any damage gives FOLD_INVALID_TABLES. */
+FOLD_API fold_status fold_links_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
+                                            const fold_links **out);
+
+/* The number of a language by its code, such as ja. FOLD_INVALID_ARGUMENT, with number unchanged, for one the links do
+ * not hold. */
+FOLD_API fold_status fold_links_language(const fold_links *links, const char *code, size_t len, uint32_t *number);
+
+enum {
+    FOLD_MATCH_READINGS = 64, /* Readings kept for one name. */
+    FOLD_MATCH_LETTERS = 40, /* Letters in one reading, without its spaces. */
+    FOLD_MATCH_WORDS = 6, /* Words that can be paired in any order. */
+    FOLD_MATCH_UNIT = 32, /* What one unit of natural-log evidence counts in a score. */
+};
+
+/* One reading of a name: lower-case ASCII letters and digits, with spaces between words. */
+typedef struct fold_match_reading {
+    const char *text;
+    size_t len;
+} fold_match_reading;
+
+/* A name made ready to compare. It keeps nothing of the links or the readings, and can be shared across threads. */
+typedef struct fold_match_name fold_match_name;
+
+typedef struct fold_match {
+    int32_t score; /* In FOLD_MATCH_UNIT parts. Above zero, the names look more like one name than like two. */
+    bool comparable; /* False when a name has no usable reading. The score is then INT32_MIN. */
+    bool complete; /* False when a limit or an unknown letter left part of a name out. */
+} fold_match;
+
+/* Free the name with fold_match_free and the same allocator. */
+FOLD_API fold_status fold_match_prepare(const fold_links *links, const fold_allocator *alloc, uint32_t language,
+                                        const fold_match_reading *readings, size_t count, fold_match_name **out);
+
+/* Compare two names prepared with the same links. The order of the names does not matter. The allocator serves for the
+ * length of the call. */
+FOLD_API fold_status fold_match_compare(const fold_allocator *alloc, const fold_match_name *a, const fold_match_name *b,
+                                        fold_match *out);
+FOLD_API void fold_match_free(const fold_allocator *alloc, fold_match_name *name);
+
 FOLD_API void fold_result_free(const fold_allocator *alloc, fold_result *res);
 FOLD_API void fold_all_free(const fold_allocator *alloc, fold_all_result *res);
 FOLD_API void fold_tokens_free(const fold_allocator *alloc, fold_token_list *list);

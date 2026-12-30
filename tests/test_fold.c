@@ -1924,6 +1924,7 @@ int main(void) {
     test_nfc_conformance();
     test_arena_and_oom();
     test_tokens();
+    test_match();
     test_invalid_utf8();
     printf("test_fold: all checks passed\n");
     return 0;
