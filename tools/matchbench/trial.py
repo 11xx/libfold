@@ -35,6 +35,13 @@ SHARED = "ar bn de el en fa fr he hi hy ja ka ko lt pl ru ta te th tr uk vi zh".
 RANDOM = 5_000_000
 LINKS = ("full", "small")
 RIVALS = ("anyplain", "anysmall")
+# What the reference sets for its trainer and its scorer
+SCORER = {
+    "KS": "a e i o u y w b p f v m n t d th k g h s z sh ch j ts l r ng x ny",
+    "UN": "4",
+    "WK": ".5",
+    "NOJOIN": "1",
+}
 RULES = {"ten-line-rule": run.METHODS["ten-line-rule"], "libfold-0.3-keys": run.METHODS["libfold-0.3-keys"]}
 
 
@@ -52,15 +59,11 @@ def known_names(reference: Path) -> tuple[set[tuple[str, str]], set[str]]:
     return spellings, english
 
 
-def draw_items(reference: Path, path: Path, parts: tuple[str, ...]) -> list[sample.Item]:
-    """Items of these parts that share no spelling with the reference, and no English word."""
-    items = sample.load(path)
-    sample.divide(items)
+def draw_items(reference: Path, items: list[sample.Item]) -> list[sample.Item]:
+    """The items that share no spelling with the reference, and no English word."""
     spellings, english = known_names(reference)
     kept = []
     for item in items:
-        if item.part not in parts or item.kind not in KINDS:
-            continue
         item.labels = {lang: text for lang, text in item.labels.items() if lang in SHARED}
         seen = any((lang, plain(text)) in spellings for lang, text in item.labels.items())
         if len(item.labels) > 1 and not seen and not english & set(readings.words(item.labels.get("en", "")).split()):
@@ -92,7 +95,10 @@ def draw_wikidata(reference: Path) -> list[sample.Item]:
 def draw(names: str, reference: Path, path: Path | None) -> list[sample.Item]:
     if names == "wikidata":
         return draw_wikidata(reference)
-    return draw_items(reference, path, sample.FOLDS if names == "development" else ("blind",))
+    items = sample.load(path)
+    sample.divide(items)
+    parts = sample.FOLDS if names == "development" else ("blind",)
+    return draw_items(reference, [item for item in items if item.part in parts and item.kind in KINDS])
 
 
 def with_charge(links: Path, charge: int, out: Path) -> Path:
@@ -133,32 +139,37 @@ def score_links(pairs: sample.Pairs, which: np.ndarray, links: Path, work: Path)
     return np.concatenate([np.fromfile(work / f"scores{i}", "<i4") for i in range(len(parts))]).astype(np.int64)
 
 
-def score_rival(pairs: sample.Pairs, which: np.ndarray, name: str, args: argparse.Namespace, kind: str) -> np.ndarray:
-    """The reference's own scorer, in the units of the library."""
+def score_spellings(spellings: list[str], which: np.ndarray, system: str, tables: Path, args: argparse.Namespace):
+    """The reference's own scorer, in the units of the library. A spelling is a language, a tab and its readings."""
     place = args.work / "sealed"
-    place.mkdir(exist_ok=True)
-    lines = (f"{i}\t1\t{lang}\t{anyascii_words(text)}\n" for i, (lang, text) in enumerate(pairs.labels))
-    (place / "strings.A").write_text("".join(lines), encoding="utf-8")
-    for part in KINDS.values():
-        (which if part == KINDS[kind] else which[:0]).astype("<i4").tofile(place / f"pairs.{part}test")
-    tables = args.anyascii.resolve()
-    settings = {"KS": "a e i o u y w b p f v m n t d th k g h s z sh ch j ts l r ng x ny", "UN": "4", "WK": ".5"}
-    settings |= {"NOJOIN": "1", "SEALED": "1", "FROM": f"{tables}/fit.{name}", "RESTORE": f"{tables}/{name}"}
+    place.mkdir(parents=True, exist_ok=True)
+    mode, name = system.split(".")
+    lines = (f"{i}\t1\t{spelling}\n" for i, spelling in enumerate(spellings))
+    (place / f"strings.{mode}").write_text("".join(lines), encoding="utf-8")
+    which.astype("<i4").tofile(place / "pairs.peopletest")
+    which[:0].astype("<i4").tofile(place / "pairs.citiestest")
+    tables = tables.resolve()
+    settings = SCORER | {"SEALED": "1", "FROM": f"{tables}/fit.{name}", "RESTORE": f"{tables}/{name}"}
     settings |= {"VOC": f"{tables}/vocab.", "BENCH": name}
     scorer = (args.reference / "code" / "final").resolve()
-    subprocess.run([scorer, "A", "0"], cwd=place, env=os.environ | settings, check=True, capture_output=True)
-    found = np.fromfile(place / f"out.{name}.{KINDS[kind]}test", "<f4").astype(float)
+    subprocess.run([scorer, mode, "0"], cwd=place, env=os.environ | settings, check=True, capture_output=True)
+    found = np.fromfile(place / f"out.{name}.peopletest", "<f4").astype(float)
     return np.maximum(np.rint(found * 32), run.NONE + 1).astype(np.int64)
 
 
-def score(pairs: sample.Pairs, kind: str, args: argparse.Namespace, lib) -> dict[str, dict[str, np.ndarray]]:
+def score_rival(pairs: sample.Pairs, which: np.ndarray, name: str, args: argparse.Namespace) -> np.ndarray:
+    spellings = [f"{lang}\t{anyascii_words(text)}" for lang, text in pairs.labels]
+    return score_spellings(spellings, which, f"A.{name}", args.anyascii, args)
+
+
+def score(pairs: sample.Pairs, args: argparse.Namespace, lib) -> dict[str, dict[str, np.ndarray]]:
     which = np.concatenate([pairs.true, pairs.random])
     found = {}
     for label, charge in {"": 0, " charged": args.charge}.items() if args.charge else [("", 0)]:
         for name in LINKS:
             links = with_charge(args.links / f"links.{name}", charge, args.work / f"links.{name}")
             found[f"links.{name}{label}"] = score_links(pairs, which, links, args.work)
-    found |= {name: score_rival(pairs, which, name, args, kind) for name in RIVALS}
+    found |= {name: score_rival(pairs, which, name, args) for name in RIVALS}
     for name, method in RULES.items():
         found[name] = np.asarray(run.scorer(lib, method, pairs.labels, None)(which)).astype(np.int64)
     return {name: {"true": s[: len(pairs.true)], "random": s[len(pairs.true) :]} for name, s in found.items()}
@@ -201,7 +212,7 @@ def compare(kind: str, pairs: sample.Pairs, args: argparse.Namespace) -> dict:
     cutoffs = json.loads((args.reference / "dev" / "cutoffs.json").read_text())
     run.BUILD = args.work
     fixed = {f"links.{n}": cutoffs[f"{n}/{KINDS[kind]}"] for n in LINKS}
-    return summary(pairs, score(pairs, kind, args, engine.library(args.work)), fixed)
+    return summary(pairs, score(pairs, args, engine.library(args.work)), fixed)
 
 
 def main() -> None:
