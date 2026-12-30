@@ -116,13 +116,23 @@ class SearchExampleTests(unittest.TestCase):
             index.db.close()
             index = self.open(path)
             self.assertEqual([hit.id for hit in index.search("kobenhavn").hits], [1])
+            index.remove(1)
+            index.db.close()
+            index = self.open(path)
+            self.assertEqual(index.search("kobenhavn").hits, [])
             with index.db:
-                index.remove(1)
-                self.assertEqual(index.search("kobenhavn").hits, [])
                 index.db.execute("UPDATE about SET signature = 'other'")
             index.db.close()
             with self.assertRaises(ValueError):
                 search.Index(path)
+
+    def test_reopen_an_empty_index(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "index.db")
+            self.open(path).db.close()
+            index = self.open(path)
+            self.assertEqual(index.search("koln").hits, [])
+            index.db.close()
 
     def test_unlisted_spellings_are_reported(self) -> None:
         index = self.open()
@@ -138,12 +148,14 @@ class SearchExampleTests(unittest.TestCase):
         pick = random.Random(1)
         texts = pick.sample(texts, 1500)
         records = search.read_records(search.HERE / "names.tsv")
+        records += [(900, "ab", []), (901, "a b", [])]
         records += [(1000 + i, text, [pick.choice(texts)] if i % 5 == 0 else []) for i, text in enumerate(texts)]
         queries = [title for _, title, _ in records]
         for title in texts:
             cut = pick.randrange(len(title) + 1)
             queries += [title[:cut], title[:cut] + " " + title[cut:], title.replace(" ", "", 1)]
         queries += ["", "!!!", "dark side of the moon and then some more", "\0", "O'Conn"]
+        queries += [f"{space}a{space}b{space}" for space in "\t\x1c\x1f\x85\xa0\u2028\u3000\ufeff"]
         removed = [1005, 1010]
         index = self.open()
         index.add(records)

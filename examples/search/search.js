@@ -108,7 +108,7 @@ function walk(starting, last, usual) {
 }
 
 // A title as written, without the difference between capitals and small letters.
-const written = text => text.normalize("NFC").toLowerCase().trim().split(/\s+/).join(" ");
+const written = text => text.normalize("NFC").toLowerCase().replace(/[\s\x1c-\x1f\x85]+/g, " ").replace(/^ | $/g, "");
 
 const joined = path => path.map(word => word.text).join("");
 

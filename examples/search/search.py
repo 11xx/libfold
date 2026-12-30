@@ -152,7 +152,7 @@ def walk(starting: dict, last: int, usual: int) -> list[Word]:
 
 def written(text: str) -> str:
     """A title as written, without the difference between capitals and small letters."""
-    return " ".join(unicodedata.normalize("NFC", text).lower().split())
+    return re.sub(r"[\s\ufeff]+", " ", unicodedata.normalize("NFC", text).lower()).strip(" ")
 
 
 def joined(path: list[Word]) -> str:
@@ -236,7 +236,8 @@ class Index:
         self.db = sqlite3.connect(database)
         if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'about'").fetchone():
             self.db.executescript(SCHEMA)
-            self.db.execute("INSERT INTO about VALUES (?)", (self.fold.signature(),))
+            with self.db:
+                self.db.execute("INSERT INTO about VALUES (?)", (self.fold.signature(),))
         elif self.db.execute("SELECT signature FROM about").fetchone()[0] != self.fold.signature():
             self.db.close()
             raise ValueError("another libfold made this index: build it again from the titles")
@@ -245,10 +246,14 @@ class Index:
         """Add or replace records: an id, a title and the other spellings you have for it."""
         with self.db:
             for id_, title, supplied in records:
-                self.remove(id_)
+                self.delete(id_)
                 self.insert(id_, title, supplied)
 
     def remove(self, id_: int) -> None:
+        with self.db:
+            self.delete(id_)
+
+    def delete(self, id_: int) -> None:
         self.db.execute("DELETE FROM names WHERE id = ?", (id_,))
         self.db.execute("DELETE FROM keys WHERE id = ?", (id_,))
         self.db.execute("DELETE FROM words WHERE rowid = ?", (id_,))
