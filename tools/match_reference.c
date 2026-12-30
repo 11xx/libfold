@@ -13,6 +13,7 @@ enum {
     TOLERANCE = 1, /* How far a stored penalty may sit from the exact one, in its last place. */
     VOTE_SHIFT = 6, /* Extra fraction bits while looking for the shared part. */
     ROUNDS = 1000,
+    KINDS = 2,
 };
 
 typedef struct buffer {
@@ -31,6 +32,7 @@ typedef struct row {
 /* Everything the links file holds, before it is packed. */
 typedef struct model {
     const char *profile;
+    char *cutoffs; /* The text of cutoffs.json. */
     char names[MAX_LANGUAGES][5];
     uint32_t first[MAX_LANGUAGES + 1];
     uint32_t languages;
@@ -460,6 +462,28 @@ static void put_languages(const model *m, buffer *out, const uint32_t *masks) {
     out->size += m->languages * bitmap;
 }
 
+/* The reference writes, for each profile and kind, the cutoff for random pairs and the one for look-alikes. */
+static void put_cutoffs(const model *m, buffer *out) {
+    static const struct {
+        const char *reference;
+        const char name[8];
+    } kinds[KINDS] = {{"people", "people"}, {"cities", "places"}};
+    for (size_t i = 0; i < KINDS; i++) {
+        char key[32];
+        snprintf(key, sizeof key, "\"%s/%s\": [", m->profile, kinds[i].reference);
+        const char *at = strstr(m->cutoffs, key);
+        double values[2];
+        if (at == NULL || sscanf(at + strlen(key), "%lf ,%lf", &values[0], &values[1]) != 2) {
+            fail("no cutoffs", key);
+        }
+        for (size_t j = 0; j < sizeof kinds[i].name; j++) {
+            put(out, (unsigned char)kinds[i].name[j], 1);
+        }
+        put(out, (uint32_t)(int32_t)(values[0] * FOLD_MATCH_UNIT), 4);
+        put(out, (uint32_t)(int32_t)(values[1] * FOLD_MATCH_UNIT), 4);
+    }
+}
+
 /* The links file, laid out as data/LINKS.md says. */
 static buffer pack(const model *m) {
     buffer out = {.data = get(4u << 20, 1)};
@@ -482,6 +506,7 @@ static buffer pack(const model *m) {
         m->row_count,
         owns,
         (uint32_t)FOLD_LINK_CLASSES | (uint32_t)FOLD_LINK_SHIFT << 8,
+        KINDS,
     };
     for (size_t i = 0; i < sizeof header / sizeof *header; i++) {
         put(&out, header[i], 4);
@@ -513,6 +538,7 @@ static buffer pack(const model *m) {
             put(&out, m->rows[i / K].value[i % K], 3);
         }
     }
+    put_cutoffs(m, &out);
     uint32_t digest = fold_internal_links_digest(out.data + 12, out.size - 12);
     memcpy(out.data + 8,
            (unsigned char[]){(unsigned char)digest, (unsigned char)(digest >> 8), (unsigned char)(digest >> 16),
@@ -583,7 +609,7 @@ static names read_names(const fold_links *links, const char *root, const char *s
             if (count == sizeof readings / sizeof *readings) {
                 fail("too many readings", set);
             }
-            readings[count++] = (fold_match_reading){at, len};
+            readings[count++] = (fold_match_reading){.text = at, .len = len};
             at += len + 1;
         }
         uint32_t number;
@@ -668,6 +694,7 @@ int main(int argc, char **argv) {
         m->profile = profiles[p];
         read_vocabulary(m, argv[1]);
         read_weights(m, argv[1]);
+        m->cutoffs = (char *)read_file(argv[1], "dev/cutoffs.json").data;
         find_shared(m);
         repair_costs(m);
         buffer file = pack(m);
@@ -688,6 +715,7 @@ int main(int argc, char **argv) {
             free(m->costs[i / MAX_LANGUAGES][i % MAX_LANGUAGES]);
         }
         free(m->background);
+        free(m->cutoffs);
         free(m->rows);
         free(m);
         free(storage);

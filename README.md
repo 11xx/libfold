@@ -87,7 +87,8 @@ libfold is a pre-release. Until 1.0, a minor version such as 0.4 can change
 the C interface, and its release notes say what to update. Patch versions
 such as 0.3.1 never do.
 
-Read [Indexing text](docs/search.md) for phrase search and highlighting, or
+Read [Indexing text](docs/search.md) for phrase search and highlighting,
+[Matching names](docs/matching.md) to compare a name across languages, or
 [Editing the language data](docs/editing.md) to change a reading.
 
 The [match test](tools/matchbench/README.md) measures how well names match across

@@ -101,13 +101,14 @@ static void build(sample *s, uint32_t *random) {
                                SPELLINGS,
                                rows[LANGUAGES],
                                owns[LANGUAGES],
-                               (uint32_t)FOLD_LINK_CLASSES | (uint32_t)FOLD_LINK_SHIFT << 8};
+                               (uint32_t)FOLD_LINK_CLASSES | (uint32_t)FOLD_LINK_SHIFT << 8,
+                               1};
     for (size_t i = 0; i < sizeof header / sizeof *header; i++) {
         put(s, header[i], 4);
     }
     memcpy(s->data, "MZFK", 4);
     for (size_t l = 0; l < LANGUAGES; l++) {
-        put(s, 'x' | (uint32_t)('a' + l) << 8, 4);
+        put(s, l == 0 ? 'd' | 'e' << 8 : 'j' | 'a' << 8, 4);
         put(s, rows[l], 4);
         put(s, owns[l], 4);
     }
@@ -148,6 +149,11 @@ static void build(sample *s, uint32_t *random) {
             }
         }
     }
+    for (size_t i = 0; i < 8; i++) {
+        put(s, (unsigned char)"people\0"[i], 1);
+    }
+    put(s, UINT32_C(0) - 32u, 4);
+    put(s, 160, 4);
     seal(s);
 }
 
@@ -283,7 +289,7 @@ static int32_t slow_match(const sample *s, const char *const *a, size_t n, const
 static fold_match_name *prepare(const fold_links *links, uint32_t language, const char *const *texts, size_t count) {
     fold_match_reading readings[FOLD_MATCH_READINGS + 2];
     for (size_t i = 0; i < count; i++) {
-        readings[i] = (fold_match_reading){texts[i], strlen(texts[i])};
+        readings[i] = (fold_match_reading){.text = texts[i], .len = strlen(texts[i])};
     }
     fold_match_name *name = NULL;
     CHECK(fold_match_prepare(links, NULL, language, readings, count, &name) == FOLD_OK);
@@ -298,6 +304,65 @@ static fold_match compare(const fold_match_name *a, const fold_match_name *b) {
     CHECK(forward.score == backward.score && forward.comparable == backward.comparable &&
           forward.complete == backward.complete);
     return forward;
+}
+
+/* What the links of a part cover of it, side by side and without a gap. */
+static size_t check_links(const fold_match_detail *d, const fold_match_part *part, size_t at, const char *a,
+                          const char *b) {
+    uint32_t i = part->a_begin;
+    uint32_t j = part->b_begin;
+    while (i < part->a_end || j < part->b_end) {
+        CHECK(at < d->link_count);
+        const fold_match_part *link = &d->links[at++];
+        for (; a[i] == ' ' && link->a_begin != i; i++) {
+        }
+        for (; b[j] == ' ' && link->b_begin != j; j++) {
+        }
+        CHECK((link->a_begin == link->a_end || link->a_begin == i) && link->a_end <= part->a_end);
+        CHECK((link->b_begin == link->b_end || link->b_begin == j) && link->b_end <= part->b_end);
+        CHECK(link->a_begin < link->a_end || link->b_begin < link->b_end);
+        i = link->a_begin < link->a_end ? link->a_end : i;
+        j = link->b_begin < link->b_end ? link->b_end : j;
+    }
+    return at;
+}
+
+static size_t count_words(const char *text) {
+    size_t count = 1;
+    for (; *text != '\0'; text++) {
+        count += *text == ' ';
+    }
+    return count;
+}
+
+/* An explanation has the score of the comparison, and its parts add up to it. */
+static bool check_detail(const fold_match_name *x, const fold_match_name *y, const char *const *a,
+                         const char *const *b) {
+    fold_match_detail d;
+    fold_match match = compare(x, y);
+    CHECK(fold_match_explain(NULL, x, y, &d) == FOLD_OK);
+    CHECK(d.match.score == match.score && d.match.comparable && d.match.complete == match.complete);
+    const char *ta = a[d.a_reading];
+    const char *tb = b[d.b_reading];
+    int32_t total = d.weakest;
+    size_t link = 0;
+    for (size_t i = 0; i < d.word_count; i++) {
+        total += d.words[i].evidence;
+        link = d.link_count > 0 ? check_links(&d, &d.words[i], link, ta, tb) : 0;
+    }
+    CHECK(link == d.link_count);
+    if (d.paired) {
+        size_t n = count_words(ta);
+        size_t m = count_words(tb);
+        total -= 2 * (64 * (int32_t)(n + m - 2 * d.word_count) + 16 * (int32_t)(n < m ? n : m));
+    } else {
+        CHECK(d.word_count == 1 && d.words[0].a_end == strlen(ta) && d.words[0].b_end == strlen(tb));
+    }
+    CHECK(total == match.score);
+    bool paired = d.paired;
+    fold_match_detail_free(NULL, &d);
+    CHECK(d.words == NULL && d.links == NULL);
+    return paired;
 }
 
 /* Up to seven letters in up to three words; e is in no language. */
@@ -319,6 +384,7 @@ static void random_text(uint32_t *random, char out[16]) {
 static void test_scores(uint32_t *random) {
     alignas(16) unsigned char storage[256];
     CHECK(fold_links_storage_size() <= sizeof storage);
+    size_t paired = 0;
     for (int file = 0; file < 4; file++) {
         sample s;
         build(&s, random);
@@ -337,9 +403,65 @@ static void test_scores(uint32_t *random) {
             fold_match match = compare(x, y);
             CHECK(match.comparable);
             CHECK_MSG(match.score == slow_match(&s, a, n, b, m), texts[0]);
+            paired += check_detail(x, y, a, b);
             fold_match_free(NULL, x);
             fold_match_free(NULL, y);
         }
+    }
+    CHECK(paired > 20);
+}
+
+static void test_text(const fold_links *links) {
+    fold_match_name *german = NULL;
+    fold_match_name *japanese = NULL;
+    const char *a = "B\xC3\xA1"
+                    "d-D'ab";
+    const char *b = "\xE3\x81\xB0\xE3\x81\xA0\xE3\x81\xB0"; /* ばだば */
+    CHECK(fold_match_prepare_text(links, NULL, NULL, "de", 2, a, strlen(a), &german) == FOLD_OK);
+    CHECK(fold_match_prepare_text(links, NULL, NULL, "ja", 2, b, strlen(b), &japanese) == FOLD_OK);
+    fold_match_name *same = prepare(links, 0, (const char *const[]){"bad dab"}, 1);
+    fold_match_name *kana = prepare(links, 1, (const char *const[]){"badaba"}, 1);
+    CHECK(compare(german, kana).score == compare(same, kana).score);
+    CHECK(compare(german, japanese).score == compare(same, kana).score && compare(german, japanese).comparable);
+    fold_match_detail d;
+    CHECK(fold_match_explain(NULL, german, japanese, &d) == FOLD_OK && !d.paired);
+    CHECK(d.words[0].a_begin == 0 && d.words[0].a_end == 8 && d.words[0].b_begin == 0 && d.words[0].b_end == 3);
+    fold_match_detail_free(NULL, &d);
+    fold_match_free(NULL, german);
+    fold_match_free(NULL, japanese);
+    fold_match_free(NULL, same);
+    fold_match_free(NULL, kana);
+    german = NULL;
+    CHECK(fold_match_prepare_text(links, NULL, NULL, "fr", 2, a, strlen(a), &german) == FOLD_INVALID_ARGUMENT);
+    CHECK(german == NULL);
+}
+
+static void test_answers(const fold_links *links) {
+    fold_match_cutoffs cutoffs;
+    CHECK(fold_links_cutoffs(links, "people", 6, &cutoffs) == FOLD_OK && cutoffs.review == -32 && cutoffs.match == 160);
+    CHECK(fold_links_cutoffs(links, "places", 6, &cutoffs) == FOLD_INVALID_ARGUMENT);
+    static const struct {
+        int32_t score;
+        bool comparable;
+        bool complete;
+        uint32_t numbers[2];
+        uint32_t answer;
+        uint32_t reasons;
+    } cases[] = {
+        {161, true, true, {0, 0}, FOLD_ANSWER_MATCH, 0},
+        {160, true, true, {0, 0}, FOLD_ANSWER_REVIEW, 0},
+        {-32, true, true, {0, 0}, FOLD_ANSWER_NO_MATCH, 0},
+        {33, true, true, {14, 14}, FOLD_ANSWER_MATCH, FOLD_REASON_SAME_NUMBER},
+        {900, true, true, {14, 15}, FOLD_ANSWER_NO_MATCH, FOLD_REASON_OTHER_NUMBER},
+        {900, true, true, {0, 15}, FOLD_ANSWER_REVIEW, FOLD_REASON_ONE_NUMBER},
+        {-900, true, true, {1, 0}, FOLD_ANSWER_NO_MATCH, FOLD_REASON_ONE_NUMBER},
+        {-900, true, false, {0, 0}, FOLD_ANSWER_REVIEW, FOLD_REASON_INCOMPLETE},
+        {INT32_MIN, false, true, {2, 2}, FOLD_ANSWER_REVIEW, FOLD_REASON_NO_READING | FOLD_REASON_SAME_NUMBER},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
+        fold_match match = {cases[i].score, cases[i].comparable, cases[i].complete};
+        fold_match_answer got = fold_match_decide(&match, &cutoffs, cases[i].numbers[0], cases[i].numbers[1]);
+        CHECK(got.answer == cases[i].answer && got.reasons == cases[i].reasons);
     }
 }
 
@@ -352,7 +474,9 @@ static void test_other_links(const fold_links *links, uint32_t *random) {
     fold_match_name *b = prepare(load(&other, storage), 1, (const char *const[]){"ab cd"}, 1);
     fold_match_name *none = prepare(load(&other, storage), 1, NULL, 0);
     fold_match match = {.score = 5};
+    fold_match_detail detail = {.word_count = 7};
     CHECK(fold_match_compare(NULL, a, b, &match) == FOLD_INVALID_ARGUMENT && match.score == 5);
+    CHECK(fold_match_explain(NULL, a, b, &detail) == FOLD_INVALID_ARGUMENT && detail.word_count == 7);
     CHECK(fold_match_compare(NULL, none, a, &match) == FOLD_INVALID_ARGUMENT && match.score == 5);
     CHECK(fold_match_compare(NULL, b, none, &match) == FOLD_OK && !match.comparable);
     fold_match_free(NULL, a);
@@ -399,10 +523,10 @@ static void test_limits(const fold_links *links) {
     fold_match_free(NULL, plain);
 
     uint32_t number = 7;
-    CHECK(fold_links_language(links, "xb", 2, &number) == FOLD_OK && number == 1);
+    CHECK(fold_links_language(links, "ja", 2, &number) == FOLD_OK && number == 1);
     CHECK(fold_links_language(links, "xc", 2, &number) == FOLD_INVALID_ARGUMENT && number == 1);
-    CHECK(fold_links_language(links, "x", 1, &number) == FOLD_INVALID_ARGUMENT);
-    CHECK(fold_links_language(links, "xbxbx", 5, &number) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_links_language(links, "j", 1, &number) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_links_language(links, "jajaj", 5, &number) == FOLD_INVALID_ARGUMENT);
     fold_match_name *name = NULL;
     CHECK(fold_match_prepare(links, NULL, LANGUAGES, NULL, 0, &name) == FOLD_INVALID_ARGUMENT && name == NULL);
 }
@@ -429,7 +553,10 @@ static void test_damage(const sample *s, uint32_t *random) {
         if (fold_links_from_memory(bad.data, bad.size, storage, size, &links) == FOLD_OK) {
             fold_match_name *a = prepare(links, 0, (const char *const[]){"abcd dcba", "a"}, 2);
             fold_match_name *b = prepare(links, links->languages - 1u, (const char *const[]){"ddd bca aa"}, 1);
-            compare(a, b);
+            fold_match_detail detail;
+            CHECK(fold_match_explain(NULL, a, b, &detail) == FOLD_OK);
+            CHECK(detail.match.score == compare(a, b).score);
+            fold_match_detail_free(NULL, &detail);
             fold_match_free(NULL, a);
             fold_match_free(NULL, b);
             accepted++;
@@ -468,7 +595,7 @@ static void counted_free(void *user, void *ptr, size_t old_size, size_t align) {
 static void test_allocation(const fold_links *links) {
     counter c = {0};
     fold_allocator alloc = {.alloc = counted_alloc, .free = counted_free, .user = &c};
-    fold_match_reading reading = {"ab cd", 5};
+    fold_match_reading reading = {.text = "ab cd", .len = 5};
     for (size_t allowed = 0; allowed <= 3; allowed++) {
         c.left = allowed;
         fold_match_name *name = NULL;
@@ -478,6 +605,17 @@ static void test_allocation(const fold_links *links) {
         if (name != NULL) {
             fold_status compared = fold_match_compare(&alloc, name, name, &match);
             CHECK(compared == (allowed < 3 ? FOLD_NO_MEMORY : FOLD_OK) && (match.score == 5) == (allowed < 3));
+        }
+        if (allowed == 3) {
+            for (size_t more = 0; more <= 2; more++) {
+                c.left = more;
+                fold_match_detail detail = {.word_count = 7};
+                fold_status explained = fold_match_explain(&alloc, name, name, &detail);
+                CHECK(explained == (more < 2 ? FOLD_NO_MEMORY : FOLD_OK) && (detail.word_count == 7) == (more < 2));
+                if (explained == FOLD_OK) {
+                    fold_match_detail_free(&alloc, &detail);
+                }
+            }
         }
         fold_match_free(&alloc, name);
         CHECK(c.live == 0);
@@ -491,6 +629,8 @@ void test_match(void) {
     build(&s, &random);
     const fold_links *links = load(&s, storage);
     test_scores(&random);
+    test_text(links);
+    test_answers(links);
     test_other_links(links, &random);
     test_limits(links);
     test_damage(&s, &random);

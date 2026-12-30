@@ -1,4 +1,4 @@
-# Links File, Version 1 (MZFK)
+# Links File, Version 2 (MZFK)
 
 A links file holds what `fold_match_prepare()` needs to compare names
 between languages. Each language says how it spells 30 private classes
@@ -34,6 +34,7 @@ padding, in this order. The counts give their offsets.
 | magic `MZFK`, version, digest | 3 * 4 bytes | 1 |
 | languages, spellings, rows, own penalties | 4 * u32 | 1 |
 | number of classes, plus 256 * fraction bits | u32 | 1 |
+| kinds of name | u32 | 1 |
 | language: code padded with zeros, first row, first own penalty | 3 * 4 bytes | languages |
 | code of each spelling, ascending | u16 | spellings |
 | spellings each language has, lowest bit first | whole bytes | languages |
@@ -43,6 +44,7 @@ padding, in this order. The counts give their offsets.
 | first own penalty, counted from the language's first | u16 | rows |
 | background cost in sixteenths | u8 | rows |
 | own penalties | u24 | own penalties |
+| cutoffs: name padded with zeros, score for review, score for a match | 8 bytes, 2 * i32 | kinds |
 
 The code of a spelling is `37 * first + second`, with 1 to 26 for a to z,
 27 to 36 for 0 to 9 and 0 for no letter. The first spelling is the empty
@@ -52,6 +54,11 @@ spellings, in the same order.
 The penalty of a row in a class is its own where the row has one.
 Otherwise it is the shared penalty of the spelling plus the shift of the
 class in that language. Penalties count as at most `333 << 15`.
+
+The cutoffs count in 32nds of a natural-log unit, as scores do. A score
+has to exceed them. In the calibration names, 1 in 10,000 random pairs
+pass the lower one and 1 in 1,000 look-alikes pass the upper one. Other
+names can pass more often, so neither is a promise.
 
 ## Checks
 

@@ -355,6 +355,7 @@ enum {
 typedef struct fold_match_reading {
     const char *text;
     size_t len;
+    const uint32_t *source; /* For each byte, the place in the original it was read from. NULL counts bytes instead. */
 } fold_match_reading;
 
 /* A name made ready to compare. It keeps nothing of the links or the readings, and can be shared across threads. */
@@ -369,7 +370,14 @@ typedef struct fold_match {
     bool complete; /* False when a reading was over a limit or has a letter the links do not know. */
 } fold_match;
 
-/* Free the name with fold_match_free and the same allocator. */
+/* Read a name with the primary fold and the conventions that serve its language, and make it ready to compare.
+ * language is a code of the links, such as ja. Places in the original are Unicode scalars from zero. */
+FOLD_API fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *tables,
+                                             const fold_allocator *alloc, const char *language, size_t language_len,
+                                             const char *text, size_t text_len, fold_match_name **out);
+
+/* The same for readings of your own, with the number of the language. Free either name with fold_match_free and the
+ * same allocator. */
 FOLD_API fold_status fold_match_prepare(const fold_links *links, const fold_allocator *alloc, uint32_t language,
                                         const fold_match_reading *readings, size_t count, fold_match_name **out);
 
@@ -378,6 +386,68 @@ FOLD_API fold_status fold_match_prepare(const fold_links *links, const fold_allo
 FOLD_API fold_status fold_match_compare(const fold_allocator *alloc, const fold_match_name *a, const fold_match_name *b,
                                         fold_match *out);
 FOLD_API void fold_match_free(const fold_allocator *alloc, fold_match_name *name);
+
+/* A part of one name beside a part of the other, as places in the originals, end exclusive. A link can have nothing on
+ * one side. evidence is in FOLD_MATCH_UNIT parts and is negative where the parts speak against a match. */
+typedef struct fold_match_part {
+    uint32_t a_begin;
+    uint32_t a_end;
+    uint32_t b_begin;
+    uint32_t b_end;
+    int32_t evidence;
+} fold_match_part;
+
+/* Why two names got their score. The links are learned from true pairs and not reviewed by anyone, so call what
+ * they show inferred. */
+typedef struct fold_match_detail {
+    fold_match match;
+    uint32_t a_reading; /* The number of the reading that counted, among those given or those of fold_all. */
+    uint32_t b_reading;
+    bool paired; /* Whether words were paired in any order. Otherwise the whole readings were lined up. */
+    int32_t weakest; /* What the score lost because even the best complete pairing of words has a weak pair. */
+    fold_match_part *words; /* The pairs of words, in order of a, or the whole names. Other words found no partner. */
+    size_t word_count;
+    fold_match_part *links; /* What spells the same sound, in the order of words. Their evidence need not add up. */
+    size_t link_count;
+} fold_match_detail;
+
+/* Compare two names and tell which parts match. Slower than fold_match_compare, with the same score. */
+FOLD_API fold_status fold_match_explain(const fold_allocator *alloc, const fold_match_name *a, const fold_match_name *b,
+                                        fold_match_detail *out);
+FOLD_API void fold_match_detail_free(const fold_allocator *alloc, fold_match_detail *detail);
+
+/* Scores that a kind of name has to exceed. They come from calibration names, and no error rate is promised. */
+typedef struct fold_match_cutoffs {
+    int32_t review;
+    int32_t match;
+} fold_match_cutoffs;
+
+/* The cutoffs of the links for a kind: people or places. FOLD_INVALID_ARGUMENT for any other. */
+FOLD_API fold_status fold_links_cutoffs(const fold_links *links, const char *kind, size_t len, fold_match_cutoffs *out);
+
+enum {
+    FOLD_ANSWER_NO_MATCH = 0,
+    FOLD_ANSWER_REVIEW = 1, /* Let a person decide. */
+    FOLD_ANSWER_MATCH = 2,
+};
+
+/* What decided besides the score. Test the bits you know and ignore the rest. */
+#define FOLD_REASON_NO_READING (UINT32_C(1) << 0) /* A name could not be read, so nothing was compared. */
+#define FOLD_REASON_INCOMPLETE (UINT32_C(1) << 1) /* A part of a name was left out. */
+#define FOLD_REASON_SAME_NUMBER (UINT32_C(1) << 2) /* Such as Louis XIV and 路易十四. Adds to the score. */
+#define FOLD_REASON_OTHER_NUMBER (UINT32_C(1) << 3) /* Such as Louis XIV and Louis XV. Never a match. */
+#define FOLD_REASON_ONE_NUMBER (UINT32_C(1) << 4) /* Only one name has a number. Never more than review. */
+
+typedef struct fold_match_answer {
+    uint32_t answer; /* FOLD_ANSWER_*. */
+    uint32_t reasons; /* FOLD_REASON_* bits. */
+    int32_t score; /* With what the numbers add. */
+} fold_match_answer;
+
+/* Decide about two names. a_number and b_number are ordinals that the names state, such as 14 for Louis XIV, or 0. Take
+ * the number out of the name before preparing it. A comparison that left something out is never a plain no. */
+FOLD_API fold_match_answer fold_match_decide(const fold_match *match, const fold_match_cutoffs *cutoffs,
+                                             uint32_t a_number, uint32_t b_number);
 
 FOLD_API void fold_result_free(const fold_allocator *alloc, fold_result *res);
 FOLD_API void fold_all_free(const fold_allocator *alloc, fold_all_result *res);
