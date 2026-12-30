@@ -9,6 +9,9 @@ readings from `fold_all` or `fold_segments`, or tokens from `fold_tokens`.
 If it's false, a search of the index alone can miss a match. Keep those
 records available for a fallback search.
 
+For a complete search box to copy, see the [example for SQLite and the
+browser](../examples/search/README.md). The sections below explain its parts.
+
 ## Substring search
 
 Index the readings from `fold_all` separately. `fold_segments` gives the

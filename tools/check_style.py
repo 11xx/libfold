@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-C_DIRS = ["include", "src", "tools", "tests"]
+C_DIRS = ["include", "src", "tools", "tests", "examples"]
 C_EXTS = {".c", ".h", ".cpp"}
 PUNCT_EXTS = {".c", ".h", ".cpp", ".md"}
 BANNER_RE = re.compile(r"(?:----|====|\*\*\*\*|####)")
