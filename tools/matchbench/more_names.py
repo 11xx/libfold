@@ -6,6 +6,7 @@ repository. The plan is in trials/2026-12-more-names.md.
 """
 
 import argparse
+import copy
 import json
 import os
 import shutil
@@ -75,7 +76,7 @@ def score_table(task: tuple[misses.Names, str, Path, argparse.Namespace]) -> np.
     own = argparse.Namespace(**vars(args) | {"work": args.work / f"score {os.getpid()}"})
     scores = people.score(mode, system, tables, own)
     shutil.rmtree(own.work)
-    return scores
+    return np.maximum(scores, run.NONE + 1).astype(np.int32)
 
 
 def compare(names: misses.Names, scores: dict[str, np.ndarray]) -> dict:
@@ -143,9 +144,10 @@ def main() -> None:
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     archives = sample.load(args.items)
-    develop = wikidata.known(wikidata.listed_in(DEVELOP), args.cache)
+    develop = [i for i in wikidata.known(wikidata.listed_in(DEVELOP), args.cache) if i.kind in trial.KINDS]
+    sample.divide(develop)
     if args.gate_size:
-        people = trial.draw_items(args.reference, [item for item in develop if item.kind == "person"])
+        people = trial.draw_items(args.reference, [copy.deepcopy(item) for item in develop if item.kind == "person"])
         found = json.dumps(shrinking(people, args), indent=1) + "\n"
         if args.out:
             args.out.write_text(found, encoding="utf-8")
@@ -157,7 +159,7 @@ def main() -> None:
     sizes = nested(kept)
     print(f"{len(learn)} items to learn from, {len(kept)} kept: {[len(v) for v in sizes.values()]}", file=sys.stderr)
     tests = {
-        "2026-12-wikidata": trial.draw_items(args.reference, [i for i in develop if i.kind in trial.KINDS]),
+        DEVELOP: usable(develop),
         **{name: trial.draw(name, args.reference, args.items) for name in ("development", "spent")},
     }
     named = {

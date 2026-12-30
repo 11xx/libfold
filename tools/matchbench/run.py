@@ -234,7 +234,7 @@ class Draws:
         if not len(top):
             return np.full(len(self.times), floor)
         starts = np.flatnonzero(np.r_[True, np.diff(random[top]) != 0])
-        values = np.append(random[top][starts], floor)
+        values = np.concatenate([random[top][starts].astype(np.int64), [floor]])
         found = []
         for times, allowed in zip(np.array_split(self.times, 20), np.array_split(self.allowed, 20), strict=True):
             above = np.add.reduceat(times[:, self.ends[top, 0]] * times[:, self.ends[top, 1]], starts, axis=1)
