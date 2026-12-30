@@ -1,5 +1,6 @@
-/* Score pairs of names with the library itself. Usage: trial LINKS LABELS PAIRS OUTPUT. LABELS has a language, a tab and
- * a spelling on each line, PAIRS has two 32-bit line numbers for each pair, and OUTPUT gets one 32-bit score for each. */
+/* Score pairs of names with the library itself. Usage: trial LINKS LABELS PAIRS OUTPUT. LABELS has a language, a tab
+ * and a spelling on each line, PAIRS has two 32-bit line numbers for each pair. Writes one 32-bit score for each. */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
