@@ -103,6 +103,12 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
   find more with plain letters or whole keys than with links. An exact match has to count before any learned link does.
 - **Sudachi's dictionary is ahead on Japanese.** It finds 84.1 percent of the names of people and libfold 80.5, and 87.8 to 81.2
   percent of the words.
+- **Japanese names of elements trail AnyAscii,** by 4.3 points (1.7 to 7.9) with the learned charge. No other language does in
+  development. The cause is in what the links learn: of 71 pairs that only AnyAscii finds, 68 have a Japanese name that both systems read the
+  same, such as `samariumu` for サマリウム. Japanese words beside what someone types for them teach the links that Japanese letters stay as
+  they are, so the added `umu` weighs more against Samario. AnyAscii reads those words as Chinese and learns little from them. Without such
+  pairs in training libfold finds 75.2 percent of the elements in Japanese and AnyAscii 74.0. But libfold
+  then finds 66.0 percent of the Japanese words instead of 81.2. So there is no reading to repair.
 
 ## Results on sealed samples
 
