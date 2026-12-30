@@ -35,12 +35,12 @@ the same true pairs.
 ## Where the names come from
 
 [sources.json](sources.json) pins eight public archives by SHA-512 and gives the terms of each. They have conditions, so they
-serve for tests only. The repository holds none of their names and no table learned from them.
+serve for tests only. The repository carries neither their lists nor any table learned from them.
 
 - **People:** craters on the Moon, Mars and Mercury, and the people they are named after. Japanese people with their romaji.
 - **Places:** cities, districts and the example cities of time zones.
 - **Words:** chemical elements, and Chinese and Japanese words beside what someone would type for them.
-- **Titles:** books, films and songs in Chinese, and the books of the Bible.
+- **Titles:** Chinese entries whose meaning mentions a book, film or song, which is a loose test, and the books of the Bible.
 
 Pairs with the same spelling on both sides are left out, since any method finds those. Names that a language translates
 rather than writes by sound are partly filtered out by the English side. The rest stay in and lower every method alike.
@@ -65,3 +65,63 @@ rather than writes by sound are partly filtered out by the English side. The res
 - `carried_wrong`: random pairs that pass a cutoff set on the other four folds, where `carried_allowed` were expected.
 - `gain_over_anyascii`: points gained, with a 95% range from drawing whole items again.
 - `trailing`: languages where that whole range is below zero.
+
+## Results in development
+
+Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the version with `thai-written`.
+
+| Method | People | Places | Elements | Chinese words | Japanese words | Japanese people |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ten-line rule | 28.6 | 36.3 | 23.8 | 19.6 | 1.2 | 0.3 |
+| libfold 0.3.0 keys | 12.2 | 17.0 | 3.8 | 99.9 | 91.2 | 55.7 |
+| AnyAscii, letters | 41.0 | 45.4 | 37.1 | 98.3 | 3.2 | 1.8 |
+| libfold, letters | 51.1 | 51.8 | 44.2 | 99.8 | 91.6 | 61.5 |
+| AnyAscii, links | 81.1 | 82.3 | 80.7 | 96.0 | 6.4 | 9.6 |
+| ICU, links | 78.2 | 82.6 | 81.0 | 95.5 | 5.8 | 7.8 |
+| uroman, links | 81.8 | 82.8 | 83.1 | 92.5 | 5.9 | 7.3 |
+| Sudachi and AnyAscii, links | 81.2 | 82.9 | 80.9 | 96.6 | 89.0 | 84.3 |
+| libfold, every convention, links | 82.4 | 83.0 | 83.3 | 96.0 | 78.9 | 63.8 |
+| libfold, own conventions, each reading charged, links | 81.9 | 83.8 | 82.6 | 97.4 | 78.0 | 63.8 |
+
+- **The comparison does most of the work across languages.** Going from letters to links adds 30 to 40 points for either reading
+  system. Going from AnyAscii to libfold under links adds about 1.
+- **Within one language it is the other way round.** For Chinese and Japanese words typed in Latin letters, libfold's readings
+  find more with plain letters or whole keys than with links. An exact match has to count before any learned link does.
+- **Japanese names of people are the widest gap.** Sudachi's dictionary finds 84.3 percent and libfold's 63.8.
+
+## Results on the sealed fifth
+
+[The page for this sample](blind/2026-12-outside-wikidata.md) was committed before it was scored, and the outcome is below it.
+libfold leads AnyAscii by 1.5 points on places, and no language trails there or on people.
+
+## Several readings of one spelling
+
+The guess was that extra readings raise the scores of strangers. They do. One cutoff serves every language, so the ones that
+offer a single reading pay for the ones that offer many. `run.py --alternatives` measures the ways to weigh them, on places:
+
+| How libfold's readings are weighed | Cutoff | Found | Mean of 17 Latin-script languages | Languages behind AnyAscii |
+| --- | ---: | ---: | ---: | ---: |
+| AnyAscii, one reading | 137 | 82.3 | 82.4 | |
+| Every reading, free | 150 | 83.0 | 81.7 | 12 |
+| First reading only | 135 | 82.6 | 82.3 | 3 |
+| First two readings | 146 | 83.2 | 82.0 | 3 |
+| One bit for each doubling of the reading pairs | 136 | 83.2 | 82.6 | 0 |
+| Less the best background of all readings | 135 | 83.1 | 82.6 | 2 |
+| A learned charge | 142 | 82.9 | 82.1 | 3 |
+| The language's own conventions, free | 152 | 83.6 | 81.9 | 8 |
+| The language's own conventions, a learned charge | 141 | 83.8 | 82.6 | 0 |
+
+A language is behind when its whole 95% range is. The learned charge is the number of bits that say how seldom the first, second
+or later reading of a language is the one that matches. The last two rows include `thai-written`, which serves Thai alone and
+adds about 9 points there.
+
+Charging moves points between languages more than it adds any. The flat charge of one bit does nearly as well as the learned
+one and needs no training. On people there is nothing to gain: 82.4 free, 82.3 with one bit, 81.9 in the last row. That row loses half a point, and Russian
+trails AnyAscii there by 0.7 points with a range that ends just below zero. One such range in 54 is what chance alone gives.
+
+Two traps for whoever writes the comparison in C:
+
+- Learn each language's background from every reading it offers. Learned from first readings alone, spellings such as `ee` and
+  `oo` look so rare that any two names with them seem to match, and libfold fell to 24 percent on places in an early run.
+- Take each reading against its own background. Taking the best background of all readings punishes a name for having a short
+  spelling as well as a long one, and Korean falls behind AnyAscii on people and on places.
