@@ -74,6 +74,11 @@ What follows from the table of rules, line by line:
 - **Cutoffs:** the cutoff for people in `links.full` lets 681 random pairs pass where 100 are allowed, and the one in
   `links.small` 515. They have to be fitted again before they ship. The cutoffs for places let 105 and 93 pass.
 
+One statement in the plan is wrong. Builds for three instruction sets give the same AnyAscii weights, so the processor
+does not explain why they differ from the reference's, and the cause is not known. Training the libfold tables again in
+the same way moves no weight by more than 2 parts in a million, and 26 of 37.7 million costs by one sixteenth in the full
+profile, 20 in the small one. The AnyAscii tables have no frozen copy here to compare with, but went through the same steps.
+
 ## A look at the cause
 
 This was tried after the scores were known, on the same names, so it suggests a change and proves none. Six of the seven
