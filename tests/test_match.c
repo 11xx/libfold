@@ -343,6 +343,23 @@ static void test_scores(uint32_t *random) {
     }
 }
 
+/* Names prepared with different links files cannot be compared. */
+static void test_other_links(const fold_links *links, uint32_t *random) {
+    alignas(16) unsigned char storage[256];
+    sample other;
+    build(&other, random);
+    fold_match_name *a = prepare(links, 0, (const char *const[]){"ab cd"}, 1);
+    fold_match_name *b = prepare(load(&other, storage), 1, (const char *const[]){"ab cd"}, 1);
+    fold_match_name *none = prepare(load(&other, storage), 1, NULL, 0);
+    fold_match match = {.score = 5};
+    CHECK(fold_match_compare(NULL, a, b, &match) == FOLD_INVALID_ARGUMENT && match.score == 5);
+    CHECK(fold_match_compare(NULL, none, a, &match) == FOLD_INVALID_ARGUMENT && match.score == 5);
+    CHECK(fold_match_compare(NULL, b, none, &match) == FOLD_OK && !match.comparable);
+    fold_match_free(NULL, a);
+    fold_match_free(NULL, b);
+    fold_match_free(NULL, none);
+}
+
 static void test_limits(const fold_links *links) {
     char longest[FOLD_MATCH_LETTERS + 2];
     memset(longest, 'a', sizeof longest);
@@ -365,11 +382,8 @@ static void test_limits(const fold_links *links) {
         const char *text;
         bool comparable;
         bool complete;
-    } cases[] = {{"", false, true},
-                 {"  ", false, true},
-                 {" a  b ", true, true},
-                 {"ab e", true, false},
-                 {"a\xC3\xA9", true, false}};
+    } cases[] = {{"", false, true},     {"  ", false, true}, {" a  b ", true, true},
+                 {"ab e", true, false}, {"Ab", true, false}, {"a\xC3\xA9", true, false}};
     for (size_t i = 0; i <= sizeof cases / sizeof *cases; i++) {
         bool too_long = i == sizeof cases / sizeof *cases;
         fold_match_name *name = prepare(links, 0, (const char *const[]){too_long ? longest : cases[i].text}, 1);
@@ -477,6 +491,7 @@ void test_match(void) {
     build(&s, &random);
     const fold_links *links = load(&s, storage);
     test_scores(&random);
+    test_other_links(links, &random);
     test_limits(links);
     test_damage(&s, &random);
     test_allocation(links);

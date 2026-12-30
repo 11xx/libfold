@@ -360,18 +360,21 @@ typedef struct fold_match_reading {
 /* A name made ready to compare. It keeps nothing of the links or the readings, and can be shared across threads. */
 typedef struct fold_match_name fold_match_name;
 
+/* With complete false, a low score is no evidence against a match. A letter that the links do not know, capitals
+ * included, cannot be linked, not even to itself. It sinks the score of its reading far below any other: 12 beside 12
+ * scores about -62,000 units of evidence. */
 typedef struct fold_match {
     int32_t score; /* In FOLD_MATCH_UNIT parts. Above zero, the names look more like one name than like two. */
     bool comparable; /* False when a name has no usable reading. The score is then INT32_MIN. */
-    bool complete; /* False when a limit or an unknown letter left part of a name out. */
+    bool complete; /* False when a reading was over a limit or has a letter the links do not know. */
 } fold_match;
 
 /* Free the name with fold_match_free and the same allocator. */
 FOLD_API fold_status fold_match_prepare(const fold_links *links, const fold_allocator *alloc, uint32_t language,
                                         const fold_match_reading *readings, size_t count, fold_match_name **out);
 
-/* Compare two names prepared with the same links. The order of the names does not matter. The allocator serves for the
- * length of the call. */
+/* Compare two names. The order of the names does not matter. The classes mean something within one links file only, so
+ * names prepared with different files give FOLD_INVALID_ARGUMENT. The allocator serves for the length of the call. */
 FOLD_API fold_status fold_match_compare(const fold_allocator *alloc, const fold_match_name *a, const fold_match_name *b,
                                         fold_match *out);
 FOLD_API void fold_match_free(const fold_allocator *alloc, fold_match_name *name);

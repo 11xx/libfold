@@ -40,6 +40,7 @@ struct fold_match_name {
     uint32_t row_count;
     uint32_t reading_count;
     uint32_t stretch_count;
+    uint32_t links_digest; /* Rows of different links files have nothing in common. */
     bool complete;
 };
 
@@ -213,6 +214,7 @@ static fold_status pack(const name_builder *b, const fold_allocator *alloc, fold
         .row_count = b->row_count,
         .reading_count = b->reading_count,
         .stretch_count = b->stretch_count,
+        .links_digest = b->links->digest,
         .complete = b->complete,
     };
     *out = name;
@@ -428,7 +430,7 @@ static int32_t score_names(const comparison *c) {
 
 fold_status fold_match_compare(const fold_allocator *alloc, const fold_match_name *a, const fold_match_name *b,
                                fold_match *out) {
-    if (a == NULL || b == NULL || out == NULL) {
+    if (a == NULL || b == NULL || out == NULL || a->links_digest != b->links_digest) {
         return FOLD_INVALID_ARGUMENT;
     }
     fold_allocator resolved = {0};
