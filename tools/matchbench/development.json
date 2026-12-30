@@ -1,0 +1,3356 @@
+{
+ "person": {
+  "pairs": 14742,
+  "items": 1534,
+  "methods": {
+   "ten-line-rule": {
+    "found": 28.6,
+    "cutoff": 3,
+    "beats_close": 94.1,
+    "close_accepted": 0.38,
+    "carried_wrong": [
+     10,
+     7,
+     10,
+     17,
+     6
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -52.44,
+     -56.5,
+     -48.25
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "hu",
+     "it",
+     "ja",
+     "ko",
+     "lt",
+     "nl",
+     "ru",
+     "tr",
+     "uk",
+     "zh"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 12.2,
+    "cutoff": 1,
+    "beats_close": 69.4,
+    "close_accepted": 0.0,
+    "carried_wrong": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -68.83,
+     -72.4,
+     -64.93
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "hu",
+     "it",
+     "ja",
+     "ko",
+     "lt",
+     "nl",
+     "ru",
+     "tr",
+     "uk",
+     "zh"
+    ]
+   },
+   "anyascii-letters": {
+    "found": 41.0,
+    "cutoff": 0,
+    "beats_close": 91.9,
+    "close_accepted": 0.83,
+    "carried_wrong": [
+     11,
+     7,
+     9,
+     20,
+     10
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -40.05,
+     -44.04,
+     -35.86
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "hu",
+     "it",
+     "ja",
+     "ko",
+     "lt",
+     "nl",
+     "ru",
+     "tr",
+     "uk",
+     "zh"
+    ]
+   },
+   "libfold-letters": {
+    "found": 51.1,
+    "cutoff": 0,
+    "beats_close": 94.6,
+    "close_accepted": 0.98,
+    "carried_wrong": [
+     14,
+     9,
+     14,
+     24,
+     14
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -30.0,
+     -33.4,
+     -26.54
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "hu",
+     "it",
+     "ja",
+     "ko",
+     "lt",
+     "nl",
+     "ru",
+     "tr",
+     "uk",
+     "zh"
+    ]
+   },
+   "anyascii-links": {
+    "found": 81.1,
+    "cutoff": 133,
+    "beats_close": 98.8,
+    "close_accepted": 1.42,
+    "carried_wrong": [
+     12,
+     13,
+     32,
+     22,
+     17
+    ],
+    "carried_allowed": 19
+   },
+   "icu-links": {
+    "found": 78.2,
+    "cutoff": 134,
+    "beats_close": 98.0,
+    "close_accepted": 1.33,
+    "carried_wrong": [
+     12,
+     12,
+     30,
+     26,
+     22
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -2.81,
+     -5.35,
+     -0.57
+    ],
+    "trailing": [
+     "ar",
+     "de",
+     "en",
+     "es",
+     "fr",
+     "hu",
+     "nl",
+     "ru",
+     "uk"
+    ]
+   },
+   "uroman-links": {
+    "found": 81.8,
+    "cutoff": 135,
+    "beats_close": 98.9,
+    "close_accepted": 1.78,
+    "carried_wrong": [
+     15,
+     11,
+     17,
+     35,
+     21
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.69,
+     -0.66,
+     1.75
+    ],
+    "trailing": []
+   },
+   "sudachi-links": {
+    "found": 81.2,
+    "cutoff": 131,
+    "beats_close": 98.9,
+    "close_accepted": 1.3,
+    "carried_wrong": [
+     16,
+     11,
+     33,
+     24,
+     17
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.11,
+     -0.22,
+     0.47
+    ],
+    "trailing": [
+     "nl"
+    ]
+   },
+   "libfold-uncharged": {
+    "found": 82.4,
+    "cutoff": 148,
+    "beats_close": 99.0,
+    "close_accepted": 1.26,
+    "carried_wrong": [
+     8,
+     14,
+     25,
+     28,
+     23
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.3,
+     0.53,
+     2.18
+    ],
+    "trailing": []
+   },
+   "libfold-links": {
+    "found": 81.9,
+    "cutoff": 141,
+    "beats_close": 99.0,
+    "close_accepted": 1.17,
+    "carried_wrong": [
+     13,
+     8,
+     27,
+     30,
+     22
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.83,
+     0.18,
+     1.64
+    ],
+    "trailing": [
+     "ru"
+    ]
+   }
+  },
+  "languages": {
+   "ar": {
+    "pairs": 205,
+    "ten-line-rule": 10.7,
+    "libfold-0.3-keys": 1.1,
+    "anyascii-letters": 0.0,
+    "libfold-letters": 39.3,
+    "anyascii-links": 61.3,
+    "icu-links": 46.7,
+    "uroman-links": 59.6,
+    "sudachi-links": 61.3,
+    "libfold-uncharged": 65.8,
+    "libfold-links": 64.7,
+    "gain_over_anyascii": [
+     3.38,
+     0.59,
+     6.47
+    ]
+   },
+   "bn": {
+    "pairs": 426,
+    "ten-line-rule": 24.4,
+    "libfold-0.3-keys": 13.1,
+    "anyascii-letters": 49.5,
+    "libfold-letters": 54.1,
+    "anyascii-links": 94.0,
+    "icu-links": 89.5,
+    "uroman-links": 96.4,
+    "sudachi-links": 94.9,
+    "libfold-uncharged": 95.8,
+    "libfold-links": 95.8,
+    "gain_over_anyascii": [
+     1.79,
+     -0.45,
+     5.24
+    ]
+   },
+   "cs": {
+    "pairs": 1151,
+    "ten-line-rule": 29.8,
+    "libfold-0.3-keys": 12.2,
+    "anyascii-letters": 45.2,
+    "libfold-letters": 53.4,
+    "anyascii-links": 82.8,
+    "icu-links": 82.2,
+    "uroman-links": 84.2,
+    "sudachi-links": 83.0,
+    "libfold-uncharged": 83.8,
+    "libfold-links": 83.4,
+    "gain_over_anyascii": [
+     0.63,
+     -0.49,
+     1.99
+    ]
+   },
+   "de": {
+    "pairs": 1151,
+    "ten-line-rule": 31.3,
+    "libfold-0.3-keys": 12.0,
+    "anyascii-letters": 43.7,
+    "libfold-letters": 52.8,
+    "anyascii-links": 83.7,
+    "icu-links": 81.0,
+    "uroman-links": 83.4,
+    "sudachi-links": 83.7,
+    "libfold-uncharged": 83.7,
+    "libfold-links": 83.9,
+    "gain_over_anyascii": [
+     0.19,
+     -0.65,
+     1.02
+    ]
+   },
+   "en": {
+    "pairs": 1164,
+    "ten-line-rule": 36.8,
+    "libfold-0.3-keys": 11.4,
+    "anyascii-letters": 44.7,
+    "libfold-letters": 54.8,
+    "anyascii-links": 85.3,
+    "icu-links": 79.9,
+    "uroman-links": 86.6,
+    "sudachi-links": 85.8,
+    "libfold-uncharged": 85.8,
+    "libfold-links": 85.5,
+    "gain_over_anyascii": [
+     0.2,
+     -0.83,
+     1.43
+    ]
+   },
+   "es": {
+    "pairs": 1151,
+    "ten-line-rule": 30.3,
+    "libfold-0.3-keys": 12.2,
+    "anyascii-letters": 44.1,
+    "libfold-letters": 53.6,
+    "anyascii-links": 83.5,
+    "icu-links": 80.4,
+    "uroman-links": 83.4,
+    "sudachi-links": 83.2,
+    "libfold-uncharged": 83.8,
+    "libfold-links": 83.2,
+    "gain_over_anyascii": [
+     -0.31,
+     -1.22,
+     0.6
+    ]
+   },
+   "fi": {
+    "pairs": 1151,
+    "ten-line-rule": 31.1,
+    "libfold-0.3-keys": 12.5,
+    "anyascii-letters": 44.0,
+    "libfold-letters": 53.5,
+    "anyascii-links": 82.6,
+    "icu-links": 81.0,
+    "uroman-links": 82.9,
+    "sudachi-links": 82.4,
+    "libfold-uncharged": 83.8,
+    "libfold-links": 83.3,
+    "gain_over_anyascii": [
+     0.73,
+     -1.01,
+     3.08
+    ]
+   },
+   "fr": {
+    "pairs": 1151,
+    "ten-line-rule": 30.6,
+    "libfold-0.3-keys": 12.0,
+    "anyascii-letters": 43.1,
+    "libfold-letters": 52.1,
+    "anyascii-links": 83.5,
+    "icu-links": 80.2,
+    "uroman-links": 82.9,
+    "sudachi-links": 83.5,
+    "libfold-uncharged": 83.8,
+    "libfold-links": 83.8,
+    "gain_over_anyascii": [
+     0.38,
+     -0.67,
+     1.5
+    ]
+   },
+   "hu": {
+    "pairs": 2150,
+    "ten-line-rule": 48.9,
+    "libfold-0.3-keys": 5.6,
+    "anyascii-letters": 66.5,
+    "libfold-letters": 69.7,
+    "anyascii-links": 92.2,
+    "icu-links": 91.0,
+    "uroman-links": 92.4,
+    "sudachi-links": 92.1,
+    "libfold-uncharged": 92.7,
+    "libfold-links": 92.7,
+    "gain_over_anyascii": [
+     0.45,
+     -0.36,
+     1.66
+    ]
+   },
+   "it": {
+    "pairs": 1151,
+    "ten-line-rule": 30.0,
+    "libfold-0.3-keys": 13.0,
+    "anyascii-letters": 42.7,
+    "libfold-letters": 51.8,
+    "anyascii-links": 83.0,
+    "icu-links": 81.2,
+    "uroman-links": 82.9,
+    "sudachi-links": 83.0,
+    "libfold-uncharged": 84.2,
+    "libfold-links": 84.2,
+    "gain_over_anyascii": [
+     1.2,
+     0.13,
+     2.6
+    ]
+   },
+   "ja": {
+    "pairs": 3040,
+    "ten-line-rule": 20.1,
+    "libfold-0.3-keys": 7.0,
+    "anyascii-letters": 27.9,
+    "libfold-letters": 36.9,
+    "anyascii-links": 73.5,
+    "icu-links": 74.1,
+    "uroman-links": 78.5,
+    "sudachi-links": 72.7,
+    "libfold-uncharged": 78.1,
+    "libfold-links": 76.1,
+    "gain_over_anyascii": [
+     2.59,
+     1.0,
+     4.23
+    ]
+   },
+   "ko": {
+    "pairs": 3006,
+    "ten-line-rule": 19.1,
+    "libfold-0.3-keys": 11.7,
+    "anyascii-letters": 35.1,
+    "libfold-letters": 48.4,
+    "anyascii-links": 84.2,
+    "icu-links": 84.2,
+    "uroman-links": 84.7,
+    "sudachi-links": 84.9,
+    "libfold-uncharged": 86.0,
+    "libfold-links": 86.3,
+    "gain_over_anyascii": [
+     2.03,
+     0.53,
+     3.48
+    ]
+   },
+   "lt": {
+    "pairs": 1151,
+    "ten-line-rule": 30.4,
+    "libfold-0.3-keys": 12.6,
+    "anyascii-letters": 43.5,
+    "libfold-letters": 52.8,
+    "anyascii-links": 81.5,
+    "icu-links": 78.8,
+    "uroman-links": 82.1,
+    "sudachi-links": 81.6,
+    "libfold-uncharged": 82.8,
+    "libfold-links": 82.7,
+    "gain_over_anyascii": [
+     1.14,
+     -0.23,
+     2.89
+    ]
+   },
+   "nl": {
+    "pairs": 1151,
+    "ten-line-rule": 31.5,
+    "libfold-0.3-keys": 11.9,
+    "anyascii-letters": 44.6,
+    "libfold-letters": 53.6,
+    "anyascii-links": 84.8,
+    "icu-links": 82.0,
+    "uroman-links": 83.8,
+    "sudachi-links": 84.3,
+    "libfold-uncharged": 84.7,
+    "libfold-links": 84.8,
+    "gain_over_anyascii": [
+     -0.06,
+     -0.87,
+     0.8
+    ]
+   },
+   "ru": {
+    "pairs": 3053,
+    "ten-line-rule": 40.4,
+    "libfold-0.3-keys": 29.5,
+    "anyascii-letters": 60.6,
+    "libfold-letters": 68.6,
+    "anyascii-links": 88.3,
+    "icu-links": 85.2,
+    "uroman-links": 88.2,
+    "sudachi-links": 88.3,
+    "libfold-uncharged": 88.3,
+    "libfold-links": 87.6,
+    "gain_over_anyascii": [
+     -0.68,
+     -1.3,
+     -0.03
+    ]
+   },
+   "tr": {
+    "pairs": 1152,
+    "ten-line-rule": 30.5,
+    "libfold-0.3-keys": 12.2,
+    "anyascii-letters": 43.6,
+    "libfold-letters": 52.2,
+    "anyascii-links": 82.5,
+    "icu-links": 79.9,
+    "uroman-links": 82.2,
+    "sudachi-links": 82.7,
+    "libfold-uncharged": 82.0,
+    "libfold-links": 82.2,
+    "gain_over_anyascii": [
+     -0.3,
+     -1.45,
+     1.06
+    ]
+   },
+   "uk": {
+    "pairs": 3040,
+    "ten-line-rule": 37.6,
+    "libfold-0.3-keys": 27.2,
+    "anyascii-letters": 57.6,
+    "libfold-letters": 65.9,
+    "anyascii-links": 87.3,
+    "icu-links": 85.7,
+    "uroman-links": 87.3,
+    "sudachi-links": 87.4,
+    "libfold-uncharged": 87.7,
+    "libfold-links": 87.1,
+    "gain_over_anyascii": [
+     -0.26,
+     -1.03,
+     0.56
+    ]
+   },
+   "zh": {
+    "pairs": 3040,
+    "ten-line-rule": 12.6,
+    "libfold-0.3-keys": 1.4,
+    "anyascii-letters": 12.5,
+    "libfold-letters": 14.8,
+    "anyascii-links": 55.5,
+    "icu-links": 55.6,
+    "uroman-links": 57.3,
+    "sudachi-links": 56.4,
+    "libfold-uncharged": 56.7,
+    "libfold-links": 55.5,
+    "gain_over_anyascii": [
+     -0.07,
+     -1.85,
+     2.05
+    ]
+   }
+  }
+ },
+ "place": {
+  "pairs": 124285,
+  "items": 2911,
+  "methods": {
+   "ten-line-rule": {
+    "found": 36.3,
+    "cutoff": 3,
+    "beats_close": 93.7,
+    "close_accepted": 0.78,
+    "carried_wrong": [
+     15,
+     11,
+     12,
+     13,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -46.04,
+     -47.54,
+     -44.66
+    ],
+    "trailing": [
+     "ar",
+     "be",
+     "bg",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fa",
+     "fi",
+     "fr",
+     "he",
+     "hi",
+     "hu",
+     "hy",
+     "id",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ro",
+     "ru",
+     "sr",
+     "sv",
+     "ta",
+     "te",
+     "th",
+     "tr",
+     "uk",
+     "vi",
+     "zh"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 17.0,
+    "cutoff": 1,
+    "beats_close": 74.7,
+    "close_accepted": 0.01,
+    "carried_wrong": [
+     25,
+     0,
+     29,
+     0,
+     0
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -65.34,
+     -66.5,
+     -64.19
+    ],
+    "trailing": [
+     "ar",
+     "be",
+     "bg",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fa",
+     "fi",
+     "fr",
+     "he",
+     "hi",
+     "hu",
+     "hy",
+     "id",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ro",
+     "ru",
+     "sr",
+     "sv",
+     "ta",
+     "te",
+     "th",
+     "tr",
+     "uk",
+     "vi",
+     "zh"
+    ]
+   },
+   "anyascii-letters": {
+    "found": 45.4,
+    "cutoff": 0,
+    "beats_close": 92.5,
+    "close_accepted": 1.41,
+    "carried_wrong": [
+     19,
+     8,
+     15,
+     12,
+     12
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -36.93,
+     -37.89,
+     -35.91
+    ],
+    "trailing": [
+     "ar",
+     "be",
+     "bg",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fa",
+     "fi",
+     "fr",
+     "he",
+     "hi",
+     "hu",
+     "hy",
+     "id",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ro",
+     "ru",
+     "sr",
+     "sv",
+     "ta",
+     "te",
+     "th",
+     "tr",
+     "uk",
+     "vi",
+     "zh"
+    ]
+   },
+   "libfold-letters": {
+    "found": 51.8,
+    "cutoff": 1,
+    "beats_close": 94.0,
+    "close_accepted": 0.92,
+    "carried_wrong": [
+     28,
+     4,
+     10,
+     2,
+     3
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -30.58,
+     -31.53,
+     -29.57
+    ],
+    "trailing": [
+     "ar",
+     "be",
+     "bg",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fa",
+     "fi",
+     "fr",
+     "he",
+     "hi",
+     "hu",
+     "hy",
+     "id",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ro",
+     "ru",
+     "sr",
+     "sv",
+     "ta",
+     "te",
+     "th",
+     "tr",
+     "uk",
+     "vi",
+     "zh"
+    ]
+   },
+   "anyascii-links": {
+    "found": 82.3,
+    "cutoff": 137,
+    "beats_close": 97.6,
+    "close_accepted": 1.78,
+    "carried_wrong": [
+     29,
+     11,
+     26,
+     17,
+     16
+    ],
+    "carried_allowed": 19
+   },
+   "icu-links": {
+    "found": 82.6,
+    "cutoff": 138,
+    "beats_close": 97.6,
+    "close_accepted": 1.7,
+    "carried_wrong": [
+     30,
+     12,
+     25,
+     12,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.24,
+     0.01,
+     0.46
+    ],
+    "trailing": [
+     "bn",
+     "hi",
+     "te"
+    ]
+   },
+   "uroman-links": {
+    "found": 82.8,
+    "cutoff": 143,
+    "beats_close": 97.7,
+    "close_accepted": 1.77,
+    "carried_wrong": [
+     28,
+     10,
+     29,
+     17,
+     19
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.5,
+     0.25,
+     0.75
+    ],
+    "trailing": [
+     "cs",
+     "de",
+     "pl",
+     "vi"
+    ]
+   },
+   "sudachi-links": {
+    "found": 82.9,
+    "cutoff": 133,
+    "beats_close": 97.7,
+    "close_accepted": 1.83,
+    "carried_wrong": [
+     29,
+     13,
+     27,
+     16,
+     15
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.6,
+     0.51,
+     0.71
+    ],
+    "trailing": []
+   },
+   "libfold-uncharged": {
+    "found": 83.0,
+    "cutoff": 150,
+    "beats_close": 97.7,
+    "close_accepted": 1.8,
+    "carried_wrong": [
+     25,
+     14,
+     19,
+     21,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.68,
+     0.41,
+     0.94
+    ],
+    "trailing": [
+     "cs",
+     "de",
+     "en",
+     "es",
+     "fi",
+     "id",
+     "it",
+     "nl",
+     "pl",
+     "pt",
+     "tr",
+     "vi"
+    ]
+   },
+   "libfold-links": {
+    "found": 83.8,
+    "cutoff": 141,
+    "beats_close": 97.8,
+    "close_accepted": 1.9,
+    "carried_wrong": [
+     32,
+     13,
+     24,
+     15,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.44,
+     1.23,
+     1.65
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "ar": {
+    "pairs": 7000,
+    "ten-line-rule": 29.8,
+    "libfold-0.3-keys": 8.6,
+    "anyascii-letters": 7.3,
+    "libfold-letters": 35.8,
+    "anyascii-links": 80.6,
+    "icu-links": 83.7,
+    "uroman-links": 83.8,
+    "sudachi-links": 81.6,
+    "libfold-uncharged": 86.2,
+    "libfold-links": 85.9,
+    "gain_over_anyascii": [
+     5.26,
+     4.26,
+     6.41
+    ]
+   },
+   "be": {
+    "pairs": 7000,
+    "ten-line-rule": 42.0,
+    "libfold-0.3-keys": 17.6,
+    "anyascii-letters": 53.2,
+    "libfold-letters": 57.0,
+    "anyascii-links": 85.7,
+    "icu-links": 85.2,
+    "uroman-links": 86.2,
+    "sudachi-links": 86.4,
+    "libfold-uncharged": 87.8,
+    "libfold-links": 87.9,
+    "gain_over_anyascii": [
+     2.23,
+     1.66,
+     2.82
+    ]
+   },
+   "bg": {
+    "pairs": 7000,
+    "ten-line-rule": 44.5,
+    "libfold-0.3-keys": 26.7,
+    "anyascii-letters": 61.1,
+    "libfold-letters": 66.8,
+    "anyascii-links": 89.8,
+    "icu-links": 89.4,
+    "uroman-links": 89.8,
+    "sudachi-links": 90.3,
+    "libfold-uncharged": 91.0,
+    "libfold-links": 91.0,
+    "gain_over_anyascii": [
+     1.2,
+     0.74,
+     1.69
+    ]
+   },
+   "bn": {
+    "pairs": 7000,
+    "ten-line-rule": 37.4,
+    "libfold-0.3-keys": 20.3,
+    "anyascii-letters": 48.0,
+    "libfold-letters": 55.1,
+    "anyascii-links": 87.6,
+    "icu-links": 82.0,
+    "uroman-links": 88.2,
+    "sudachi-links": 88.1,
+    "libfold-uncharged": 88.3,
+    "libfold-links": 87.8,
+    "gain_over_anyascii": [
+     0.21,
+     -0.49,
+     0.94
+    ]
+   },
+   "cs": {
+    "pairs": 6927,
+    "ten-line-rule": 38.7,
+    "libfold-0.3-keys": 16.9,
+    "anyascii-letters": 52.4,
+    "libfold-letters": 53.4,
+    "anyascii-links": 82.1,
+    "icu-links": 82.1,
+    "uroman-links": 81.5,
+    "sudachi-links": 82.6,
+    "libfold-uncharged": 81.3,
+    "libfold-links": 82.2,
+    "gain_over_anyascii": [
+     0.17,
+     -0.41,
+     0.64
+    ]
+   },
+   "de": {
+    "pairs": 6898,
+    "ten-line-rule": 41.0,
+    "libfold-0.3-keys": 19.6,
+    "anyascii-letters": 55.2,
+    "libfold-letters": 56.0,
+    "anyascii-links": 85.2,
+    "icu-links": 85.2,
+    "uroman-links": 84.4,
+    "sudachi-links": 85.6,
+    "libfold-uncharged": 84.0,
+    "libfold-links": 84.7,
+    "gain_over_anyascii": [
+     -0.43,
+     -0.93,
+     -0.0
+    ]
+   },
+   "el": {
+    "pairs": 7000,
+    "ten-line-rule": 29.4,
+    "libfold-0.3-keys": 23.8,
+    "anyascii-letters": 41.5,
+    "libfold-letters": 60.7,
+    "anyascii-links": 83.5,
+    "icu-links": 83.1,
+    "uroman-links": 83.2,
+    "sudachi-links": 84.2,
+    "libfold-uncharged": 84.2,
+    "libfold-links": 84.4,
+    "gain_over_anyascii": [
+     0.91,
+     -0.14,
+     1.93
+    ]
+   },
+   "en": {
+    "pairs": 6725,
+    "ten-line-rule": 38.9,
+    "libfold-0.3-keys": 16.5,
+    "anyascii-letters": 51.1,
+    "libfold-letters": 51.7,
+    "anyascii-links": 82.5,
+    "icu-links": 82.8,
+    "uroman-links": 82.5,
+    "sudachi-links": 82.9,
+    "libfold-uncharged": 81.9,
+    "libfold-links": 82.8,
+    "gain_over_anyascii": [
+     0.29,
+     -0.22,
+     0.8
+    ]
+   },
+   "es": {
+    "pairs": 6935,
+    "ten-line-rule": 40.2,
+    "libfold-0.3-keys": 21.3,
+    "anyascii-letters": 56.8,
+    "libfold-letters": 57.7,
+    "anyascii-links": 84.8,
+    "icu-links": 85.1,
+    "uroman-links": 84.9,
+    "sudachi-links": 85.4,
+    "libfold-uncharged": 84.1,
+    "libfold-links": 85.1,
+    "gain_over_anyascii": [
+     0.27,
+     -0.26,
+     0.75
+    ]
+   },
+   "fa": {
+    "pairs": 7000,
+    "ten-line-rule": 33.3,
+    "libfold-0.3-keys": 10.3,
+    "anyascii-letters": 9.2,
+    "libfold-letters": 41.5,
+    "anyascii-links": 81.1,
+    "icu-links": 85.2,
+    "uroman-links": 85.0,
+    "sudachi-links": 82.0,
+    "libfold-uncharged": 86.0,
+    "libfold-links": 85.7,
+    "gain_over_anyascii": [
+     4.61,
+     3.75,
+     5.6
+    ]
+   },
+   "fi": {
+    "pairs": 6878,
+    "ten-line-rule": 37.9,
+    "libfold-0.3-keys": 16.5,
+    "anyascii-letters": 53.3,
+    "libfold-letters": 54.3,
+    "anyascii-links": 81.1,
+    "icu-links": 81.6,
+    "uroman-links": 80.8,
+    "sudachi-links": 81.4,
+    "libfold-uncharged": 80.1,
+    "libfold-links": 81.1,
+    "gain_over_anyascii": [
+     -0.02,
+     -0.45,
+     0.43
+    ]
+   },
+   "fr": {
+    "pairs": 6909,
+    "ten-line-rule": 39.7,
+    "libfold-0.3-keys": 16.9,
+    "anyascii-letters": 54.0,
+    "libfold-letters": 54.3,
+    "anyascii-links": 83.6,
+    "icu-links": 84.0,
+    "uroman-links": 83.7,
+    "sudachi-links": 84.4,
+    "libfold-uncharged": 83.3,
+    "libfold-links": 84.1,
+    "gain_over_anyascii": [
+     0.54,
+     0.01,
+     1.01
+    ]
+   },
+   "he": {
+    "pairs": 7000,
+    "ten-line-rule": 20.0,
+    "libfold-0.3-keys": 9.4,
+    "anyascii-letters": 5.0,
+    "libfold-letters": 37.1,
+    "anyascii-links": 81.0,
+    "icu-links": 81.5,
+    "uroman-links": 83.4,
+    "sudachi-links": 81.7,
+    "libfold-uncharged": 82.5,
+    "libfold-links": 82.3,
+    "gain_over_anyascii": [
+     1.31,
+     0.16,
+     2.51
+    ]
+   },
+   "hi": {
+    "pairs": 7000,
+    "ten-line-rule": 38.1,
+    "libfold-0.3-keys": 21.6,
+    "anyascii-letters": 48.9,
+    "libfold-letters": 58.6,
+    "anyascii-links": 86.9,
+    "icu-links": 81.2,
+    "uroman-links": 87.3,
+    "sudachi-links": 87.3,
+    "libfold-uncharged": 87.4,
+    "libfold-links": 87.7,
+    "gain_over_anyascii": [
+     0.8,
+     0.14,
+     1.49
+    ]
+   },
+   "hu": {
+    "pairs": 6936,
+    "ten-line-rule": 38.7,
+    "libfold-0.3-keys": 15.1,
+    "anyascii-letters": 50.4,
+    "libfold-letters": 51.2,
+    "anyascii-links": 81.2,
+    "icu-links": 81.6,
+    "uroman-links": 81.0,
+    "sudachi-links": 82.0,
+    "libfold-uncharged": 81.0,
+    "libfold-links": 81.6,
+    "gain_over_anyascii": [
+     0.37,
+     -0.12,
+     0.82
+    ]
+   },
+   "hy": {
+    "pairs": 5440,
+    "ten-line-rule": 31.6,
+    "libfold-0.3-keys": 26.7,
+    "anyascii-letters": 47.8,
+    "libfold-letters": 63.3,
+    "anyascii-links": 82.4,
+    "icu-links": 82.7,
+    "uroman-links": 82.8,
+    "sudachi-links": 82.9,
+    "libfold-uncharged": 82.6,
+    "libfold-links": 83.1,
+    "gain_over_anyascii": [
+     0.7,
+     -0.11,
+     1.5
+    ]
+   },
+   "id": {
+    "pairs": 6772,
+    "ten-line-rule": 39.0,
+    "libfold-0.3-keys": 16.9,
+    "anyascii-letters": 52.5,
+    "libfold-letters": 53.3,
+    "anyascii-links": 81.6,
+    "icu-links": 81.7,
+    "uroman-links": 81.4,
+    "sudachi-links": 82.2,
+    "libfold-uncharged": 80.9,
+    "libfold-links": 82.0,
+    "gain_over_anyascii": [
+     0.34,
+     -0.15,
+     0.82
+    ]
+   },
+   "it": {
+    "pairs": 6895,
+    "ten-line-rule": 39.6,
+    "libfold-0.3-keys": 17.1,
+    "anyascii-letters": 52.7,
+    "libfold-letters": 53.1,
+    "anyascii-links": 81.8,
+    "icu-links": 81.9,
+    "uroman-links": 81.3,
+    "sudachi-links": 82.4,
+    "libfold-uncharged": 81.2,
+    "libfold-links": 82.2,
+    "gain_over_anyascii": [
+     0.46,
+     -0.09,
+     0.99
+    ]
+   },
+   "ja": {
+    "pairs": 7000,
+    "ten-line-rule": 20.6,
+    "libfold-0.3-keys": 10.7,
+    "anyascii-letters": 31.1,
+    "libfold-letters": 36.2,
+    "anyascii-links": 71.6,
+    "icu-links": 73.4,
+    "uroman-links": 74.8,
+    "sudachi-links": 72.5,
+    "libfold-uncharged": 77.7,
+    "libfold-links": 77.1,
+    "gain_over_anyascii": [
+     5.51,
+     4.28,
+     6.7
+    ]
+   },
+   "ka": {
+    "pairs": 7000,
+    "ten-line-rule": 43.2,
+    "libfold-0.3-keys": 14.2,
+    "anyascii-letters": 55.1,
+    "libfold-letters": 55.3,
+    "anyascii-links": 85.1,
+    "icu-links": 85.1,
+    "uroman-links": 85.5,
+    "sudachi-links": 85.8,
+    "libfold-uncharged": 85.0,
+    "libfold-links": 86.0,
+    "gain_over_anyascii": [
+     0.93,
+     0.46,
+     1.41
+    ]
+   },
+   "ko": {
+    "pairs": 7000,
+    "ten-line-rule": 19.3,
+    "libfold-0.3-keys": 12.4,
+    "anyascii-letters": 31.8,
+    "libfold-letters": 44.1,
+    "anyascii-links": 81.2,
+    "icu-links": 81.7,
+    "uroman-links": 81.8,
+    "sudachi-links": 82.1,
+    "libfold-uncharged": 83.3,
+    "libfold-links": 83.7,
+    "gain_over_anyascii": [
+     2.43,
+     1.69,
+     3.28
+    ]
+   },
+   "lt": {
+    "pairs": 7000,
+    "ten-line-rule": 35.9,
+    "libfold-0.3-keys": 10.8,
+    "anyascii-letters": 49.6,
+    "libfold-letters": 48.1,
+    "anyascii-links": 84.2,
+    "icu-links": 84.6,
+    "uroman-links": 84.4,
+    "sudachi-links": 84.9,
+    "libfold-uncharged": 84.0,
+    "libfold-links": 84.7,
+    "gain_over_anyascii": [
+     0.49,
+     0.01,
+     0.96
+    ]
+   },
+   "nl": {
+    "pairs": 6886,
+    "ten-line-rule": 39.0,
+    "libfold-0.3-keys": 14.3,
+    "anyascii-letters": 51.9,
+    "libfold-letters": 52.9,
+    "anyascii-links": 83.6,
+    "icu-links": 83.7,
+    "uroman-links": 83.3,
+    "sudachi-links": 84.2,
+    "libfold-uncharged": 82.8,
+    "libfold-links": 83.9,
+    "gain_over_anyascii": [
+     0.28,
+     -0.2,
+     0.79
+    ]
+   },
+   "pl": {
+    "pairs": 6946,
+    "ten-line-rule": 41.4,
+    "libfold-0.3-keys": 14.6,
+    "anyascii-letters": 51.8,
+    "libfold-letters": 52.2,
+    "anyascii-links": 84.8,
+    "icu-links": 84.7,
+    "uroman-links": 83.8,
+    "sudachi-links": 85.1,
+    "libfold-uncharged": 83.9,
+    "libfold-links": 85.1,
+    "gain_over_anyascii": [
+     0.26,
+     -0.25,
+     0.71
+    ]
+   },
+   "pt": {
+    "pairs": 6909,
+    "ten-line-rule": 37.8,
+    "libfold-0.3-keys": 18.4,
+    "anyascii-letters": 53.3,
+    "libfold-letters": 53.6,
+    "anyascii-links": 82.1,
+    "icu-links": 82.6,
+    "uroman-links": 82.2,
+    "sudachi-links": 82.7,
+    "libfold-uncharged": 81.3,
+    "libfold-links": 82.5,
+    "gain_over_anyascii": [
+     0.36,
+     -0.16,
+     0.84
+    ]
+   },
+   "ro": {
+    "pairs": 6858,
+    "ten-line-rule": 39.6,
+    "libfold-0.3-keys": 17.6,
+    "anyascii-letters": 53.6,
+    "libfold-letters": 54.5,
+    "anyascii-links": 83.7,
+    "icu-links": 83.9,
+    "uroman-links": 83.5,
+    "sudachi-links": 84.0,
+    "libfold-uncharged": 83.3,
+    "libfold-links": 84.1,
+    "gain_over_anyascii": [
+     0.33,
+     -0.18,
+     0.82
+    ]
+   },
+   "ru": {
+    "pairs": 7000,
+    "ten-line-rule": 45.3,
+    "libfold-0.3-keys": 27.9,
+    "anyascii-letters": 62.0,
+    "libfold-letters": 67.7,
+    "anyascii-links": 89.5,
+    "icu-links": 89.1,
+    "uroman-links": 89.6,
+    "sudachi-links": 89.9,
+    "libfold-uncharged": 90.7,
+    "libfold-links": 90.7,
+    "gain_over_anyascii": [
+     1.26,
+     0.82,
+     1.71
+    ]
+   },
+   "sr": {
+    "pairs": 7000,
+    "ten-line-rule": 46.2,
+    "libfold-0.3-keys": 24.7,
+    "anyascii-letters": 61.6,
+    "libfold-letters": 65.0,
+    "anyascii-links": 89.8,
+    "icu-links": 89.3,
+    "uroman-links": 89.8,
+    "sudachi-links": 90.4,
+    "libfold-uncharged": 90.2,
+    "libfold-links": 90.7,
+    "gain_over_anyascii": [
+     0.96,
+     0.47,
+     1.41
+    ]
+   },
+   "sv": {
+    "pairs": 6887,
+    "ten-line-rule": 39.8,
+    "libfold-0.3-keys": 20.1,
+    "anyascii-letters": 53.9,
+    "libfold-letters": 55.5,
+    "anyascii-links": 83.7,
+    "icu-links": 84.0,
+    "uroman-links": 83.6,
+    "sudachi-links": 84.0,
+    "libfold-uncharged": 83.3,
+    "libfold-links": 84.4,
+    "gain_over_anyascii": [
+     0.68,
+     0.2,
+     1.17
+    ]
+   },
+   "ta": {
+    "pairs": 7000,
+    "ten-line-rule": 38.0,
+    "libfold-0.3-keys": 13.5,
+    "anyascii-letters": 34.4,
+    "libfold-letters": 47.7,
+    "anyascii-links": 81.6,
+    "icu-links": 82.0,
+    "uroman-links": 85.7,
+    "sudachi-links": 82.2,
+    "libfold-uncharged": 84.4,
+    "libfold-links": 84.6,
+    "gain_over_anyascii": [
+     3.09,
+     2.28,
+     3.96
+    ]
+   },
+   "te": {
+    "pairs": 7000,
+    "ten-line-rule": 39.4,
+    "libfold-0.3-keys": 16.9,
+    "anyascii-letters": 49.5,
+    "libfold-letters": 51.5,
+    "anyascii-links": 86.7,
+    "icu-links": 85.1,
+    "uroman-links": 88.8,
+    "sudachi-links": 87.3,
+    "libfold-uncharged": 86.4,
+    "libfold-links": 88.7,
+    "gain_over_anyascii": [
+     2.0,
+     1.24,
+     2.7
+    ]
+   },
+   "th": {
+    "pairs": 7000,
+    "ten-line-rule": 33.8,
+    "libfold-0.3-keys": 10.1,
+    "anyascii-letters": 21.2,
+    "libfold-letters": 39.2,
+    "anyascii-links": 75.9,
+    "icu-links": 84.9,
+    "uroman-links": 77.0,
+    "sudachi-links": 77.2,
+    "libfold-uncharged": 79.0,
+    "libfold-links": 86.5,
+    "gain_over_anyascii": [
+     10.59,
+     9.08,
+     12.15
+    ]
+   },
+   "tr": {
+    "pairs": 6919,
+    "ten-line-rule": 38.6,
+    "libfold-0.3-keys": 15.1,
+    "anyascii-letters": 50.6,
+    "libfold-letters": 50.4,
+    "anyascii-links": 79.6,
+    "icu-links": 79.9,
+    "uroman-links": 79.5,
+    "sudachi-links": 80.1,
+    "libfold-uncharged": 78.9,
+    "libfold-links": 79.8,
+    "gain_over_anyascii": [
+     0.21,
+     -0.27,
+     0.67
+    ]
+   },
+   "uk": {
+    "pairs": 7000,
+    "ten-line-rule": 45.1,
+    "libfold-0.3-keys": 28.5,
+    "anyascii-letters": 62.4,
+    "libfold-letters": 67.3,
+    "anyascii-links": 89.2,
+    "icu-links": 89.0,
+    "uroman-links": 89.5,
+    "sudachi-links": 89.5,
+    "libfold-uncharged": 90.0,
+    "libfold-links": 89.9,
+    "gain_over_anyascii": [
+     0.67,
+     0.24,
+     1.15
+    ]
+   },
+   "vi": {
+    "pairs": 6850,
+    "ten-line-rule": 31.7,
+    "libfold-0.3-keys": 16.7,
+    "anyascii-letters": 45.6,
+    "libfold-letters": 46.6,
+    "anyascii-links": 74.3,
+    "icu-links": 74.6,
+    "uroman-links": 73.5,
+    "sudachi-links": 74.7,
+    "libfold-uncharged": 72.7,
+    "libfold-links": 74.6,
+    "gain_over_anyascii": [
+     0.31,
+     -0.34,
+     0.99
+    ]
+   },
+   "zh": {
+    "pairs": 7000,
+    "ten-line-rule": 12.1,
+    "libfold-0.3-keys": 3.5,
+    "anyascii-letters": 14.7,
+    "libfold-letters": 14.5,
+    "anyascii-links": 54.8,
+    "icu-links": 54.7,
+    "uroman-links": 54.2,
+    "sudachi-links": 55.8,
+    "libfold-uncharged": 57.5,
+    "libfold-links": 57.0,
+    "gain_over_anyascii": [
+     2.14,
+     1.16,
+     2.93
+    ]
+   }
+  }
+ },
+ "word": {
+  "pairs": 12124,
+  "items": 57,
+  "methods": {
+   "ten-line-rule": {
+    "found": 23.8,
+    "cutoff": 3,
+    "beats_close": 93.8,
+    "close_accepted": 0.0,
+    "carried_wrong": [
+     19,
+     10,
+     14,
+     21,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -56.88,
+     -61.7,
+     -51.97
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "he",
+     "hu",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ru",
+     "sv",
+     "tr",
+     "uk"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 3.8,
+    "cutoff": 1,
+    "beats_close": 60.4,
+    "close_accepted": 0.0,
+    "carried_wrong": [
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -76.91,
+     -81.38,
+     -72.17
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "he",
+     "hu",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ru",
+     "sv",
+     "tr",
+     "uk"
+    ]
+   },
+   "anyascii-letters": {
+    "found": 37.1,
+    "cutoff": 0,
+    "beats_close": 94.9,
+    "close_accepted": 1.35,
+    "carried_wrong": [
+     15,
+     5,
+     17,
+     15,
+     11
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -43.61,
+     -47.35,
+     -39.59
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "he",
+     "hu",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ru",
+     "sv",
+     "tr",
+     "uk"
+    ]
+   },
+   "libfold-letters": {
+    "found": 44.2,
+    "cutoff": 0,
+    "beats_close": 95.8,
+    "close_accepted": 1.45,
+    "carried_wrong": [
+     22,
+     8,
+     18,
+     20,
+     19
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -36.48,
+     -40.13,
+     -32.67
+    ],
+    "trailing": [
+     "ar",
+     "bn",
+     "cs",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fi",
+     "fr",
+     "he",
+     "hu",
+     "it",
+     "ja",
+     "ka",
+     "ko",
+     "lt",
+     "nl",
+     "pl",
+     "pt",
+     "ru",
+     "sv",
+     "tr",
+     "uk"
+    ]
+   },
+   "anyascii-links": {
+    "found": 80.7,
+    "cutoff": 148,
+    "beats_close": 97.9,
+    "close_accepted": 2.91,
+    "carried_wrong": [
+     26,
+     23,
+     18,
+     17,
+     15
+    ],
+    "carried_allowed": 19
+   },
+   "icu-links": {
+    "found": 81.0,
+    "cutoff": 142,
+    "beats_close": 97.9,
+    "close_accepted": 3.45,
+    "carried_wrong": [
+     31,
+     11,
+     22,
+     14,
+     23
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.28,
+     -0.62,
+     1.18
+    ],
+    "trailing": [
+     "bn",
+     "ru",
+     "uk"
+    ]
+   },
+   "uroman-links": {
+    "found": 83.1,
+    "cutoff": 141,
+    "beats_close": 97.8,
+    "close_accepted": 3.85,
+    "carried_wrong": [
+     26,
+     16,
+     18,
+     22,
+     15
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.41,
+     1.48,
+     3.41
+    ],
+    "trailing": [
+     "ru"
+    ]
+   },
+   "sudachi-links": {
+    "found": 80.9,
+    "cutoff": 143,
+    "beats_close": 97.9,
+    "close_accepted": 3.0,
+    "carried_wrong": [
+     22,
+     21,
+     22,
+     18,
+     14
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.23,
+     -0.08,
+     0.56
+    ],
+    "trailing": [
+     "ja"
+    ]
+   },
+   "libfold-uncharged": {
+    "found": 83.3,
+    "cutoff": 152,
+    "beats_close": 98.2,
+    "close_accepted": 2.51,
+    "carried_wrong": [
+     28,
+     14,
+     18,
+     21,
+     19
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.63,
+     1.63,
+     3.59
+    ],
+    "trailing": [
+     "ja"
+    ]
+   },
+   "libfold-links": {
+    "found": 82.6,
+    "cutoff": 145,
+    "beats_close": 98.1,
+    "close_accepted": 2.45,
+    "carried_wrong": [
+     31,
+     12,
+     20,
+     22,
+     17
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.84,
+     0.97,
+     2.76
+    ],
+    "trailing": [
+     "ja"
+    ]
+   }
+  },
+  "languages": {
+   "ar": {
+    "pairs": 1213,
+    "ten-line-rule": 7.5,
+    "libfold-0.3-keys": 0.0,
+    "anyascii-letters": 0.7,
+    "libfold-letters": 3.6,
+    "anyascii-links": 63.7,
+    "icu-links": 76.7,
+    "uroman-links": 80.5,
+    "sudachi-links": 64.4,
+    "libfold-uncharged": 82.4,
+    "libfold-links": 79.5,
+    "gain_over_anyascii": [
+     15.82,
+     10.08,
+     22.6
+    ]
+   },
+   "bn": {
+    "pairs": 913,
+    "ten-line-rule": 30.9,
+    "libfold-0.3-keys": 0.0,
+    "anyascii-letters": 15.6,
+    "libfold-letters": 32.1,
+    "anyascii-links": 72.0,
+    "icu-links": 55.2,
+    "uroman-links": 77.4,
+    "sudachi-links": 73.2,
+    "libfold-uncharged": 84.4,
+    "libfold-links": 79.9,
+    "gain_over_anyascii": [
+     7.9,
+     3.95,
+     12.19
+    ]
+   },
+   "cs": {
+    "pairs": 946,
+    "ten-line-rule": 30.4,
+    "libfold-0.3-keys": 3.2,
+    "anyascii-letters": 50.0,
+    "libfold-letters": 55.8,
+    "anyascii-links": 79.6,
+    "icu-links": 80.2,
+    "uroman-links": 80.3,
+    "sudachi-links": 80.0,
+    "libfold-uncharged": 79.3,
+    "libfold-links": 79.6,
+    "gain_over_anyascii": [
+     -0.05,
+     -0.81,
+     0.65
+    ]
+   },
+   "de": {
+    "pairs": 865,
+    "ten-line-rule": 32.0,
+    "libfold-0.3-keys": 5.8,
+    "anyascii-letters": 50.2,
+    "libfold-letters": 55.9,
+    "anyascii-links": 87.9,
+    "icu-links": 88.2,
+    "uroman-links": 88.8,
+    "sudachi-links": 88.2,
+    "libfold-uncharged": 88.5,
+    "libfold-links": 88.3,
+    "gain_over_anyascii": [
+     0.44,
+     -0.43,
+     1.41
+    ]
+   },
+   "el": {
+    "pairs": 1198,
+    "ten-line-rule": 16.0,
+    "libfold-0.3-keys": 4.9,
+    "anyascii-letters": 29.4,
+    "libfold-letters": 45.0,
+    "anyascii-links": 77.3,
+    "icu-links": 80.5,
+    "uroman-links": 81.0,
+    "sudachi-links": 78.1,
+    "libfold-uncharged": 81.9,
+    "libfold-links": 81.1,
+    "gain_over_anyascii": [
+     3.77,
+     0.89,
+     6.58
+    ]
+   },
+   "en": {
+    "pairs": 886,
+    "ten-line-rule": 32.9,
+    "libfold-0.3-keys": 5.0,
+    "anyascii-letters": 47.5,
+    "libfold-letters": 53.5,
+    "anyascii-links": 87.0,
+    "icu-links": 87.7,
+    "uroman-links": 88.6,
+    "sudachi-links": 87.8,
+    "libfold-uncharged": 87.5,
+    "libfold-links": 87.6,
+    "gain_over_anyascii": [
+     0.52,
+     -0.59,
+     1.51
+    ]
+   },
+   "es": {
+    "pairs": 1162,
+    "ten-line-rule": 18.0,
+    "libfold-0.3-keys": 5.5,
+    "anyascii-letters": 45.6,
+    "libfold-letters": 48.2,
+    "anyascii-links": 89.4,
+    "icu-links": 89.6,
+    "uroman-links": 91.5,
+    "sudachi-links": 89.3,
+    "libfold-uncharged": 90.4,
+    "libfold-links": 90.3,
+    "gain_over_anyascii": [
+     0.97,
+     0.16,
+     1.96
+    ]
+   },
+   "fi": {
+    "pairs": 914,
+    "ten-line-rule": 32.5,
+    "libfold-0.3-keys": 4.1,
+    "anyascii-letters": 53.3,
+    "libfold-letters": 59.4,
+    "anyascii-links": 88.0,
+    "icu-links": 88.3,
+    "uroman-links": 88.9,
+    "sudachi-links": 88.5,
+    "libfold-uncharged": 88.7,
+    "libfold-links": 88.5,
+    "gain_over_anyascii": [
+     0.44,
+     -1.23,
+     1.82
+    ]
+   },
+   "fr": {
+    "pairs": 944,
+    "ten-line-rule": 36.5,
+    "libfold-0.3-keys": 12.5,
+    "anyascii-letters": 55.7,
+    "libfold-letters": 60.6,
+    "anyascii-links": 89.7,
+    "icu-links": 90.3,
+    "uroman-links": 91.2,
+    "sudachi-links": 90.3,
+    "libfold-uncharged": 90.5,
+    "libfold-links": 90.8,
+    "gain_over_anyascii": [
+     1.01,
+     0.11,
+     1.98
+    ]
+   },
+   "he": {
+    "pairs": 814,
+    "ten-line-rule": 10.2,
+    "libfold-0.3-keys": 0.0,
+    "anyascii-letters": 0.7,
+    "libfold-letters": 20.5,
+    "anyascii-links": 78.5,
+    "icu-links": 77.1,
+    "uroman-links": 79.0,
+    "sudachi-links": 78.6,
+    "libfold-uncharged": 80.1,
+    "libfold-links": 77.8,
+    "gain_over_anyascii": [
+     -0.74,
+     -2.21,
+     0.62
+    ]
+   },
+   "hu": {
+    "pairs": 1040,
+    "ten-line-rule": 36.4,
+    "libfold-0.3-keys": 10.4,
+    "anyascii-letters": 57.3,
+    "libfold-letters": 63.6,
+    "anyascii-links": 88.4,
+    "icu-links": 89.9,
+    "uroman-links": 90.3,
+    "sudachi-links": 88.9,
+    "libfold-uncharged": 89.9,
+    "libfold-links": 89.4,
+    "gain_over_anyascii": [
+     0.93,
+     0.13,
+     1.74
+    ]
+   },
+   "it": {
+    "pairs": 1161,
+    "ten-line-rule": 16.5,
+    "libfold-0.3-keys": 4.8,
+    "anyascii-letters": 43.6,
+    "libfold-letters": 45.3,
+    "anyascii-links": 86.9,
+    "icu-links": 87.4,
+    "uroman-links": 89.6,
+    "sudachi-links": 87.4,
+    "libfold-uncharged": 88.9,
+    "libfold-links": 88.9,
+    "gain_over_anyascii": [
+     1.93,
+     0.65,
+     3.25
+    ]
+   },
+   "ja": {
+    "pairs": 1138,
+    "ten-line-rule": 18.1,
+    "libfold-0.3-keys": 0.6,
+    "anyascii-letters": 19.4,
+    "libfold-letters": 21.6,
+    "anyascii-links": 69.1,
+    "icu-links": 71.1,
+    "uroman-links": 70.6,
+    "sudachi-links": 61.6,
+    "libfold-uncharged": 66.0,
+    "libfold-links": 65.2,
+    "gain_over_anyascii": [
+     -3.91,
+     -6.7,
+     -1.29
+    ]
+   },
+   "ka": {
+    "pairs": 1198,
+    "ten-line-rule": 32.9,
+    "libfold-0.3-keys": 0.0,
+    "anyascii-letters": 44.1,
+    "libfold-letters": 54.8,
+    "anyascii-links": 81.7,
+    "icu-links": 83.6,
+    "uroman-links": 84.5,
+    "sudachi-links": 82.9,
+    "libfold-uncharged": 84.9,
+    "libfold-links": 84.7,
+    "gain_over_anyascii": [
+     3.02,
+     1.72,
+     4.41
+    ]
+   },
+   "ko": {
+    "pairs": 1138,
+    "ten-line-rule": 17.9,
+    "libfold-0.3-keys": 0.9,
+    "anyascii-letters": 17.0,
+    "libfold-letters": 28.0,
+    "anyascii-links": 82.9,
+    "icu-links": 81.9,
+    "uroman-links": 84.2,
+    "sudachi-links": 83.7,
+    "libfold-uncharged": 82.4,
+    "libfold-links": 82.6,
+    "gain_over_anyascii": [
+     -0.27,
+     -2.74,
+     1.74
+    ]
+   },
+   "lt": {
+    "pairs": 1140,
+    "ten-line-rule": 10.3,
+    "libfold-0.3-keys": 0.0,
+    "anyascii-letters": 37.8,
+    "libfold-letters": 41.1,
+    "anyascii-links": 73.4,
+    "icu-links": 73.9,
+    "uroman-links": 75.3,
+    "sudachi-links": 73.9,
+    "libfold-uncharged": 74.6,
+    "libfold-links": 75.6,
+    "gain_over_anyascii": [
+     2.2,
+     0.49,
+     4.06
+    ]
+   },
+   "nl": {
+    "pairs": 886,
+    "ten-line-rule": 32.6,
+    "libfold-0.3-keys": 4.7,
+    "anyascii-letters": 52.0,
+    "libfold-letters": 57.4,
+    "anyascii-links": 88.0,
+    "icu-links": 88.8,
+    "uroman-links": 89.6,
+    "sudachi-links": 88.4,
+    "libfold-uncharged": 88.5,
+    "libfold-links": 88.7,
+    "gain_over_anyascii": [
+     0.65,
+     -1.2,
+     2.14
+    ]
+   },
+   "pl": {
+    "pairs": 1159,
+    "ten-line-rule": 17.8,
+    "libfold-0.3-keys": 0.7,
+    "anyascii-letters": 15.3,
+    "libfold-letters": 17.5,
+    "anyascii-links": 48.4,
+    "icu-links": 52.2,
+    "uroman-links": 52.4,
+    "sudachi-links": 50.0,
+    "libfold-uncharged": 51.7,
+    "libfold-links": 51.0,
+    "gain_over_anyascii": [
+     2.63,
+     1.42,
+     3.81
+    ]
+   },
+   "pt": {
+    "pairs": 1183,
+    "ten-line-rule": 17.0,
+    "libfold-0.3-keys": 8.3,
+    "anyascii-letters": 44.2,
+    "libfold-letters": 46.7,
+    "anyascii-links": 89.2,
+    "icu-links": 89.6,
+    "uroman-links": 92.1,
+    "sudachi-links": 89.2,
+    "libfold-uncharged": 90.5,
+    "libfold-links": 90.2,
+    "gain_over_anyascii": [
+     0.98,
+     -0.06,
+     2.13
+    ]
+   },
+   "ru": {
+    "pairs": 1195,
+    "ten-line-rule": 17.5,
+    "libfold-0.3-keys": 5.0,
+    "anyascii-letters": 39.9,
+    "libfold-letters": 51.6,
+    "anyascii-links": 82.4,
+    "icu-links": 78.0,
+    "uroman-links": 76.9,
+    "sudachi-links": 82.8,
+    "libfold-uncharged": 86.4,
+    "libfold-links": 83.7,
+    "gain_over_anyascii": [
+     1.3,
+     -0.63,
+     3.45
+    ]
+   },
+   "sv": {
+    "pairs": 892,
+    "ten-line-rule": 32.3,
+    "libfold-0.3-keys": 5.5,
+    "anyascii-letters": 54.2,
+    "libfold-letters": 60.4,
+    "anyascii-links": 87.1,
+    "icu-links": 88.0,
+    "uroman-links": 88.7,
+    "sudachi-links": 87.5,
+    "libfold-uncharged": 88.2,
+    "libfold-links": 88.1,
+    "gain_over_anyascii": [
+     0.95,
+     0.25,
+     1.74
+    ]
+   },
+   "tr": {
+    "pairs": 1068,
+    "ten-line-rule": 37.5,
+    "libfold-0.3-keys": 1.3,
+    "anyascii-letters": 46.6,
+    "libfold-letters": 50.0,
+    "anyascii-links": 87.9,
+    "icu-links": 89.4,
+    "uroman-links": 90.5,
+    "sudachi-links": 88.5,
+    "libfold-uncharged": 89.5,
+    "libfold-links": 89.2,
+    "gain_over_anyascii": [
+     1.3,
+     0.51,
+     2.16
+    ]
+   },
+   "uk": {
+    "pairs": 1195,
+    "ten-line-rule": 17.5,
+    "libfold-0.3-keys": 4.8,
+    "anyascii-letters": 38.0,
+    "libfold-letters": 48.8,
+    "anyascii-links": 80.0,
+    "icu-links": 77.5,
+    "uroman-links": 82.2,
+    "sudachi-links": 81.0,
+    "libfold-uncharged": 83.5,
+    "libfold-links": 80.1,
+    "gain_over_anyascii": [
+     0.14,
+     -2.0,
+     2.41
+    ]
+   }
+  }
+ },
+ "Chinese word": {
+  "pairs": 5000,
+  "items": 4864,
+  "methods": {
+   "ten-line-rule": {
+    "found": 19.6,
+    "cutoff": 5,
+    "beats_close": 95.4,
+    "close_accepted": 0.3,
+    "carried_wrong": [
+     8,
+     13,
+     6,
+     5,
+     5
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -76.32,
+     -77.64,
+     -75.14
+    ],
+    "trailing": [
+     "zh",
+     "zh-Latn"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 99.9,
+    "cutoff": 1,
+    "beats_close": 100.0,
+    "close_accepted": 0.02,
+    "carried_wrong": [
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     3.98,
+     3.36,
+     4.56
+    ],
+    "trailing": []
+   },
+   "anyascii-letters": {
+    "found": 98.3,
+    "cutoff": 3,
+    "beats_close": 99.9,
+    "close_accepted": 5.62,
+    "carried_wrong": [
+     8,
+     11,
+     7,
+     9,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     2.36,
+     1.8,
+     2.92
+    ],
+    "trailing": []
+   },
+   "libfold-letters": {
+    "found": 99.8,
+    "cutoff": 3,
+    "beats_close": 100.0,
+    "close_accepted": 5.86,
+    "carried_wrong": [
+     10,
+     16,
+     8,
+     14,
+     17
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     3.88,
+     3.26,
+     4.46
+    ],
+    "trailing": []
+   },
+   "anyascii-links": {
+    "found": 96.0,
+    "cutoff": 121,
+    "beats_close": 99.8,
+    "close_accepted": 4.82,
+    "carried_wrong": [
+     17,
+     16,
+     20,
+     27,
+     20
+    ],
+    "carried_allowed": 20
+   },
+   "icu-links": {
+    "found": 95.5,
+    "cutoff": 123,
+    "beats_close": 99.8,
+    "close_accepted": 4.34,
+    "carried_wrong": [
+     15,
+     16,
+     18,
+     30,
+     20
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.46,
+     -0.82,
+     -0.12
+    ],
+    "trailing": [
+     "zh",
+     "zh-Latn"
+    ]
+   },
+   "uroman-links": {
+    "found": 92.5,
+    "cutoff": 129,
+    "beats_close": 99.5,
+    "close_accepted": 4.54,
+    "carried_wrong": [
+     16,
+     24,
+     18,
+     19,
+     22
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -3.46,
+     -4.02,
+     -2.96
+    ],
+    "trailing": [
+     "zh",
+     "zh-Latn"
+    ]
+   },
+   "sudachi-links": {
+    "found": 96.6,
+    "cutoff": 118,
+    "beats_close": 99.8,
+    "close_accepted": 4.62,
+    "carried_wrong": [
+     20,
+     15,
+     21,
+     27,
+     16
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.6,
+     0.32,
+     0.84
+    ],
+    "trailing": []
+   },
+   "libfold-uncharged": {
+    "found": 96.0,
+    "cutoff": 129,
+    "beats_close": 99.9,
+    "close_accepted": 3.38,
+    "carried_wrong": [
+     15,
+     14,
+     22,
+     28,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.06,
+     -0.4,
+     0.48
+    ],
+    "trailing": []
+   },
+   "libfold-links": {
+    "found": 97.4,
+    "cutoff": 110,
+    "beats_close": 99.9,
+    "close_accepted": 4.04,
+    "carried_wrong": [
+     20,
+     19,
+     20,
+     26,
+     17
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     1.46,
+     0.97,
+     1.94
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "zh": {
+    "pairs": 5000,
+    "ten-line-rule": 19.6,
+    "libfold-0.3-keys": 99.9,
+    "anyascii-letters": 98.3,
+    "libfold-letters": 99.8,
+    "anyascii-links": 96.0,
+    "icu-links": 95.5,
+    "uroman-links": 92.5,
+    "sudachi-links": 96.6,
+    "libfold-uncharged": 96.0,
+    "libfold-links": 97.4,
+    "gain_over_anyascii": [
+     1.46,
+     0.97,
+     1.94
+    ]
+   },
+   "zh-Latn": {
+    "pairs": 5000,
+    "ten-line-rule": 19.6,
+    "libfold-0.3-keys": 99.9,
+    "anyascii-letters": 98.3,
+    "libfold-letters": 99.8,
+    "anyascii-links": 96.0,
+    "icu-links": 95.5,
+    "uroman-links": 92.5,
+    "sudachi-links": 96.6,
+    "libfold-uncharged": 96.0,
+    "libfold-links": 97.4,
+    "gain_over_anyascii": [
+     1.46,
+     0.97,
+     1.94
+    ]
+   }
+  }
+ },
+ "Chinese title": {
+  "pairs": 537,
+  "items": 532,
+  "methods": {
+   "ten-line-rule": {
+    "found": 40.4,
+    "cutoff": 5,
+    "beats_close": 100.0,
+    "close_accepted": 0.0,
+    "carried_wrong": [
+     0,
+     0,
+     0,
+     0,
+     89
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -59.59,
+     -63.93,
+     -55.68
+    ],
+    "trailing": [
+     "zh",
+     "zh-Latn"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 100.0,
+    "cutoff": 0,
+    "beats_close": 100.0,
+    "close_accepted": 0.0,
+    "carried_wrong": [
+     0,
+     56,
+     0,
+     12,
+     0
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "anyascii-letters": {
+    "found": 99.8,
+    "cutoff": 2,
+    "beats_close": 100.0,
+    "close_accepted": 0.74,
+    "carried_wrong": [
+     0,
+     0,
+     28,
+     13,
+     27
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.19,
+     -0.56,
+     0.0
+    ],
+    "trailing": []
+   },
+   "libfold-letters": {
+    "found": 99.8,
+    "cutoff": 2,
+    "beats_close": 100.0,
+    "close_accepted": 1.12,
+    "carried_wrong": [
+     0,
+     0,
+     28,
+     39,
+     27
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.19,
+     -0.56,
+     0.0
+    ],
+    "trailing": []
+   },
+   "anyascii-links": {
+    "found": 100.0,
+    "cutoff": 65,
+    "beats_close": 100.0,
+    "close_accepted": 0.37,
+    "carried_wrong": [
+     24,
+     17,
+     0,
+     13,
+     37
+    ],
+    "carried_allowed": 20
+   },
+   "icu-links": {
+    "found": 98.3,
+    "cutoff": 184,
+    "beats_close": 100.0,
+    "close_accepted": 0.74,
+    "carried_wrong": [
+     21,
+     0,
+     0,
+     41,
+     58
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -1.68,
+     -2.79,
+     -0.74
+    ],
+    "trailing": [
+     "zh",
+     "zh-Latn"
+    ]
+   },
+   "uroman-links": {
+    "found": 98.3,
+    "cutoff": 72,
+    "beats_close": 100.0,
+    "close_accepted": 0.74,
+    "carried_wrong": [
+     61,
+     17,
+     0,
+     32,
+     27
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -1.68,
+     -2.79,
+     -0.74
+    ],
+    "trailing": [
+     "zh",
+     "zh-Latn"
+    ]
+   },
+   "sudachi-links": {
+    "found": 100.0,
+    "cutoff": 60,
+    "beats_close": 100.0,
+    "close_accepted": 0.74,
+    "carried_wrong": [
+     0,
+     17,
+     31,
+     13,
+     27
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "libfold-uncharged": {
+    "found": 100.0,
+    "cutoff": 63,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     16,
+     17,
+     0,
+     13,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "libfold-links": {
+    "found": 100.0,
+    "cutoff": 59,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     37,
+     17,
+     0,
+     0,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "zh": {
+    "pairs": 537,
+    "ten-line-rule": 40.4,
+    "libfold-0.3-keys": 100.0,
+    "anyascii-letters": 99.8,
+    "libfold-letters": 99.8,
+    "anyascii-links": 100.0,
+    "icu-links": 98.3,
+    "uroman-links": 98.3,
+    "sudachi-links": 100.0,
+    "libfold-uncharged": 100.0,
+    "libfold-links": 100.0,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "zh-Latn": {
+    "pairs": 537,
+    "ten-line-rule": 40.4,
+    "libfold-0.3-keys": 100.0,
+    "anyascii-letters": 99.8,
+    "libfold-letters": 99.8,
+    "anyascii-links": 100.0,
+    "icu-links": 98.3,
+    "uroman-links": 98.3,
+    "sudachi-links": 100.0,
+    "libfold-uncharged": 100.0,
+    "libfold-links": 100.0,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "Japanese word": {
+  "pairs": 4755,
+  "items": 4352,
+  "methods": {
+   "ten-line-rule": {
+    "found": 1.2,
+    "cutoff": 3,
+    "beats_close": 66.8,
+    "close_accepted": 0.06,
+    "carried_wrong": [
+     4,
+     6,
+     9,
+     8,
+     13
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -5.22,
+     -5.97,
+     -4.51
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 91.2,
+    "cutoff": 1,
+    "beats_close": 96.1,
+    "close_accepted": 0.02,
+    "carried_wrong": [
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     84.75,
+     83.7,
+     85.8
+    ],
+    "trailing": []
+   },
+   "anyascii-letters": {
+    "found": 3.2,
+    "cutoff": 1,
+    "beats_close": 70.1,
+    "close_accepted": 0.53,
+    "carried_wrong": [
+     17,
+     15,
+     20,
+     17,
+     7
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -3.24,
+     -4.05,
+     -2.44
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "libfold-letters": {
+    "found": 91.6,
+    "cutoff": 3,
+    "beats_close": 97.9,
+    "close_accepted": 3.3,
+    "carried_wrong": [
+     16,
+     16,
+     7,
+     10,
+     8
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     85.22,
+     84.12,
+     86.27
+    ],
+    "trailing": []
+   },
+   "anyascii-links": {
+    "found": 6.4,
+    "cutoff": 113,
+    "beats_close": 84.3,
+    "close_accepted": 0.42,
+    "carried_wrong": [
+     20,
+     35,
+     9,
+     15,
+     24
+    ],
+    "carried_allowed": 20
+   },
+   "icu-links": {
+    "found": 5.8,
+    "cutoff": 115,
+    "beats_close": 84.4,
+    "close_accepted": 0.44,
+    "carried_wrong": [
+     23,
+     31,
+     7,
+     19,
+     23
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.63,
+     -1.06,
+     -0.21
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "uroman-links": {
+    "found": 5.9,
+    "cutoff": 112,
+    "beats_close": 83.4,
+    "close_accepted": 0.44,
+    "carried_wrong": [
+     23,
+     20,
+     13,
+     25,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.48,
+     -0.91,
+     -0.06
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "sudachi-links": {
+    "found": 89.0,
+    "cutoff": 131,
+    "beats_close": 99.0,
+    "close_accepted": 4.37,
+    "carried_wrong": [
+     17,
+     23,
+     18,
+     15,
+     29
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     82.63,
+     81.44,
+     83.78
+    ],
+    "trailing": []
+   },
+   "libfold-uncharged": {
+    "found": 78.9,
+    "cutoff": 178,
+    "beats_close": 98.1,
+    "close_accepted": 3.76,
+    "carried_wrong": [
+     15,
+     12,
+     19,
+     20,
+     34
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     72.51,
+     71.07,
+     73.93
+    ],
+    "trailing": []
+   },
+   "libfold-links": {
+    "found": 78.0,
+    "cutoff": 159,
+    "beats_close": 98.1,
+    "close_accepted": 3.81,
+    "carried_wrong": [
+     13,
+     14,
+     17,
+     26,
+     32
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     71.57,
+     70.18,
+     73.0
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "ja": {
+    "pairs": 4755,
+    "ten-line-rule": 1.2,
+    "libfold-0.3-keys": 91.2,
+    "anyascii-letters": 3.2,
+    "libfold-letters": 91.6,
+    "anyascii-links": 6.4,
+    "icu-links": 5.8,
+    "uroman-links": 5.9,
+    "sudachi-links": 89.0,
+    "libfold-uncharged": 78.9,
+    "libfold-links": 78.0,
+    "gain_over_anyascii": [
+     71.57,
+     70.18,
+     73.0
+    ]
+   },
+   "ja-Latn": {
+    "pairs": 4755,
+    "ten-line-rule": 1.2,
+    "libfold-0.3-keys": 91.2,
+    "anyascii-letters": 3.2,
+    "libfold-letters": 91.6,
+    "anyascii-links": 6.4,
+    "icu-links": 5.8,
+    "uroman-links": 5.9,
+    "sudachi-links": 89.0,
+    "libfold-uncharged": 78.9,
+    "libfold-links": 78.0,
+    "gain_over_anyascii": [
+     71.57,
+     70.18,
+     73.0
+    ]
+   }
+  }
+ },
+ "Japanese person": {
+  "pairs": 4778,
+  "items": 4721,
+  "methods": {
+   "ten-line-rule": {
+    "found": 0.3,
+    "cutoff": 3,
+    "beats_close": 61.0,
+    "close_accepted": 0.04,
+    "carried_wrong": [
+     16,
+     10,
+     18,
+     15,
+     13
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -9.31,
+     -10.11,
+     -8.54
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "libfold-0.3-keys": {
+    "found": 55.7,
+    "cutoff": 0,
+    "beats_close": 77.8,
+    "close_accepted": 0.94,
+    "carried_wrong": [
+     13,
+     13,
+     9,
+     10,
+     17
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     46.02,
+     44.42,
+     47.57
+    ],
+    "trailing": []
+   },
+   "anyascii-letters": {
+    "found": 1.8,
+    "cutoff": -5,
+    "beats_close": 61.8,
+    "close_accepted": 0.44,
+    "carried_wrong": [
+     14,
+     14,
+     8,
+     10,
+     27
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -7.83,
+     -8.66,
+     -6.99
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "libfold-letters": {
+    "found": 61.5,
+    "cutoff": 4,
+    "beats_close": 90.8,
+    "close_accepted": 3.91,
+    "carried_wrong": [
+     27,
+     10,
+     14,
+     15,
+     14
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     51.88,
+     50.37,
+     53.4
+    ],
+    "trailing": []
+   },
+   "anyascii-links": {
+    "found": 9.6,
+    "cutoff": 68,
+    "beats_close": 85.1,
+    "close_accepted": 0.48,
+    "carried_wrong": [
+     6,
+     28,
+     16,
+     31,
+     20
+    ],
+    "carried_allowed": 20
+   },
+   "icu-links": {
+    "found": 7.8,
+    "cutoff": 69,
+    "beats_close": 85.0,
+    "close_accepted": 0.33,
+    "carried_wrong": [
+     15,
+     27,
+     16,
+     29,
+     12
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -1.8,
+     -2.26,
+     -1.32
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "uroman-links": {
+    "found": 7.3,
+    "cutoff": 66,
+    "beats_close": 82.9,
+    "close_accepted": 0.42,
+    "carried_wrong": [
+     16,
+     24,
+     13,
+     28,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -2.37,
+     -2.91,
+     -1.84
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "sudachi-links": {
+    "found": 84.3,
+    "cutoff": 70,
+    "beats_close": 97.9,
+    "close_accepted": 4.58,
+    "carried_wrong": [
+     35,
+     15,
+     19,
+     17,
+     20
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     74.7,
+     73.4,
+     75.98
+    ],
+    "trailing": []
+   },
+   "libfold-uncharged": {
+    "found": 63.8,
+    "cutoff": 204,
+    "beats_close": 93.6,
+    "close_accepted": 3.39,
+    "carried_wrong": [
+     34,
+     15,
+     11,
+     23,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.21,
+     52.72,
+     55.66
+    ],
+    "trailing": []
+   },
+   "libfold-links": {
+    "found": 63.8,
+    "cutoff": 179,
+    "beats_close": 93.6,
+    "close_accepted": 3.54,
+    "carried_wrong": [
+     36,
+     13,
+     10,
+     24,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.21,
+     52.78,
+     55.67
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "ja": {
+    "pairs": 4778,
+    "ten-line-rule": 0.3,
+    "libfold-0.3-keys": 55.7,
+    "anyascii-letters": 1.8,
+    "libfold-letters": 61.5,
+    "anyascii-links": 9.6,
+    "icu-links": 7.8,
+    "uroman-links": 7.3,
+    "sudachi-links": 84.3,
+    "libfold-uncharged": 63.8,
+    "libfold-links": 63.8,
+    "gain_over_anyascii": [
+     54.21,
+     52.78,
+     55.67
+    ]
+   },
+   "ja-Latn": {
+    "pairs": 4778,
+    "ten-line-rule": 0.3,
+    "libfold-0.3-keys": 55.7,
+    "anyascii-letters": 1.8,
+    "libfold-letters": 61.5,
+    "anyascii-links": 9.6,
+    "icu-links": 7.8,
+    "uroman-links": 7.3,
+    "sudachi-links": 84.3,
+    "libfold-uncharged": 63.8,
+    "libfold-links": 63.8,
+    "gain_over_anyascii": [
+     54.21,
+     52.78,
+     55.67
+    ]
+   }
+  }
+ }
+}

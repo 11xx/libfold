@@ -413,6 +413,13 @@ fuzz: | $(BUILD_DIR)
 bench:
 	$(PYTHON) tools/bench.py $(if $(AGAINST),--against $(AGAINST))
 
+# How well names match across languages, beside other systems. tools/matchbench/README.md says what it needs.
+.PHONY: match-test
+match-test: $(BUILD_DIR)/fold-cli
+	$(PYTHON) tools/matchbench/run.py $(MATCH_ARGS)
+
+FORMAT_FILES += $(wildcard tools/matchbench/*.c)
+
 check: check-style check-tables test-python test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx test-asan test-stress test-wasm32 check-install
 	@echo "ALL CHECKS PASSED"
 
