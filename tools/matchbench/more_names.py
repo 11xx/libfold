@@ -25,8 +25,8 @@ import wikidata
 LEARN, DEVELOP, GATE = "2026-12-links", "2026-12-wikidata", "2026-12-links-gate"
 SIZES = {"1500": 1500, "6000": 6000, "all": None}
 SYSTEMS = ("R.full", "R.small", "A.anyplain", "A.anysmall")
-# A pair of letters gets a row once it occurs 4 times in 767 items, as in the reference.
-PAIR_COUNT, PAIR_ITEMS = 4, 767
+# A pair of letters gets a row once it occurs 4 times in 16,078 labels, as in the reference.
+PAIR_COUNT, PAIR_LABELS = 4, 16078
 
 
 def apart(learn: list[sample.Item], tests: list[sample.Item]) -> list[sample.Item]:
@@ -146,7 +146,7 @@ def main() -> None:
         labels = {mode: spelled(items, mode) for mode in "RA"}
         for system in SYSTEMS:
             places[f"{size} {system}"] = args.work / f"{size}.{system}"
-            count = round(PAIR_COUNT * len(items) / PAIR_ITEMS)
+            count = round(PAIR_COUNT * len(labels[system[0]]) / PAIR_LABELS)
             tasks.append((system, labels[system[0]], places[f"{size} {system}"], args.reference, count))
     tasks.reverse()  # The longest first
     with ProcessPoolExecutor(4) as pool:

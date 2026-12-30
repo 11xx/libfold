@@ -28,7 +28,8 @@ can be told from none. The 2,290 items of the reference are in none of the lists
 
 **Kept out of training:** every item that shares a whole spelling in one language with the gate, with the development sample
 or with the archives, and every person who shares a family name with a person there. Only a program compares them, and it
-prints how many it drops and no names.
+prints how many it drops and no names. 17,462 of the 24,000 items are left when half are people and half places, before the
+development sample has its say.
 
 ## What is learned
 
@@ -42,8 +43,10 @@ Labels are limited to the 26 languages of the links. Names that state a number a
 are labels whose readings the reference would cut short.
 
 **One setting has to change with the size.** The reference gives a pair of letters a row of its own once it occurs 4 times in
-767 items. That number grows with the items, to 8 for 1,500 and so on, for all four systems alike. Otherwise the files
-would grow with the names, and it would not be clear which of the two helped.
+its 16,078 labels. That number grows with the labels, for all four systems alike. Otherwise the files would grow with the
+names, and it would not be clear which of the two helped. (At first this rule counted items. The items here have about 11
+labels in the languages of the links where those of the reference have 21, so the files would have shrunk. It was corrected
+before anything was scored.)
 
 Nothing else is tuned, and the charge for several readings stays at 22 parts for each doubling.
 
