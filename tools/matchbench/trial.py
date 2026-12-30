@@ -29,9 +29,10 @@ import engine
 import readings
 import run
 import sample
+import wikidata
 
 KINDS = {"person": "people", "place": "cities"}
-SHARED = "ar bn de el en fa fr he hi hy ja ka ko lt pl ru ta te th tr uk vi zh".split()
+SHARED = wikidata.LINKED
 RANDOM = 5_000_000
 LINKS = ("full", "small")
 RIVALS = ("anyplain", "anysmall")

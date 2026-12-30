@@ -162,3 +162,14 @@ Telugu also widens the ranges that were measured for the size of the gate:
 
 Without it the range shrinks by the square root of the number of people, from about 1.0 points either way to 0.6. With enough
 people in every language, 8,000 would leave a little over 0.2.
+
+## The list of the gate grows
+
+Written before the tables were learned again. The gate needs **500 people and 300 places in each of the 23 languages** that the links
+and the match test share. `wikidata.py --extend` goes on in the hashed order where each kind stopped and keeps only names
+with a spelling in a language that is still below its floor. It counts spellings and shows no name. Telugu had 224 people and
+Tamil 311. Telugu, Thai, Tamil and Bengali had 172 to 214 places. 598 names came in, and every language now reaches the floor, so
+none has to be left out of the mean.
+
+Training has to drop whatever meets the new names, so every table is learned and scored again by the same rules. Those numbers
+replace the ones above for whatever follows. If a rule comes out otherwise than above, the new result counts.

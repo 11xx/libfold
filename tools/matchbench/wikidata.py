@@ -44,11 +44,16 @@ CLASSES = {
 }
 
 
+# The languages that both the links and the match test have
+LINKED = "ar bn de el en fa fr he hi hy ja ka ko lt pl ru ta te th tr uk vi zh".split()
+
+
 class Draw(NamedTuple):
     folder: str
     half: int
     wanted: dict[str, int]
     quick: bool = False  # Whether the query service gives the labels, see quick()
+    floor: dict[str, int] = {}  # How many of each kind every language of LINKED needs, see extend()
 
 
 # A hash puts every item in one of two halves, so names to learn from never meet the gate. Within a half, a list leaves
@@ -57,7 +62,7 @@ DRAWS = {
     "2026-12-wikidata": Draw(
         "blind", 0, {"person": 2000, "place": 2000, "title": 1000, "word": 1000, "Japanese person": 800}
     ),
-    "2026-12-links-gate": Draw("blind", 1, {"person": 8000, "place": 3000}, quick=True),
+    "2026-12-links-gate": Draw("blind", 1, {"person": 8000, "place": 3000}, True, {"person": 500, "place": 300}),
     "2026-12-links": Draw("training", 0, {"person": 12000, "place": 12000}, quick=True),
 }
 # Where a language keeps its label, best first
@@ -173,6 +178,51 @@ def draw(name: str, cache: Path, used: set[int]) -> list[tuple[str, int]]:
             break
     print(f"{seen} looked at: " + ", ".join(f"{len(v)} {kind}" for kind, v in found.items()), file=sys.stderr)
     return [(kind, item) for kind, items in found.items() for item in sorted(items)]
+
+
+def extend(name: str, cache: Path, used: set[int]) -> list[Row]:
+    """The rows of a list, and after them further ones that have a spelling in a language below the floor.
+
+    Each kind goes on in the hashed order where its draw stopped. Nothing but the number of spellings is looked at.
+    """
+    floor = DRAWS[name].floor
+    classes = {kind: subclasses(CLASSES[kind]) for kind in floor}
+    rows = read_list(listed_in(name))[1]
+    labels = dict(read_cache(cache, "quick").values())
+    order = [item for item in frame(cache) if half(item) == DRAWS[name].half and item not in used]
+    place = {item: i for i, item in enumerate(order)}
+    last = {kind: max(place[row.item] for row in rows if row.kind == kind) for kind in floor}
+    have = {(kind, lang): 0 for kind in floor for lang in LINKED}
+
+    def count(row: Row, entity: Entity) -> bool:
+        """Whether a language below the floor has a spelling. If so, or if the row is listed, it counts."""
+        found = [(row.kind, lang) for lang in spellings(row.kind, entity) if lang in LINKED]
+        wanted = row.revision in labels or any(have[key] < floor[row.kind] for key in found)
+        for key in found if wanted else ():
+            have[key] += 1
+        return wanted
+
+    for row in rows:
+        count(row, labels[row.revision])
+    for batch in batches(order[min(last.values()) + 1 :], 400):
+        if all(have[kind, lang] >= floor[kind] for kind, lang in have):
+            break
+        known = facts(batch)
+        fresh = {}
+        for item in batch:
+            kind = next((k for k in kinds(known[item], classes) if k in floor), "")
+            if kind and place[item] > last[kind] and any(have[kind, lang] < floor[kind] for lang in LINKED):
+                fresh[item] = kind
+        found = quick(list(fresh)) if fresh else {}
+        kept = {}
+        for item, kind in fresh.items():
+            if item in found and count(row := Row(kind, item, found[item][0]), found[item][1]):
+                rows.append(row)
+                kept[item] = found[item]
+        add_to_cache(cache, kept, "quick")
+    short = {f"{kind} {lang}": number for (kind, lang), number in have.items() if number < floor[kind]}
+    print(f"{len(rows)} rows, below the floor: {short}", file=sys.stderr)
+    return rows
 
 
 def named(entity: dict) -> Entity:
@@ -321,27 +371,34 @@ def last_word(item: sample.Item) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--draw", metavar="NAME", required=True, choices=list(DRAWS))
+    todo = parser.add_mutually_exclusive_group(required=True)
+    todo.add_argument("--draw", metavar="NAME", choices=list(DRAWS))
+    todo.add_argument("--extend", metavar="NAME", choices=[name for name in DRAWS if DRAWS[name].floor])
     parser.add_argument("--cache", type=Path, required=True, help="directory that holds the pinned dump")
     parser.add_argument("--used", type=Path, help="file of items to leave out, because someone has worked with them")
     args = parser.parse_args()
-    path = listed_in(args.draw)
-    if path.exists():
+    name = args.draw or args.extend
+    path = listed_in(name)
+    if args.draw and path.exists():
         sys.exit(f"{path} exists: a list is drawn once")
     used = {int(item) for item in re.findall(r"\bQ(\d+)\b", args.used.read_text())} if args.used else set()
-    for name in list(DRAWS)[: list(DRAWS).index(args.draw)]:
-        if DRAWS[name].half == DRAWS[args.draw].half:
-            used |= {row.item for row in read_list(listed_in(name))[1]}
-    drawn = draw(args.draw, args.cache, used)
-    source, ask_for, size = ("quick", quick, 400) if DRAWS[args.draw].quick else ("items", newest, 50)
-    known = read_cache(args.cache, source)
-    for batch in batches(sorted({item for _, item in drawn} - set(known)), size):
-        found = ask_for(batch)
-        known |= found
-        add_to_cache(args.cache, found, source)
-        print(f"{len(known)} items read", file=sys.stderr, flush=True)
-    listed = [Row(kind, item, known[item][0]) for kind, item in drawn if item in known]
-    written = args.cache / f"{args.draw}.tsv"
+    for earlier in list(DRAWS)[: list(DRAWS).index(name)]:
+        if DRAWS[earlier].half == DRAWS[name].half:
+            used |= {row.item for row in read_list(listed_in(earlier))[1]}
+    source, ask_for, size = ("quick", quick, 400) if DRAWS[name].quick else ("items", newest, 50)
+    if args.extend:
+        listed = extend(name, args.cache, used)
+        known = read_cache(args.cache, source)
+    else:
+        drawn = draw(name, args.cache, used)
+        known = read_cache(args.cache, source)
+        for batch in batches(sorted({item for _, item in drawn} - set(known)), size):
+            found = ask_for(batch)
+            known |= found
+            add_to_cache(args.cache, found, source)
+            print(f"{len(known)} items read", file=sys.stderr, flush=True)
+        listed = [Row(kind, item, known[item][0]) for kind, item in drawn if item in known]
+    written = args.cache / f"{name}.tsv"
     collect.write(spelled(listed, dict(known.values())), written)
     lines = [f"kind, item and revision; sha256 of the spellings: {hashlib.sha256(written.read_bytes()).hexdigest()}"]
     lines += [f"{row.kind}\tQ{row.item}\t{row.revision}" for row in listed]
