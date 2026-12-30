@@ -2780,6 +2780,8 @@ static bool ja_emit_suffixed(const fold_ctx *ctx, const fold_unit *u, const ja_k
     return true;
 }
 
+enum { JA_FAMILY_LONGEST = 4, JA_KANA_GIVEN_LONGEST = 6 };
+
 /* F and G keys come only from rows marked as family and given names. Neither can match an ordinary word. */
 static bool ja_name_component(const fold_tables *t, const ja_keys *jk, size_t j, size_t len, char role,
                               fold_word *word) {
@@ -2851,15 +2853,35 @@ static bool ja_emit_person(const fold_ctx *ctx, const fold_unit *u, const ja_key
     return false;
 }
 
+/* An f or g key is a name that counts only as part of a whole name. An F or G key is listed for other text too. */
+static bool ja_name_part(const fold_tables *t, const ja_keys *jk, size_t j, size_t len, char role, fold_word *word) {
+    return ja_name_component(t, jk, j, len, role, word) ||
+           ja_name_component(t, jk, j, len, (char)(role + ('a' - 'A')), word);
+}
+
 typedef struct ja_person {
     fold_word listed;
+    fold_word given; /* Set when both parts are listed */
     fold_word sounds[3];
     size_t split;
     bool family_known;
 } ja_person;
 
+/* The sound of a kanji at its place in a name. The part_ lists are for the weakest evidence alone. */
+static bool ja_name_sound(const fold_tables *t, fold_rule_spelling list, uint32_t cp, bool parts, fold_str *out) {
+    if (fold_internal_rule_spelling(t, list, cp, out)) {
+        return true;
+    }
+    fold_rule_spelling part = list == FOLD_SPELLING_JA_GIVEN_INITIALS    ? FOLD_SPELLING_JA_PART_GIVEN_INITIALS
+                              : list == FOLD_SPELLING_JA_GIVEN_MEDIALS   ? FOLD_SPELLING_JA_PART_GIVEN_MEDIALS
+                              : list == FOLD_SPELLING_JA_GIVEN_FINALS    ? FOLD_SPELLING_JA_PART_GIVEN_FINALS
+                              : list == FOLD_SPELLING_JA_FAMILY_INITIALS ? FOLD_SPELLING_JA_PART_FAMILY_INITIALS
+                                                                         : FOLD_SPELLING_JA_PART_FAMILY_FINALS;
+    return parts && fold_internal_rule_spelling(t, part, cp, out);
+}
+
 /* Only one side may be inferred. Each character must have a reading for that position in the name. */
-static bool ja_person_sounds(const fold_tables *t, const ja_keys *jk, ja_person *name) {
+static bool ja_person_sounds(const fold_tables *t, const ja_keys *jk, bool parts, ja_person *name) {
     bool given = name->family_known;
     size_t start = given ? name->split : 0;
     size_t len = given ? jk->n - start : name->split;
@@ -2874,8 +2896,8 @@ static bool ja_person_sounds(const fold_tables *t, const ja_keys *jk, ja_person 
             primary = FOLD_SPELLING_JA_GIVEN_MEDIALS;
         }
         fold_word *part = &name->sounds[i];
-        if (!fold_internal_rule_spelling(t, primary, cp, &part->value)) {
-            if (jk->var_cps == NULL || !fold_internal_rule_spelling(t, primary, jk->var_cps[start + i], &part->value)) {
+        if (!ja_name_sound(t, primary, cp, parts, &part->value)) {
+            if (jk->var_cps == NULL || !ja_name_sound(t, primary, jk->var_cps[start + i], parts, &part->value)) {
                 return false;
             }
             cp = jk->var_cps[start + i];
@@ -2888,22 +2910,49 @@ static bool ja_person_sounds(const fold_tables *t, const ja_keys *jk, ja_person 
     return true;
 }
 
-static bool ja_infer_person(const fold_tables *t, const ja_keys *jk, ja_person *name) {
+/* What tells a name from other text: two parts listed in any way, one that is listed for other text too, or one that is
+ * only listed as a part. The last is the weakest. */
+typedef enum ja_name_evidence { JA_NAME_BOTH_PARTS, JA_NAME_LISTED, JA_NAME_ONE_PART } ja_name_evidence;
+
+static bool ja_person_parts(const fold_tables *t, const ja_keys *jk, ja_person *name) {
+    size_t n = jk->n;
+    name->family_known = true;
+    for (size_t split = n - 1u < JA_FAMILY_LONGEST ? n - 1u : JA_FAMILY_LONGEST; split > 0; --split) {
+        name->split = split;
+        if (ja_name_part(t, jk, 0, split, 'F', &name->listed) &&
+            ja_name_part(t, jk, split, n - split, 'G', &name->given)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool ja_infer_person(const fold_tables *t, const ja_keys *jk, ja_name_evidence evidence, ja_person *name) {
     size_t n = jk->n;
     if (n < 3u || n > 6u) {
         return false;
     }
+    if (evidence == JA_NAME_BOTH_PARTS) {
+        return ja_person_parts(t, jk, name);
+    }
+    bool part = evidence == JA_NAME_ONE_PART;
+    if (part && n < 4u) {
+        return false; /* Three kanji are as often a Chinese name or a word. */
+    }
     name->family_known = true;
     for (size_t split = n - 2u; split > 0 && n - split <= 3u; --split) {
         name->split = split;
-        if ((split == 1u || ja_may_match(t, jk, 0, split)) && ja_name_component(t, jk, 0, split, 'F', &name->listed) &&
-            ja_person_sounds(t, jk, name)) {
+        if ((part ? ja_name_part(t, jk, 0, split, 'F', &name->listed)
+                  : (split == 1u || ja_may_match(t, jk, 0, split)) &&
+                        ja_name_component(t, jk, 0, split, 'F', &name->listed)) &&
+            ja_person_sounds(t, jk, part, name)) {
             return true;
         }
     }
     name->family_known = false;
     name->split = 2u;
-    return ja_person_sounds(t, jk, name) && ja_name_component(t, jk, 2u, n - 2u, 'G', &name->listed);
+    return ja_person_sounds(t, jk, part, name) && (part ? ja_name_part(t, jk, 2u, n - 2u, 'G', &name->listed)
+                                                        : ja_name_component(t, jk, 2u, n - 2u, 'G', &name->listed));
 }
 
 /* Syllable alternatives share one word span. Never expose the individual name kanji as separate search words. */
@@ -2946,12 +2995,19 @@ static void ja_name_path(const fold_ctx *ctx, const fold_unit *u, const ja_keys 
         fold_internal_graph_node(ctx->graph, u[split].src, ctx->graph->nodes[nodes[0]].rank + (uint32_t)split);
 }
 
-/* The ordinary reading stays available. Its internal cuts cannot mix with the cuts in this name. */
-static void ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out_mark mark,
-                             fold_out *out) {
-    ja_person name;
-    if (!ja_infer_person(ctx->tables, jk, &name)) {
-        return;
+/* The ordinary reading stays available. Its internal cuts cannot mix with the cuts in this name. Text that listed words
+ * cover, as in 大成功, keeps their reading first and needs both parts of a name. So does 管理人 for its first word. */
+static bool ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, ja_name_evidence evidence,
+                             bool words, int style, fold_out_mark mark, fold_out *out) {
+    ja_person name = {0};
+    if (!ja_infer_person(ctx->tables, jk, evidence, &name)) {
+        return false;
+    }
+    bool both = (name.given.value & 0xFFu) != 0u;
+    fold_word first;
+    size_t first_len;
+    if (both && ja_find_longest_entry(ctx, jk, 0, false, &first, &first_len) && first_len > 1u) {
+        words = true;
     }
     ja_keys path = *jk;
     uint32_t nodes[7] = {0};
@@ -2960,17 +3016,23 @@ static void ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
     } else {
         if (ctx->pinyin != NULL) {
             ctx->pinyin->cursor++;
+        } else if (words) {
+            return true;
         }
-        bool ordinary = fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u;
+        bool ordinary = (fold_internal_plan_choice(ctx->pinyin, ctx->variant) != 0u) != words;
         name.listed.value = ja_pick_reading(ctx, name.listed.value, name.listed.alternate);
         name.listed.alternate = 0;
-        size_t len = name.family_known ? jk->n - name.split : name.split;
+        if (both) {
+            name.given.value = ja_pick_reading(ctx, name.given.value, name.given.alternate);
+            name.given.alternate = 0;
+        }
+        size_t len = both ? 0 : name.family_known ? jk->n - name.split : name.split;
         for (size_t i = 0; i < len; ++i) {
             fold_word *part = &name.sounds[i];
             part->value = ja_pick_reading(ctx, part->value, part->alternate);
         }
         if (ordinary) {
-            return;
+            return true;
         }
         out->len = mark.text;
         out->idx_len = mark.index;
@@ -2982,9 +3044,40 @@ static void ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
     size_t j = name.family_known ? 0 : name.split;
     size_t len = name.family_known ? name.split : jk->n - j;
     ja_emit_word(ctx, u, &path, j, len, name.listed.value, name.listed.alternate, style, start, out);
-    if (name.family_known) {
+    if (both) {
+        ja_emit_word(ctx, u, &path, name.split, jk->n - name.split, name.given.value, name.given.alternate, style,
+                     start, out);
+    } else if (name.family_known) {
         ja_person_sound_word(ctx, u, &path, &name, style, start, out);
     }
+    return true;
+}
+
+/* A family name in kanji and a listed given name in kana, as in 霜月はるか, where は is no particle. */
+static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    size_t split = 0;
+    while (split < jk->n && split <= JA_FAMILY_LONGEST && is_han_entry(u[split].entry)) {
+        ++split;
+    }
+    size_t len = jk->n - split;
+    if (split < 2u || split > JA_FAMILY_LONGEST || len < 2u || len > JA_KANA_GIVEN_LONGEST) {
+        return false;
+    }
+    for (size_t i = split; i < jk->n; ++i) {
+        if (!is_kana_unit(&u[i])) {
+            return false;
+        }
+    }
+    fold_word family, given, whole;
+    if (!ja_name_part(t, jk, split, len, 'G', &given) || !ja_name_part(t, jk, 0, split, 'F', &family) ||
+        ja_match_piece_exact(t, jk, 0, jk->n, false, false, false, &whole)) {
+        return false;
+    }
+    size_t start = out->len;
+    ja_emit_word(ctx, u, jk, 0, split, family.value, family.alternate, style, start, out);
+    ja_emit_word(ctx, u, jk, split, len, given.value, given.alternate, style, start, out);
+    return true;
 }
 
 static void emit_japanese_pure_han_single(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
@@ -3201,7 +3294,11 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         emit_japanese_run_body(ctx, u, jk, style, out);
         if (out->status == FOLD_OK && (ctx->graph == NULL || ctx->graph->status == FOLD_OK)) {
             ja_competing_compound(ctx, u, jk, style, original, out);
-            ja_emit_inferred(ctx, u, jk, style, original, out);
+            /* The last one is what a single pass shows. */
+            bool listed = ja_emit_inferred(ctx, u, jk, JA_NAME_LISTED, false, style, original, out);
+            if (!ja_emit_inferred(ctx, u, jk, JA_NAME_BOTH_PARTS, false, style, original, out) && !listed) {
+                (void)ja_emit_inferred(ctx, u, jk, JA_NAME_ONE_PART, false, style, original, out);
+            }
         }
         goto cleanup;
     }
@@ -3214,6 +3311,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         ja_emit_word(ctx, u, jk, j, len, w.value, w.alternate, style, run_start, out);
     }
     ja_emit_longer_prefix(ctx, u, jk, next_pos[0], style, mark, out);
+    (void)ja_emit_inferred(ctx, u, jk, JA_NAME_BOTH_PARTS, true, style, mark, out);
 
 cleanup:
     if (reach_bytes > 0) {
@@ -3417,6 +3515,9 @@ static void emit_japanese_run_body(const fold_ctx *ctx, const fold_unit *u, cons
     fold_word whole;
     if (jk->raw_keys != NULL && !ja_match_piece_exact(ctx->tables, jk, 0, jk->n, false, false, true, &whole) &&
         ja_emit_person(ctx, u, jk, style, out)) {
+        return;
+    }
+    if (ja_emit_kana_given(ctx, u, jk, style, out)) {
         return;
     }
     if (jk->nodes == NULL) {

@@ -427,6 +427,26 @@ def load_ja_words(path: pathlib.Path) -> dict[str, tuple[str, str]]:
     return entries
 
 
+def add_ja_name_parts(names: dict[str, tuple[str, str]], path: pathlib.Path, role: str) -> None:
+    """Add names that count only inside a whole name, under a lower-case role. A listed name gains a second reading."""
+    if not path.exists():
+        return
+    seen: set[str] = set()
+    for line_number, fields in tsv_rows(path, (2, 3)):
+        key, reading = fields[:2]
+        alternate = fields[2].replace(".", "") if len(fields) == 3 else ""
+        if key in seen or not all(fields) or not 1 <= len(key) <= 6:
+            sys.exit(f"{path}:{line_number}: expected one row for each name, with one or two readings")
+        seen.add(key)
+        if role + key in names:
+            value, second = names[role + key]
+            if second or alternate:
+                sys.exit(f"{path}:{line_number}: {key} is in names.tsv and can only gain one second reading")
+            names[role + key] = (value, reading.replace(".", ""))
+        else:
+            names[role.lower() + key] = (f"{len(key)}{reading}" if "." in reading else reading, alternate)
+
+
 def load_ja_okurigana(path: pathlib.Path) -> dict[tuple[str, str], tuple[str, str, int]]:
     """Load Japanese okurigana entries: stem<TAB>okurigana<TAB>reading[<TAB>alternate[<TAB>verb_class]]."""
     entries: dict[tuple[str, str], tuple[str, str, int]] = {}
@@ -1487,6 +1507,8 @@ class Generator:
         ja_dir = tables / "ja"
         self.ja_words = load_ja_words(ja_dir / "words.tsv")
         self.ja_names = load_ja_words(ja_dir / "names.tsv")
+        add_ja_name_parts(self.ja_names, ja_dir / "family-parts.tsv", "F")
+        add_ja_name_parts(self.ja_names, ja_dir / "given-parts.tsv", "G")
         self.ja_okurigana = load_ja_okurigana(ja_dir / "okurigana.tsv")
         self.ja_kanji = load_ja_kanji(ja_dir / "kanji.tsv")
         self.ja_variants = load_ja_variants(ja_dir / "variants.tsv")
