@@ -80,11 +80,10 @@ def draw_wikidata(reference: Path) -> list[sample.Item]:
         # The first half was learned from.
         held = {item: known[item] for i, item in enumerate(order) if i >= len(order) * 0.5}
         sealed = json.loads((reference / "data" / f"{name}-sealed.json").read_text(encoding="utf-8"))
-        held |= {item: labels for item, labels in sealed.items() if item not in known}
-        for item, labels in held.items():
+        for item, labels in [*held.items(), *((i, v) for i, v in sealed.items() if i not in known)]:
             cut = {lang: re.sub(r"\s*[(,\uff08\u060c\u3001].*$", "", labels[lang]) for lang in labels if lang in SHARED}
             if len(cut) > 1 and not any(NUMBER.search(text) for text in cut.values()):
-                items.append(sample.Item(f"{name}:{item}", kind, "wikidata", cut))
+                items.append(sample.Item(f"{name}:{item}", kind, "held" if item in held else "sealed", cut))
     sample.divide(items)
     return items
 
@@ -111,6 +110,13 @@ def anyascii_words(text: str) -> str:
     apart = re.compile("[-=.\u00b7\u30fb,\u060c()]")
     text = apart.sub(" ", anyascii(apart.sub(" ", text)).lower().replace("'", ""))
     return " ".join(word for part in text.split() if (word := re.sub("[^a-z0-9]", "", part)))
+
+
+def build_scorer(work: Path) -> None:
+    source = Path(__file__).with_suffix(".c")
+    library = readings.ROOT / "build" / "libfold.a"
+    include = readings.ROOT / "include"
+    subprocess.run(["cc", "-std=c11", "-O2", "-I", include, source, library, "-o", work / "trial"], check=True)
 
 
 def score_links(pairs: sample.Pairs, which: np.ndarray, links: Path, work: Path) -> np.ndarray:
@@ -207,10 +213,7 @@ def main() -> None:
         print(f"{kind}: {len(inside)} items, {sizes}")
     if args.count:
         return
-    source = Path(__file__).with_suffix(".c")
-    library = readings.ROOT / "build" / "libfold.a"
-    include = readings.ROOT / "include"
-    subprocess.run(["cc", "-std=c11", "-O2", "-I", include, source, library, "-o", args.work / "trial"], check=True)
+    build_scorer(args.work)
     cutoffs = json.loads((args.reference / "dev" / "cutoffs.json").read_text())
     lib = engine.library(args.work)
     run.BUILD = args.work
