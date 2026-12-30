@@ -108,6 +108,9 @@ def compare(names: misses.Names, scores: dict[str, np.ndarray]) -> dict:
         if here.sum() >= 100:
             rows[lang] = draws.points(lead["all"], here)
     out["all, full over AnyAscii full by language"] = rows
+    out["all, full over AnyAscii full without a language"] = {
+        lang: draws.points(lead["all"], ~(langs == run.LANGUAGES.index(lang)).any(1)) for lang in trial.SHARED
+    }
     out["behind"] = [lang for lang, row in rows.items() if row[2] < 0]
     return out
 
