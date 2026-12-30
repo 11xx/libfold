@@ -11,8 +11,8 @@ that libfold does not list, and what does listing them cost?
 ## Where the misses come from
 
 Before any change, on the 4,778 Japanese people in the five development folds of [the match test](../README.md), 52.8 percent have a
-reading that equals what someone would type for the name, long vowels aside. The rest have 3.5 readings on average as well, but none is right. For the 4,529 names
-in kanji alone:
+reading that equals what someone would type for the name, long vowels aside. A name has 3.5 readings on average. For the
+4,529 names in kanji alone:
 
 | Family name | Given name | Names | A right reading |
 | --- | --- | ---: | ---: |
