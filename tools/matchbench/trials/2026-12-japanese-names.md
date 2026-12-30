@@ -123,7 +123,8 @@ and 清一郎 as `kiyomotoichirou`. Three causes:
 - **Thin evidence.** Three people had to share the written part, but its reading could come from one of them. Now two people need to have
   it, and three when the kanji do not explain it.
 
-Holders of titles take no part: 代目 anywhere in the name, or 天皇, 親王, 女王 or 太夫 at its end.
+Holders of titles take no part: 初代 at the start of the name, 代目 anywhere, or 天皇, 親王, 女王 or 太夫 at its end. A given name that begins
+with 郎 is left out too, because it is the rest of a longer one such as 八郎右衛門. No name of either sample reads differently for these two rules.
 
 | Readings of a single kanji that no other table lists for it | First lists | Now |
 | --- | ---: | ---: |

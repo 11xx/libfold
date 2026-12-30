@@ -22,7 +22,7 @@ SHAPES = {
     "given": re.compile(f"[{KANJI}][{KANJI}々]{{0,3}}|[ぁ-ゖー]{{2,6}}|[ァ-ヺー]{{2,6}}"),
 }
 # The holder of a title or of a stage name with a number has no family name in front, or none that reads as written.
-TITLES = re.compile("代目|(天皇|親王|女王|太夫)$")
+TITLES = re.compile("^初代|代目|(天皇|親王|女王|太夫)$")
 LEAST_ONE_KANJI = 20
 # How much rarer a split is taken to be for each half whose sound can't be divided among its kanji
 MISFIT = 0.01
@@ -195,6 +195,8 @@ def rows(
             name
         ):
             continue
+        if role == "given" and name.startswith("郎"):
+            continue  # The rest of a longer name, such as 八郎右衛門
         ordered = sorted(sounds, key=lambda sound: (-sounds[sound], sound))
         kept = [ordered[0], *(sound for sound in ordered[1:2] if sounds[sound] >= total / 5)]
         kept = [sound for sound in kept if sounds[sound] >= (2 if divide(name, sound, fitting) else least)]
