@@ -1,4 +1,4 @@
-# Links File, Version 2 (MZFK)
+# Links File, Version 3 (MZFK)
 
 A links file holds what `fold_match_prepare()` needs to compare names
 between languages. Each language says how it spells 30 private classes
@@ -24,6 +24,12 @@ Each spelling also has a background cost: what it costs to write it by
 itself, without the other name. A letter that the language never showed
 costs 221 there and cannot be linked.
 
+A file can charge for several readings, because a name with many of them
+has as many chances to look like a stranger. Its charge times the binary
+logarithm of the number of readings, in whole 256ths, comes off the score
+for each of the two names. The result is rounded to whole 32nds of a
+natural-log unit.
+
 ## Layout
 
 All numbers are little-endian. The sections follow the header without
@@ -35,6 +41,7 @@ padding, in this order. The counts give their offsets.
 | languages, spellings, rows, own penalties | 4 * u32 | 1 |
 | number of classes, plus 256 * fraction bits | u32 | 1 |
 | kinds of name | u32 | 1 |
+| charge for each doubling of the readings of a name, in 32nds of a natural-log unit | u32 | 1 |
 | language: code padded with zeros, first row, first own penalty | 3 * 4 bytes | languages |
 | code of each spelling, ascending | u16 | spellings |
 | spellings each language has, lowest bit first | whole bytes | languages |

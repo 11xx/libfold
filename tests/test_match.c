@@ -19,6 +19,7 @@ typedef struct sample {
     uint32_t values[LANGUAGES][SPELLINGS][FOLD_LINK_CLASSES];
     uint32_t background[LANGUAGES][SPELLINGS];
     bool present[LANGUAGES][SPELLINGS];
+    uint32_t charge;
 } sample;
 
 static uint32_t next_random(uint32_t *state) {
@@ -102,7 +103,8 @@ static void build(sample *s, uint32_t *random) {
                                rows[LANGUAGES],
                                owns[LANGUAGES],
                                (uint32_t)FOLD_LINK_CLASSES | (uint32_t)FOLD_LINK_SHIFT << 8,
-                               1};
+                               1,
+                               s->charge};
     for (size_t i = 0; i < sizeof header / sizeof *header; i++) {
         put(s, header[i], 4);
     }
@@ -283,7 +285,9 @@ static int32_t slow_match(const sample *s, const char *const *a, size_t n, const
             best = total > best ? total : best;
         }
     }
-    return 2 * best + (strongest != INT32_MIN && strongest < 0 ? strongest : 0);
+    /* Two readings are one doubling. The tests give no name more. */
+    int32_t charge = (int32_t)s->charge * ((n > 1) + (m > 1));
+    return 2 * best + (strongest != INT32_MIN && strongest < 0 ? strongest : 0) - charge;
 }
 
 static fold_match_name *prepare(const fold_links *links, uint32_t language, const char *const *texts, size_t count) {
@@ -344,7 +348,7 @@ static bool check_detail(const fold_match_name *x, const fold_match_name *y, con
     CHECK(d.match.score == match.score && d.match.comparable && d.match.complete == match.complete);
     const char *ta = a[d.a_reading];
     const char *tb = b[d.b_reading];
-    int32_t total = d.weakest;
+    int32_t total = d.weakest - d.charge;
     size_t link = 0;
     for (size_t i = 0; i < d.word_count; i++) {
         total += d.words[i].evidence;
@@ -386,7 +390,7 @@ static void test_scores(uint32_t *random) {
     CHECK(fold_links_storage_size() <= sizeof storage);
     size_t paired = 0;
     for (int file = 0; file < 4; file++) {
-        sample s;
+        sample s = {.charge = 22};
         build(&s, random);
         const fold_links *links = load(&s, storage);
         for (int round = 0; round < 150; round++) {
@@ -469,7 +473,7 @@ static void test_answers(const fold_links *links) {
 /* Names prepared with different links files cannot be compared. */
 static void test_other_links(const fold_links *links, uint32_t *random) {
     alignas(16) unsigned char storage[256];
-    sample other;
+    sample other = {.charge = 22};
     build(&other, random);
     fold_match_name *a = prepare(links, 0, (const char *const[]){"ab cd"}, 1);
     fold_match_name *b = prepare(load(&other, storage), 1, (const char *const[]){"ab cd"}, 1);
@@ -483,6 +487,31 @@ static void test_other_links(const fold_links *links, uint32_t *random) {
     fold_match_free(NULL, a);
     fold_match_free(NULL, b);
     fold_match_free(NULL, none);
+}
+
+/* What 1, 2, 3 and so on up to 64 readings take off, beside log2 worked out by hand. */
+static void test_charge(const fold_links *links) {
+    static const struct {
+        size_t readings;
+        int32_t charge;
+    } cases[] = {{1, 0},  {2, 22},  {3, 35},   {4, 44},   {5, 51},  {6, 57},
+                 {8, 66}, {10, 73}, {48, 123}, {63, 131}, {64, 132}};
+    const char *texts[FOLD_MATCH_READINGS];
+    for (size_t i = 0; i < FOLD_MATCH_READINGS; i++) {
+        texts[i] = "abc";
+    }
+    fold_match_name *plain = prepare(links, 1, texts, 1);
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
+        fold_match_name *name = prepare(links, 0, texts, cases[i].readings);
+        fold_match_name *one = prepare(links, 0, texts, 1);
+        fold_match_detail detail;
+        CHECK(fold_match_explain(NULL, name, plain, &detail) == FOLD_OK && detail.charge == cases[i].charge);
+        CHECK(compare(name, plain).score == compare(one, plain).score - cases[i].charge);
+        fold_match_detail_free(NULL, &detail);
+        fold_match_free(NULL, name);
+        fold_match_free(NULL, one);
+    }
+    fold_match_free(NULL, plain);
 }
 
 static void test_limits(const fold_links *links) {
@@ -626,13 +655,14 @@ static void test_allocation(const fold_links *links) {
 void test_match(void) {
     uint32_t random = 1;
     alignas(16) unsigned char storage[256];
-    sample s;
+    sample s = {.charge = 22};
     build(&s, &random);
     const fold_links *links = load(&s, storage);
     test_scores(&random);
     test_text(links);
     test_answers(links);
     test_other_links(links, &random);
+    test_charge(links);
     test_limits(links);
     test_damage(&s, &random);
     test_allocation(links);

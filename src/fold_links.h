@@ -5,7 +5,7 @@
 
 /* The links file, whose layout is in data/LINKS.md. */
 enum {
-    FOLD_LINKS_VERSION = 2,
+    FOLD_LINKS_VERSION = 3,
     FOLD_LINK_CLASSES = 30,
     FOLD_LINK_LANES = 32, /* The classes with padding, so that a row fills whole vectors. */
     FOLD_LINK_SHIFT = 15, /* Fraction bits of a stored penalty, whose whole part counts sixteenths. */
@@ -14,7 +14,8 @@ enum {
     FOLD_LINK_SYMBOLS = 37, /* No letter, a to z, 0 to 9. */
     FOLD_LINK_CODES = FOLD_LINK_SYMBOLS * FOLD_LINK_SYMBOLS,
     FOLD_LINK_UNKNOWN = 221, /* What a letter the language never showed costs in the background. */
-    FOLD_LINKS_HEADER = 36,
+    FOLD_LINKS_HEADER = 40,
+    FOLD_LINKS_MOST_CHARGE = 32 * FOLD_MATCH_UNIT,
     FOLD_LINKS_LANGUAGE = 12,
     FOLD_LINKS_CUTOFFS = 16,
 };
@@ -25,6 +26,7 @@ struct fold_links {
     uint32_t spellings;
     uint32_t rows;
     uint32_t kinds;
+    uint32_t charge; /* What each doubling of the readings of a name takes off a score. */
     uint32_t bitmap; /* Bytes for one bit a spelling. */
     const unsigned char *language; /* code[4], u32 first row, u32 first own value */
     const unsigned char *codes; /* u16 a spelling, ascending. The first is the empty one. */

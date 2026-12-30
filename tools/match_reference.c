@@ -14,6 +14,7 @@ enum {
     VOTE_SHIFT = 6, /* Extra fraction bits while looking for the shared part. */
     ROUNDS = 1000,
     KINDS = 2,
+    READING_CHARGE = 0, /* For each doubling of the readings, in FOLD_MATCH_UNIT parts. */
 };
 
 typedef struct buffer {
@@ -507,6 +508,7 @@ static buffer pack(const model *m) {
         owns,
         (uint32_t)FOLD_LINK_CLASSES | (uint32_t)FOLD_LINK_SHIFT << 8,
         KINDS,
+        READING_CHARGE,
     };
     for (size_t i = 0; i < sizeof header / sizeof *header; i++) {
         put(&out, header[i], 4);
