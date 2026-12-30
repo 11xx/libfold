@@ -98,10 +98,22 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
   find more with plain letters or whole keys than with links. An exact match has to count before any learned link does.
 - **Japanese names of people are the widest gap.** Sudachi's dictionary finds 84.3 percent and libfold's 63.8.
 
-## Results on the sealed fifth
+## Results on sealed samples
 
-[The page for this sample](blind/2026-12-outside-wikidata.md) was committed before it was scored, and the outcome is below it.
-libfold leads AnyAscii by 1.5 points on places, and no language trails there or on people.
+Each sample has a page that was committed before it was scored, with the outcome below the plan:
+[the sealed fifth of the archives](blind/2026-12-outside-wikidata.md) and [names from Wikidata](blind/2026-12-wikidata.md).
+Points that libfold, with its own conventions and each reading charged, gains over AnyAscii with the same comparison:
+
+| | People | Places |
+| --- | ---: | ---: |
+| Archives | 1.8 (-0.2 to 3.3) | 1.5 (1.2 to 1.9) |
+| Wikidata | 0.6 (0.3 to 0.9) | 2.1 (1.5 to 2.7) |
+
+- **Weak languages:** Swedish, on people from Wikidata, by 1.1 points. Its readings are the plain letters that AnyAscii gives too, so
+  no repair of a reading is known. No language trails on places in either sample.
+- **Japanese names of people:** the first deficit to repair. Sudachi leads by 14 points on names from Wikidata.
+- **Thai:** the lead of `thai-written` over ICU on places is beyond chance outside Wikidata only.
+- **Words and titles:** no lead over AnyAscii is shown on those from Wikidata. Most languages translate them, so every method finds few.
 
 ## Links learned elsewhere
 
@@ -130,8 +142,9 @@ A language is behind when its whole 95% range is. The learned charge is the numb
 or later reading of a language is the one that matches. The last two rows include `thai-written`, which serves Thai alone and
 adds about 9 points there.
 
-Charging moves points between languages more than it adds any. The flat charge of one bit does nearly as well as the learned
-one and needs no training. On people there is nothing to gain: 82.4 free, 82.3 with one bit, 81.9 in the last row. That row loses half a point, and Russian
+Charging moves points between languages more than it adds any. On sealed places it gains beyond chance outside Wikidata only.
+The flat charge of one bit is the one to use: it needs no training, and on sealed names from Wikidata it stays within
+0.3 points of the learned one. On people there is nothing to gain: 82.4 free, 82.3 with one bit, 81.9 in the last row. That row loses half a point, and Russian
 trails AnyAscii there by 0.7 points with a range that ends just below zero. One such range in 54 is what chance alone gives.
 
 Two traps for whoever writes the comparison in C:
