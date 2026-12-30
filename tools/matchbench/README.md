@@ -131,7 +131,8 @@ pairs and with the cutoff set again in each of 1,000 draws of whole items:
 `trial.py` scores links files that were learned from other names, such as those of `make match-reference`, on development
 names that share no spelling with them. [This page](trials/2026-12-links-outside-wikidata.md) has a run: outside Wikidata the
 links from Wikidata lead AnyAscii's full table on places, and on people no lead is shown.
-[A charge for several readings](trials/2026-12-reading-charge.md) is part of the links files, though no gain from it is
+[Why the two readers miss different people](trials/2026-12-misses.md) is about half chance in the training names and seldom a missing
+spelling. [A charge for several readings](trials/2026-12-reading-charge.md) is part of the links files, though no gain from it is
 shown. `cutoffs.py` fits [the cutoffs](trials/2026-12-cutoffs.md) on names from two sources.
 
 ## Several readings of one spelling
