@@ -763,7 +763,7 @@ fold_match_answer fold_match_decide(const fold_match *match, const fold_match_cu
         out.reasons |= FOLD_REASON_ONE_NUMBER;
     }
     if ((out.reasons & FOLD_REASON_SAME_NUMBER) != 0 && match->comparable) {
-        out.score += SAME_NUMBER;
+        out.score = out.score < INT32_MAX - SAME_NUMBER ? out.score + SAME_NUMBER : INT32_MAX;
     }
     if ((out.reasons & FOLD_REASON_OTHER_NUMBER) != 0) {
         out.answer = FOLD_ANSWER_NO_MATCH;

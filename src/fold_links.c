@@ -94,6 +94,24 @@ static bool valid_languages(const fold_links *links, uint32_t owns) {
     return row == links->rows && own == owns;
 }
 
+static int32_t read_i32(const unsigned char *p) {
+    uint32_t bits = fold_read_u32(p, 0);
+    int32_t value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+/* Whatever passes for a match has to pass for a review as well. */
+static bool valid_cutoffs(const fold_links *links) {
+    for (uint32_t i = 0; i < links->kinds; i++) {
+        const unsigned char *entry = links->cutoffs + (size_t)i * FOLD_LINKS_CUTOFFS;
+        if (read_i32(entry + 8) > read_i32(entry + 12)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 fold_status fold_links_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                    const fold_links **out) {
     if (data == NULL || storage == NULL || out == NULL || storage_size < sizeof(fold_links)) {
@@ -128,7 +146,8 @@ fold_status fold_links_from_memory(const unsigned char *data, size_t size, void 
         !take(&links.masks, data, size, &at, links.rows, 4) || !take(&links.starts, data, size, &at, links.rows, 2) ||
         !take(&links.background, data, size, &at, links.rows, 1) || !take(&links.own, data, size, &at, owns, 3) ||
         !take(&links.cutoffs, data, size, &at, links.kinds, FOLD_LINKS_CUTOFFS) || at != size || !valid_codes(&links) ||
-        !valid_languages(&links, owns) || fold_internal_links_digest(data + 12, size - 12) != links.digest) {
+        !valid_languages(&links, owns) || !valid_cutoffs(&links) ||
+        fold_internal_links_digest(data + 12, size - 12) != links.digest) {
         return FOLD_INVALID_TABLES;
     }
     memcpy(storage, &links, sizeof links);
@@ -137,7 +156,7 @@ fold_status fold_links_from_memory(const unsigned char *data, size_t size, void 
 }
 
 fold_status fold_links_language(const fold_links *links, const char *code, size_t len, uint32_t *number) {
-    if (links == NULL || code == NULL || number == NULL || len == 0 || len > 4) {
+    if (links == NULL || code == NULL || number == NULL || len == 0 || len > 4 || memchr(code, '\0', len) != NULL) {
         return FOLD_INVALID_ARGUMENT;
     }
     char key[4] = {0};
@@ -160,9 +179,7 @@ fold_status fold_links_cutoffs(const fold_links *links, const char *kind, size_t
     for (uint32_t i = 0; i < links->kinds; i++) {
         const unsigned char *entry = links->cutoffs + (size_t)i * FOLD_LINKS_CUTOFFS;
         if (memcmp(entry, key, sizeof key) == 0) {
-            uint32_t values[2] = {fold_read_u32(entry, 8), fold_read_u32(entry, 12)};
-            memcpy(&out->review, &values[0], sizeof out->review);
-            memcpy(&out->match, &values[1], sizeof out->match);
+            *out = (fold_match_cutoffs){.review = read_i32(entry + 8), .match = read_i32(entry + 12)};
             return FOLD_OK;
         }
     }

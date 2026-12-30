@@ -76,4 +76,5 @@ has the numbers. Other names can pass more often, so neither is a promise.
 The digest is the CRC-32 of everything after it. The loader recomputes
 it and refuses a file of another version, of the wrong size or with any
 changed byte. It also checks the order of the codes and that the counts
-agree, so an accepted file stays in bounds whoever made it.
+agree, so an accepted file stays in bounds whoever made it. A file whose
+cutoff for review is above the one for a match is refused too.

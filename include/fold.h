@@ -355,7 +355,8 @@ enum {
 typedef struct fold_match_reading {
     const char *text;
     size_t len;
-    const uint32_t *source; /* For each byte, the place in the original it was read from. NULL counts bytes instead. */
+    /* For each byte, the place in the original it was read from, below UINT32_MAX. NULL counts bytes instead. */
+    const uint32_t *source;
 } fold_match_reading;
 
 /* A name made ready to compare. It keeps nothing of the links or the readings, and can be shared across threads. */
@@ -417,7 +418,8 @@ FOLD_API fold_status fold_match_explain(const fold_allocator *alloc, const fold_
                                         fold_match_detail *out);
 FOLD_API void fold_match_detail_free(const fold_allocator *alloc, fold_match_detail *detail);
 
-/* Scores that a kind of name has to exceed. They come from calibration names, and no error rate is promised. */
+/* Scores that a kind of name has to exceed. They come from calibration names, and no error rate is promised.
+ * A score above match is a match, one above review alone is for a person, and review is never above match. */
 typedef struct fold_match_cutoffs {
     int32_t review;
     int32_t match;

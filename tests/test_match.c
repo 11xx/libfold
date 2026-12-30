@@ -461,6 +461,7 @@ static void test_answers(const fold_links *links) {
         {900, true, true, {0, 15}, FOLD_ANSWER_REVIEW, FOLD_REASON_ONE_NUMBER},
         {-900, true, true, {1, 0}, FOLD_ANSWER_NO_MATCH, FOLD_REASON_ONE_NUMBER},
         {-900, true, false, {0, 0}, FOLD_ANSWER_REVIEW, FOLD_REASON_INCOMPLETE},
+        {INT32_MAX, true, true, {2, 2}, FOLD_ANSWER_MATCH, FOLD_REASON_SAME_NUMBER},
         {INT32_MIN, false, true, {2, 2}, FOLD_ANSWER_REVIEW, FOLD_REASON_NO_READING | FOLD_REASON_SAME_NUMBER},
     };
     for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
@@ -556,6 +557,7 @@ static void test_limits(const fold_links *links) {
     CHECK(fold_links_language(links, "ja", 2, &number) == FOLD_OK && number == 1);
     CHECK(fold_links_language(links, "xc", 2, &number) == FOLD_INVALID_ARGUMENT && number == 1);
     CHECK(fold_links_language(links, "j", 1, &number) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_links_language(links, "ja\0", 3, &number) == FOLD_INVALID_ARGUMENT);
     CHECK(fold_links_language(links, "jajaj", 5, &number) == FOLD_INVALID_ARGUMENT);
     fold_match_name *name = NULL;
     CHECK(fold_match_prepare(links, NULL, LANGUAGES, NULL, 0, &name) == FOLD_INVALID_ARGUMENT && name == NULL);
@@ -575,6 +577,18 @@ static void test_damage(const sample *s, uint32_t *random) {
         CHECK(fold_links_from_memory(bad.data, bad.size, storage, size, &links) == FOLD_INVALID_TABLES);
         bad.data[i] = s->data[i];
     }
+    /* The file ends with the cutoff for a match, 160, after the one for review, -32. */
+    static const struct {
+        unsigned char match;
+        fold_status status;
+    } ends[] = {{0xE0, FOLD_OK}, {0xDF, FOLD_INVALID_TABLES}};
+    for (size_t i = 0; i < sizeof ends / sizeof *ends; i++) {
+        memset(bad.data + s->size - 4, 0xFF, 4);
+        bad.data[s->size - 4] = ends[i].match;
+        seal(&bad);
+        CHECK(fold_links_from_memory(bad.data, bad.size, storage, size, &links) == ends[i].status);
+    }
+    bad = *s;
     size_t accepted = 0;
     for (int round = 0; round < 3000; round++) {
         size_t at = next_random(random) % (round % 2 == 0 ? 400u : (uint32_t)s->size);
