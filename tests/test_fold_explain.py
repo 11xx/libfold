@@ -125,6 +125,22 @@ class Explain(unittest.TestCase):
             self.assertIn("\tsiidaeng\tlao-phrases\t", graph)
             self.assertIn("\tsidaeng\tlao-standard\t", graph)
 
+    def test_opt_in_thai_written_letters(self) -> None:
+        """Foreign names keep the consonants that Thai writes and does not say."""
+        for text, written in (
+            ("นอร์ฟอล์ก", "norfolk"),
+            ("สตอกโฮล์ม", "stokholm"),
+            ("ลอว์เรนซ์", "lowrens"),
+            ("ออสโล", "oslo"),
+            ("อเมริกา", "amerika"),
+            ("กรุงเทพ", "krungtheph"),
+            ("เพื่อน ๆ", "pheueon pheueon"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(cli("--conventions", "thai-written", text=text).rstrip("\n").split("\x1f")[1], written)
+        self.assertNotIn("thai-written", cli("--graph", text="นอร์ฟอล์ก"))
+        self.assertIn("\tnorfolk\tthai-written\t", cli("--conventions", "default,thai-written", "--graph", text="นอร์ฟอล์ก"))
+
     def test_syriac_word_points_take_priority(self) -> None:
         selected = ("--conventions", "syriac-common")
         self.assertEqual(cli(*selected, text="ܫܠܡܐ"), "ܫܠܡܐ\x1fshlama\n")

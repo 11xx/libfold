@@ -34,6 +34,7 @@
     {"id": 22, "name": "thai-common", "script": "Thai", "reading": 2, "default": true, "kind": "transliteration", "languages": ["th"], "summary": "customary spelling of names: jai, sawasdee"},
     {"id": 72, "name": "thai-names", "script": "Thai", "reading": 3, "default": true, "kind": "transliteration", "languages": ["th"], "summary": "customary family and given names, including Pongsak and Siriporn"},
     {"id": 89, "name": "thai-phrases", "script": "Thai", "reading": 4, "default": true, "kind": "transliteration", "languages": ["th"], "summary": "everyday phrases with doubled long vowels"},
+    {"id": 92, "name": "thai-written", "script": "Thai", "reading": 5, "default": false, "kind": "transliteration", "languages": ["th"], "summary": "every written letter by its first sound, silent ones too: Norfolk, Stockholm"},
     {"id": 23, "name": "lao-standard", "script": "Lao", "reading": 1, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "by sound: viangchan"},
     {"id": 24, "name": "lao-french", "script": "Lao", "reading": 2, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "French-style letters: x for s, gn for ny"},
     {"id": 54, "name": "lao-geographic", "script": "Lao", "reading": 3, "default": true, "kind": "transliteration", "languages": ["lo"], "summary": "geographic spellings with ie, ou and final y: Vangvieng, Phongsaly"},

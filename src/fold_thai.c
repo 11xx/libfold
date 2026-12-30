@@ -54,6 +54,7 @@ typedef struct thai_parser {
     bool geographic;
     bool names;
     bool phrases;
+    bool written;
     bool repeats;
     fold_out *out;
     size_t run_start;
@@ -850,6 +851,76 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
     return i;
 }
 
+/* Every letter by its first sound, the silent and final ones too, with a leading vowel after its consonants. The
+ * unwritten vowel is what a first อ without a sign of its own stands for. */
+static void put_written(thai_parser *p, size_t i, size_t end, uint32_t unwritten) {
+    size_t start = i;
+    while (i < end) {
+        fold_thai_role role = role_at(p, i);
+        size_t onset = role == FOLD_THAI_PRE && i + 1 < end ? i + 1 : i;
+        size_t count = role_at(p, onset) == FOLD_THAI_CONSONANT ? 1 : 0;
+        if (onset > i && count > 0 && onset + 1 < end && role_at(p, onset + 1) == FOLD_THAI_CONSONANT &&
+            is_cluster_pair(p, onset)) {
+            count = 2;
+        }
+        for (size_t j = onset; j < onset + count; ++j) {
+            /* อ is a vowel unless it only carries another. */
+            if (thai_at(p, j) == THAI_O && onset == i && !is_nucleus_mark(p, j + 1) &&
+                (j > start || thai_at(p, j + 1) != THAI_O)) {
+                thai_put(p, vowel_view(p, j == start ? unwritten : FOLD_THAI_VOWEL_O), p->letters[j].src);
+            } else {
+                thai_put(p, initial_view(p, j), p->letters[j].src);
+            }
+        }
+        uint32_t vowel = FOLD_THAI_VOWEL_COUNT;
+        if (role == FOLD_THAI_PRE) {
+            uint32_t sign = thai_at(p, i);
+            vowel = sign == THAI_SARA_E    ? FOLD_THAI_VOWEL_E
+                    : sign == THAI_SARA_AE ? FOLD_THAI_VOWEL_AE
+                    : sign == THAI_SARA_O  ? FOLD_THAI_VOWEL_O
+                                           : FOLD_THAI_VOWEL_AI;
+        } else if (role == FOLD_THAI_POST) {
+            vowel = thai_at(p, i) == THAI_SARA_AM ? FOLD_THAI_VOWEL_AM : FOLD_THAI_VOWEL_A;
+        } else if (role == FOLD_THAI_LETTER ||
+                   (role == FOLD_THAI_ABOVE && (p->letters[i].ch.vowel != FOLD_THAI_VOWEL_O || i + 1 == end))) {
+            vowel = p->letters[i].ch.vowel;
+        }
+        if (vowel < FOLD_THAI_VOWEL_COUNT) {
+            thai_put(p, vowel_view(p, vowel), p->letters[i].src);
+        }
+        i = count > 0 ? onset + count : i + 1;
+    }
+}
+
+/* The written reading divides words where the spoken one does. */
+static size_t emit_written(thai_parser *p, size_t i, size_t muted) {
+    size_t end = i + muted;
+    uint32_t unwritten = FOLD_THAI_VOWEL_O;
+    if (muted == 0) {
+        fold_out_mark before = fold_internal_out_mark(p->out);
+        size_t kept = p->syllable_len;
+        end += emit_word(p, i);
+        if (end == i) {
+            p->joins_next = false;
+            end = role_at(p, i) == FOLD_THAI_LETTER ? emit_vowel_letter(p, i) : emit_syllable(p, i);
+        }
+        size_t first = before.text;
+        while (first < p->out->len && p->out->text[first] == ' ') {
+            ++first;
+        }
+        if (first < p->out->len && p->out->text[first] == 'a') {
+            unwritten = FOLD_THAI_VOWEL_A;
+        }
+        p->out->len = before.text;
+        p->out->idx_len = before.index;
+        p->syllable_len = kept;
+    }
+    thai_space_mark mark = muted == 0 ? begin_token(p, p->letters[i].src) : (thai_space_mark){0};
+    put_written(p, i, end, unwritten);
+    end_token(p, mark);
+    return end;
+}
+
 static void thai_run(thai_parser *p) {
     size_t i = 0;
     while (i < p->count) {
@@ -871,10 +942,18 @@ static void thai_run(thai_parser *p) {
             continue;
         }
         if (r != FOLD_THAI_CONSONANT && r != FOLD_THAI_PRE && r != FOLD_THAI_LETTER) {
+            if (p->written) {
+                put_written(p, i, i + 1, FOLD_THAI_VOWEL_O);
+            }
             ++i;
             continue;
         }
         size_t muted = silenced_len(p, i);
+        if (p->written) {
+            i = emit_written(p, i, muted);
+            thai_commit(p);
+            continue;
+        }
         if (muted > 0) {
             i += muted;
             continue;
@@ -1017,6 +1096,7 @@ void fold_internal_thai(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         .geographic = lao && (style == 3 || style == 4),
         .names = style == (lao ? 4 : 3),
         .phrases = style == (lao ? 5 : 4),
+        .written = !lao && style == 5,
         .repeats = letters[0].repeats,
         .out = out,
         .run_start = out->len,
