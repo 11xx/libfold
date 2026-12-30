@@ -47,3 +47,68 @@ Build it again from the titles then.
 search can miss one of them, so look at their titles in some other way.
 Typed words can also match in any order and apart from each other. Check a phrase in the
 [token graph](../../docs/search.md#words-and-their-places).
+
+## How well it works
+
+Percent of searches with the right title first, on names from Unicode
+CLDR 49.1.0 in 30 languages. An index holds about 4,000 titles of one language.
+**SQLite alone** is `unicode61` without accents. **Flat list** is the
+[plain FTS5 index](../../docs/search.md#sqlite-fts5) of `fold_tokens`.
+
+| Search | Searches | SQLite alone | Flat list | Recipe |
+| --- | ---: | ---: | ---: | ---: |
+| Whole title, as written | 1,800 | 98.9 | 99.3 | 100.0 |
+| Whole title without accents | 660 | 99.4 | 99.4 | 100.0 |
+| Whole title, one space left out | 1,668 | 13.4 | 5.0 | 100.0 |
+| Whole title, one space too many | 1,490 | 0.0 | 8.7 | 100.0 |
+| Whole title, last word unfinished | 1,769 | 82.1 | 83.9 | 84.1 |
+| Two words from inside a title | 1,623 | 88.2 | 92.2 | 92.4 |
+| The same in the other order | 1,623 | 87.7 | 92.2 | 92.2 |
+| The same, the space left out | 1,623 | 8.2 | 2.3 | 97.6 |
+| The same, one space too many | 1,213 | 0.0 | 0.0 | 93.6 |
+| City typed in English, title in another language | 1,673 | 23.3 | 28.2 | 28.2 |
+| City typed in another language, title in English | 600 | 22.2 | 26.2 | 29.3 |
+| City in two languages, neither English | 1,740 | 7.0 | 14.0 | 19.0 |
+| The same, with the English name supplied | 1,740 | 11.2 | 18.6 | 23.9 |
+
+Where the first title was wrong for an unfinished word or two words, the right one was
+in the first ten at least 99.4 percent of the time. For cities, a different
+title came first in 0.5 percent of searches or fewer. The rest found nothing.
+
+Leaving out one rule at a time shows what each is for. Without joined
+title words, two words with the space left out fall from 97.6 to 11.0. Without joined typed
+words, a space too many falls from 93.6 to 8.7. Without the usual
+spelling, cities fall from 29.3 to 26.3 and from 19.0 to 14.1. Without
+whole titles first, a title as written falls from 100.0 to 99.3.
+
+An index of 100,000 titles in SQLite takes 42 MB for 2.3 MB of text. In two runs on a
+shared four-core machine it took 11 and 16 seconds to build. Half of the searches
+took less than 2 ms and the slowest 23 ms.
+The WebAssembly module is 3.0 MB, or 1.2 MB compressed.
+
+To repeat this, get the two packages from npm. They are under the
+Unicode license and stay out of this repository.
+
+```sh
+npm pack cldr-dates-full@49.1.0 cldr-annotations-full@49.1.0
+examples/search/measure.py . --part reserved --sample 60
+examples/search/measure.py . --speed
+```
+
+The numbers come from items left out while the recipe was adjusted, scored
+once. They can't serve as a blind test again. Rules made the typing mistakes, not
+people, and the titles are emoji names. City names include translations and
+old names, such as 사이공 (Saigon) for Ho Chi Minh City, which no spelling rule can match.
+
+## What it misses
+
+- **Another language's spelling of a sound.** Chostakovitch and ショスタコーヴィチ do not find
+  Шостакович. The missed cities hold many of this kind and of the next.
+- **Names that are translated or replaced**, unless you supply them: Copenhagen for København.
+- **Typing mistakes.** `sakamto` finds nothing.
+- **A word too many.** Every typed word has to match, so New York City does not find New York.
+- **Three or more words run together inside a title**, as in `sideofthemoon`.
+  A whole title or its beginning works.
+- **Letters written as signs.** P!nk needs Pink as a supplied spelling.
+- **Which language Han letters are in.** 東京 is spelled the Japanese and the Chinese way, and
+  a wrong one can find another title.
