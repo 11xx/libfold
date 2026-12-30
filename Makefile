@@ -229,20 +229,23 @@ test-cpp26-clangxx: $(BUILD_DIR)/libfold.a | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_cpp26_clangxx
 	$(BUILD_DIR)/test_cpp26_clangxx
 
+# An error the sanitizers find ends the test.
+ASAN_FLAGS := -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+
 test-asan: | $(BUILD_DIR)
-	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g $(ASAN_FLAGS) \
 		$(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) -o $(BUILD_DIR)/test_fold_asan
 	$(BUILD_DIR)/test_fold_asan
-	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g $(ASAN_FLAGS) \
 		$(INC_FLAGS) -DFOLD_USE_CORE_TABLES $(LIB_SRCS) $(TEST_FOLD) -o $(BUILD_DIR)/test_fold_core_asan
 	$(BUILD_DIR)/test_fold_core_asan
 	@mkdir -p $(BUILD_DIR)/asan_obj
 	@for f in $(LIB_SRCS); do \
 		obj="$(BUILD_DIR)/asan_obj/$$(basename "$$f" .c).o"; \
-		$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+		$(CC_CLANG) $(C11_CLANG_FLAGS) -O1 -g $(ASAN_FLAGS) \
 			$(INC_FLAGS) -c "$$f" -o "$$obj" || exit 1; \
 	done
-	$(CXX_CLANGXX) $(CPP26_FLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	$(CXX_CLANGXX) $(CPP26_FLAGS) -O1 -g $(ASAN_FLAGS) \
 		-Iinclude -c tests/test_cpp26.cpp -o $(BUILD_DIR)/test_cpp26_asan.o
 	$(CXX_CLANGXX) -fsanitize=address,undefined $(BUILD_DIR)/asan_obj/*.o $(BUILD_DIR)/test_cpp26_asan.o \
 		-o $(BUILD_DIR)/test_cpp26_asan

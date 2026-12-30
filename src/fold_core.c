@@ -565,7 +565,10 @@ static void join_japanese_run(const pass_spec *p, const unit_vec *units, const f
         whole.graph = NULL;
         dispatch_run(p->t, FOLD_SCRIPT_KANA, true, units, p->styles, &whole, out);
     }
-    fold_str_view preferred = {.data = out->text + mark.text, .len = out->len - mark.text};
+    fold_str_view preferred = {0};
+    if (out->len > mark.text) {
+        preferred = (fold_str_view){.data = out->text + mark.text, .len = out->len - mark.text};
+    }
     if (out->status == FOLD_OK) {
         fold_internal_graph_join_run(g, &out->conventions, preferred, units->data, units->len);
     }
