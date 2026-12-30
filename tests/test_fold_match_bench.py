@@ -1,5 +1,6 @@
 """The match test's own rules: items are never divided, junk never reaches the learning, and the scorer adds up."""
 
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -18,6 +19,7 @@ import engine
 import readings
 import run
 import sample
+import wikidata
 
 
 def person(name: str, **labels: str) -> sample.Item:
@@ -71,6 +73,55 @@ class SampleTest(unittest.TestCase):
             self.assertNotEqual(group[found.labels[a]], group[found.labels[b]])
         for a, b in found.true.tolist():
             self.assertEqual(group[found.labels[a]], group[found.labels[b]])
+
+
+class WikidataTest(unittest.TestCase):
+    def test_kinds(self) -> None:
+        classes = {"person": {"Q5"}, "title": {"Q11424"}, "place": {"Q515"}}
+        for known, kinds in (
+            ({"class": {"Q5"}, "kana": {"x"}}, ["person", "Japanese person"]),
+            ({"class": {"Q515"}, "en": {"Lachin"}}, ["place"]),
+            ({"class": {"Q515"}, "en": {"New York"}}, []),
+            ({"class": {"Q515"}}, []),
+            ({"parent": {"Q1"}, "en": {"pizza"}}, ["word"]),
+            ({"parent": {"Q1"}, "en": {"Baroque"}}, []),
+            ({}, []),
+        ):
+            self.assertEqual(wikidata.kinds(known, classes), kinds)
+
+    def test_spellings(self) -> None:
+        entity = {
+            "labels": {code: {"value": text} for code, text in {"ja": "福田康夫", "en": "Fukuda, Yasuo"}.items()},
+            "claims": {
+                "P1814": [
+                    {"rank": rank, "mainsnak": {"datavalue": {"value": kana}}}
+                    for rank, kana in (("normal", "あ"), ("preferred", "ふくだ やすお"))
+                ]
+            },
+        }
+        named = wikidata.named(entity)
+        self.assertEqual(wikidata.spellings("person", named), {"ja": "福田康夫"})
+        self.assertEqual(wikidata.spellings("Japanese person", named), {"ja": "福田康夫", "ja-Latn": "fukuda yasuo"})
+        self.assertEqual(wikidata.named({"labels": [], "claims": []}), ({}, []))
+
+    def test_a_sealed_sample_has_nothing_from_the_archives(self) -> None:
+        labels = {1: "Isaac Newton", 2: "Ada Lovelace", 3: "Marie Curie"}
+        rows = [wikidata.Row("person", item, item) for item in labels]
+        known = {item: ({"en": text, "ru": "Имя " + "абв"[item - 1]}, []) for item, text in labels.items()}
+        archives = [person("crater:Newton", en="Newton", ru="Ньютон"), person("x", en="Other", ru="Имя б")]
+        with tempfile.TemporaryDirectory() as cache:
+            path = Path(cache) / "test.items"
+            wikidata.add_to_cache(Path(cache), {item: (item, entity) for item, entity in known.items()})
+            collect.write(wikidata.spelled(rows, known), path)
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            listed = [f"{row.kind}\tQ{row.item}\t{row.revision}" for row in rows]
+            path.write_text("\n".join([f"hash: {digest}", *listed]) + "\n", encoding="utf-8")
+            kept = wikidata.sealed(path, Path(cache), archives)
+            self.assertEqual([item.name for item in kept], ["wikidata:Q3"])
+            path.write_text("\n".join(["hash: 0", *listed]) + "\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                wikidata.sealed(path, Path(cache), archives)
+        self.assertEqual(archives[0].part, "")
 
 
 class ScoreTest(unittest.TestCase):

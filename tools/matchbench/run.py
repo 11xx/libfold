@@ -20,6 +20,7 @@ import collect
 import engine
 import readings
 import sample
+import wikidata
 
 HERE = Path(__file__).resolve().parent
 BUILD = readings.ROOT / "build" / "matchbench"
@@ -38,6 +39,8 @@ KINDS = {
     "Japanese person": (1000, False),
 }
 BLIND_KINDS = {**KINDS, "title": (40, True)}
+# A sample from Wikidata has enough of every kind for random pairs of its own.
+WIKIDATA_KINDS = {**dict.fromkeys(("person", "place", "word", "title"), (40, False)), "Japanese person": (1000, False)}
 RANDOM, BLIND_RANDOM = 200_000, 1_000_000
 TRAIN_PER_PAIR, TRAIN_TYPED = 100, 3000
 
@@ -60,6 +63,7 @@ METHODS = {
     "sudachi-links": Method("sudachi", "links"),
     "libfold-uncharged": Method("libfold", "links"),
     "libfold-links": Method("libfold-own", "links", True),
+    "libfold-flat-charge": Method("libfold-own", "links", False, engine.Policy(0, engine.UNIT, 1, 128)),
 }
 # Ways to weigh several readings of one spelling, for the test of what they do to chance scores
 ALTERNATIVES = {
@@ -303,8 +307,11 @@ def leak_check(lib, items: list[sample.Item]) -> bool:
     return digests["nothing"] == digests["the tested fold"] != digests["another fold"]
 
 
-def blind(lib, items: list[sample.Item], title: str) -> None:
-    """Score a sealed sample once, with links learned from every fold and cutoffs fixed by the development test."""
+def blind(lib, items: list[sample.Item], title: str, cache: Path) -> None:
+    """Score a sealed sample once, with links learned from every fold and cutoffs fixed by the development test.
+
+    A sample with a list of items beside its page comes from Wikidata, any other from the archives.
+    """
     plan, result = HERE / "blind" / f"{title}.md", HERE / "blind" / f"{title}.json"
     if not plan.exists():
         sys.exit(f"write {plan} first: what each result will change")
@@ -312,7 +319,11 @@ def blind(lib, items: list[sample.Item], title: str) -> None:
         sys.exit(f"{result} exists: a blind sample is scored once")
     development = json.loads((HERE / "development.json").read_text())
     given = {m: {k: development[k]["methods"][m]["cutoff"] for k in KINDS} for m in METHODS}
-    tests = test_pairs([item for item in items if item.part == "blind"], BLIND_KINDS, BLIND_RANDOM)
+    listed = plan.with_suffix(".items")
+    if listed.exists():
+        tests = test_pairs(wikidata.sealed(listed, cache, items), WIKIDATA_KINDS, BLIND_RANDOM)
+    else:
+        tests = test_pairs([item for item in items if item.part == "blind"], BLIND_KINDS, BLIND_RANDOM)
     train = training_pairs([item for item in items if item.part in sample.FOLDS])
     scored = {}
     for name, method in METHODS.items():
@@ -348,7 +359,7 @@ def main() -> None:
     if args.leak_check:
         sys.exit(0 if leak_check(lib, items) else "names from the tested fold reached the learning")
     if args.blind:
-        blind(lib, items, args.blind)
+        blind(lib, items, args.blind, args.cache)
         return
     data = prepare(items)
     methods = ALTERNATIVES if args.alternatives else METHODS
