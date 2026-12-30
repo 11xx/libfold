@@ -87,22 +87,23 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
 | Method | People | Places | Elements | Chinese words | Japanese words | Japanese people |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ten-line rule | 28.6 | 36.3 | 23.8 | 19.6 | 1.2 | 0.3 |
-| libfold 0.3.0 keys | 12.2 | 17.0 | 3.8 | 99.9 | 91.2 | 55.7 |
+| libfold 0.3.0 keys | 12.2 | 17.0 | 3.8 | 99.9 | 91.2 | 73.9 |
 | AnyAscii, letters | 41.0 | 45.4 | 37.1 | 98.3 | 3.2 | 1.8 |
-| libfold, letters | 51.1 | 51.8 | 44.2 | 99.8 | 91.6 | 61.5 |
+| libfold, letters | 51.1 | 51.8 | 44.2 | 99.8 | 91.6 | 78.6 |
 | AnyAscii, links | 81.1 | 82.3 | 80.7 | 96.0 | 6.4 | 9.6 |
 | ICU, links | 78.2 | 82.6 | 81.0 | 95.5 | 5.8 | 7.8 |
 | uroman, links | 81.8 | 82.8 | 83.1 | 92.5 | 5.9 | 7.3 |
 | Sudachi and AnyAscii, links | 81.2 | 82.9 | 80.9 | 96.6 | 89.0 | 84.3 |
-| libfold, every convention, links | 82.4 | 83.0 | 83.3 | 96.0 | 78.9 | 63.8 |
-| libfold, own conventions, each reading charged, links | 81.9 | 83.8 | 82.6 | 97.4 | 78.0 | 63.8 |
-| libfold, own conventions, one bit for each doubling of the reading pairs, links | 82.2 | 83.6 | 82.5 | 96.4 | 79.2 | 63.9 |
+| libfold, every convention, links | 82.4 | 83.0 | 83.3 | 95.9 | 82.4 | 80.0 |
+| libfold, own conventions, each reading charged, links | 81.9 | 83.6 | 82.9 | 97.4 | 80.6 | 80.1 |
+| libfold, own conventions, one bit for each doubling of the reading pairs, links | 82.5 | 83.7 | 82.6 | 96.3 | 81.5 | 80.0 |
 
 - **The comparison does most of the work across languages.** Going from letters to links adds 30 to 40 points for either reading
   system. Going from AnyAscii to libfold under links adds about 1.
 - **Within one language it is the other way round.** For Chinese and Japanese words typed in Latin letters, libfold's readings
   find more with plain letters or whole keys than with links. An exact match has to count before any learned link does.
-- **Japanese names of people are the widest gap.** Sudachi's dictionary finds 84.3 percent and libfold's 63.8.
+- **Sudachi's dictionary is ahead on Japanese.** It finds 84.3 percent of the names of people and libfold 80.0, and 89.0 to 81.5
+  percent of the words.
 
 ## Results on sealed samples
 
@@ -122,7 +123,8 @@ pairs and with the cutoff set again in each of 1,000 draws of whole items:
 - **uroman** ties on people. On places it is behind beyond chance outside Wikidata only.
 - **Weak languages:** Swedish may be one, on people from Wikidata, by 1.1 points. Among 36 languages chance can do that. Its
   readings are the plain letters that AnyAscii gives too, so no repair of a reading is known.
-- **Japanese names of people:** the first deficit to repair. Sudachi leads by 14 points on names from Wikidata.
+- **Japanese names of people:** Sudachi leads by 14 points on those from Wikidata, scored without the lists of rarer names. With them
+  libfold finds 82.7 percent of the same names and Sudachi 83.3, as [this trial](trials/2026-12-japanese-names.md) shows.
 - **Thai:** the lead of `thai-written` over ICU on places is beyond chance outside Wikidata only.
 - **Words and titles:** no lead over AnyAscii is shown on those from Wikidata. Most languages translate them, so every method finds few.
 
