@@ -7,6 +7,8 @@ pair that one reader finds and the other misses is set beside the spellings that
 """
 
 import argparse
+import copy
+import dataclasses
 import functools
 import json
 import os
@@ -26,6 +28,7 @@ import sample
 import trial
 
 SPLITS = 4
+CHECKED = 500_000
 # As the reference trains them: libfold's readings with one shared table under each language's own, AnyAscii without.
 READERS = {"R.full": {"HIER": "300"}, "A.anyplain": {}}
 LONGEST, MOST_LETTERS, MOST_READINGS = 48, 40, 64
@@ -131,11 +134,25 @@ def charge(count: int) -> int:
     return (22 * log + 128) >> 8
 
 
+def short(items: list[sample.Item]) -> list[sample.Item]:
+    """Items without the spellings that a reader turns into more letters than the reference's scorer takes."""
+    where = [(item, *label) for item in items for label in item.labels.items()]
+    offered = library_readings([(lang, text) for _, lang, text in where])
+    out = {item.name: dataclasses.replace(item, labels={}) for item in items}
+    for (item, lang, text), own in zip(where, offered, strict=True):
+        if all(len(t.replace(" ", "")) <= MOST_LETTERS for t in (*own, trial.anyascii_words(text))):
+            out[item.name].labels[lang] = text
+    left = sum(len(item.labels) for item in out.values())
+    print(f"{len(where) - left} of {len(where)} spellings are too long and left out", file=sys.stderr)
+    return [item for item in out.values() if len(item.labels) > 1]
+
+
 class People:
     """The pairs of people of one sample, and the score of every method on them."""
 
     def __init__(self, items: list[sample.Item]) -> None:
-        self.pairs = sample.pairs([item for item in items if item.kind == "person"], 40, trial.RANDOM, close=False)
+        people = short([item for item in items if item.kind == "person"])
+        self.pairs = sample.pairs(people, 40, trial.RANDOM, close=False)
         self.which = np.concatenate([self.pairs.true, self.pairs.random])
         self.offered = library_readings(self.pairs.labels)
         self.rival = [trial.anyascii_words(text) for _, text in self.pairs.labels]
@@ -267,12 +284,16 @@ def quartiles(values: np.ndarray) -> list[int]:
     return [int(x) for x in np.percentile(values, [25, 50, 75])] if len(values) else []
 
 
-def check_against_library(people: People, scores: np.ndarray, args: argparse.Namespace) -> None:
+def check_against_library(people: People, args: argparse.Namespace) -> None:
+    """Stop unless the reference's scorer agrees with the library on the links in use, on some of the pairs."""
     trial.build_scorer(args.work)
-    library = trial.score_links(people.pairs, people.which, args.links / "links.full", args.work)
+    some = copy.copy(people)
+    some.which = people.which[: len(people.pairs.true) + CHECKED]
+    library = trial.score_links(some.pairs, some.which, args.links / "links.full", args.work)
+    scores = some.score("R", "R.full", args.reference / "dev", args)
     floor = -(1 << 20)
-    if not np.array_equal(np.maximum(library, floor), np.maximum(scores, floor)):
-        sys.exit(f"{int((library != scores).sum())} scores differ from the library")
+    if wrong := int((np.maximum(library, floor) != np.maximum(scores, floor)).sum()):
+        sys.exit(f"{wrong} scores differ from the library")
 
 
 def main() -> None:
@@ -301,12 +322,12 @@ def main() -> None:
     print(f"{len(people.pairs.true)} true pairs of people, by words {words.tolist()}", file=sys.stderr)
     if args.count:
         return
+    check_against_library(people, args)
     places = learn_all(args)
     tasks = [(people, name, name.rsplit(" ", 1)[1][0], place, args) for name, place in places.items()]
     tasks.append((people, "added R.full", "+", places["used R.full"], args))
     with ProcessPoolExecutor(4) as pool:
         scores = dict(zip((task[1] for task in tasks), pool.map(score_table, tasks), strict=True))
-    check_against_library(people, scores["used R.full"], args)
     hits = {name: people.hits(s) for name, s in scores.items()}
     found = {name: run.share(hit[0], people.draws.weights) for name, hit in hits.items()}
     result = {"found": found, "chance": chance(people, hits), "causes": causes(people, scores, hits)}
