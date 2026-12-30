@@ -24,6 +24,7 @@ import wikidata
 
 LEARN, DEVELOP, GATE = "2026-12-links", "2026-12-wikidata", "2026-12-links-gate"
 SIZES = {"1500": 1500, "6000": 6000, "all": None}
+SUBSETS = (450, 900)
 SYSTEMS = ("R.full", "R.small", "A.anyplain", "A.anysmall")
 # A pair of letters gets a row once it occurs 4 times in 16,078 labels, as in the reference.
 PAIR_COUNT, PAIR_LABELS = 4, 16078
@@ -77,37 +78,52 @@ def score_table(task: tuple[misses.Names, str, Path, argparse.Namespace]) -> np.
 
 
 def compare(names: misses.Names, scores: dict[str, np.ndarray]) -> dict:
-    hits = {name: names.found(s) for name, s in scores.items()}
-    langs = run.languages_of(names.pairs)
-    out: dict[str, dict] = {"found": {name: run.share(hit, names.weights) for name, hit in hits.items()}}
+    hits = {name: names.hits(s) for name, s in scores.items()}
+    langs, draws = run.languages_of(names.pairs), names.draws
+    out: dict[str, dict] = {"found": {name: run.share(hit[0], draws.weights) for name, hit in hits.items()}}
     out["pairs"] = {"true": len(names.pairs.true), "random": len(names.pairs.random)}
     for size in ("used", *SIZES):
         ours, small, plain, simple = (hits[f"{size} {system}"] for system in SYSTEMS)
         out[size] = {
-            "full over AnyAscii full": names.points(ours, plain),
-            "full over AnyAscii small": names.points(ours, simple),
-            "small over AnyAscii small": names.points(small, simple),
-            "full over the links in use": names.points(ours, hits["used R.full"]),
+            "full over AnyAscii full": draws.gain(ours, plain),
+            "full over AnyAscii small": draws.gain(ours, simple),
+            "small over AnyAscii small": draws.gain(small, simple),
+            "full over the links in use": draws.gain(ours, hits["used R.full"]),
         }
         for words, part in (("one word", names.words <= 1), ("more words", names.words > 1)):
-            inside = (names.weights[part], names.pairs.groups[part])
-            out[size][f"full over AnyAscii full, {words}"] = run.gain(ours[part], plain[part], *inside)
+            if part.any():
+                out[size][f"full over AnyAscii full, {words}"] = draws.gain(ours, plain, part)
+    lead = {size: hits[f"{size} R.full"].astype(np.float32) - hits[f"{size} A.anyplain"] for size in SIZES}
     for size in list(SIZES)[:-1]:
         out[f"all over {size}"] = {
-            system: names.points(hits[f"all {system}"], hits[f"{size} {system}"]) for system in SYSTEMS
+            system: draws.gain(hits[f"all {system}"], hits[f"{size} {system}"]) for system in SYSTEMS
         }
-        ours = hits["all R.full"].astype(float) - hits[f"{size} R.full"]
-        out[f"all over {size}"]["growth of the lead"] = names.points(
-            ours - hits["all A.anyplain"], -hits[f"{size} A.anyplain"].astype(float)
-        )
+        out[f"all over {size}"]["growth of the lead"] = draws.gain(lead["all"], lead[size])
     rows = {}
     for lang in trial.SHARED:
         here = (langs == run.LANGUAGES.index(lang)).any(1)
         if here.sum() >= 100:
-            inside = (names.weights[here], names.pairs.groups[here])
-            rows[lang] = run.gain(hits["all R.full"][here], hits["all A.anyplain"][here], *inside)
+            rows[lang] = draws.points(lead["all"], here)
     out["all, full over AnyAscii full by language"] = rows
     out["behind"] = [lang for lang, row in rows.items() if row[2] < 0]
+    return out
+
+
+def shrinking(people: list[sample.Item], args: argparse.Namespace) -> dict[str, list]:
+    """The lead of the links in use on more and more people, with every true pair, to see how its range shrinks."""
+    order = sorted(people, key=lambda item: sample.draw("subset", item.name))
+    parts = {f"{n} people, part {i + 1}": order[i * n : (i + 1) * n] for n in SUBSETS for i in range(len(order) // n)}
+    parts[f"all {len(order)} people"] = order
+    names = {name: misses.Names(items, "person", len(order)) for name, items in parts.items()}
+    systems = {"used R.full": args.reference / "dev", "used A.anyplain": args.anyascii}
+    jobs = [(name, system) for name in names for system in systems]
+    with ProcessPoolExecutor(4) as pool:
+        scored = pool.map(score_table, ((names[name], system, systems[system], args) for name, system in jobs))
+        scores = dict(zip(jobs, scored, strict=True))
+    out = {}
+    for name, inside in names.items():
+        ours, plain = (inside.hits(scores[name, system]) for system in systems)
+        out[name] = [len(inside.pairs.true), inside.draws.gain(ours, plain)]
     return out
 
 
@@ -119,11 +135,19 @@ def main() -> None:
     parser.add_argument("--cache", type=Path, required=True, help="where wikidata.py keeps what it fetched")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "more-names")
     parser.add_argument("--count", action="store_true", help="say how many names there are, and learn and score none")
+    parser.add_argument("--gate-size", action="store_true", help="only see how the range shrinks with more people")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     archives = sample.load(args.items)
     develop = wikidata.known(wikidata.listed_in(DEVELOP), args.cache)
+    if args.gate_size:
+        people = trial.draw_items(args.reference, [item for item in develop if item.kind == "person"])
+        found = json.dumps(shrinking(people, args), indent=1) + "\n"
+        if args.out:
+            args.out.write_text(found, encoding="utf-8")
+        sys.stdout.write(found)
+        return
     learn = wikidata.known(wikidata.listed_in(LEARN), args.cache)
     gate = wikidata.known(wikidata.listed_in(GATE), args.cache)
     kept = usable(apart(learn, [*archives, *develop, *gate]))
