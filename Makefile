@@ -69,9 +69,9 @@ WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
 
 TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c tests/test_tokens.c
 
-FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.h tests/*.c tests/*.cpp))
+FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.h tests/*.c tests/*.cpp examples/*/*.c))
 
-.PHONY: FORCE all lib wasm tables install check check-style check-tables tables-full tables-core fresh-full fresh-core check-install clean fuzz bench \
+.PHONY: FORCE all lib wasm search-example tables install check check-style check-tables tables-full tables-core fresh-full fresh-core check-install clean fuzz bench \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
 	test-asan test-stress stress test-wasm32 test-python
 
@@ -138,6 +138,14 @@ wasm: $(WASM_OBJ_DIR)/libfold.a
 $(WASM_OBJ_DIR)/libfold.a: $(WASM_OBJS)
 	rm -f $@
 	$(WASM_AR) rcs $@ $(WASM_OBJS)
+
+# What examples/search needs: the shared library for SQLite and a WebAssembly module for a page.
+search-example: $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold_search.wasm
+
+$(BUILD_DIR)/fold_search.wasm: examples/search/fold_wasm.c $(WASM_OBJ_DIR)/libfold.a $(BUILD_DIR)/profile.stamp
+	$(WASM_CC) $(C11_CLANG_WARN_FLAGS) -Wcomma -Werror -O2 -msimd128 -ffreestanding -nostdlib -Iinclude \
+		-Wl,--no-entry -Wl,--export=search_input -Wl,--export=search_tokens -Wl,--export=search_convention \
+		$< $(WASM_OBJ_DIR)/libfold.a -o $@
 
 $(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/libfold.a include/fold.h | $(BUILD_DIR)
 	$(CC) $(CLI_CFLAGS) tools/fold_cli.c $(BUILD_DIR)/libfold.a -o $@
@@ -398,6 +406,8 @@ check-data:
 
 $(PYTHON_TESTS): test_%: $(BUILD_DIR)/fold-cli
 	$(PYTHON) -m unittest discover -s tests -p 'test_$*.py'
+
+test_fold_search_example: search-example
 
 fuzz: | $(BUILD_DIR)
 	$(CC_CLANG) $(C11_CLANG_WARN_FLAGS) -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined \
