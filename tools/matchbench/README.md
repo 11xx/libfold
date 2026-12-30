@@ -72,12 +72,13 @@ rather than writes by sound are partly filtered out by the English side. The res
   one is the item with the most similar English spelling, so no reading system picks it.
 - `close_accepted`: how many of those wrong ones pass the cutoff.
 - `carried_wrong`: random pairs that pass a cutoff set on the other four folds, where `carried_allowed` were expected.
-- `gain_over_anyascii`: points gained, with a 95% range from drawing whole items again.
+- `gain_over_anyascii`: points gained, with a 95% range from drawing whole items again, at both ends of a random pair too. About
+  500 random pairs decide a cutoff, so each draw sets every cutoff again.
 - `trailing`: languages where that whole range is below zero.
 
-**These ranges are too narrow.** They keep each cutoff as it came out, although it rests on about 100 random pairs. A range that
-sets the cutoff again in each draw is about twice as wide. The results on sealed samples use such ranges. The pages and
-files of single runs do not.
+**`development.json` and `alternatives.json` have older ranges, which are too narrow.** They come from a million random pairs and keep
+each cutoff as it came out. So do the `.json` files of the sealed samples. The ranges in the tables here and at the end
+of the pages set the cutoff again and are about twice as wide.
 
 ## Results in development
 
@@ -128,10 +129,10 @@ pairs and with the cutoff set again in each of 1,000 draws of whole items:
 ## Links learned elsewhere
 
 `trial.py` scores links files that were learned from other names, such as those of `make match-reference`, on development
-names that share no spelling with them. [This page](trials/2026-12-links-outside-wikidata.md) has a run: the links from
-Wikidata tie with AnyAscii's full table outside Wikidata and trail it in seven languages on places.
-[A charge for several readings](trials/2026-12-reading-charge.md) closes that gap, and `cutoffs.py` fits
-[the cutoffs](trials/2026-12-cutoffs.md) on names from two sources.
+names that share no spelling with them. [This page](trials/2026-12-links-outside-wikidata.md) has a run: outside Wikidata the
+links from Wikidata lead AnyAscii's full table on places, and on people no lead is shown.
+[A charge for several readings](trials/2026-12-reading-charge.md) is part of the links files, though no gain from it is
+shown. `cutoffs.py` fits [the cutoffs](trials/2026-12-cutoffs.md) on names from two sources.
 
 ## Several readings of one spelling
 

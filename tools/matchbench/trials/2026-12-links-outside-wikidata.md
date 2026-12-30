@@ -80,6 +80,23 @@ the same way moves no weight by more than 2 parts in a million, and 26 of 37.7 m
 profile, 20 in the small one. The
 reference's own AnyAscii tables give every number in the `.json` file again without a difference.
 
+## Ranges that include the cutoff
+
+The ranges above keep each cutoff as it came out, although about 100 random pairs decide it. So they are too narrow. These
+come from 5 million random pairs, and in each of 1,000 draws every group of items is drawn again, at both ends of a random
+pair too, and every cutoff is set again. The `.json` file has these numbers. The table above has those of the first run.
+
+| Points gained by `links.full` | People | Places |
+| --- | ---: | ---: |
+| Over `anyplain` | 2.2 (-1.4 to 5.5) | 2.4 (0.5 to 3.9) |
+| Over `anysmall` | 6.1 (1.7 to 9.9) | 4.5 (2.7 to 6.4) |
+| Over `ten-line-rule` | 53.0 (46.4 to 61.9) | 47.9 (44.3 to 50.9) |
+
+- **Places are no tie.** `links.full` leads the full AnyAscii table there beyond chance. On people nothing is shown.
+- **One language is behind, not seven.** Turkish is, on places, by 2.6 points (0.6 to 4.8). Among 23 languages chance can
+  do that. The other six are still behind on average, by 0.8 to 2.3 points, each within its range.
+- **Cutoffs:** of 5 million random pairs, 3,587 pass the first cutoff for people in `links.full`, where 500 are allowed.
+
 ## A look at the cause
 
 This was tried after the scores were known, on the same names, so it suggests a change and proves none. Six of the seven

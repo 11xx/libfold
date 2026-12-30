@@ -21,6 +21,7 @@ import trial
 FIT, LEFT_OUT = ("development", "held"), ("spent", "sealed")
 RATES = {"review": 1e-4, "match": 1e-3}
 NEAREST, LANGUAGE_PAIRS = 5, 8
+RANDOM = 1_000_000
 
 
 def samples(reference: Path, path: Path) -> dict[str, list[sample.Item]]:
@@ -56,7 +57,7 @@ def score(task: tuple[str, str, list[sample.Item], Path, Path]) -> tuple[str, st
     work = work / f"{name}-{kind}"
     work.mkdir(parents=True, exist_ok=True)
     trial.build_scorer(work)
-    pairs = sample.pairs(items, 40, trial.RANDOM, close=False)
+    pairs = sample.pairs(items, 40, RANDOM, close=False)
     labels = {label: i for i, label in enumerate(pairs.labels)}
     near = lookalikes(items, labels)
     pairs.labels = list(labels)

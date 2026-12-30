@@ -41,7 +41,7 @@ KINDS = {
 BLIND_KINDS = {**KINDS, "title": (40, True)}
 # A sample from Wikidata has enough of every kind for random pairs of its own.
 WIKIDATA_KINDS = {**dict.fromkeys(("person", "place", "word", "title"), (40, False)), "Japanese person": (1000, False)}
-RANDOM, BLIND_RANDOM = 200_000, 1_000_000
+RANDOM, BLIND_RANDOM = 1_000_000, 5_000_000
 TRAIN_PER_PAIR, TRAIN_TYPED = 100, 3000
 
 
@@ -199,16 +199,62 @@ def pair_weights(langs: np.ndarray) -> np.ndarray:
     return 1.0 / counts[inverse]
 
 
-def gain(hits: np.ndarray, rival: np.ndarray, weights: np.ndarray, groups: np.ndarray) -> list[float]:
-    """Points gained over the rival with a 95% range, from drawing whole groups of items again and again."""
-    _, groups = np.unique(groups, return_inverse=True)
-    count = int(groups.max()) + 1
-    difference = np.bincount(groups, weights * (hits.astype(float) - rival), count)
-    size = np.bincount(groups, weights, count)
-    generator = np.random.Generator(np.random.PCG64(1))
-    draws = generator.multinomial(count, np.full(count, 1.0 / count), size=1000)
-    spread = 100 * (draws @ difference) / (draws @ size)
-    return [round(float(x), 2) for x in (100 * difference.sum() / size.sum(), *np.percentile(spread, [2.5, 97.5]))]
+class Draws:
+    """Ranges from drawing whole groups of items again and again, with every cutoff set again in each draw.
+
+    A random pair counts as often as its two items together, one times the other. Whatever is made here has one row for
+    the sample as it is and one for each draw.
+    """
+
+    COUNT = 1000
+    DEPTH = 50  # A cutoff in a draw lies above the score that this many times the rate exceed.
+
+    def __init__(self, tests: list[sample.Pairs]) -> None:
+        self.weights = pair_weights(np.concatenate([languages_of(pairs) for pairs in tests]))
+        apart = [pairs.owners.astype(np.int64) + (i << 32) for i, pairs in enumerate(tests)]
+        known, owners = np.unique(np.concatenate(apart), return_inverse=True)
+        starts = np.cumsum([0, *(len(pairs.owners) for pairs in tests)])
+        places = list(zip(starts[:-1], tests, strict=True))
+        self.groups = np.concatenate([owners[start + pairs.true[:, 0]] for start, pairs in places])
+        self.ends = np.concatenate([owners[start + pairs.random] for start, pairs in places])
+        generator = np.random.Generator(np.random.PCG64(1))
+        size = len(known)
+        drawn = generator.multinomial(size, np.full(size, 1.0 / size), size=self.COUNT)
+        self.times = np.concatenate([np.ones((1, size)), drawn]).astype(np.float32)
+        meetings = np.bincount(self.ends[:, 0] * size + self.ends[:, 1], minlength=size * size)
+        together = self.times @ meetings.reshape(size, size).astype(np.float32)
+        self.allowed = RATE * np.einsum("ij,ij->i", together, self.times, dtype=np.float64)
+        self.shares = self.times[:, self.groups] * self.weights.astype(np.float32)
+
+    def cutoffs(self, random: np.ndarray) -> np.ndarray:
+        """The score that no more than the rate of the random pairs of each draw exceed."""
+        floor = cutoff(random, RATE * self.DEPTH)
+        top = np.flatnonzero(random > floor)
+        top = top[np.argsort(-random[top], kind="stable")]
+        if not len(top):
+            return np.full(len(self.times), floor)
+        starts = np.flatnonzero(np.r_[True, np.diff(random[top]) != 0])
+        values = np.append(random[top][starts], floor)
+        found = []
+        for times, allowed in zip(np.array_split(self.times, 20), np.array_split(self.allowed, 20), strict=True):
+            above = np.add.reduceat(times[:, self.ends[top, 0]] * times[:, self.ends[top, 1]], starts, axis=1)
+            over = np.cumsum(above, axis=1, dtype=np.float64) > allowed[:, None]
+            found.append(values[np.where(over.any(1), over.argmax(1), len(values) - 1)])
+        return np.concatenate(found)
+
+    def hits(self, true: np.ndarray, random: np.ndarray) -> np.ndarray:
+        """The true pairs above the cutoff of each draw."""
+        return true[None, :] > self.cutoffs(random)[:, None]
+
+    def points(self, values: np.ndarray, part: np.ndarray | slice = slice(None)) -> list[float]:
+        """The weighted mean of what each pair adds, in points, with its 95% range."""
+        shares = self.shares[:, part]
+        with np.errstate(invalid="ignore"):
+            means = 100 * np.einsum("ij,ij->i", values[:, part], shares, dtype=np.float64) / shares.sum(1, np.float64)
+        return [round(float(x), 2) for x in (means[0], *np.nanpercentile(means[1:], [2.5, 97.5]))]
+
+    def gain(self, hits: np.ndarray, rival: np.ndarray, part: np.ndarray | slice = slice(None)) -> list[float]:
+        return self.points(hits.astype(np.float32) - rival, part)
 
 
 def share(hits: np.ndarray, weights: np.ndarray) -> float:
@@ -220,14 +266,16 @@ def report(tests: list[dict[str, sample.Pairs]], scored: dict[str, list[dict]], 
     out: dict[str, dict] = {}
     for kind in tests[0]:
         langs = np.concatenate([languages_of(t[kind]) for t in tests])
-        weights = pair_weights(langs)
-        groups = np.concatenate([t[kind].groups + (i << 24) for i, t in enumerate(tests)])
+        draws = Draws([t[kind] for t in tests])
+        weights = draws.weights
         hits = {}
+        drawn = {}
         rows = {}
         for method, folds in scored.items():
             true, random, close = (np.concatenate([f[kind][x] for f in folds]) for x in ("true", "random", "close"))
             limit = cutoff(random)
             hits[method] = true > limit
+            drawn[method] = draws.hits(true, random)
             known = close > NONE
             wins = (true > close) + 0.5 * (true == close)
             row = {
@@ -251,11 +299,11 @@ def report(tests: list[dict[str, sample.Pairs]], scored: dict[str, list[dict]], 
                 ]
                 row["carried_allowed"] = int(len(parts[0]) * RATE)
             rows[method] = row
-        entry = {"pairs": len(langs), "items": len(np.unique(groups)), "methods": rows}
+        entry = {"pairs": len(langs), "items": len(np.unique(draws.groups)), "methods": rows}
         if RIVAL in hits:
             for method in hits:
                 if method != RIVAL:
-                    rows[method]["gain_over_anyascii"] = gain(hits[method], hits[RIVAL], weights, groups)
+                    rows[method]["gain_over_anyascii"] = draws.gain(drawn[method], drawn[RIVAL])
                     rows[method]["trailing"] = []
             entry["languages"] = {}
             for number, lang in enumerate(LANGUAGES):
@@ -263,7 +311,7 @@ def report(tests: list[dict[str, sample.Pairs]], scored: dict[str, list[dict]], 
                 if inside.sum() >= 30:
                     for method in rows:
                         if method != RIVAL:
-                            by = gain(hits[method][inside], hits[RIVAL][inside], weights[inside], groups[inside])
+                            by = draws.gain(drawn[method], drawn[RIVAL], inside)
                             if by[2] < 0:
                                 rows[method]["trailing"].append(lang)
                     entry["languages"][lang] = {
@@ -272,11 +320,10 @@ def report(tests: list[dict[str, sample.Pairs]], scored: dict[str, list[dict]], 
                     }
                     if OURS in hits:
                         entry["languages"][lang]["gain_over"] = {
-                            m: gain(hits[OURS][inside], hits[m][inside], weights[inside], groups[inside])
-                            for m in SHOWN
+                            m: draws.gain(drawn[OURS], drawn[m], inside) for m in SHOWN
                         }
             if OURS in hits:
-                entry["gain_over"] = {m: gain(hits[OURS], hits[m], weights, groups) for m in hits if m != OURS}
+                entry["gain_over"] = {m: draws.gain(drawn[OURS], drawn[m]) for m in hits if m != OURS}
         out[kind] = entry
     return out
 

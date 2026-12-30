@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "matchbench"))
@@ -134,6 +135,28 @@ class ScoreTest(unittest.TestCase):
         scores = np.arange(10_000)
         self.assertEqual((scores > run.cutoff(scores, 1e-2)).sum(), 100)
         self.assertLessEqual((np.zeros(100) > run.cutoff(np.zeros(100, np.int32), 1e-2)).sum(), 1)
+
+    def test_each_draw_sets_its_own_cutoff(self) -> None:
+        items = crowd(60)
+        sample.divide(items)
+        pairs = sample.pairs(items, 40, 30_000, close=False)
+        generator = np.random.Generator(np.random.PCG64(5))
+        true, random = generator.integers(300, 420, len(pairs.true)), generator.integers(0, 400, len(pairs.random))
+        with mock.patch.multiple(run.Draws, COUNT=6, DEPTH=20), mock.patch.object(run, "RATE", 1e-2):
+            draws = run.Draws([pairs])
+            found = draws.cutoffs(random)
+            self.assertEqual(found[0], run.cutoff(random, 1e-2))
+            for times, limit in zip(draws.times, found, strict=True):
+                # Slowly: repeat every pair as often as its two groups were drawn.
+                often = np.prod([times[ends] for ends in draws.ends.T], axis=0).astype(int)
+                self.assertEqual(limit, run.cutoff(np.repeat(random, often), 1e-2))
+            hits = draws.hits(true, random)
+            shares = draws.times[1:, draws.groups] * draws.weights
+            means = [100 * np.average(hit, weights=weights) for hit, weights in zip(hits[1:], shares, strict=True)]
+            low, high = np.percentile(means, [2.5, 97.5])
+            expected = [100 * np.average(hits[0], weights=draws.weights), low, high]
+            np.testing.assert_allclose(draws.points(hits), expected, atol=0.01)
+            self.assertEqual(draws.gain(hits, hits), [0, 0, 0])
 
     def test_learned_links_and_costs(self) -> None:
         with tempfile.TemporaryDirectory() as build:
