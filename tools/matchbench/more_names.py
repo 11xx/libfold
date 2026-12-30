@@ -71,8 +71,9 @@ def score_table(task: tuple[misses.Names, str, Path, argparse.Namespace]) -> np.
     people, name, tables, args = task
     os.environ["OMP_NUM_THREADS"] = "1"
     system = name.split(" ")[1]
+    mode = "0" if name.endswith("uncharged") else system[0]
     own = argparse.Namespace(**vars(args) | {"work": args.work / f"score {os.getpid()}"})
-    scores = people.score(system[0], system, tables, own)
+    scores = people.score(mode, system, tables, own)
     shutil.rmtree(own.work)
     return scores
 
@@ -99,6 +100,7 @@ def compare(names: misses.Names, scores: dict[str, np.ndarray]) -> dict:
             system: draws.gain(hits[f"all {system}"], hits[f"{size} {system}"]) for system in SYSTEMS
         }
         out[f"all over {size}"]["growth of the lead"] = draws.gain(lead["all"], lead[size])
+    out["gain from the charge"] = {s: draws.gain(hits[f"all {s}"], hits[f"all {s} uncharged"]) for s in SYSTEMS[:2]}
     rows = {}
     for lang in trial.SHARED:
         here = (langs == run.LANGUAGES.index(lang)).any(1)
@@ -135,6 +137,7 @@ def main() -> None:
     parser.add_argument("--cache", type=Path, required=True, help="where wikidata.py keeps what it fetched")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "more-names")
     parser.add_argument("--count", action="store_true", help="say how many names there are, and learn and score none")
+    parser.add_argument("--links", type=Path, default=readings.ROOT / "build" / "match")
     parser.add_argument("--gate-size", action="store_true", help="only see how the range shrinks with more people")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -175,6 +178,9 @@ def main() -> None:
     tasks.reverse()  # The longest first
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(misses.learn, tasks))
+    places |= {f"all {system} uncharged": places[f"all {system}"] for system in SYSTEMS[:2]}
+    for names in named.values():
+        misses.check_against_library(names, args)
     jobs = [(key, name) for key in named for name in places]
     with ProcessPoolExecutor(4) as pool:
         scored = pool.map(score_table, ((named[key], name, places[name], args) for key, name in jobs))

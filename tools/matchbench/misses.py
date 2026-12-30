@@ -164,19 +164,20 @@ class Names:
     def spelled(self, mode: str) -> list[list[str]]:
         if mode == "A":
             return [[text] for text in self.rival]
-        if mode == "R":
+        if mode in "R0":
             return self.offered
         # libfold's readings with AnyAscii's spelling as one more
         return [list(dict.fromkeys([*own, other])) for own, other in zip(self.offered, self.rival, strict=True)]
 
     def score(self, mode: str, system: str, tables: Path, args: argparse.Namespace) -> np.ndarray:
+        """mode is A, R, 0 for libfold's readings without a charge, or + for AnyAscii's spelling as one more of them."""
         spelled = self.spelled(mode)
         lines = [
             f"{lang}\t{'|'.join(own[:MOST_READINGS])}"
             for (lang, _), own in zip(self.pairs.labels, spelled, strict=True)
         ]
         scores = trial.score_spellings(lines, self.which, system, tables, args)
-        if mode != "A":
+        if mode not in "A0":
             taken = np.array([charge(len(own[:MOST_READINGS])) for own in spelled])
             scores = scores - taken[self.which].sum(1)
         return scores
