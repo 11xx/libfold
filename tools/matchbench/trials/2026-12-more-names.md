@@ -201,3 +201,6 @@ What the largest tables gain on the sample from Wikidata, in points:
 - **The lead on people is small.** Without Telugu it is 0.4 (0.0 to 0.9), and without Thai 0.4 (0.0 to 1.0). In both the low end is at or
   just below zero. On places it is 1.8 points (0.6 to 3.1) or more without any one language.
 - **The gate does not grow further.** 0.6 is nearer to 0.6 than to 0.2, and every language has its floor.
+
+**Repeated with other labels and newer readings.** The review fetched every label again and learned on 1964f08, where two kinds of Thai spelling are
+corrected. Every lead in the last table comes out within 0.02 points, and no rule comes out otherwise.
