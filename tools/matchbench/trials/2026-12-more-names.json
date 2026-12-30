@@ -1,0 +1,1910 @@
+{
+ "2026-12-wikidata people": {
+  "found": {
+   "used R.full": 89.5,
+   "used R.small": 88.9,
+   "used A.anyplain": 88.7,
+   "used A.anysmall": 88.2,
+   "1500 R.full": 89.1,
+   "1500 R.small": 88.9,
+   "1500 A.anyplain": 88.2,
+   "1500 A.anysmall": 87.6,
+   "6000 R.full": 89.5,
+   "6000 R.small": 88.9,
+   "6000 A.anyplain": 88.7,
+   "6000 A.anysmall": 88.2,
+   "all R.full": 89.6,
+   "all R.small": 89.0,
+   "all A.anyplain": 89.0,
+   "all A.anysmall": 88.1,
+   "all R.full uncharged": 89.6,
+   "all R.small uncharged": 88.9
+  },
+  "pairs": {
+   "true": 9918,
+   "random": 4999909
+  },
+  "used": {
+   "full over AnyAscii full": [
+    0.81,
+    0.13,
+    1.39
+   ],
+   "full over AnyAscii small": [
+    1.25,
+    0.62,
+    2.02
+   ],
+   "small over AnyAscii small": [
+    0.66,
+    0.16,
+    1.45
+   ],
+   "full over the links in use": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "full over AnyAscii full, one word": [
+    3.12,
+    0.24,
+    6.37
+   ],
+   "full over AnyAscii full, more words": [
+    0.54,
+    -0.06,
+    0.99
+   ]
+  },
+  "1500": {
+   "full over AnyAscii full": [
+    0.91,
+    0.25,
+    1.69
+   ],
+   "full over AnyAscii small": [
+    1.51,
+    0.75,
+    2.24
+   ],
+   "small over AnyAscii small": [
+    1.26,
+    0.56,
+    1.9
+   ],
+   "full over the links in use": [
+    -0.37,
+    -0.79,
+    0.16
+   ],
+   "full over AnyAscii full, one word": [
+    2.12,
+    -0.68,
+    4.84
+   ],
+   "full over AnyAscii full, more words": [
+    0.77,
+    0.2,
+    1.53
+   ]
+  },
+  "6000": {
+   "full over AnyAscii full": [
+    0.78,
+    0.22,
+    1.37
+   ],
+   "full over AnyAscii small": [
+    1.34,
+    0.62,
+    2.05
+   ],
+   "small over AnyAscii small": [
+    0.75,
+    0.13,
+    1.46
+   ],
+   "full over the links in use": [
+    0.05,
+    -0.37,
+    0.61
+   ],
+   "full over AnyAscii full, one word": [
+    1.23,
+    -0.77,
+    3.31
+   ],
+   "full over AnyAscii full, more words": [
+    0.73,
+    0.22,
+    1.29
+   ]
+  },
+  "all": {
+   "full over AnyAscii full": [
+    0.64,
+    0.15,
+    1.24
+   ],
+   "full over AnyAscii small": [
+    1.5,
+    0.92,
+    2.25
+   ],
+   "small over AnyAscii small": [
+    0.84,
+    0.29,
+    1.51
+   ],
+   "full over the links in use": [
+    0.14,
+    -0.2,
+    0.71
+   ],
+   "full over AnyAscii full, one word": [
+    1.83,
+    -0.78,
+    4.53
+   ],
+   "full over AnyAscii full, more words": [
+    0.5,
+    0.13,
+    1.02
+   ]
+  },
+  "all over 1500": {
+   "R.full": [
+    0.52,
+    0.18,
+    0.96
+   ],
+   "R.small": [
+    0.11,
+    -0.25,
+    0.51
+   ],
+   "A.anyplain": [
+    0.79,
+    0.32,
+    1.26
+   ],
+   "A.anysmall": [
+    0.53,
+    0.02,
+    0.97
+   ],
+   "growth of the lead": [
+    -0.27,
+    -0.82,
+    0.31
+   ]
+  },
+  "all over 6000": {
+   "R.full": [
+    0.09,
+    -0.19,
+    0.43
+   ],
+   "R.small": [
+    0.02,
+    -0.25,
+    0.32
+   ],
+   "A.anyplain": [
+    0.23,
+    -0.13,
+    0.52
+   ],
+   "A.anysmall": [
+    -0.07,
+    -0.48,
+    0.27
+   ],
+   "growth of the lead": [
+    -0.14,
+    -0.53,
+    0.33
+   ]
+  },
+  "gain from the charge": {
+   "R.full": [
+    0.07,
+    -0.22,
+    0.28
+   ],
+   "R.small": [
+    0.03,
+    -0.2,
+    0.29
+   ]
+  },
+  "all, full over AnyAscii full by language": {
+   "ar": [
+    1.93,
+    0.66,
+    3.1
+   ],
+   "bn": [
+    1.77,
+    0.33,
+    3.51
+   ],
+   "de": [
+    -0.34,
+    -1.08,
+    0.58
+   ],
+   "el": [
+    0.11,
+    -0.9,
+    1.0
+   ],
+   "en": [
+    0.34,
+    -0.23,
+    1.03
+   ],
+   "fa": [
+    0.8,
+    -0.11,
+    2.04
+   ],
+   "fr": [
+    0.34,
+    -0.45,
+    1.25
+   ],
+   "he": [
+    -0.23,
+    -1.12,
+    1.09
+   ],
+   "hi": [
+    1.48,
+    0.11,
+    2.56
+   ],
+   "hy": [
+    0.0,
+    -0.59,
+    0.64
+   ],
+   "ja": [
+    0.0,
+    -1.19,
+    1.17
+   ],
+   "ka": [
+    0.29,
+    -0.4,
+    1.47
+   ],
+   "ko": [
+    0.35,
+    -0.59,
+    1.22
+   ],
+   "lt": [
+    -0.35,
+    -1.33,
+    0.63
+   ],
+   "pl": [
+    -0.34,
+    -0.96,
+    0.57
+   ],
+   "ru": [
+    -0.11,
+    -0.92,
+    1.05
+   ],
+   "ta": [
+    1.75,
+    0.46,
+    3.8
+   ],
+   "te": [
+    2.64,
+    0.64,
+    5.67
+   ],
+   "th": [
+    2.87,
+    1.04,
+    5.26
+   ],
+   "tr": [
+    -0.24,
+    -1.36,
+    0.32
+   ],
+   "uk": [
+    0.96,
+    -0.12,
+    2.07
+   ],
+   "vi": [
+    0.35,
+    -0.8,
+    1.6
+   ],
+   "zh": [
+    0.45,
+    -0.78,
+    1.97
+   ]
+  },
+  "behind": []
+ },
+ "2026-12-wikidata cities": {
+  "found": {
+   "used R.full": 85.2,
+   "used R.small": 84.0,
+   "used A.anyplain": 82.6,
+   "used A.anysmall": 81.3,
+   "1500 R.full": 85.7,
+   "1500 R.small": 84.8,
+   "1500 A.anyplain": 83.3,
+   "1500 A.anysmall": 80.8,
+   "6000 R.full": 86.7,
+   "6000 R.small": 85.4,
+   "6000 A.anyplain": 84.1,
+   "6000 A.anysmall": 81.6,
+   "all R.full": 87.1,
+   "all R.small": 85.2,
+   "all A.anyplain": 84.4,
+   "all A.anysmall": 82.1,
+   "all R.full uncharged": 86.7,
+   "all R.small uncharged": 85.2
+  },
+  "pairs": {
+   "true": 10120,
+   "random": 4999786
+  },
+  "used": {
+   "full over AnyAscii full": [
+    2.66,
+    1.12,
+    4.25
+   ],
+   "full over AnyAscii small": [
+    3.96,
+    2.35,
+    5.82
+   ],
+   "small over AnyAscii small": [
+    2.74,
+    1.1,
+    4.42
+   ],
+   "full over the links in use": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "full over AnyAscii full, one word": [
+    2.78,
+    1.13,
+    4.5
+   ],
+   "full over AnyAscii full, more words": [
+    1.51,
+    0.0,
+    3.24
+   ]
+  },
+  "1500": {
+   "full over AnyAscii full": [
+    2.39,
+    1.24,
+    4.16
+   ],
+   "full over AnyAscii small": [
+    4.9,
+    3.69,
+    6.78
+   ],
+   "small over AnyAscii small": [
+    3.95,
+    2.53,
+    5.54
+   ],
+   "full over the links in use": [
+    0.52,
+    -0.64,
+    1.65
+   ],
+   "full over AnyAscii full, one word": [
+    2.5,
+    1.25,
+    4.43
+   ],
+   "full over AnyAscii full, more words": [
+    1.41,
+    0.31,
+    2.84
+   ]
+  },
+  "6000": {
+   "full over AnyAscii full": [
+    2.62,
+    1.11,
+    4.24
+   ],
+   "full over AnyAscii small": [
+    5.17,
+    3.52,
+    6.61
+   ],
+   "small over AnyAscii small": [
+    3.85,
+    2.25,
+    5.24
+   ],
+   "full over the links in use": [
+    1.53,
+    0.13,
+    2.45
+   ],
+   "full over AnyAscii full, one word": [
+    2.64,
+    1.07,
+    4.32
+   ],
+   "full over AnyAscii full, more words": [
+    2.42,
+    0.84,
+    4.42
+   ]
+  },
+  "all": {
+   "full over AnyAscii full": [
+    2.66,
+    1.49,
+    4.17
+   ],
+   "full over AnyAscii small": [
+    5.0,
+    3.66,
+    6.44
+   ],
+   "small over AnyAscii small": [
+    3.15,
+    1.64,
+    4.5
+   ],
+   "full over the links in use": [
+    1.85,
+    0.73,
+    2.84
+   ],
+   "full over AnyAscii full, one word": [
+    2.71,
+    1.43,
+    4.34
+   ],
+   "full over AnyAscii full, more words": [
+    2.22,
+    0.59,
+    3.88
+   ]
+  },
+  "all over 1500": {
+   "R.full": [
+    1.32,
+    0.33,
+    2.19
+   ],
+   "R.small": [
+    0.42,
+    -0.28,
+    1.32
+   ],
+   "A.anyplain": [
+    1.06,
+    -0.0,
+    2.15
+   ],
+   "A.anysmall": [
+    1.23,
+    0.45,
+    2.48
+   ],
+   "growth of the lead": [
+    0.27,
+    -1.1,
+    1.32
+   ]
+  },
+  "all over 6000": {
+   "R.full": [
+    0.32,
+    -0.28,
+    1.22
+   ],
+   "R.small": [
+    -0.22,
+    -0.79,
+    0.37
+   ],
+   "A.anyplain": [
+    0.28,
+    -0.46,
+    1.01
+   ],
+   "A.anysmall": [
+    0.48,
+    -0.18,
+    1.16
+   ],
+   "growth of the lead": [
+    0.04,
+    -0.89,
+    1.19
+   ]
+  },
+  "gain from the charge": {
+   "R.full": [
+    0.41,
+    -0.39,
+    1.02
+   ],
+   "R.small": [
+    -0.03,
+    -0.65,
+    0.61
+   ]
+  },
+  "all, full over AnyAscii full by language": {
+   "ar": [
+    7.27,
+    4.96,
+    10.51
+   ],
+   "bn": [
+    3.18,
+    0.72,
+    5.87
+   ],
+   "de": [
+    -0.23,
+    -1.6,
+    1.31
+   ],
+   "el": [
+    0.0,
+    -1.67,
+    2.62
+   ],
+   "en": [
+    0.34,
+    -0.84,
+    2.35
+   ],
+   "fa": [
+    4.77,
+    2.34,
+    7.45
+   ],
+   "fr": [
+    0.57,
+    -0.71,
+    2.11
+   ],
+   "he": [
+    4.32,
+    1.6,
+    7.66
+   ],
+   "hi": [
+    2.16,
+    -0.8,
+    4.82
+   ],
+   "hy": [
+    0.8,
+    -0.84,
+    2.08
+   ],
+   "ja": [
+    4.89,
+    1.67,
+    8.12
+   ],
+   "ka": [
+    1.36,
+    -0.23,
+    3.13
+   ],
+   "ko": [
+    2.5,
+    -0.29,
+    5.14
+   ],
+   "lt": [
+    0.91,
+    -0.67,
+    2.67
+   ],
+   "pl": [
+    0.91,
+    -0.47,
+    2.46
+   ],
+   "ru": [
+    0.91,
+    -0.22,
+    2.22
+   ],
+   "ta": [
+    7.27,
+    3.83,
+    11.62
+   ],
+   "te": [
+    4.43,
+    1.95,
+    7.58
+   ],
+   "th": [
+    12.95,
+    8.7,
+    18.05
+   ],
+   "tr": [
+    0.57,
+    -0.94,
+    2.23
+   ],
+   "uk": [
+    1.48,
+    -0.23,
+    3.11
+   ],
+   "vi": [
+    -0.57,
+    -1.91,
+    0.88
+   ],
+   "zh": [
+    0.34,
+    -2.02,
+    2.62
+   ]
+  },
+  "behind": []
+ },
+ "development people": {
+  "found": {
+   "used R.full": 77.0,
+   "used R.small": 73.0,
+   "used A.anyplain": 74.7,
+   "used A.anysmall": 70.8,
+   "1500 R.full": 77.9,
+   "1500 R.small": 75.9,
+   "1500 A.anyplain": 75.1,
+   "1500 A.anysmall": 72.8,
+   "6000 R.full": 77.9,
+   "6000 R.small": 75.2,
+   "6000 A.anyplain": 74.1,
+   "6000 A.anysmall": 73.2,
+   "all R.full": 78.7,
+   "all R.small": 75.4,
+   "all A.anyplain": 75.1,
+   "all A.anysmall": 73.0,
+   "all R.full uncharged": 78.7,
+   "all R.small uncharged": 75.6
+  },
+  "pairs": {
+   "true": 1862,
+   "random": 4999973
+  },
+  "used": {
+   "full over AnyAscii full": [
+    2.23,
+    -1.46,
+    5.27
+   ],
+   "full over AnyAscii small": [
+    6.12,
+    1.81,
+    9.96
+   ],
+   "small over AnyAscii small": [
+    2.18,
+    -0.93,
+    5.62
+   ],
+   "full over the links in use": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "full over AnyAscii full, one word": [
+    1.56,
+    -2.23,
+    4.65
+   ],
+   "full over AnyAscii full, more words": [
+    11.18,
+    3.89,
+    20.1
+   ]
+  },
+  "1500": {
+   "full over AnyAscii full": [
+    2.77,
+    -1.98,
+    6.57
+   ],
+   "full over AnyAscii small": [
+    5.01,
+    -0.62,
+    8.86
+   ],
+   "small over AnyAscii small": [
+    3.07,
+    -1.78,
+    7.06
+   ],
+   "full over the links in use": [
+    0.91,
+    -1.68,
+    2.47
+   ],
+   "full over AnyAscii full, one word": [
+    2.11,
+    -2.84,
+    6.27
+   ],
+   "full over AnyAscii full, more words": [
+    11.61,
+    2.99,
+    20.84
+   ]
+  },
+  "6000": {
+   "full over AnyAscii full": [
+    3.77,
+    -1.23,
+    7.14
+   ],
+   "full over AnyAscii small": [
+    4.68,
+    0.29,
+    8.53
+   ],
+   "small over AnyAscii small": [
+    2.0,
+    -1.28,
+    6.58
+   ],
+   "full over the links in use": [
+    0.93,
+    -1.59,
+    2.37
+   ],
+   "full over AnyAscii full, one word": [
+    3.02,
+    -2.44,
+    6.48
+   ],
+   "full over AnyAscii full, more words": [
+    13.92,
+    5.83,
+    23.35
+   ]
+  },
+  "all": {
+   "full over AnyAscii full": [
+    3.59,
+    -0.17,
+    7.13
+   ],
+   "full over AnyAscii small": [
+    5.78,
+    1.66,
+    9.29
+   ],
+   "small over AnyAscii small": [
+    2.43,
+    -1.28,
+    6.47
+   ],
+   "full over the links in use": [
+    1.78,
+    -0.32,
+    4.14
+   ],
+   "full over AnyAscii full, one word": [
+    2.83,
+    -0.99,
+    6.51
+   ],
+   "full over AnyAscii full, more words": [
+    13.92,
+    5.54,
+    23.35
+   ]
+  },
+  "all over 1500": {
+   "R.full": [
+    0.87,
+    -0.71,
+    3.61
+   ],
+   "R.small": [
+    -0.54,
+    -2.42,
+    2.09
+   ],
+   "A.anyplain": [
+    0.04,
+    -1.79,
+    2.44
+   ],
+   "A.anysmall": [
+    0.11,
+    -3.04,
+    2.78
+   ],
+   "growth of the lead": [
+    0.83,
+    -1.77,
+    4.03
+   ]
+  },
+  "all over 6000": {
+   "R.full": [
+    0.85,
+    -0.67,
+    4.05
+   ],
+   "R.small": [
+    0.19,
+    -1.64,
+    1.51
+   ],
+   "A.anyplain": [
+    1.03,
+    -1.09,
+    2.83
+   ],
+   "A.anysmall": [
+    -0.24,
+    -1.77,
+    2.08
+   ],
+   "growth of the lead": [
+    -0.18,
+    -1.85,
+    3.2
+   ]
+  },
+  "gain from the charge": {
+   "R.full": [
+    0.01,
+    -1.48,
+    1.41
+   ],
+   "R.small": [
+    -0.23,
+    -1.57,
+    1.69
+   ]
+  },
+  "all, full over AnyAscii full by language": {
+   "ar": [
+    16.79,
+    5.01,
+    31.87
+   ],
+   "bn": [
+    0.97,
+    -2.55,
+    6.73
+   ],
+   "de": [
+    2.6,
+    -4.38,
+    5.56
+   ],
+   "en": [
+    2.37,
+    -2.13,
+    4.95
+   ],
+   "fr": [
+    1.89,
+    -3.02,
+    5.39
+   ],
+   "ja": [
+    2.27,
+    -1.46,
+    5.98
+   ],
+   "ko": [
+    2.05,
+    -3.17,
+    7.63
+   ],
+   "lt": [
+    1.89,
+    -1.11,
+    6.78
+   ],
+   "ru": [
+    1.89,
+    -1.89,
+    4.22
+   ],
+   "tr": [
+    2.6,
+    -1.3,
+    6.24
+   ],
+   "uk": [
+    1.7,
+    -1.55,
+    4.81
+   ],
+   "zh": [
+    4.64,
+    -1.54,
+    8.93
+   ]
+  },
+  "behind": []
+ },
+ "development cities": {
+  "found": {
+   "used R.full": 80.4,
+   "used R.small": 79.7,
+   "used A.anyplain": 78.1,
+   "used A.anysmall": 76.0,
+   "1500 R.full": 80.6,
+   "1500 R.small": 79.5,
+   "1500 A.anyplain": 77.9,
+   "1500 A.anysmall": 75.3,
+   "6000 R.full": 81.7,
+   "6000 R.small": 80.2,
+   "6000 A.anyplain": 79.2,
+   "6000 A.anysmall": 76.3,
+   "all R.full": 81.7,
+   "all R.small": 80.4,
+   "all A.anyplain": 78.9,
+   "all A.anysmall": 76.9,
+   "all R.full uncharged": 81.9,
+   "all R.small uncharged": 80.2
+  },
+  "pairs": {
+   "true": 10120,
+   "random": 4999786
+  },
+  "used": {
+   "full over AnyAscii full": [
+    2.29,
+    0.65,
+    3.73
+   ],
+   "full over AnyAscii small": [
+    4.41,
+    2.83,
+    6.31
+   ],
+   "small over AnyAscii small": [
+    3.77,
+    2.0,
+    5.51
+   ],
+   "full over the links in use": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "full over AnyAscii full, one word": [
+    2.49,
+    0.77,
+    3.97
+   ],
+   "full over AnyAscii full, more words": [
+    -0.83,
+    -3.23,
+    1.4
+   ]
+  },
+  "1500": {
+   "full over AnyAscii full": [
+    2.74,
+    1.27,
+    4.28
+   ],
+   "full over AnyAscii small": [
+    5.29,
+    3.58,
+    7.34
+   ],
+   "small over AnyAscii small": [
+    4.22,
+    2.44,
+    6.06
+   ],
+   "full over the links in use": [
+    0.23,
+    -1.07,
+    1.44
+   ],
+   "full over AnyAscii full, one word": [
+    2.85,
+    1.32,
+    4.49
+   ],
+   "full over AnyAscii full, more words": [
+    1.0,
+    -0.53,
+    2.59
+   ]
+  },
+  "6000": {
+   "full over AnyAscii full": [
+    2.5,
+    1.1,
+    3.94
+   ],
+   "full over AnyAscii small": [
+    5.39,
+    3.55,
+    6.88
+   ],
+   "small over AnyAscii small": [
+    3.83,
+    1.57,
+    5.21
+   ],
+   "full over the links in use": [
+    1.35,
+    -0.01,
+    2.41
+   ],
+   "full over AnyAscii full, one word": [
+    2.62,
+    1.18,
+    4.11
+   ],
+   "full over AnyAscii full, more words": [
+    0.66,
+    -0.94,
+    2.25
+   ]
+  },
+  "all": {
+   "full over AnyAscii full": [
+    2.83,
+    1.39,
+    4.21
+   ],
+   "full over AnyAscii small": [
+    4.83,
+    3.34,
+    6.72
+   ],
+   "small over AnyAscii small": [
+    3.46,
+    1.8,
+    5.21
+   ],
+   "full over the links in use": [
+    1.36,
+    0.11,
+    2.52
+   ],
+   "full over AnyAscii full, one word": [
+    2.97,
+    1.49,
+    4.43
+   ],
+   "full over AnyAscii full, more words": [
+    0.5,
+    -1.0,
+    1.89
+   ]
+  },
+  "all over 1500": {
+   "R.full": [
+    1.14,
+    0.08,
+    2.24
+   ],
+   "R.small": [
+    0.83,
+    -0.3,
+    2.06
+   ],
+   "A.anyplain": [
+    1.05,
+    -0.16,
+    2.32
+   ],
+   "A.anysmall": [
+    1.59,
+    0.0,
+    3.12
+   ],
+   "growth of the lead": [
+    0.09,
+    -1.44,
+    1.51
+   ]
+  },
+  "all over 6000": {
+   "R.full": [
+    0.01,
+    -0.61,
+    0.94
+   ],
+   "R.small": [
+    0.19,
+    -0.44,
+    1.29
+   ],
+   "A.anyplain": [
+    -0.32,
+    -1.21,
+    0.79
+   ],
+   "A.anysmall": [
+    0.56,
+    -0.56,
+    1.35
+   ],
+   "growth of the lead": [
+    0.33,
+    -0.89,
+    1.62
+   ]
+  },
+  "gain from the charge": {
+   "R.full": [
+    -0.2,
+    -0.76,
+    0.69
+   ],
+   "R.small": [
+    0.13,
+    -0.77,
+    1.2
+   ]
+  },
+  "all, full over AnyAscii full by language": {
+   "ar": [
+    8.18,
+    5.65,
+    12.83
+   ],
+   "bn": [
+    4.09,
+    1.16,
+    6.11
+   ],
+   "de": [
+    -0.34,
+    -2.05,
+    1.05
+   ],
+   "el": [
+    2.16,
+    -0.0,
+    4.55
+   ],
+   "en": [
+    1.02,
+    -0.8,
+    2.23
+   ],
+   "fa": [
+    8.07,
+    5.04,
+    11.14
+   ],
+   "fr": [
+    -0.11,
+    -1.52,
+    2.01
+   ],
+   "he": [
+    6.02,
+    2.39,
+    9.2
+   ],
+   "hi": [
+    2.95,
+    0.5,
+    5.26
+   ],
+   "hy": [
+    1.25,
+    -0.6,
+    2.97
+   ],
+   "ja": [
+    3.98,
+    1.22,
+    6.97
+   ],
+   "ka": [
+    0.11,
+    -1.23,
+    2.39
+   ],
+   "ko": [
+    1.93,
+    -1.1,
+    4.01
+   ],
+   "lt": [
+    0.8,
+    -1.21,
+    2.58
+   ],
+   "pl": [
+    1.02,
+    -0.95,
+    3.11
+   ],
+   "ru": [
+    0.68,
+    -1.25,
+    2.6
+   ],
+   "ta": [
+    7.73,
+    3.98,
+    9.97
+   ],
+   "te": [
+    2.5,
+    -1.02,
+    4.56
+   ],
+   "th": [
+    12.5,
+    9.44,
+    16.47
+   ],
+   "tr": [
+    -0.57,
+    -2.33,
+    1.91
+   ],
+   "uk": [
+    0.68,
+    -1.34,
+    2.74
+   ],
+   "vi": [
+    -1.02,
+    -2.82,
+    1.05
+   ],
+   "zh": [
+    1.36,
+    -2.15,
+    4.5
+   ]
+  },
+  "behind": []
+ },
+ "spent people": {
+  "found": {
+   "used R.full": 82.1,
+   "used R.small": 81.5,
+   "used A.anyplain": 77.6,
+   "used A.anysmall": 73.5,
+   "1500 R.full": 84.1,
+   "1500 R.small": 81.9,
+   "1500 A.anyplain": 80.3,
+   "1500 A.anysmall": 76.2,
+   "6000 R.full": 85.5,
+   "6000 R.small": 83.0,
+   "6000 A.anyplain": 78.1,
+   "6000 A.anysmall": 77.6,
+   "all R.full": 85.1,
+   "all R.small": 83.1,
+   "all A.anyplain": 79.7,
+   "all A.anysmall": 78.1,
+   "all R.full uncharged": 83.7,
+   "all R.small uncharged": 82.3
+  },
+  "pairs": {
+   "true": 1467,
+   "random": 4999974
+  },
+  "used": {
+   "full over AnyAscii full": [
+    4.51,
+    -3.83,
+    10.07
+   ],
+   "full over AnyAscii small": [
+    8.66,
+    -1.28,
+    15.7
+   ],
+   "small over AnyAscii small": [
+    8.03,
+    -3.43,
+    15.22
+   ],
+   "full over the links in use": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "full over AnyAscii full, one word": [
+    3.18,
+    -4.98,
+    8.9
+   ],
+   "full over AnyAscii full, more words": [
+    22.46,
+    0.0,
+    42.73
+   ]
+  },
+  "1500": {
+   "full over AnyAscii full": [
+    3.82,
+    -1.47,
+    11.04
+   ],
+   "full over AnyAscii small": [
+    7.95,
+    -0.58,
+    16.32
+   ],
+   "small over AnyAscii small": [
+    5.71,
+    -2.06,
+    13.58
+   ],
+   "full over the links in use": [
+    2.0,
+    -0.94,
+    5.9
+   ],
+   "full over AnyAscii full, one word": [
+    2.31,
+    -2.63,
+    9.52
+   ],
+   "full over AnyAscii full, more words": [
+    24.11,
+    0.0,
+    58.41
+   ]
+  },
+  "6000": {
+   "full over AnyAscii full": [
+    7.41,
+    0.23,
+    14.82
+   ],
+   "full over AnyAscii small": [
+    7.84,
+    0.48,
+    15.66
+   ],
+   "small over AnyAscii small": [
+    5.32,
+    -2.7,
+    12.89
+   ],
+   "full over the links in use": [
+    3.36,
+    -0.05,
+    7.07
+   ],
+   "full over AnyAscii full, one word": [
+    5.88,
+    -1.09,
+    11.46
+   ],
+   "full over AnyAscii full, more words": [
+    27.99,
+    0.0,
+    67.6
+   ]
+  },
+  "all": {
+   "full over AnyAscii full": [
+    5.42,
+    -0.17,
+    13.38
+   ],
+   "full over AnyAscii small": [
+    6.95,
+    0.23,
+    15.4
+   ],
+   "small over AnyAscii small": [
+    4.92,
+    -2.64,
+    13.29
+   ],
+   "full over the links in use": [
+    2.96,
+    -0.09,
+    6.89
+   ],
+   "full over AnyAscii full, one word": [
+    3.8,
+    -1.57,
+    10.05
+   ],
+   "full over AnyAscii full, more words": [
+    27.16,
+    -1.16,
+    67.16
+   ]
+  },
+  "all over 1500": {
+   "R.full": [
+    0.97,
+    -1.39,
+    3.39
+   ],
+   "R.small": [
+    1.18,
+    -1.72,
+    3.4
+   ],
+   "A.anyplain": [
+    -0.63,
+    -5.62,
+    2.43
+   ],
+   "A.anysmall": [
+    1.97,
+    -3.7,
+    5.53
+   ],
+   "growth of the lead": [
+    1.6,
+    -2.37,
+    6.7
+   ]
+  },
+  "all over 6000": {
+   "R.full": [
+    -0.4,
+    -1.69,
+    1.8
+   ],
+   "R.small": [
+    0.1,
+    -1.58,
+    1.54
+   ],
+   "A.anyplain": [
+    1.59,
+    -2.55,
+    3.62
+   ],
+   "A.anysmall": [
+    0.5,
+    -3.04,
+    2.03
+   ],
+   "growth of the lead": [
+    -1.99,
+    -3.51,
+    3.1
+   ]
+  },
+  "gain from the charge": {
+   "R.full": [
+    1.36,
+    -1.46,
+    2.58
+   ],
+   "R.small": [
+    0.74,
+    -2.0,
+    2.31
+   ]
+  },
+  "all, full over AnyAscii full by language": {
+   "de": [
+    3.21,
+    -2.95,
+    12.47
+   ],
+   "en": [
+    1.85,
+    -2.34,
+    9.46
+   ],
+   "fr": [
+    2.38,
+    -2.62,
+    12.06
+   ],
+   "ja": [
+    5.36,
+    -0.62,
+    10.62
+   ],
+   "ko": [
+    1.39,
+    -2.89,
+    7.22
+   ],
+   "lt": [
+    3.93,
+    -3.15,
+    13.29
+   ],
+   "ru": [
+    0.97,
+    -3.18,
+    6.76
+   ],
+   "tr": [
+    2.38,
+    -3.02,
+    11.04
+   ],
+   "uk": [
+    2.61,
+    -2.43,
+    8.15
+   ],
+   "zh": [
+    5.89,
+    -4.24,
+    14.16
+   ]
+  },
+  "behind": []
+ },
+ "spent cities": {
+  "found": {
+   "used R.full": 84.4,
+   "used R.small": 83.4,
+   "used A.anyplain": 82.4,
+   "used A.anysmall": 80.7,
+   "1500 R.full": 83.6,
+   "1500 R.small": 83.1,
+   "1500 A.anyplain": 81.2,
+   "1500 A.anysmall": 79.5,
+   "6000 R.full": 85.0,
+   "6000 R.small": 83.3,
+   "6000 A.anyplain": 81.8,
+   "6000 A.anysmall": 80.2,
+   "all R.full": 85.0,
+   "all R.small": 83.8,
+   "all A.anyplain": 82.4,
+   "all A.anysmall": 80.7,
+   "all R.full uncharged": 84.6,
+   "all R.small uncharged": 83.7
+  },
+  "pairs": {
+   "true": 10043,
+   "random": 4999906
+  },
+  "used": {
+   "full over AnyAscii full": [
+    1.99,
+    0.69,
+    3.61
+   ],
+   "full over AnyAscii small": [
+    3.66,
+    2.09,
+    5.3
+   ],
+   "small over AnyAscii small": [
+    2.66,
+    1.24,
+    4.63
+   ],
+   "full over the links in use": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "full over AnyAscii full, one word": [
+    2.04,
+    0.66,
+    3.72
+   ],
+   "full over AnyAscii full, more words": [
+    1.1,
+    -0.33,
+    3.35
+   ]
+  },
+  "1500": {
+   "full over AnyAscii full": [
+    2.41,
+    1.29,
+    4.16
+   ],
+   "full over AnyAscii small": [
+    4.05,
+    2.84,
+    5.75
+   ],
+   "small over AnyAscii small": [
+    3.52,
+    1.98,
+    5.09
+   ],
+   "full over the links in use": [
+    -0.82,
+    -1.73,
+    0.57
+   ],
+   "full over AnyAscii full, one word": [
+    2.48,
+    1.35,
+    4.26
+   ],
+   "full over AnyAscii full, more words": [
+    1.1,
+    -0.75,
+    3.63
+   ]
+  },
+  "6000": {
+   "full over AnyAscii full": [
+    3.17,
+    1.68,
+    4.19
+   ],
+   "full over AnyAscii small": [
+    4.76,
+    3.23,
+    6.14
+   ],
+   "small over AnyAscii small": [
+    3.13,
+    1.65,
+    4.64
+   ],
+   "full over the links in use": [
+    0.55,
+    -0.5,
+    1.61
+   ],
+   "full over AnyAscii full, one word": [
+    3.27,
+    1.68,
+    4.3
+   ],
+   "full over AnyAscii full, more words": [
+    1.29,
+    0.0,
+    3.3
+   ]
+  },
+  "all": {
+   "full over AnyAscii full": [
+    2.56,
+    1.27,
+    3.95
+   ],
+   "full over AnyAscii small": [
+    4.33,
+    2.92,
+    6.09
+   ],
+   "small over AnyAscii small": [
+    3.15,
+    1.56,
+    4.81
+   ],
+   "full over the links in use": [
+    0.59,
+    -0.36,
+    1.62
+   ],
+   "full over AnyAscii full, one word": [
+    2.6,
+    1.26,
+    4.06
+   ],
+   "full over AnyAscii full, more words": [
+    2.02,
+    0.41,
+    3.58
+   ]
+  },
+  "all over 1500": {
+   "R.full": [
+    1.41,
+    0.23,
+    2.22
+   ],
+   "R.small": [
+    0.76,
+    -0.34,
+    1.61
+   ],
+   "A.anyplain": [
+    1.25,
+    0.22,
+    2.38
+   ],
+   "A.anysmall": [
+    1.14,
+    -0.19,
+    2.13
+   ],
+   "growth of the lead": [
+    0.16,
+    -1.45,
+    1.3
+   ]
+  },
+  "all over 6000": {
+   "R.full": [
+    0.05,
+    -0.59,
+    0.75
+   ],
+   "R.small": [
+    0.5,
+    -0.3,
+    1.0
+   ],
+   "A.anyplain": [
+    0.65,
+    -0.34,
+    1.32
+   ],
+   "A.anysmall": [
+    0.48,
+    -0.46,
+    1.03
+   ],
+   "growth of the lead": [
+    -0.6,
+    -1.4,
+    0.57
+   ]
+  },
+  "gain from the charge": {
+   "R.full": [
+    0.38,
+    -0.39,
+    0.98
+   ],
+   "R.small": [
+    0.16,
+    -0.61,
+    0.78
+   ]
+  },
+  "all, full over AnyAscii full by language": {
+   "ar": [
+    6.02,
+    2.91,
+    9.7
+   ],
+   "bn": [
+    2.73,
+    -0.0,
+    4.84
+   ],
+   "de": [
+    1.48,
+    -0.12,
+    3.28
+   ],
+   "el": [
+    2.61,
+    0.4,
+    5.21
+   ],
+   "en": [
+    0.11,
+    -1.37,
+    1.94
+   ],
+   "fa": [
+    4.55,
+    1.47,
+    7.51
+   ],
+   "fr": [
+    1.22,
+    -0.7,
+    2.43
+   ],
+   "he": [
+    6.48,
+    3.32,
+    10.57
+   ],
+   "hi": [
+    1.59,
+    -0.35,
+    4.18
+   ],
+   "hy": [
+    0.74,
+    -0.73,
+    2.29
+   ],
+   "ja": [
+    4.66,
+    1.7,
+    8.31
+   ],
+   "ka": [
+    1.36,
+    -0.23,
+    2.91
+   ],
+   "ko": [
+    2.61,
+    0.47,
+    4.98
+   ],
+   "lt": [
+    0.57,
+    -1.14,
+    2.52
+   ],
+   "pl": [
+    0.34,
+    -1.08,
+    2.06
+   ],
+   "ru": [
+    0.68,
+    -1.07,
+    2.44
+   ],
+   "ta": [
+    5.45,
+    2.59,
+    8.42
+   ],
+   "te": [
+    0.91,
+    -2.39,
+    4.05
+   ],
+   "th": [
+    10.91,
+    7.02,
+    14.47
+   ],
+   "tr": [
+    0.66,
+    -1.49,
+    2.37
+   ],
+   "uk": [
+    2.05,
+    0.35,
+    3.69
+   ],
+   "vi": [
+    -0.91,
+    -2.42,
+    0.98
+   ],
+   "zh": [
+    2.16,
+    -1.02,
+    4.6
+   ]
+  },
+  "behind": []
+ }
+}

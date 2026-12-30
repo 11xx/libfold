@@ -98,3 +98,67 @@ alike. For the ranges, whole groups of names are drawn again, and every draw set
 
 The tables in use stay as they are, and `make match-reference` keeps testing the comparison itself against them. New links get
 a new version.
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before. The full numbers are in the file beside
+this one with the ending `.json`.
+
+18,855 of the 23,999 items were left after the rules, and the three sizes are 1,500, 6,000 and 16,974 items. 17 of 22,085
+spellings of people were too long.
+
+Share found at 1 wrong in 10,000 on the sample from Wikidata, in percent:
+
+| Items learned from | People: `full` | AnyAscii full | `small` | AnyAscii small | Places: `full` | AnyAscii full | `small` | AnyAscii small |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,500 | 89.1 | 88.2 | 88.9 | 87.6 | 85.7 | 83.3 | 84.8 | 80.8 |
+| 6,000 | 89.5 | 88.7 | 88.9 | 88.2 | 86.7 | 84.1 | 85.4 | 81.6 |
+| 16,974 | 89.6 | 89.0 | 89.0 | 88.1 | 87.1 | 84.4 | 85.2 | 82.1 |
+
+What the largest tables gain, in points:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `full` over AnyAscii's full table | 0.6 (0.1 to 1.2) | 2.7 (1.5 to 4.2) |
+| `full` over AnyAscii's small table | 1.5 (0.9 to 2.3) | 5.0 (3.7 to 6.4) |
+| `small` over AnyAscii's small table | 0.8 (0.3 to 1.5) | 3.2 (1.6 to 4.5) |
+| `full` over the links in use | 0.1 (-0.2 to 0.7) | 1.9 (0.7 to 2.8) |
+| `full` over 1,500 items | 0.5 (0.2 to 1.0) | 1.3 (0.3 to 2.2) |
+| `full` with the charge over without it | 0.1 (-0.2 to 0.3) | 0.4 (-0.4 to 1.0) |
+
+People with a single word on one side: `full` leads AnyAscii's full table by 1.8 points (-0.8 to 4.5), and on the others by 0.5
+(0.1 to 1.0).
+
+What follows, line by line from the table of rules:
+
+- **These links go on.** `full` leads both AnyAscii tables on people and on places, each with the whole range above zero. Their
+  cutoffs come next, and then the plan of the gate.
+- **The largest size is the one to take.** It finds no less than the smaller ones on either kind.
+- **More names help both readers alike.** The lead on people does not grow with the names: from 1,500 items to all it changes by
+  -0.3 points (-0.8 to 0.3).
+- **No language is behind** AnyAscii's full table, on people or on places.
+- **The small file goes on too.** It leads AnyAscii's small table on both.
+- **The charge stays.** It gains 0.1 points on people and 0.4 on places, and no range is below zero. It is still not known to
+  help.
+- **Outside Wikidata** nothing is behind. On places `full` leads the full table by 2.8 points (1.4 to 4.2) in `development` and 2.6
+  (1.3 to 3.9) in `spent`. On people it is 3.6 (-0.2 to 7.1) and 5.4 (-0.2 to 13.4).
+- **The gate needs more people in rare languages,** see below.
+
+### How much one language carries
+
+Every pair of languages counts alike, and Telugu has only 54 of the 2,000 people. Without it `full` leads AnyAscii's full table on
+people by 0.4 points (0.0 to 0.9) and the small one by 1.2 (0.7 to 1.8). Without Thai the first lead is 0.4 (0.0 to 1.0), with
+its low end just below zero, and without any other language it stays above zero. On places the lead is 1.7 (0.5 to 3.1) or more
+without any one language.
+
+Telugu also widens the ranges that were measured for the size of the gate:
+
+| People | Lead of the links in use | Without Telugu |
+| ---: | ---: | ---: |
+| 450 | 1.1 (0.2 to 2.1) | 0.9 (0.1 to 1.8) |
+| 450 others | 1.3 (-0.1 to 2.7) | 0.8 (-0.2 to 1.9) |
+| 900 | 1.5 (0.6 to 2.4) | 1.1 (0.3 to 1.8) |
+| 1,166 | 1.5 (0.6 to 2.4) | 0.8 (0.3 to 1.5) |
+
+Without it the range shrinks by the square root of the number of people, from about 1.0 points either way to 0.6. With enough
+people in every language, 8,000 would leave a little over 0.2.
