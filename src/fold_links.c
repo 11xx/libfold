@@ -114,11 +114,12 @@ fold_status fold_links_from_memory(const unsigned char *data, size_t size, void 
         .spellings = fold_read_u32(data, 16),
         .rows = fold_read_u32(data, 20),
         .kinds = fold_read_u32(data, 32),
+        .charge = fold_read_u32(data, 36),
     };
     uint32_t owns = fold_read_u32(data, 24);
     links.bitmap = links.spellings / 8u + ((links.spellings & 7u) != 0 ? 1u : 0u);
     size_t at = FOLD_LINKS_HEADER;
-    if (links.languages > UINT16_MAX || links.spellings > FOLD_LINK_CODES ||
+    if (links.charge > FOLD_LINKS_MOST_CHARGE || links.languages > UINT16_MAX || links.spellings > FOLD_LINK_CODES ||
         !take(&links.language, data, size, &at, links.languages, FOLD_LINKS_LANGUAGE) ||
         !take(&links.codes, data, size, &at, links.spellings, 2) ||
         !take(&links.present, data, size, &at, (uint64_t)links.languages * links.bitmap, 1) ||

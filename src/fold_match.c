@@ -49,6 +49,7 @@ struct fold_match_name {
     uint32_t row_count;
     uint32_t reading_count;
     uint32_t stretch_count;
+    int32_t charge; /* What several readings take off a score, in FOLD_MATCH_UNIT parts. */
     uint32_t links_digest; /* Rows of different links files have nothing in common. */
     bool complete;
 };
@@ -206,6 +207,28 @@ static void put_reading(name_builder *b, const fold_match_reading *text, uint32_
     }
 }
 
+/* A name with many readings has as many chances to look like a stranger, so each doubling of them costs the same. The
+ * binary logarithm comes out in 256ths, one squaring for each bit of its fraction. */
+static int32_t reading_charge(uint32_t charge, uint32_t readings) {
+    static_assert(FOLD_MATCH_READINGS < 1 << 15, "the fraction starts with 16 bits");
+    if (readings < 2) {
+        return 0;
+    }
+    uint32_t log = 0;
+    uint32_t rest = readings << 16;
+    for (; rest >= UINT32_C(2) << 16; rest >>= 1) {
+        log += 256;
+    }
+    for (uint32_t bit = 128; bit > 0; bit >>= 1) {
+        rest = (uint32_t)(((uint64_t)rest * rest) >> 16);
+        if (rest >= UINT32_C(2) << 16) {
+            rest >>= 1;
+            log += bit;
+        }
+    }
+    return (int32_t)((charge * log + 128u) >> 8);
+}
+
 /* Lay out the arrays of a name behind its header and copy them there. */
 static fold_status pack(const name_builder *b, const fold_allocator *alloc, fold_match_name **out) {
     size_t rows = sizeof(fold_match_name);
@@ -241,6 +264,7 @@ static fold_status pack(const name_builder *b, const fold_allocator *alloc, fold
         .reading_count = b->reading_count,
         .stretch_count = b->stretch_count,
         .links_digest = b->links->digest,
+        .charge = reading_charge(b->links->charge, b->reading_count),
         .complete = b->complete,
     };
     *out = name;
@@ -528,7 +552,7 @@ fold_status fold_match_compare(const fold_allocator *alloc, const fold_match_nam
         }
         comparison c = start(a, b, work);
         winner w = find_winner(&c);
-        match.score = 2 * w.best + weak_part(&w);
+        match.score = 2 * w.best + weak_part(&w) - a->charge - b->charge;
         match.comparable = true;
         fold_internal_free(&resolved, work, size, alignof(int32_t));
     }
@@ -699,12 +723,13 @@ fold_status fold_match_explain(const fold_allocator *alloc, const fold_match_nam
                 make_part(&c, &w, (uint32_t[]){0, w.a->whole.len}, (uint32_t[]){0, w.b->whole.len}, w.best);
             add_links(&c, &w, &w.a->whole, 0, &w.b->whole, 0, table, &found);
         }
-        detail.match.score = 2 * w.best + weak_part(&w);
+        detail.match.score = 2 * w.best + weak_part(&w) - a->charge - b->charge;
         detail.match.comparable = true;
         detail.a_reading = w.a->number;
         detail.b_reading = w.b->number;
         detail.paired = w.paired;
         detail.weakest = weak_part(&w);
+        detail.charge = a->charge + b->charge;
         st = keep_parts(&resolved, &found, &detail);
         fold_internal_free(&resolved, work, size, alignof(int32_t));
     }

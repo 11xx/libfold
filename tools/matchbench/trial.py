@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Score links files that were learned elsewhere on development names, beside AnyAscii with the same comparison.
+"""Score links files that were learned elsewhere on names they never met, beside AnyAscii with the same comparison.
 
 The links and the AnyAscii tables come from the reference of `make match-reference`, which is not in this repository.
 Its trainer has to have written fit, background and costs for anyplain and anysmall into ANYASCII first, beside its
-vocab.A. The names come from items.tsv of collect.py. Names of the blind parts are never read.
+vocab.A.
+
+--names picks the sample: development names of the match test, its spent fifth, which was scored blind once and is an
+ordinary sample since, or the Wikidata names that the reference kept out of its training. The first two come from
+items.tsv of collect.py. --charge scores the links again with a charge for each doubling of the readings.
 """
 
 import argparse
 import json
 import os
+import random
 import re
+import struct
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -43,20 +50,57 @@ def known_names(reference: Path) -> tuple[set[tuple[str, str]], set[str]]:
     return spellings, english
 
 
-def draw_items(reference: Path, path: Path) -> list[sample.Item]:
-    """Development items that share no spelling with the reference, and no English word."""
+def draw_items(reference: Path, path: Path, parts: tuple[str, ...]) -> list[sample.Item]:
+    """Items of these parts that share no spelling with the reference, and no English word."""
     items = sample.load(path)
     sample.divide(items)
     spellings, english = known_names(reference)
     kept = []
     for item in items:
-        if item.part not in sample.FOLDS or item.kind not in KINDS:
+        if item.part not in parts or item.kind not in KINDS:
             continue
         item.labels = {lang: text for lang, text in item.labels.items() if lang in SHARED}
         seen = any((lang, plain(text)) in spellings for lang, text in item.labels.items())
         if len(item.labels) > 1 and not seen and not english & set(readings.words(item.labels.get("en", "")).split()):
             kept.append(item)
     return kept
+
+
+NUMBER = re.compile(r"\d|\b[IVX]+\b")
+
+
+def draw_wikidata(reference: Path) -> list[sample.Item]:
+    """The reference's own names that its tables were not learned from, without those that state a number."""
+    items = []
+    for kind, name in KINDS.items():
+        known = json.loads((reference / "data" / f"{name}-dev.json").read_text(encoding="utf-8"))
+        order = sorted(known)
+        random.Random(284).shuffle(order)
+        # The first half was learned from.
+        held = {item: known[item] for i, item in enumerate(order) if i >= len(order) * 0.5}
+        sealed = json.loads((reference / "data" / f"{name}-sealed.json").read_text(encoding="utf-8"))
+        held |= {item: labels for item, labels in sealed.items() if item not in known}
+        for item, labels in held.items():
+            cut = {lang: re.sub(r"\s*[(,\uff08\u060c\u3001].*$", "", labels[lang]) for lang in labels if lang in SHARED}
+            if len(cut) > 1 and not any(NUMBER.search(text) for text in cut.values()):
+                items.append(sample.Item(f"{name}:{item}", kind, "wikidata", cut))
+    sample.divide(items)
+    return items
+
+
+def draw(names: str, reference: Path, path: Path | None) -> list[sample.Item]:
+    if names == "wikidata":
+        return draw_wikidata(reference)
+    return draw_items(reference, path, sample.FOLDS if names == "development" else ("blind",))
+
+
+def with_charge(links: Path, charge: int, out: Path) -> Path:
+    """The same links file with another charge for each doubling of the readings."""
+    data = bytearray(links.read_bytes())
+    data[36:40] = struct.pack("<I", charge)
+    data[8:12] = struct.pack("<I", zlib.crc32(data[12:]))
+    out.write_bytes(data)
+    return out
 
 
 def anyascii_words(text: str) -> str:
@@ -96,6 +140,10 @@ def score_rival(pairs: sample.Pairs, which: np.ndarray, name: str, args: argpars
 def score(pairs: sample.Pairs, kind: str, args: argparse.Namespace, lib) -> dict[str, dict[str, np.ndarray]]:
     which = np.concatenate([pairs.true, pairs.random])
     found = {f"links.{name}": score_links(pairs, which, args.links / f"links.{name}", args.work) for name in LINKS}
+    if args.charge:
+        for name in LINKS:
+            charged = with_charge(args.links / f"links.{name}", args.charge, args.work / f"links.{name}")
+            found[f"links.{name} charged"] = score_links(pairs, which, charged, args.work)
     found |= {name: score_rival(pairs, which, name, args, kind) for name in RIVALS}
     for name, method in RULES.items():
         found[name] = np.asarray(run.scorer(lib, method, pairs.labels, None)(which)).astype(np.int64)
@@ -115,17 +163,22 @@ def summary(pairs: sample.Pairs, scores: dict[str, dict[str, np.ndarray]], fixed
         "wrong_at_fixed_cutoff": {n: int((scores[n]["random"] > c[0] * 32).sum()) for n, c in fixed.items()},
         "found_at_fixed_cutoff": {n: run.share(scores[n]["true"] > c[0] * 32, weights) for n, c in fixed.items()},
     }
-    for ours in ("links.full", "links.small"):
+    ours_all = [name for name in hits if name.startswith("links.")]
+    for ours in ours_all:
         out[f"{ours} gains over"] = {
             name: run.gain(hits[ours], hits[name], weights, pairs.groups) for name in hits if name != ours
         }
-    behind = {}
-    for lang in SHARED:
-        here = (langs == run.LANGUAGES.index(lang)).any(1)
-        if here.sum() >= 100:
-            rows = [run.gain(hits["links.full"][here], hits[n][here], weights[here], pairs.groups[here]) for n in RIVALS]
-            behind[lang] = dict(zip(RIVALS, rows, strict=True))
-    out["full by language"] = behind
+    for ours in (name for name in ours_all if name.startswith("links.full")):
+        rows = {}
+        for lang in SHARED:
+            here = (langs == run.LANGUAGES.index(lang)).any(1)
+            if here.sum() >= 100:
+                part = (weights[here], pairs.groups[here])
+                rows[lang] = {name: run.gain(hits[ours][here], hits[name][here], *part) for name in RIVALS}
+        out["full by language" + ours.removeprefix("links.full")] = rows
+        out["behind" + ours.removeprefix("links.full")] = {
+            name: [lang for lang, row in rows.items() if row[name][2] < 0] for name in RIVALS
+        }
     return out
 
 
@@ -134,18 +187,23 @@ def main() -> None:
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--anyascii", type=Path, required=True, help="directory of the tables learned from AnyAscii")
     parser.add_argument("--links", type=Path, default=readings.ROOT / "build" / "match")
-    parser.add_argument("--items", type=Path, required=True, help="items.tsv of collect.py")
+    parser.add_argument("--names", choices=("development", "spent", "wikidata"), default="development")
+    parser.add_argument("--items", type=Path, help="items.tsv of collect.py, for all but wikidata")
+    parser.add_argument("--charge", type=int, default=0, help="in 32nds of a natural-log unit")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "trial")
     parser.add_argument("--count", action="store_true", help="say how many names there are, and score none")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
-    items = draw_items(args.reference, args.items)
+    if args.names != "wikidata" and args.items is None:
+        parser.error("--items is needed")
+    items = draw(args.names, args.reference, args.items)
     tests = {k: sample.pairs([i for i in items if i.kind == k], 40, RANDOM, close=False) for k in KINDS}
     for kind, pairs in tests.items():
         inside = [item for item in items if item.kind == kind]
         langs = {lang for lang, _ in pairs.labels}
-        print(f"{kind}: {len(inside)} items, {len(pairs.true)} true pairs, {len(pairs.random)} random, {len(langs)} languages")
+        sizes = f"{len(pairs.true)} true pairs, {len(pairs.random)} random, {len(langs)} languages"
+        print(f"{kind}: {len(inside)} items, {sizes}")
     if args.count:
         return
     source = Path(__file__).with_suffix(".c")

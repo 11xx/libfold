@@ -405,6 +405,7 @@ typedef struct fold_match_detail {
     uint32_t b_reading;
     bool paired; /* Whether words were paired in any order. Otherwise the whole readings were lined up. */
     int32_t weakest; /* What the score lost because even the best complete pairing of words has a weak pair. */
+    int32_t charge; /* What was taken off because the names have several readings. Zero or more. */
     fold_match_part *words; /* The pairs of words, in order of a, or the whole names. Other words found no partner. */
     size_t word_count;
     fold_match_part *links; /* What spells the same sound, in the order of words. Their evidence need not add up. */
