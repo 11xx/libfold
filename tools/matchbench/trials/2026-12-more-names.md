@@ -16,7 +16,7 @@ with tables that swing so much, and more names may also make the links better.
 | List | Half | Holds | Use |
 | --- | --- | --- | --- |
 | `2026-12-links-gate` | the untouched one | 8,000 people, 3,000 places | The gate, once. It is drawn first and only its item numbers are published. Nobody reads or scores its names before the plan of the gate is on `main` |
-| `2026-12-wikidata` | the other | 1,817 people, 1,798 places | Development. It was the match test's second sealed sample |
+| `2026-12-wikidata` | the other | 2,000 people, 2,000 places | Development. It was the match test's second sealed sample |
 | `2026-12-links` | the other | 12,000 people, 12,000 places | Names to learn from |
 
 Spellings that a reader turns into more than 40 letters are left out of the tests, because the reference's scorer takes no
@@ -27,7 +27,7 @@ revisions takes only a few requests a minute. Of 8,900 spellings in 400 items, 6
 can't be seen. The gate will be fetched from its revisions, and its plan will state the hash.
 
 **How long the list of the gate has to be** is worked out before anything else is scored. The tables in use are scored on 450, 900
-and all of the development people, which shows how the range of the lead shrinks with more names. If 8,000 people would leave
+and all of the 1,166 development people that share no spelling or English word with the reference, which shows how the range of the lead shrinks with more names. If 8,000 people would leave
 a range wider than the lead that the largest tables then show, the list is made longer by going on in the same order, and
 training drops whatever meets the new names. That is allowed only while nobody has read or scored a name of the gate. The
 gate also takes true pairs in step with its size. The 40 for each pair of languages in the trials so far would use a third
@@ -41,6 +41,19 @@ name, so Korean, Chinese and Vietnamese family names can be in both, and a perso
 first rule only. Both readers learn from the same names, so the comparison stays fair. Only a program compares them, and it
 prints how many it drops and no names. 17,462 of the 24,000 items are left when half are people and half places, before the
 development sample has its say.
+
+**Measured before anything was learned.** The lead of the tables in use over AnyAscii's full table, with every true pair:
+
+| People | True pairs | Lead in points |
+| ---: | ---: | ---: |
+| 450 | 23,205 | 1.1 (0.2 to 2.1) |
+| 450 others | 23,301 | 1.3 (-0.1 to 2.7) |
+| 900 | 46,548 | 1.5 (0.6 to 2.4) |
+| 1,166 | 60,588 | 1.5 (0.6 to 2.4) |
+
+The range goes from about 1.2 points either way to 0.9 with 2.6 times the people, which is slower than by the square root. Going on
+like that, 8,000 people would leave about 0.5 points either way, and 0.3 at best. So 8,000 are enough for a lead of 0.6 or
+more on people. If the largest tables show less, the list is made longer first.
 
 ## What is learned
 
@@ -64,7 +77,8 @@ scored without it too.
 
 ## What gets scored
 
-Every table once on the people and on the places of the development sample, beside the tables in use, at a cutoff of its own
+Every table once on the people and on the places of the development sample, beside the tables in use, which may have met some
+of these names before and so look better than they are. Each table has a cutoff of its own
 that 1 in 10,000 of 5 million random pairs exceed. The names outside Wikidata, `development` and `spent`, are scored as
 well. The rules below go by the sample from Wikidata, because the others were looked at before. Each pair of languages counts
 alike. For the ranges, whole groups of names are drawn again, and every draw sets its own cutoffs.
