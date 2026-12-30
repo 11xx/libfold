@@ -93,6 +93,22 @@ gain is 16.1 points.
 - **The default tables** grow by 8.2 percent, 226 KB. Reading a Japanese name takes about 25 microseconds instead of 16, and other
   text as long as before.
 
+### Names that share a part with the source
+
+Of the 699 people from Wikidata, by the parts of their written name that also occur in the source, and by those that the new lists hold:
+
+| Parts shared | With anyone in the source | Right, before and after | With the new lists | Right, before and after |
+| --- | ---: | --- | ---: | --- |
+| Family and given name | 529 | 375, 454 | 20 | 6, 16 |
+| One of them | 161 | 51, 66 | 589 | 360, 440 |
+| None | 9 | 2, 2 | 90 | 62, 66 |
+
+The gain is on names whose parts other people share. With 9 names that share nothing, the sample can't show how a name with unseen parts fares.
+
+16 of the 699 have a namesake in the source: another person whose whole name is written the same. The people of the sample were left out
+by item, so the statement above that a scored name never taught its own reading does not hold for these. Without the namesakes the
+lists come out the same to the byte.
+
 ### What other text gains
 
 A stretch of kanji that is no name can still look like one. These get a reading that they did not have:
