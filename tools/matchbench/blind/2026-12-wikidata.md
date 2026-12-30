@@ -6,7 +6,7 @@ which `run.py --blind` refuses to write twice.
 ## What it holds
 
 Names, words and titles that `wikidata.py --draw` picked by a hash of the item number, from the 1,022,272 items with a
-page in 10 or more of 34 Wikipedias on December 1, 2026. The list beside this page has the ending `.items` and names each
+page in 10 or more of 36 Wikipedias on December 1, 2026. The list beside this page has the ending `.items` and names each
 item and its revision. The draw stops at a fixed number of each kind:
 
 | Kind | Drawn | What counts |
@@ -61,3 +61,46 @@ Most languages translate titles and ordinary words, so a low share there is expe
 
 No reading, link, cost or cutoff will be changed to improve a score on this sample. After it is scored it can serve for
 development, never again as a blind test.
+
+## What it showed
+
+Added after the sample was scored. Everything above this heading is as it was committed before, except that the first paragraph
+said 34 Wikipedias where the draw counts 36.
+
+Share found at 100 wrong in 1,000,000 random pairs, in percent, and the gain of `libfold-links` in points with its 95% range:
+
+| | People | Places | Words | Titles | Japanese people |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `ten-line-rule` | 44.6 | 39.2 | 23.4 | 15.2 | 0.6 |
+| `libfold-letters` | 64.0 | 58.7 | 32.2 | 16.6 | 67.7 |
+| `anyascii-links` | 85.0 | 81.2 | 40.4 | 28.9 | 8.7 |
+| `icu-links` | 84.3 | 81.1 | 40.0 | 28.7 | 7.4 |
+| `uroman-links` | 85.4 | 82.4 | 40.2 | 28.7 | 6.7 |
+| `sudachi-links` | 85.4 | 81.8 | 40.3 | 28.9 | 83.3 |
+| `libfold-uncharged` | 85.3 | 83.0 | 39.9 | 29.2 | 69.2 |
+| `libfold-flat-charge` | 85.6 | 83.0 | 40.5 | 28.9 | 69.7 |
+| `libfold-links` | 85.5 | 83.3 | 40.6 | 29.1 | 69.0 |
+| Gain over `anyascii-links` | 0.6 (0.3 to 0.9) | 2.1 (1.5 to 2.7) | 0.2 (-0.1 to 0.4) | 0.2 (-0.1 to 0.5) | 60.2 (56.5 to 64.2) |
+| Gain over `uroman-links` | 0.2 (-0.2 to 0.5) | 0.9 (0.4 to 1.4) | 0.3 (0.1 to 0.5) | 0.4 (0.1 to 0.7) | 62.2 (58.7 to 66.4) |
+
+What follows from the table of rules, line by line:
+
+- **People and places:** libfold leads AnyAscii on both, beyond chance. On people it ties with uroman.
+- **Single languages:** no language falls behind AnyAscii on places. On people Swedish does, 84.9 to 86.0 percent, a gain of
+  -1.1 points (-2.0 to -0.4). It goes on the list in the README.
+- **Charging readings:** `libfold-links` does not beat `libfold-uncharged` on places: 0.26 points (-0.04 to 0.57).
+  The README says so. On people the same gain is 0.3 (0.1 to 0.5).
+- **The flat charge:** 0.1 points ahead of `libfold-links` on people and 0.3 behind on places, so the README recommends it.
+- **Thai:** 80.0 percent of places against 77.0 for ICU, but the range of the lead goes from -0.9 to 7.1. The README says that the
+  lead on places is seen outside Wikidata only.
+- **Japanese people:** Sudachi leads by 14.3 points (10.6 to 18.5). Readings of Japanese names stay the first deficit to repair.
+- **Words and titles:** libfold is behind on neither, and no lead is shown.
+- **Cutoffs fixed beforehand:** between 0 and 125 wrong where 99 or 100 were allowed, so none is over 200. `libfold-links` let 118 pass
+  on people, 94 on places, 69 on words and 92 on Japanese people.
+
+### A look at Swedish
+
+This was tried after the scores were known, on the same names, so it explains and proves nothing. AnyAscii finds 21 Swedish pairs of
+people that libfold misses, and libfold finds 5 that AnyAscii misses, out of 1,400. In all 21 the Swedish spelling has one reading,
+its plain letters, which is what AnyAscii gives too. So there is no Swedish reading to repair. The links have learned Swedish from
+3,411 places and 58 words and from no name of a person, which may be the cause.
