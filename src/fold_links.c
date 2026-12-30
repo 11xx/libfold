@@ -109,6 +109,7 @@ fold_status fold_links_from_memory(const unsigned char *data, size_t size, void 
         return FOLD_INVALID_TABLES;
     }
     fold_links links = {
+        .digest = fold_read_u32(data, 8),
         .languages = fold_read_u32(data, 12),
         .spellings = fold_read_u32(data, 16),
         .rows = fold_read_u32(data, 20),
@@ -125,7 +126,7 @@ fold_status fold_links_from_memory(const unsigned char *data, size_t size, void 
         !take(&links.masks, data, size, &at, links.rows, 4) || !take(&links.starts, data, size, &at, links.rows, 2) ||
         !take(&links.background, data, size, &at, links.rows, 1) || !take(&links.own, data, size, &at, owns, 3) ||
         at != size || !valid_codes(&links) || !valid_languages(&links, owns) ||
-        fold_internal_links_digest(data + 12, size - 12) != fold_read_u32(data, 8)) {
+        fold_internal_links_digest(data + 12, size - 12) != links.digest) {
         return FOLD_INVALID_TABLES;
     }
     memcpy(storage, &links, sizeof links);

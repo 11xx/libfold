@@ -19,6 +19,7 @@ enum {
 };
 
 struct fold_links {
+    uint32_t digest; /* Tells one links file from another. */
     uint32_t languages;
     uint32_t spellings;
     uint32_t rows;

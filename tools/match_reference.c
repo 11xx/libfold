@@ -212,6 +212,8 @@ static int compare_i64(const void *a, const void *b) {
     return x < y ? -1 : x > y;
 }
 
+typedef int64_t language_values[MAX_LANGUAGES];
+
 typedef struct vote {
     size_t count;
     int64_t value;
@@ -281,7 +283,13 @@ static void place_languages(const model *m, size_t k, int64_t places[MAX_LANGUAG
 
 static uint32_t rounded(int64_t exact, uint32_t top) {
     int64_t value = (exact + (INT64_C(1) << (VOTE_SHIFT - 1))) >> VOTE_SHIFT;
-    return value < 0 ? 0u : value > (int64_t)top ? top : (uint32_t)value;
+    if (value < 0) {
+        return 0;
+    }
+    if (value > (int64_t)top) {
+        return top;
+    }
+    return (uint32_t)value;
 }
 
 static uint32_t shared_value(const model *m, const row *r, size_t k) {
@@ -291,7 +299,7 @@ static uint32_t shared_value(const model *m, const row *r, size_t k) {
 
 /* Split the penalties into a part all languages share and what is left to each. */
 static void find_shared(model *m) {
-    int64_t(*votes)[MAX_LANGUAGES] = get(m->spellings, sizeof *votes);
+    language_values *votes = get(m->spellings, sizeof *votes);
     for (size_t k = 0; k < K; k++) {
         int64_t places[MAX_LANGUAGES];
         size_t counts[FOLD_LINK_CODES] = {0};
@@ -337,8 +345,10 @@ static bool both_empty(const model *m, uint32_t i, uint32_t j) {
     return m->rows[i].code == 0 && m->rows[j].code == 0;
 }
 
+typedef uint32_t link_row[FOLD_LINK_LANES];
+
 typedef struct repair {
-    uint32_t (*lanes)[FOLD_LINK_LANES];
+    link_row *lanes;
     bool *moved;
     uint32_t random;
 } repair;
@@ -516,7 +526,7 @@ static buffer pack(const model *m) {
 
 /* Read every row back through the library and compare every cost and background with the reference. */
 static void check_costs(const model *m, const fold_links *links) {
-    uint32_t(*lanes)[FOLD_LINK_LANES] = get(m->row_count, sizeof *lanes);
+    link_row *lanes = get(m->row_count, sizeof *lanes);
     for (uint32_t i = 0; i < m->row_count; i++) {
         const row *r = &m->rows[i];
         uint32_t number = fold_internal_links_row(links, r->language, r->code);
