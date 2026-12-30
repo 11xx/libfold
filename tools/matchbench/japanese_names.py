@@ -21,7 +21,11 @@ SHAPES = {
     "family": re.compile(f"[{KANJI}][{KANJI}々]{{0,3}}"),
     "given": re.compile(f"[{KANJI}][{KANJI}々]{{0,3}}|[ぁ-ゖー]{{2,6}}|[ァ-ヺー]{{2,6}}"),
 }
+# The holder of a title or of a stage name with a number has no family name in front, or none that reads as written.
+TITLES = re.compile("代目|(天皇|親王|女王|太夫)$")
 LEAST_ONE_KANJI = 20
+# How much rarer a split is taken to be for each half whose sound can't be divided among its kanji
+MISFIT = 0.01
 HEAD = """\
 # key<TAB>reading[<TAB>alternate]
 # {} names that count only inside a whole name. names.tsv has the ones that also stand alone.
@@ -45,24 +49,40 @@ def read_people(path: Path, excluded: set[str]) -> dict[Person, int]:
         sounds = hiragana(kana).split()
         name = "".join(words)
         if len(sounds) == 2 and all(re.fullmatch("[ぁ-ゖー]+", sound) for sound in sounds) and name not in excluded:
-            if re.fullmatch(f"[{KANJI}][{KANJI}々ぁ-ゖァ-ヺー]+", name):
+            if re.fullmatch(f"[{KANJI}][{KANJI}々ぁ-ゖァ-ヺー]+", name) and not TITLES.search(name):
                 people.setdefault((name, *sounds), len(words[0]) if len(words) == 2 else 0)
     return people
 
 
 def places_to_split(name: str, known: int) -> list[int]:
-    kanji = len(re.match(f"[{KANJI}々]*", name)[0])
-    return [known] if known else [k for k in range(1, len(name)) if k <= min(kanji, 4) and len(name) - k <= 6]
+    """Where both halves have the shape of a name. A name like 一ノ瀬 before a given name has no such place."""
+    return [
+        k
+        for k in ([known] if known else range(1, len(name)))
+        if SHAPES["family"].fullmatch(name[:k]) and SHAPES["given"].fullmatch(name[k:])
+    ]
 
 
-def split_names(people: dict[Person, int]) -> tuple[Counts, Counts]:
-    """Split each name where its parts are commonest with their sounds, counted again and again until they agree."""
-    ways = {person: places_to_split(person[0], known) for person, known in people.items()}
+def split_names(people: dict[Person, int], kanji: dict[str, set[str]]) -> tuple[Counts, Counts]:
+    """Split each name where its parts are commonest with their sounds, counted again and again until they agree.
+
+    A half whose sound can't come from its kanji counts for less. Without that, names that occur once would tie.
+    """
+    ways = {
+        (name, family, given): {
+            k: MISFIT ** ((divide(name[:k], family, kanji) is None) + (divide(name[k:], given, kanji) is None))
+            for k in places_to_split(name, known)
+        }
+        for (name, family, given), known in people.items()
+    }
     weights: tuple[Counter, Counter] | None = None
     for _ in range(9):
         found: tuple[Counter, Counter] = (Counter(), Counter())
         for (name, family, given), places in ways.items():
-            likely = [weights[0][name[:k], family] * weights[1][name[k:], given] if weights else 1.0 for k in places]
+            likely = [
+                fit * (weights[0][name[:k], family] * weights[1][name[k:], given] if weights else 1.0)
+                for k, fit in places.items()
+            ]
             total = sum(likely)
             for k, weight in zip(places, likely, strict=True):
                 if weight > total / 1000:
@@ -72,7 +92,10 @@ def split_names(people: dict[Person, int]) -> tuple[Counts, Counts]:
     families, givens = defaultdict(Counter), defaultdict(Counter)
     for (name, family, given), places in ways.items():
         if places:
-            k = max(places, key=lambda k: weights[0][name[:k], family] * weights[1][name[k:], given])
+            k = max(
+                places,
+                key=lambda k: (places[k] * weights[0][name[:k], family] * weights[1][name[k:], given], -abs(k - 2)),
+            )
             families[name[:k]][family] += 1
             givens[name[k:]][given] += 1
     return families, givens
@@ -106,6 +129,18 @@ def sounds_of_kanji(spellings: dict[str, dict[str, str]]) -> dict[str, set[str]]
     return sounds
 
 
+VOICED = dict(zip("かきくけこさしすせそたちつてとはひふへほ", "がぎぐげござじずぜぞだぢづでどばびぶべぼ", strict=True))
+VOICED |= {"ち": "ぢじ", "つ": "づず", "は": "ばぱ", "ひ": "びぴ", "ふ": "ぶぷ", "へ": "べぺ", "ほ": "ぼぽ"}
+
+
+def with_voiced(kanji: dict[str, set[str]]) -> dict[str, set[str]]:
+    """Each sound also as it can begin after another kanji, such as がわ for かわ."""
+    return {
+        ch: sounds | {voice + sound[1:] for sound in sounds for voice in VOICED.get(sound[0], "")}
+        for ch, sounds in kanji.items()
+    }
+
+
 # Letters that never begin the sound of a kanji
 CONTINUES = set("ゃゅょっーぁぃぅぇぉん")
 # The letters after which う or お would only lengthen the vowel
@@ -115,20 +150,22 @@ LENGTHENED = {
 }
 
 
+def divide(name: str, sound: str, kanji: dict[str, set[str]]) -> list[str] | None:
+    """The sound shared among the kanji of a name, each with a sound of its own, or None. Kana stand for themselves."""
+    if not name:
+        return None if sound else []
+    own = kanji.get(name[0], {hiragana(name[0])})
+    for start in sorted(own, key=len, reverse=True):
+        if sound.startswith(start):
+            rest = name[1:].replace("々", name[0], 1) if name[1:2] == "々" else name[1:]
+            if (tail := divide(rest, sound[len(start) :], kanji)) is not None:
+                return [start, *tail]
+    return None
+
+
 def with_breaks(name: str, sound: str, kanji: dict[str, set[str]]) -> str:
     """A dot where the sound of a kanji begins with a vowel that the kanji before it would swallow."""
-
-    def divide(at: int, rest: str) -> list[str] | None:
-        if at == len(name):
-            return None if rest else []
-        for start in sorted(
-            kanji.get(name[at - 1] if name[at] == "々" and at else name[at], ()), key=len, reverse=True
-        ):
-            if rest.startswith(start) and (tail := divide(at + 1, rest[len(start) :])) is not None:
-                return [start, *tail]
-        return None
-
-    parts = divide(0, sound) or [sound]
+    parts = divide(name, sound, kanji) or [sound]
     out = parts[0]
     for part in parts[1:]:
         out += ("." if out[-1] in LENGTHENED.get(part[0], ()) else "") + part
@@ -136,9 +173,16 @@ def with_breaks(name: str, sound: str, kanji: dict[str, set[str]]) -> str:
 
 
 def rows(
-    counts: Counts, role: str, least: int, listed: dict[str, set[str]], spellings: dict[str, dict[str, str]]
+    counts: Counts,
+    role: str,
+    least: int,
+    listed: dict[str, set[str]],
+    spellings: dict[str, dict[str, str]],
+    fitting: dict[str, set[str]],
 ) -> list[list[str]]:
     """Names that enough people have, with a second sound that a fifth of them have. Listed names only gain a second one.
+
+    A sound that the kanji explain needs two people, and any other as many as a name does.
 
     A given name that the reader gets right from the usual sounds of its kanji needs no row.
     """
@@ -152,7 +196,8 @@ def rows(
         ):
             continue
         ordered = sorted(sounds, key=lambda sound: (-sounds[sound], sound))
-        kept = [ordered[0], *(sound for sound in ordered[1:2] if sounds[sound] >= max(2, total / 5))]
+        kept = [ordered[0], *(sound for sound in ordered[1:2] if sounds[sound] >= total / 5)]
+        kept = [sound for sound in kept if sounds[sound] >= (2 if divide(name, sound, fitting) else least)]
         if not re.search(f"[{KANJI}]", name):
             kept = [sound for sound in kept if sound == hiragana(name)]
         if name in listed:
@@ -233,9 +278,13 @@ def main() -> None:
             listed[role][fields[0]] = {fields[1], fields[2]} - {""}
     print(f"{len(people)} people")
     rules = json.loads((TABLES / "rules.json").read_text(encoding="utf-8"))
-    for role, counts in zip(listed, split_names(people), strict=True):
+    for name in rules["spellings"]:
+        if name.startswith("part_"):
+            rules["spellings"][name] = {}
+    sounds = with_voiced(sounds_of_kanji(rules["spellings"]))
+    for role, counts in zip(listed, split_names(people, sounds), strict=True):
         kanji = add_sounds(rules, role, counts)
-        found = rows(counts, role, args.least, listed[role], rules["spellings"])
+        found = rows(counts, role, args.least, listed[role], rules["spellings"], sounds)
         text = HEAD.format(role.title()) + "".join("\t".join(row) + "\n" for row in found)
         (TABLES / f"{role}-parts.tsv").write_text(text, encoding="utf-8")
         print(f"{len(found)} {role} names and the sounds of {kanji} kanji")

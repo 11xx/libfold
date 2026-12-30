@@ -75,14 +75,17 @@ Share of Japanese people with a right reading, and found at 1 wrong in 10,000 wi
 | | Right reading | Readings for a name | Found |
 | --- | ---: | ---: | ---: |
 | Development, before | 52.8 | 3.5 | 63.9 |
-| Development, after | 71.5 | 4.0 | 80.0 |
+| Development, after | 71.6 | 4.0 | 80.0 |
 | Wikidata, before | 61.2 | 3.4 | 69.7 |
-| Wikidata, after | 74.7 | 3.9 | 82.7 |
+| Wikidata, after | 75.4 | 3.9 | 83.4 |
 | Wikidata, Sudachi | 61.4 | 1.0 | 83.3 |
 
-The gain on Wikidata is 13.0 points (10.7 to 16.9), so the repair carries over. libfold is 0.6 points behind Sudachi there (-4.0 to
-3.4), which can be chance. Both ranges set the cutoff again in each of 1,000 draws of whole people. On development the
+The gain on Wikidata is 13.7 points (11.4 to 17.6), so the repair carries over. libfold and Sudachi are level there: the difference is
+0.1 points (-3.6 to 3.9). Both ranges set the cutoff again in each of 1,000 draws of whole people. On development the
 gain is 16.1 points.
+
+The rows for Wikidata are a check and no fresh test. The first score there was 82.7, with 74.7 percent right, on lists that a review then
+found faults in. The lists were corrected as [described below](#readings-cut-from-longer-names) and scored again.
 
 - **No right reading is lost** on any of the 4,778 names. The names still misread mostly have both parts listed with another
   sound, such as 学 as Gaku where the person is called Manabu.
@@ -90,7 +93,7 @@ gain is 16.1 points.
   side stay within chance or gain. With the learned charge in place of the flat one, German falls behind AnyAscii on places.
 - **Two unlisted parts** were not tried. After step 1 only 0.6 percent of the names have no listed part.
 - **One row** of `tests/fold_cases.tsv` changes. 大家啓太郎 gains a reading and loses none.
-- **The default tables** grow by 8.2 percent, 226 KB. Reading a Japanese name takes about 25 microseconds instead of 16, and other
+- **The default tables** grow by 8.1 percent, 226 KB. Reading a Japanese name takes about 25 microseconds instead of 16, and other
   text as long as before.
 
 ### Names that share a part with the source
@@ -99,15 +102,38 @@ Of the 699 people from Wikidata, by the parts of their written name that also oc
 
 | Parts shared | With anyone in the source | Right, before and after | With the new lists | Right, before and after |
 | --- | ---: | --- | ---: | --- |
-| Family and given name | 529 | 375, 454 | 20 | 6, 16 |
-| One of them | 161 | 51, 66 | 589 | 360, 440 |
-| None | 9 | 2, 2 | 90 | 62, 66 |
+| Family and given name | 540 | 378, 462 | 18 | 6, 16 |
+| One of them | 146 | 47, 62 | 349 | 187, 266 |
+| None | 13 | 3, 3 | 332 | 235, 245 |
 
-The gain is on names whose parts other people share. With 9 names that share nothing, the sample can't show how a name with unseen parts fares.
+The gain is on names whose parts other people share. With 13 names that share nothing, the sample can't show how a name with unseen parts fares.
 
-16 of the 699 have a namesake in the source: another person whose whole name is written the same. The people of the sample were left out
-by item, so the statement above that a scored name never taught its own reading does not hold for these. Without the namesakes the
-lists come out the same to the byte.
+The people of the sample are left out of the source by item and by whole spelling. 16 of them have a namesake there, another person whose
+name is written the same, and the first score still counted those namesakes. That changed no row of its lists.
+
+### Readings cut from longer names
+
+The first lists gave some single kanji the reading of a longer name, such as `おばま` for 小 from 小浜. So 小太郎 read as `obamatarou`
+and 清一郎 as `kiyomotoichirou`. Three causes:
+
+- **Ties.** A name whose parts occur once scores the same wherever it is split, and the shortest family name won. A half whose sound can't be
+  divided into known sounds of its kanji now counts a hundredth, and a tie goes to a family name of two kanji.
+- **Halves with no shape of a name,** as in 一 and ノ瀬. Such a split is no longer counted.
+- **Thin evidence.** Three people had to share the written part, but its reading could come from one of them. Now two people need to have
+  it, and three when the kanji do not explain it.
+
+Holders of titles take no part: 代目 anywhere in the name, or 天皇, 親王, 女王 or 太夫 at its end.
+
+| Readings of a single kanji that no other table lists for it | First lists | Now |
+| --- | ---: | ---: |
+| Family names | 45 | 8 |
+| Given names | 391 | 182 |
+
+The family names are 坂 `ばん`, 新 `あたらし`, 朴 `ぱく`, 趙 `ちょう` and `ちょ`, 鄭 `ちょん`, 金 `きむ` and 黄 `こう`. The given ones that are left are
+readings such as 信 `まこと`, 毅 `たけし` and 望 `のぞむ`.
+
+One rule of the reader changed too. A name known by one part gives way to a listed word that goes on beyond its family name. Without that,
+宇多田光 would read as `udatamitsu`, from the family name 宇多.
 
 ### What other text gains
 
@@ -116,17 +142,17 @@ A stretch of kanji that is no name can still look like one. These get a reading 
 | Development text | Items | Gain a reading as a name | Readings for an item, before and after |
 | --- | ---: | ---: | --- |
 | Japanese words | 4,797 | 0 | 2.649, 2.649 |
-| Chinese words | 6,345 | 10 | 1.852, 1.856 |
-| Chinese titles | 537 | 6 | 1.676, 1.698 |
+| Chinese words | 6,345 | 4 | 1.852, 1.854 |
+| Chinese titles | 537 | 4 | 1.676, 1.685 |
 | Places in Japanese | 2,241 | 0 | 1.725, 1.725 |
-| Places in Chinese | 3,529 | 4 | 1.823, 1.826 |
+| Places in Chinese | 3,529 | 2 | 1.823, 1.824 |
 | People in Chinese | 1,565 | 3 | 1.737, 1.739 |
 
 Right readings of Japanese words stay at 91.5 percent and of Chinese words at 99.1.
 
 ### Where it went another way than planned
 
-The rule for N led to a table that is too large, and to N = 5 with 64.4 percent:
+The rule for N led to a table that is too large, and to N = 5 with 64.4 percent. These numbers are from the first lists:
 
 | N | Right readings with lists alone | Growth of the tables |
 | --- | ---: | ---: |
@@ -139,8 +165,8 @@ Three changes, all chosen on the same development names, do better:
 - N is 3, and a given name that the reader already gets right from the usual sounds of its kanji takes no row.
 - A family name of one kanji needs 20 people. Almost any kanji is somebody's family name, and rare ones gave Chinese names of
   three kanji a Japanese reading.
-- The usual sounds of 1,816 more kanji at a place in a name are learned from the same people, where at least half agree. They serve only names of
-  four kanji or more in which one part is known. This was not in the plan and adds about 4 points.
+- The usual sounds of 1,929 more kanji at a place in a name are learned from the same people, where at least half agree. They serve only names of
+  four kanji or more in which one part is known. This was not in the plan and added about 4 points to the first lists.
 
 ### The names that led here
 
