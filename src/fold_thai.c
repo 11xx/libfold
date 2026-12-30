@@ -896,12 +896,12 @@ static void put_written(thai_parser *p, size_t i, size_t end, uint32_t unwritten
 static size_t emit_written(thai_parser *p, size_t i, size_t muted) {
     size_t end = i + muted;
     uint32_t unwritten = FOLD_THAI_VOWEL_O;
+    p->joins_next = false;
     if (muted == 0) {
         fold_out_mark before = fold_internal_out_mark(p->out);
         size_t kept = p->syllable_len;
         end += emit_word(p, i);
         if (end == i) {
-            p->joins_next = false;
             end = role_at(p, i) == FOLD_THAI_LETTER ? emit_vowel_letter(p, i) : emit_syllable(p, i);
         }
         size_t first = before.text;
@@ -951,7 +951,9 @@ static void thai_run(thai_parser *p) {
         size_t muted = silenced_len(p, i);
         if (p->written) {
             i = emit_written(p, i, muted);
-            thai_commit(p);
+            if (!p->joins_next || p->syllable_len >= sizeof p->syllable / 2) {
+                thai_commit(p);
+            }
             continue;
         }
         if (muted > 0) {

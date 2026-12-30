@@ -135,6 +135,8 @@ class Explain(unittest.TestCase):
             ("อเมริกา", "amerika"),
             ("กรุงเทพ", "krungtheph"),
             ("เพื่อน ๆ", "pheueon pheueon"),
+            ("ขนมๆ", "khnmkhnm"),
+            ("ตลาด ๆ", "tlad tlad"),
         ):
             with self.subTest(text=text):
                 self.assertEqual(cli("--conventions", "thai-written", text=text).rstrip("\n").split("\x1f")[1], written)
