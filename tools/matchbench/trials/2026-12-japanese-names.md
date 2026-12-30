@@ -65,3 +65,74 @@ else is settled.
 | The default tables grow by more than 10 percent | The next larger N is taken |
 | The second set gains less than half of what development gains | The page says that the repair carries over badly, and no number from development is quoted alone |
 | Any other result | Nothing. It is reported as it is |
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before the first score.
+
+Share of Japanese people with a right reading, and found at 1 wrong in 10,000 with links learned anew and the flat charge:
+
+| | Right reading | Readings for a name | Found |
+| --- | ---: | ---: | ---: |
+| Development, before | 52.8 | 3.5 | 63.9 |
+| Development, after | 71.5 | 4.0 | 80.0 |
+| Wikidata, before | 61.2 | 3.4 | 69.7 |
+| Wikidata, after | 74.7 | 3.9 | 82.7 |
+| Wikidata, Sudachi | 61.4 | 1.0 | 83.3 |
+
+The gain on Wikidata is 13.0 points (10.7 to 16.9), so the repair carries over. libfold is 0.6 points behind Sudachi there (-4.0 to
+3.4), which can be chance. Both ranges set the cutoff again in each of 1,000 draws of whole people. On development the
+gain is 16.1 points.
+
+- **No right reading is lost** on any of the 4,778 names. The names still misread mostly have both parts listed with another
+  sound, such as 学 as Gaku where the person is called Manabu.
+- **Other languages** lose nothing: people gain 0.2 points over all pairs of languages and places 0.1. Pairs with a Japanese or a Chinese
+  side stay within chance or gain. With the learned charge in place of the flat one, German falls behind AnyAscii on places.
+- **Two unlisted parts** were not tried. After step 1 only 0.6 percent of the names have no listed part.
+- **One row** of `tests/fold_cases.tsv` changes. 大家啓太郎 gains a reading and loses none.
+- **The default tables** grow by 8.2 percent, 226 KB. Reading a Japanese name takes about 25 microseconds instead of 16, and other
+  text as long as before.
+
+### What other text gains
+
+A stretch of kanji that is no name can still look like one. These get a reading that they did not have:
+
+| Development text | Items | Gain a reading as a name | Readings for an item, before and after |
+| --- | ---: | ---: | --- |
+| Japanese words | 4,797 | 0 | 2.649, 2.649 |
+| Chinese words | 6,345 | 10 | 1.852, 1.856 |
+| Chinese titles | 537 | 6 | 1.676, 1.698 |
+| Places in Japanese | 2,241 | 0 | 1.725, 1.725 |
+| Places in Chinese | 3,529 | 4 | 1.823, 1.826 |
+| People in Chinese | 1,565 | 3 | 1.737, 1.739 |
+
+Right readings of Japanese words stay at 91.5 percent and of Chinese words at 99.1.
+
+### Where it went another way than planned
+
+The rule for N led to a table that is too large, and to N = 5 with 64.4 percent:
+
+| N | Right readings with lists alone | Growth of the tables |
+| --- | ---: | ---: |
+| 2 | 68.9 | 18.1 percent |
+| 3 | 67.1 | 10.9 percent |
+| 5 | 64.4 | 5.7 percent |
+
+Three changes, all chosen on the same development names, do better:
+
+- N is 3, and a given name that the reader already gets right from the usual sounds of its kanji takes no row.
+- A family name of one kanji needs 20 people. Almost any kanji is somebody's family name, and rare ones gave Chinese names of
+  three kanji a Japanese reading.
+- The usual sounds of 1,816 more kanji at a place in a name are learned from the same people, where at least half agree. They serve only names of
+  four kanji or more in which one part is known. This was not in the plan and adds about 4 points.
+
+### The names that led here
+
+| Name | Reading now |
+| --- | --- |
+| 梶芽衣子 | `kajimeiko` |
+| 志方あきこ | `shikataakiko` |
+| 稲垣貴繁 | `inagakitakashige` |
+| 柳川和樹 | `yanagawakazuki`, after `yanagigawakazuki` |
+| 霜月はるか | `shimotsukiharuka`, and no more `shimotsukiwaruka` |
+| 片霧烈火, 春奈るな, 藍井エイル | Still wrong. Their family names belong to fewer than three people of the source, and none gets a row of its own |
