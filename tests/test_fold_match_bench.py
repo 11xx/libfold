@@ -82,7 +82,7 @@ class JapaneseNamesTest(unittest.TestCase):
 
     def test_a_sound_that_the_kanji_lack_needs_more_people(self) -> None:
         def kept(kanji: str, people: int) -> list[list[str]]:
-            counts = {"信": Counter({"まこと": people, "x": 1, "y": 1})}
+            counts = {"信": Counter({"まこと": people, "x": 1, "y": 1}), "郎右衛門": Counter({"はちろうえもん": 9})}
             none = {f"given_{name}": {} for name in ("initials", "medials", "finals")}
             return japanese_names.rows(counts, "given", 3, {}, none, {"信": {kanji}})
 
