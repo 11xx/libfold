@@ -171,5 +171,10 @@ with a spelling in a language that is still below its floor. It counts spellings
 Tamil 311. Telugu, Thai, Tamil and Bengali had 172 to 214 places. 598 names came in, and every language now reaches the floor, so
 none has to be left out of the mean.
 
-Training has to drop whatever meets the new names, so every table is learned and scored again by the same rules. Those numbers
+Training has to drop whatever meets the new names. The readings of Japanese people have been repaired as well since the
+tables above were learned, in d527068. So every table is learned and scored again by the same rules. Those numbers
 replace the ones above for whatever follows. If a rule comes out otherwise than above, the new result counts.
+
+**What the gate can tell.** With enough people in every language, 8,000 leave a little over 0.2 points either way. The gate asks for a
+lead over both AnyAscii tables on people and on places. A tie on people does not meet it, however large the lead on places,
+and then the links stay out of the repository. If the new lead on people comes out nearer 0.2 than 0.6, the list grows first.
