@@ -85,7 +85,7 @@ SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4, 5}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7},
     "Armenian": {1, 2, 3, 4},
     "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
-    "Brahmic": {1, 2, 3, 4, 5}, "Thai": {1, 2, 3, 4}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
+    "Brahmic": {1, 2, 3, 4, 5}, "Thai": {1, 2, 3, 4, 5}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
     "Han": {3, 4, 5, 6, 7, 8}, "Hangul": {1, 2, 3},
 }
 

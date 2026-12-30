@@ -496,6 +496,7 @@ enum {
     FOLD_ID_THAI_PHRASES = 89,
     FOLD_ID_HEBREW_VARIANT = 90,
     FOLD_ID_INDIC_LONG = 91,
+    FOLD_ID_THAI_WRITTEN = 92,
 };
 
 #ifdef FOLD_DEFINE_CYRILLIC_LANGUAGES
@@ -626,7 +627,7 @@ static const uint64_t cyrillic_masks[] = {
         .conventions.bits =                                                                                            \
             {                                                                                                          \
                 UINT64_C(0x0fe60fffffffffff),                                                                          \
-                UINT64_C(0xfffffffff7ff77df),                                                                          \
+                UINT64_C(0xffffffffe7ff77df),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
                 UINT64_C(0xffffffffffffffff),                                                                          \
             },                                                                                                         \
