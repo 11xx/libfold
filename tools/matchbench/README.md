@@ -27,10 +27,10 @@ readings are. Scoring them apart shows where a miss comes from.
 | uroman, told the language | |
 | Sudachi for Japanese, AnyAscii for the rest | |
 
-`links` follows the comparison planned for libfold: spelling groups of 0 to 2 letters, one table for each language onto 30 private
-classes, whole sixteenths, and words paired in any order. It is written from that description. The original prototype was
-not at hand, so its scores can't be compared digit by digit with these. Each reading system learns its own tables from
-the same true pairs.
+`links` has the design of the library's [matcher](../../docs/matching.md): spelling groups of 0 to 2 letters, one table for
+each language onto 30 private classes, whole sixteenths, and words paired in any order. It is written separately and learns
+its tables here, so its scores can't be compared digit by digit with the library's. Each reading system learns its own
+tables from the same true pairs.
 
 ## Where the names come from
 
@@ -41,6 +41,9 @@ serve for tests only. The repository carries neither their lists nor any table l
 - **Places:** cities, districts and the example cities of time zones.
 - **Words:** chemical elements, and Chinese and Japanese words beside what someone would type for them.
 - **Titles:** Chinese entries whose meaning mentions a book, film or song, which is a loose test, and the books of the Bible.
+
+[wikidata.py](wikidata.py) draws samples of the same kinds from Wikidata, whose labels are CC0. They serve for sealed tests
+only, and nothing here learns from them.
 
 Pairs with the same spelling on both sides are left out, since any method finds those. Names that a language translates
 rather than writes by sound are partly filtered out by the English side. The rest stay in and lower every method alike.
@@ -53,6 +56,11 @@ rather than writes by sound are partly filtered out by the English side. The res
   must not change. Junk in another fold must change them.
 - **A sealed fifth.** `run.py --blind NAME` scores it once. It needs a page in [blind](blind) that says beforehand what each result
   will change, and it refuses to run again after that.
+
+- **A sealed sample from Wikidata.** Its list beside the page names each item and its revision, and holds a hash of the
+  spellings. `run.py --blind` fetches them, and leaves out every item that shares a whole spelling with the archives and
+  every person whose family name is there. Wikidata answers a few requests a minute, so the first fetch takes more than an hour.
+  Half of all items by hash stay out of the draw, so a later sealed sample can come from there.
 
 ## Reading the numbers
 
@@ -82,6 +90,7 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
 | Sudachi and AnyAscii, links | 81.2 | 82.9 | 80.9 | 96.6 | 89.0 | 84.3 |
 | libfold, every convention, links | 82.4 | 83.0 | 83.3 | 96.0 | 78.9 | 63.8 |
 | libfold, own conventions, each reading charged, links | 81.9 | 83.8 | 82.6 | 97.4 | 78.0 | 63.8 |
+| libfold, own conventions, one bit for each doubling of the reading pairs, links | 82.2 | 83.6 | 82.5 | 96.4 | 79.2 | 63.9 |
 
 - **The comparison does most of the work across languages.** Going from letters to links adds 30 to 40 points for either reading
   system. Going from AnyAscii to libfold under links adds about 1.
@@ -128,6 +137,6 @@ trails AnyAscii there by 0.7 points with a range that ends just below zero. One 
 Two traps for whoever writes the comparison in C:
 
 - Learn each language's background from every reading it offers. Learned from first readings alone, spellings such as `ee` and
-  `oo` look so rare that any two names with them seem to match, and libfold fell to 24 percent on places in an early run.
+  `oo` look so rare that any two names with them seem to match, and libfold finds only 24 percent of places.
 - Take each reading against its own background. Taking the best background of all readings punishes a name for having a short
   spelling as well as a long one, and Korean falls behind AnyAscii on people and on places.
