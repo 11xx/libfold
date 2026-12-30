@@ -347,6 +347,10 @@ void fold_match_free(const fold_allocator *alloc, fold_match_name *name) {
     }
 }
 
+int32_t fold_internal_match_charge(const fold_match_name *name) {
+    return name->charge;
+}
+
 typedef struct comparison {
     const fold_match_name *a;
     const fold_match_name *b;

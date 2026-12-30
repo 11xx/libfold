@@ -14,7 +14,7 @@ enum {
     VOTE_SHIFT = 6, /* Extra fraction bits while looking for the shared part. */
     ROUNDS = 1000,
     KINDS = 2,
-    READING_CHARGE = 0, /* For each doubling of the readings, in FOLD_MATCH_UNIT parts. */
+    READING_CHARGE = 22, /* For each doubling of the readings, in FOLD_MATCH_UNIT parts. */
 };
 
 typedef struct buffer {
@@ -625,9 +625,10 @@ static names read_names(const fold_links *links, const char *root, const char *s
     return out;
 }
 
-/* The reference divides by the unit and marks a name without readings with -1e9. */
-static float as_reference(const fold_match *match) {
-    return match->comparable ? (float)match->score / (float)FOLD_MATCH_UNIT : -1e9f;
+/* The reference has no charge for several readings, divides by the unit and marks a name without readings with -1e9. */
+static float as_reference(const fold_match *match, const fold_match_name *a, const fold_match_name *b) {
+    int32_t charge = fold_internal_match_charge(a) + fold_internal_match_charge(b);
+    return match->comparable ? (float)(match->score + charge) / (float)FOLD_MATCH_UNIT : -1e9f;
 }
 
 static size_t check_pairs(const char *root, const names *all, const char *set, const char *kind, const char *profile) {
@@ -650,7 +651,7 @@ static size_t check_pairs(const char *root, const names *all, const char *set, c
             fold_match_compare(NULL, all->items[a], all->items[b], &match) != FOLD_OK) {
             fail("a pair could not be compared", path);
         }
-        float score = as_reference(&match);
+        float score = as_reference(&match, all->items[a], all->items[b]);
         if (memcmp(&score, expected.data + i * 4, sizeof score) != 0) {
             float other;
             memcpy(&other, expected.data + i * 4, sizeof other);

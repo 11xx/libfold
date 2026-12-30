@@ -44,3 +44,40 @@ If one fails, the charge stays at zero in the links files and this page records 
 | `links.small` loses with its whole range below zero in any test, while `links.full` passes | The charge goes to the full profile alone |
 | With the charge, `links.full` leads both AnyAscii tables with the whole range above zero in all four tests | Development shows the lead that the gate waits for, and the cutoffs come next |
 | It does not | The page says so plainly. The cutoffs are still fitted, but the gate stays closed and the design is open again |
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before. The full numbers are in the two files
+beside this one with the ending `.json`.
+
+Share found at 1 wrong in 10,000, in percent, and gains in points with their 95% ranges:
+
+| | `spent` people | `spent` places | `wikidata` people | `wikidata` places |
+| --- | ---: | ---: | ---: | ---: |
+| `links.full`, no charge | 79.2 | 83.1 | 89.2 | 83.2 |
+| `links.full`, charged | 79.1 | 84.0 | 89.4 | 83.8 |
+| `links.small`, no charge | 79.1 | 81.9 | 88.2 | 82.6 |
+| `links.small`, charged | 78.6 | 82.8 | 88.5 | 82.9 |
+| AnyAscii, full table | 74.6 | 82.4 | 89.1 | 82.0 |
+| AnyAscii, small table | 71.1 | 79.9 | 87.6 | 80.1 |
+| Better simple rule | 23.7 | 32.1 | 40.9 | 29.2 |
+| Gain from the charge, full | -0.1 (-1.4 to 1.1) | 0.9 (0.6 to 1.3) | 0.2 (0.0 to 0.3) | 0.6 (0.3 to 0.9) |
+| Gain from the charge, small | -0.5 (-1.3 to 0.3) | 0.9 (0.5 to 1.3) | 0.3 (0.1 to 0.5) | 0.3 (0.0 to 0.6) |
+| Charged full over AnyAscii, full table | 4.5 (-0.2 to 9.2) | 1.6 (1.0 to 2.3) | 0.3 (-0.1 to 0.6) | 1.7 (1.0 to 2.4) |
+| Charged full over AnyAscii, small table | 8.0 (1.9 to 14.9) | 4.1 (3.4 to 4.9) | 1.8 (1.3 to 2.2) | 3.7 (2.9 to 4.4) |
+
+**The charge is taken for both profiles.** The three conditions hold:
+
+1. No test loses with its whole range below zero. The one loss, 0.1 points on `spent` people, is within chance.
+2. The mean of the four gains is 0.4 points.
+3. On places, English, French, Turkish and Vietnamese are behind the full AnyAscii table in `spent` without the charge, and
+   German, Polish and Turkish in `wikidata`. With it, no language is behind in either.
+
+`links.small` loses in no test beyond chance either.
+
+**The lead that the gate waits for is there on places and not on people.** With the charge, `links.full` leads both AnyAscii
+tables on places in both samples. On people it leads the small table, but its lead over the full one could be chance in both
+samples. The gate stays closed, and the design for people is open again.
+
+The `spent` sample has only 531 people, so its range is wide. The `wikidata` range is narrow around 0.3 points, which says that
+the two are close there and not only that the sample is small.
