@@ -124,7 +124,7 @@ pairs and with the cutoff set again in each of 1,000 draws of whole items:
 - **Weak languages:** Swedish may be one, on people from Wikidata, by 1.1 points. Among 36 languages chance can do that. Its
   readings are the plain letters that AnyAscii gives too, so no repair of a reading is known.
 - **Japanese names of people:** Sudachi leads by 14 points on those from Wikidata, scored without the lists of rarer names. With them
-  libfold finds 82.7 percent of the same names and Sudachi 83.3, as [this trial](trials/2026-12-japanese-names.md) shows.
+  libfold finds 83.4 percent of the same names and Sudachi 83.3, as [this trial](trials/2026-12-japanese-names.md) shows.
 - **Thai:** the lead of `thai-written` over ICU on places is beyond chance outside Wikidata only.
 - **Words and titles:** no lead over AnyAscii is shown on those from Wikidata. Most languages translate them, so every method finds few.
 

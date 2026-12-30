@@ -4,6 +4,7 @@ import hashlib
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -66,12 +67,28 @@ class JapaneseNamesTest(unittest.TestCase):
             ("佐藤花子", "さとう", "はなこ"): 0,
             ("佐藤はるか", "さとう", "はるか"): 0,
         }
-        families, givens = japanese_names.split_names(people)
+        families, givens = japanese_names.split_names(people, {})
         self.assertEqual(
             {name: dict(sounds) for name, sounds in families.items()}, {"鈴木": {"すずき": 2}, "佐藤": {"さとう": 2}}
         )
         self.assertEqual(set(givens), {"一郎", "花子", "はるか"})
         self.assertEqual(max(japanese_names.usual_kanji(givens)[2]["子"].items(), key=lambda item: item[1])[0], "こ")
+
+    def test_a_name_that_occurs_once_is_split_by_the_sounds_of_its_kanji(self) -> None:
+        kanji = japanese_names.with_voiced({"小": {"お"}, "浜": {"はま"}, "維": {"これ"}, "人": {"ひと"}})
+        families, givens = japanese_names.split_names({("小浜維人", "おばま", "これひと"): 0}, kanji)
+        self.assertEqual((list(families), list(givens)), (["小浜"], ["維人"]))
+        self.assertEqual(japanese_names.places_to_split("一ノ瀬維人", 0), [])
+
+    def test_a_sound_that_the_kanji_lack_needs_more_people(self) -> None:
+        def kept(kanji: str, people: int) -> list[list[str]]:
+            counts = {"信": Counter({"まこと": people, "x": 1, "y": 1})}
+            none = {f"given_{name}": {} for name in ("initials", "medials", "finals")}
+            return japanese_names.rows(counts, "given", 3, {}, none, {"信": {kanji}})
+
+        self.assertEqual(kept("まこと", 2), [["信", "まこと"]])
+        self.assertEqual(kept("しん", 2), [])
+        self.assertEqual(kept("しん", 3), [["信", "まこと"]])
 
     def test_a_break_keeps_two_vowels_apart(self) -> None:
         kanji = {"井": {"い"}, "上": {"うえ"}, "の": {"の"}, "溝": {"みぞ"}}

@@ -3006,8 +3006,11 @@ static bool ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
     bool both = (name.given.value & 0xFFu) != 0u;
     fold_word first;
     size_t first_len;
-    if (both && ja_find_longest_entry(ctx, jk, 0, false, &first, &first_len) && first_len > 1u) {
-        words = true;
+    if ((both || evidence == JA_NAME_ONE_PART) && ja_find_longest_entry(ctx, jk, 0, false, &first, &first_len)) {
+        if (!both && first_len > name.split) {
+            return false; /* A listed word goes on beyond the family name, as 宇多田 does beyond 宇多. */
+        }
+        words = words || (both && first_len > 1u);
     }
     ja_keys path = *jk;
     uint32_t nodes[7] = {0};
