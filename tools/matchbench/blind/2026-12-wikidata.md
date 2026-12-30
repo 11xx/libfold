@@ -104,3 +104,28 @@ This was tried after the scores were known, on the same names, so it explains an
 people that libfold misses, and libfold finds 5 that AnyAscii misses, out of 1,400. In all 21 the Swedish spelling has one reading,
 its plain letters, which is what AnyAscii gives too. So there is no Swedish reading to repair. The links have learned Swedish from
 3,411 places and 58 words and from no name of a person, which may be the cause.
+
+### Checked a second time
+
+Added in review. The sample was fetched again from its revisions, gave the same hash and was scored again on another machine.
+Every number of eight methods came out the same. Those of `icu-links` depend on the ICU of the system and moved a little.
+
+**The ranges above are too narrow.** They keep each cutoff as it came out, although about 100 random pairs decide it. These
+come from 5 million random pairs. In each of 1,000 draws every group of items is drawn again, at both ends of a random pair
+too, and the cutoff is set again:
+
+| Points gained by `libfold-links` | People | Places |
+| --- | ---: | ---: |
+| Over `anyascii-links` | 0.7 (0.2 to 1.4) | 1.8 (0.8 to 2.8) |
+| Over `uroman-links` | 0.0 (-0.5 to 0.7) | 0.6 (-0.3 to 1.6) |
+| Over the same readings without a charge | -0.2 (-0.5 to 0.1) | -0.1 (-0.6 to 0.4) |
+
+- **AnyAscii:** the lead holds on people and on places.
+- **uroman:** a tie on both.
+- **Charging readings:** no gain is shown here. `libfold-uncharged` in the table above also reads other conventions, so it does not
+  show what the charge does.
+- **Swedish:** allowing for 36 languages, a gap like this one can be chance. The 3,411 places and 58 words were on offer. The links
+  learned from 1,785 of the places and 50 of the words.
+- **Family names:** the rule that leaves out a person whose family name is in the archives looks at the last word of the English
+  name. The Japanese people here have no English name beside them, so theirs can be in the archives. Their share found may be
+  too high for every method that learns.

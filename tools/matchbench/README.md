@@ -59,7 +59,8 @@ rather than writes by sound are partly filtered out by the English side. The res
 
 - **A sealed sample from Wikidata.** Its list beside the page names each item and its revision, and holds a hash of the
   spellings. `run.py --blind` fetches them, and leaves out every item that shares a whole spelling with the archives and
-  every person whose family name is there. Wikidata answers a few requests a minute, so the first fetch takes more than an hour.
+  every person whose English name ends in the same word as one there. A person without an English name and a Japanese name beside
+  its typed spelling go through the first rule only, so their family names can be in the archives. Wikidata answers a few requests a minute, so the first fetch takes more than an hour.
   Half of all items by hash stay out of the draw, so a later sealed sample can come from there.
 
 ## Reading the numbers
@@ -73,6 +74,10 @@ rather than writes by sound are partly filtered out by the English side. The res
 - `carried_wrong`: random pairs that pass a cutoff set on the other four folds, where `carried_allowed` were expected.
 - `gain_over_anyascii`: points gained, with a 95% range from drawing whole items again.
 - `trailing`: languages where that whole range is below zero.
+
+**These ranges are too narrow.** They keep each cutoff as it came out, although it rests on about 100 random pairs. A range that
+sets the cutoff again in each draw is about twice as wide. The results on sealed samples use such ranges. The pages and
+files of single runs do not.
 
 ## Results in development
 
@@ -102,15 +107,20 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
 
 Each sample has a page that was committed before it was scored, with the outcome below the plan:
 [the sealed fifth of the archives](blind/2026-12-outside-wikidata.md) and [names from Wikidata](blind/2026-12-wikidata.md).
-Points that libfold, with its own conventions and each reading charged, gains over AnyAscii with the same comparison:
+Points that libfold, with its own conventions and each reading charged, gains with the same comparison, from 5 million random
+pairs and with the cutoff set again in each of 1,000 draws of whole items:
 
 | | People | Places |
 | --- | ---: | ---: |
-| Archives | 1.8 (-0.2 to 3.3) | 1.5 (1.2 to 1.9) |
-| Wikidata | 0.6 (0.3 to 0.9) | 2.1 (1.5 to 2.7) |
+| Over AnyAscii, archives | 1.2 (-2.1 to 4.0) | 1.4 (0.7 to 2.8) |
+| Over AnyAscii, Wikidata | 0.7 (0.2 to 1.4) | 1.8 (0.8 to 2.8) |
+| Over uroman, archives | -0.4 (-2.8 to 3.1) | 1.0 (0.2 to 1.9) |
+| Over uroman, Wikidata | 0.0 (-0.5 to 0.7) | 0.6 (-0.3 to 1.6) |
 
-- **Weak languages:** Swedish, on people from Wikidata, by 1.1 points. Its readings are the plain letters that AnyAscii gives too, so
-  no repair of a reading is known. No language trails on places in either sample.
+- **AnyAscii** is behind on places in both samples and on people in the one from Wikidata.
+- **uroman** ties on people. On places it is behind beyond chance outside Wikidata only.
+- **Weak languages:** Swedish may be one, on people from Wikidata, by 1.1 points. Among 36 languages chance can do that. Its
+  readings are the plain letters that AnyAscii gives too, so no repair of a reading is known.
 - **Japanese names of people:** the first deficit to repair. Sudachi leads by 14 points on names from Wikidata.
 - **Thai:** the lead of `thai-written` over ICU on places is beyond chance outside Wikidata only.
 - **Words and titles:** no lead over AnyAscii is shown on those from Wikidata. Most languages translate them, so every method finds few.
@@ -144,9 +154,9 @@ A language is behind when its whole 95% range is. The learned charge is the numb
 or later reading of a language is the one that matches. The last two rows include `thai-written`, which serves Thai alone and
 adds about 9 points there.
 
-Charging moves points between languages more than it adds any. On sealed places it gains beyond chance outside Wikidata only.
-The flat charge of one bit is the one to use: it needs no training, and on sealed names from Wikidata it stays within
-0.3 points of the learned one. On people there is nothing to gain: 82.4 free, 82.3 with one bit, 81.9 in the last row. That row loses half a point, and Russian
+Charging moves points between languages more than it adds any. With the same readings on both sides, neither charge gains
+beyond chance on people or places in either sealed sample. The flat charge of one bit is the one to use: it needs no
+training, and on sealed names it stays within 0.6 points of the learned one. On people there is nothing to gain: 82.4 free, 82.3 with one bit, 81.9 in the last row. That row loses half a point, and Russian
 trails AnyAscii there by 0.7 points with a range that ends just below zero. One such range in 54 is what chance alone gives.
 
 Two traps for whoever writes the comparison in C:
