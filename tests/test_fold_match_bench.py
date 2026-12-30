@@ -17,6 +17,7 @@ except ImportError as error:
 
 import collect
 import engine
+import japanese_names
 import readings
 import run
 import sample
@@ -55,6 +56,27 @@ msgstr "b"
     def test_romaji(self) -> None:
         for kana, typed in (("とうきょう", "tokyo"), ("ざっし", "zasshi"), ("まっちゃ", "matcha")):
             self.assertEqual(collect.romaji(kana), typed)
+
+
+class JapaneseNamesTest(unittest.TestCase):
+    def test_a_name_is_split_where_its_parts_are_common(self) -> None:
+        people = {
+            ("鈴木一郎", "すずき", "いちろう"): 2,
+            ("鈴木花子", "すずき", "はなこ"): 0,
+            ("佐藤花子", "さとう", "はなこ"): 0,
+            ("佐藤はるか", "さとう", "はるか"): 0,
+        }
+        families, givens = japanese_names.split_names(people)
+        self.assertEqual(
+            {name: dict(sounds) for name, sounds in families.items()}, {"鈴木": {"すずき": 2}, "佐藤": {"さとう": 2}}
+        )
+        self.assertEqual(set(givens), {"一郎", "花子", "はるか"})
+        self.assertEqual(max(japanese_names.usual_kanji(givens)[2]["子"].items(), key=lambda item: item[1])[0], "こ")
+
+    def test_a_break_keeps_two_vowels_apart(self) -> None:
+        kanji = {"井": {"い"}, "上": {"うえ"}, "の": {"の"}, "溝": {"みぞ"}}
+        self.assertEqual(japanese_names.with_breaks("溝上", "みぞうえ", kanji), "みぞ.うえ")
+        self.assertEqual(japanese_names.with_breaks("井上", "いうえ", kanji), "いうえ")
 
 
 class SampleTest(unittest.TestCase):

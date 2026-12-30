@@ -92,6 +92,18 @@ If just one component is listed, the `given_initials`, `given_medials`,
 corresponding alternate spellings add a second choice. A full entry
 takes precedence over this composition.
 
+Rarer names are in `ja/family-parts.tsv` and `ja/given-parts.tsv`. They
+count only when a family and a given name fill a whole stretch of kanji,
+or two to four kanji and a given name in kana, as in 志方あきこ. A listed
+word keeps its reading beside them. In a name of four kanji or more, one
+of them is enough, and the `part_` lists in `ja/rules.json` then give the
+sounds of kanji that the lists above lack. To correct such a name, add it
+to `ja/names.tsv` and take its row out of the parts.
+
+[japanese_names.py](../tools/matchbench/japanese_names.py) counts these
+lists over people on Wikidata, whose data is public domain (CC0). A part
+needs three people who share it, and a family name of one kanji needs 20.
+
 A full entry can show where to split the reading. The fourth field for
 坂本龍一 is `坂本:さかもと|龍一:りゅういち`. A dot keeps adjacent vowels
 apart, as in `女王:じょ.おう`. Check `ja/okurigana.tsv` for inflected
