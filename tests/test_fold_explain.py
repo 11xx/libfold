@@ -137,6 +137,15 @@ class Explain(unittest.TestCase):
             ("เพื่อน ๆ", "pheueon pheueon"),
             ("ขนมๆ", "khnmkhnm"),
             ("ตลาด ๆ", "tlad tlad"),
+            ("อ้น", "on"),
+            ("อ้น ๆ", "on on"),
+            ("อ้อน", "on"),
+            ("อ่าน", "an"),
+            ("ใหม่", "hmai"),
+            ("แหวน", "hwaen"),
+            ("แหม่ม", "hmaem"),
+            ("เหม", "hem"),
+            ("ไกล", "klai"),
         ):
             with self.subTest(text=text):
                 self.assertEqual(cli("--conventions", "thai-written", text=text).rstrip("\n").split("\x1f")[1], written)

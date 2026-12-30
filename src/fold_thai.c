@@ -851,6 +851,20 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
     return i;
 }
 
+/* Whether a silent ห leads the consonant after it in a syllable that ends before end. With nothing behind that
+ * consonant it can as well be the final of ห, as in เหม, unless the vowel takes no final. */
+static bool leads_with_ho(const thai_parser *p, size_t onset, size_t end) {
+    if (thai_at(p, onset) != THAI_HO || onset + 1 >= end || role_at(p, onset + 1) != FOLD_THAI_CONSONANT ||
+        !fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_LOW_SONORANTS, thai_at(p, onset + 1))) {
+        return false;
+    }
+    uint32_t sign = thai_at(p, onset - 1);
+    size_t after = onset + 2;
+    skip_tones(p, &after);
+    return sign == THAI_SARA_AI_M || sign == THAI_SARA_AI_L ||
+           (after < end && role_at(p, after) != FOLD_THAI_SILENCER && role_at(p, after + 1) != FOLD_THAI_SILENCER);
+}
+
 /* Every letter by its first sound, the silent and final ones too, with a leading vowel after its consonants. The
  * unwritten vowel is what a first อ without a sign of its own stands for. */
 static void put_written(thai_parser *p, size_t i, size_t end, uint32_t unwritten) {
@@ -860,13 +874,15 @@ static void put_written(thai_parser *p, size_t i, size_t end, uint32_t unwritten
         size_t onset = role == FOLD_THAI_PRE && i + 1 < end ? i + 1 : i;
         size_t count = role_at(p, onset) == FOLD_THAI_CONSONANT ? 1 : 0;
         if (onset > i && count > 0 && onset + 1 < end && role_at(p, onset + 1) == FOLD_THAI_CONSONANT &&
-            is_cluster_pair(p, onset)) {
+            (is_cluster_pair(p, onset) || leads_with_ho(p, onset, end))) {
             count = 2;
         }
         for (size_t j = onset; j < onset + count; ++j) {
-            /* อ is a vowel unless it only carries another. */
-            if (thai_at(p, j) == THAI_O && onset == i && !is_nucleus_mark(p, j + 1) &&
-                (j > start || thai_at(p, j + 1) != THAI_O)) {
+            /* อ is a vowel unless it only carries another. A tone over it is not one. */
+            size_t next = j + 1;
+            skip_tones(p, &next);
+            if (thai_at(p, j) == THAI_O && onset == i && !is_nucleus_mark(p, next) &&
+                (j > start || thai_at(p, next) != THAI_O)) {
                 thai_put(p, vowel_view(p, j == start ? unwritten : FOLD_THAI_VOWEL_O), p->letters[j].src);
             } else {
                 thai_put(p, initial_view(p, j), p->letters[j].src);
