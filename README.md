@@ -90,6 +90,9 @@ such as 0.3.1 never do.
 Read [Indexing text](docs/search.md) for phrase search and highlighting, or
 [Editing the language data](docs/editing.md) to change a reading.
 
+The [match test](tools/matchbench/README.md) measures how well names match across
+languages, beside AnyAscii, ICU and others.
+
 ## License
 
 The code is under the [Unlicense](UNLICENSE). The default build includes

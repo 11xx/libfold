@@ -1,0 +1,2364 @@
+{
+ "person": {
+  "pairs": 14742,
+  "items": 1534,
+  "methods": {
+   "anyascii-links": {
+    "found": 81.1,
+    "cutoff": 133,
+    "beats_close": 98.8,
+    "close_accepted": 1.42,
+    "carried_wrong": [
+     12,
+     13,
+     32,
+     22,
+     17
+    ],
+    "carried_allowed": 19
+   },
+   "every reading, free": {
+    "found": 82.4,
+    "cutoff": 148,
+    "beats_close": 99.0,
+    "close_accepted": 1.26,
+    "carried_wrong": [
+     8,
+     14,
+     25,
+     28,
+     23
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.3,
+     0.53,
+     2.18
+    ],
+    "trailing": []
+   },
+   "first reading only": {
+    "found": 80.6,
+    "cutoff": 135,
+    "beats_close": 99.0,
+    "close_accepted": 1.35,
+    "carried_wrong": [
+     13,
+     10,
+     25,
+     31,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     -0.48,
+     -1.86,
+     0.59
+    ],
+    "trailing": [
+     "hu",
+     "ja"
+    ]
+   },
+   "first two readings": {
+    "found": 82.5,
+    "cutoff": 144,
+    "beats_close": 99.0,
+    "close_accepted": 1.34,
+    "carried_wrong": [
+     8,
+     11,
+     24,
+     32,
+     24
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.41,
+     0.68,
+     2.28
+    ],
+    "trailing": []
+   },
+   "one bit per doubling": {
+    "found": 82.3,
+    "cutoff": 135,
+    "beats_close": 99.0,
+    "close_accepted": 1.25,
+    "carried_wrong": [
+     11,
+     12,
+     26,
+     30,
+     23
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.27,
+     0.53,
+     2.16
+    ],
+    "trailing": []
+   },
+   "best background of all": {
+    "found": 81.6,
+    "cutoff": 127,
+    "beats_close": 99.0,
+    "close_accepted": 1.43,
+    "carried_wrong": [
+     15,
+     10,
+     26,
+     24,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.5,
+     -0.37,
+     1.48
+    ],
+    "trailing": [
+     "ko"
+    ]
+   },
+   "learned charge": {
+    "found": 82.3,
+    "cutoff": 139,
+    "beats_close": 99.0,
+    "close_accepted": 1.25,
+    "carried_wrong": [
+     12,
+     10,
+     24,
+     30,
+     22
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.24,
+     0.55,
+     2.06
+    ],
+    "trailing": []
+   },
+   "own conventions, free": {
+    "found": 82.0,
+    "cutoff": 150,
+    "beats_close": 99.0,
+    "close_accepted": 1.19,
+    "carried_wrong": [
+     9,
+     13,
+     28,
+     30,
+     23
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.93,
+     0.18,
+     1.83
+    ],
+    "trailing": []
+   },
+   "own conventions, learned charge": {
+    "found": 81.9,
+    "cutoff": 141,
+    "beats_close": 99.0,
+    "close_accepted": 1.17,
+    "carried_wrong": [
+     13,
+     8,
+     27,
+     30,
+     22
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.83,
+     0.18,
+     1.64
+    ],
+    "trailing": [
+     "ru"
+    ]
+   }
+  },
+  "languages": {
+   "ar": {
+    "pairs": 205,
+    "anyascii-links": 61.3,
+    "every reading, free": 65.8,
+    "first reading only": 57.9,
+    "first two readings": 65.2,
+    "one bit per doubling": 65.8,
+    "best background of all": 65.5,
+    "learned charge": 65.2,
+    "own conventions, free": 65.8,
+    "own conventions, learned charge": 64.7
+   },
+   "bn": {
+    "pairs": 426,
+    "anyascii-links": 94.0,
+    "every reading, free": 95.8,
+    "first reading only": 95.3,
+    "first two readings": 95.5,
+    "one bit per doubling": 95.5,
+    "best background of all": 96.2,
+    "learned charge": 95.8,
+    "own conventions, free": 95.8,
+    "own conventions, learned charge": 95.8
+   },
+   "cs": {
+    "pairs": 1151,
+    "anyascii-links": 82.8,
+    "every reading, free": 83.8,
+    "first reading only": 83.0,
+    "first two readings": 84.2,
+    "one bit per doubling": 83.7,
+    "best background of all": 82.7,
+    "learned charge": 84.0,
+    "own conventions, free": 83.0,
+    "own conventions, learned charge": 83.4
+   },
+   "de": {
+    "pairs": 1151,
+    "anyascii-links": 83.7,
+    "every reading, free": 83.7,
+    "first reading only": 82.6,
+    "first two readings": 84.0,
+    "one bit per doubling": 84.3,
+    "best background of all": 83.7,
+    "learned charge": 84.3,
+    "own conventions, free": 83.5,
+    "own conventions, learned charge": 83.9
+   },
+   "en": {
+    "pairs": 1164,
+    "anyascii-links": 85.3,
+    "every reading, free": 85.8,
+    "first reading only": 85.4,
+    "first two readings": 85.9,
+    "one bit per doubling": 85.9,
+    "best background of all": 85.5,
+    "learned charge": 85.8,
+    "own conventions, free": 85.5,
+    "own conventions, learned charge": 85.5
+   },
+   "es": {
+    "pairs": 1151,
+    "anyascii-links": 83.5,
+    "every reading, free": 83.8,
+    "first reading only": 82.4,
+    "first two readings": 83.6,
+    "one bit per doubling": 83.8,
+    "best background of all": 83.3,
+    "learned charge": 83.4,
+    "own conventions, free": 83.4,
+    "own conventions, learned charge": 83.2
+   },
+   "fi": {
+    "pairs": 1151,
+    "anyascii-links": 82.6,
+    "every reading, free": 83.8,
+    "first reading only": 83.1,
+    "first two readings": 84.0,
+    "one bit per doubling": 83.7,
+    "best background of all": 83.0,
+    "learned charge": 83.5,
+    "own conventions, free": 83.3,
+    "own conventions, learned charge": 83.3
+   },
+   "fr": {
+    "pairs": 1151,
+    "anyascii-links": 83.5,
+    "every reading, free": 83.8,
+    "first reading only": 82.6,
+    "first two readings": 84.1,
+    "one bit per doubling": 84.3,
+    "best background of all": 83.8,
+    "learned charge": 84.3,
+    "own conventions, free": 83.2,
+    "own conventions, learned charge": 83.8
+   },
+   "hu": {
+    "pairs": 2150,
+    "anyascii-links": 92.2,
+    "every reading, free": 92.7,
+    "first reading only": 91.1,
+    "first two readings": 92.8,
+    "one bit per doubling": 92.8,
+    "best background of all": 92.5,
+    "learned charge": 92.6,
+    "own conventions, free": 92.5,
+    "own conventions, learned charge": 92.7
+   },
+   "it": {
+    "pairs": 1151,
+    "anyascii-links": 83.0,
+    "every reading, free": 84.2,
+    "first reading only": 82.7,
+    "first two readings": 84.5,
+    "one bit per doubling": 84.5,
+    "best background of all": 83.1,
+    "learned charge": 84.5,
+    "own conventions, free": 84.0,
+    "own conventions, learned charge": 84.2
+   },
+   "ja": {
+    "pairs": 3040,
+    "anyascii-links": 73.5,
+    "every reading, free": 78.1,
+    "first reading only": 70.9,
+    "first two readings": 78.0,
+    "one bit per doubling": 77.7,
+    "best background of all": 76.8,
+    "learned charge": 76.8,
+    "own conventions, free": 77.5,
+    "own conventions, learned charge": 76.1
+   },
+   "ko": {
+    "pairs": 3006,
+    "anyascii-links": 84.2,
+    "every reading, free": 86.0,
+    "first reading only": 87.2,
+    "first two readings": 86.7,
+    "one bit per doubling": 85.5,
+    "best background of all": 76.6,
+    "learned charge": 86.9,
+    "own conventions, free": 85.8,
+    "own conventions, learned charge": 86.3
+   },
+   "lt": {
+    "pairs": 1151,
+    "anyascii-links": 81.5,
+    "every reading, free": 82.8,
+    "first reading only": 81.7,
+    "first two readings": 83.2,
+    "one bit per doubling": 82.9,
+    "best background of all": 82.5,
+    "learned charge": 83.2,
+    "own conventions, free": 82.3,
+    "own conventions, learned charge": 82.7
+   },
+   "nl": {
+    "pairs": 1151,
+    "anyascii-links": 84.8,
+    "every reading, free": 84.7,
+    "first reading only": 83.6,
+    "first two readings": 84.8,
+    "one bit per doubling": 85.0,
+    "best background of all": 84.3,
+    "learned charge": 84.9,
+    "own conventions, free": 84.6,
+    "own conventions, learned charge": 84.8
+   },
+   "ru": {
+    "pairs": 3053,
+    "anyascii-links": 88.3,
+    "every reading, free": 88.3,
+    "first reading only": 88.1,
+    "first two readings": 88.6,
+    "one bit per doubling": 88.3,
+    "best background of all": 88.2,
+    "learned charge": 88.0,
+    "own conventions, free": 88.1,
+    "own conventions, learned charge": 87.6
+   },
+   "tr": {
+    "pairs": 1152,
+    "anyascii-links": 82.5,
+    "every reading, free": 82.0,
+    "first reading only": 81.0,
+    "first two readings": 83.0,
+    "one bit per doubling": 82.5,
+    "best background of all": 82.4,
+    "learned charge": 82.5,
+    "own conventions, free": 81.5,
+    "own conventions, learned charge": 82.2
+   },
+   "uk": {
+    "pairs": 3040,
+    "anyascii-links": 87.3,
+    "every reading, free": 87.7,
+    "first reading only": 86.4,
+    "first two readings": 87.3,
+    "one bit per doubling": 86.9,
+    "best background of all": 87.8,
+    "learned charge": 87.2,
+    "own conventions, free": 87.0,
+    "own conventions, learned charge": 87.1
+   },
+   "zh": {
+    "pairs": 3040,
+    "anyascii-links": 55.5,
+    "every reading, free": 56.7,
+    "first reading only": 55.8,
+    "first two readings": 56.7,
+    "one bit per doubling": 56.9,
+    "best background of all": 58.8,
+    "learned charge": 56.7,
+    "own conventions, free": 55.7,
+    "own conventions, learned charge": 55.5
+   }
+  }
+ },
+ "place": {
+  "pairs": 124285,
+  "items": 2911,
+  "methods": {
+   "anyascii-links": {
+    "found": 82.3,
+    "cutoff": 137,
+    "beats_close": 97.6,
+    "close_accepted": 1.78,
+    "carried_wrong": [
+     29,
+     11,
+     26,
+     17,
+     16
+    ],
+    "carried_allowed": 19
+   },
+   "every reading, free": {
+    "found": 83.0,
+    "cutoff": 150,
+    "beats_close": 97.7,
+    "close_accepted": 1.8,
+    "carried_wrong": [
+     25,
+     14,
+     19,
+     21,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.68,
+     0.41,
+     0.94
+    ],
+    "trailing": [
+     "cs",
+     "de",
+     "en",
+     "es",
+     "fi",
+     "id",
+     "it",
+     "nl",
+     "pl",
+     "pt",
+     "tr",
+     "vi"
+    ]
+   },
+   "first reading only": {
+    "found": 82.6,
+    "cutoff": 135,
+    "beats_close": 97.6,
+    "close_accepted": 1.98,
+    "carried_wrong": [
+     29,
+     13,
+     22,
+     17,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.32,
+     0.09,
+     0.56
+    ],
+    "trailing": [
+     "bn",
+     "de",
+     "th"
+    ]
+   },
+   "first two readings": {
+    "found": 83.2,
+    "cutoff": 146,
+    "beats_close": 97.7,
+    "close_accepted": 1.84,
+    "carried_wrong": [
+     28,
+     16,
+     17,
+     21,
+     16
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.9,
+     0.65,
+     1.16
+    ],
+    "trailing": [
+     "de",
+     "fi",
+     "vi"
+    ]
+   },
+   "one bit per doubling": {
+    "found": 83.2,
+    "cutoff": 136,
+    "beats_close": 97.7,
+    "close_accepted": 1.88,
+    "carried_wrong": [
+     30,
+     14,
+     21,
+     17,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.87,
+     0.64,
+     1.1
+    ],
+    "trailing": []
+   },
+   "best background of all": {
+    "found": 83.1,
+    "cutoff": 135,
+    "beats_close": 97.7,
+    "close_accepted": 1.96,
+    "carried_wrong": [
+     30,
+     11,
+     23,
+     17,
+     18
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.75,
+     0.53,
+     0.97
+    ],
+    "trailing": [
+     "de",
+     "ko"
+    ]
+   },
+   "learned charge": {
+    "found": 82.9,
+    "cutoff": 142,
+    "beats_close": 97.7,
+    "close_accepted": 1.8,
+    "carried_wrong": [
+     27,
+     15,
+     25,
+     18,
+     16
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.62,
+     0.39,
+     0.85
+    ],
+    "trailing": [
+     "de",
+     "fi",
+     "vi"
+    ]
+   },
+   "own conventions, free": {
+    "found": 83.6,
+    "cutoff": 152,
+    "beats_close": 97.8,
+    "close_accepted": 1.86,
+    "carried_wrong": [
+     30,
+     12,
+     18,
+     20,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.23,
+     0.98,
+     1.48
+    ],
+    "trailing": [
+     "cs",
+     "de",
+     "fi",
+     "id",
+     "nl",
+     "pl",
+     "pt",
+     "tr"
+    ]
+   },
+   "own conventions, learned charge": {
+    "found": 83.8,
+    "cutoff": 141,
+    "beats_close": 97.8,
+    "close_accepted": 1.9,
+    "carried_wrong": [
+     32,
+     13,
+     24,
+     15,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.44,
+     1.23,
+     1.65
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "ar": {
+    "pairs": 7000,
+    "anyascii-links": 80.6,
+    "every reading, free": 86.2,
+    "first reading only": 84.6,
+    "first two readings": 86.1,
+    "one bit per doubling": 85.2,
+    "best background of all": 85.7,
+    "learned charge": 85.5,
+    "own conventions, free": 86.5,
+    "own conventions, learned charge": 85.9
+   },
+   "be": {
+    "pairs": 7000,
+    "anyascii-links": 85.7,
+    "every reading, free": 87.8,
+    "first reading only": 87.0,
+    "first two readings": 88.1,
+    "one bit per doubling": 87.5,
+    "best background of all": 87.3,
+    "learned charge": 87.3,
+    "own conventions, free": 88.3,
+    "own conventions, learned charge": 87.9
+   },
+   "bg": {
+    "pairs": 7000,
+    "anyascii-links": 89.8,
+    "every reading, free": 91.0,
+    "first reading only": 89.8,
+    "first two readings": 91.0,
+    "one bit per doubling": 90.7,
+    "best background of all": 90.5,
+    "learned charge": 90.5,
+    "own conventions, free": 91.3,
+    "own conventions, learned charge": 91.0
+   },
+   "bn": {
+    "pairs": 7000,
+    "anyascii-links": 87.6,
+    "every reading, free": 88.3,
+    "first reading only": 86.8,
+    "first two readings": 87.0,
+    "one bit per doubling": 87.5,
+    "best background of all": 87.5,
+    "learned charge": 87.3,
+    "own conventions, free": 88.5,
+    "own conventions, learned charge": 87.8
+   },
+   "cs": {
+    "pairs": 6927,
+    "anyascii-links": 82.1,
+    "every reading, free": 81.3,
+    "first reading only": 81.7,
+    "first two readings": 81.7,
+    "one bit per doubling": 82.2,
+    "best background of all": 82.2,
+    "learned charge": 81.8,
+    "own conventions, free": 81.3,
+    "own conventions, learned charge": 82.2
+   },
+   "de": {
+    "pairs": 6898,
+    "anyascii-links": 85.2,
+    "every reading, free": 84.0,
+    "first reading only": 84.6,
+    "first two readings": 84.1,
+    "one bit per doubling": 84.7,
+    "best background of all": 84.6,
+    "learned charge": 84.2,
+    "own conventions, free": 84.2,
+    "own conventions, learned charge": 84.7
+   },
+   "el": {
+    "pairs": 7000,
+    "anyascii-links": 83.5,
+    "every reading, free": 84.2,
+    "first reading only": 84.6,
+    "first two readings": 84.5,
+    "one bit per doubling": 83.9,
+    "best background of all": 83.7,
+    "learned charge": 84.0,
+    "own conventions, free": 84.5,
+    "own conventions, learned charge": 84.4
+   },
+   "en": {
+    "pairs": 6725,
+    "anyascii-links": 82.5,
+    "every reading, free": 81.9,
+    "first reading only": 82.2,
+    "first two readings": 82.3,
+    "one bit per doubling": 82.9,
+    "best background of all": 82.9,
+    "learned charge": 82.5,
+    "own conventions, free": 82.1,
+    "own conventions, learned charge": 82.8
+   },
+   "es": {
+    "pairs": 6935,
+    "anyascii-links": 84.8,
+    "every reading, free": 84.1,
+    "first reading only": 84.8,
+    "first two readings": 84.4,
+    "one bit per doubling": 85.1,
+    "best background of all": 85.0,
+    "learned charge": 84.4,
+    "own conventions, free": 84.3,
+    "own conventions, learned charge": 85.1
+   },
+   "fa": {
+    "pairs": 7000,
+    "anyascii-links": 81.1,
+    "every reading, free": 86.0,
+    "first reading only": 85.1,
+    "first two readings": 86.2,
+    "one bit per doubling": 84.7,
+    "best background of all": 86.0,
+    "learned charge": 85.3,
+    "own conventions, free": 86.0,
+    "own conventions, learned charge": 85.7
+   },
+   "fi": {
+    "pairs": 6878,
+    "anyascii-links": 81.1,
+    "every reading, free": 80.1,
+    "first reading only": 80.9,
+    "first two readings": 80.3,
+    "one bit per doubling": 81.0,
+    "best background of all": 81.0,
+    "learned charge": 80.5,
+    "own conventions, free": 80.3,
+    "own conventions, learned charge": 81.1
+   },
+   "fr": {
+    "pairs": 6909,
+    "anyascii-links": 83.6,
+    "every reading, free": 83.3,
+    "first reading only": 83.7,
+    "first two readings": 83.7,
+    "one bit per doubling": 84.1,
+    "best background of all": 84.0,
+    "learned charge": 83.7,
+    "own conventions, free": 83.4,
+    "own conventions, learned charge": 84.1
+   },
+   "he": {
+    "pairs": 7000,
+    "anyascii-links": 81.0,
+    "every reading, free": 82.5,
+    "first reading only": 81.4,
+    "first two readings": 83.0,
+    "one bit per doubling": 81.9,
+    "best background of all": 81.9,
+    "learned charge": 81.3,
+    "own conventions, free": 83.1,
+    "own conventions, learned charge": 82.3
+   },
+   "hi": {
+    "pairs": 7000,
+    "anyascii-links": 86.9,
+    "every reading, free": 87.4,
+    "first reading only": 87.2,
+    "first two readings": 87.5,
+    "one bit per doubling": 86.2,
+    "best background of all": 87.4,
+    "learned charge": 86.8,
+    "own conventions, free": 88.2,
+    "own conventions, learned charge": 87.7
+   },
+   "hu": {
+    "pairs": 6936,
+    "anyascii-links": 81.2,
+    "every reading, free": 81.0,
+    "first reading only": 81.1,
+    "first two readings": 81.3,
+    "one bit per doubling": 81.7,
+    "best background of all": 81.6,
+    "learned charge": 81.2,
+    "own conventions, free": 81.2,
+    "own conventions, learned charge": 81.6
+   },
+   "hy": {
+    "pairs": 5440,
+    "anyascii-links": 82.4,
+    "every reading, free": 82.6,
+    "first reading only": 82.8,
+    "first two readings": 82.8,
+    "one bit per doubling": 81.7,
+    "best background of all": 82.2,
+    "learned charge": 82.6,
+    "own conventions, free": 82.5,
+    "own conventions, learned charge": 83.1
+   },
+   "id": {
+    "pairs": 6772,
+    "anyascii-links": 81.6,
+    "every reading, free": 80.9,
+    "first reading only": 81.6,
+    "first two readings": 81.5,
+    "one bit per doubling": 82.1,
+    "best background of all": 81.9,
+    "learned charge": 81.6,
+    "own conventions, free": 81.1,
+    "own conventions, learned charge": 82.0
+   },
+   "it": {
+    "pairs": 6895,
+    "anyascii-links": 81.8,
+    "every reading, free": 81.2,
+    "first reading only": 82.1,
+    "first two readings": 81.6,
+    "one bit per doubling": 82.4,
+    "best background of all": 82.2,
+    "learned charge": 81.8,
+    "own conventions, free": 81.3,
+    "own conventions, learned charge": 82.2
+   },
+   "ja": {
+    "pairs": 7000,
+    "anyascii-links": 71.6,
+    "every reading, free": 77.7,
+    "first reading only": 70.9,
+    "first two readings": 77.4,
+    "one bit per doubling": 77.3,
+    "best background of all": 76.3,
+    "learned charge": 76.6,
+    "own conventions, free": 77.7,
+    "own conventions, learned charge": 77.1
+   },
+   "ka": {
+    "pairs": 7000,
+    "anyascii-links": 85.1,
+    "every reading, free": 85.0,
+    "first reading only": 85.6,
+    "first two readings": 85.5,
+    "one bit per doubling": 85.5,
+    "best background of all": 86.1,
+    "learned charge": 85.3,
+    "own conventions, free": 85.2,
+    "own conventions, learned charge": 86.0
+   },
+   "ko": {
+    "pairs": 7000,
+    "anyascii-links": 81.2,
+    "every reading, free": 83.3,
+    "first reading only": 83.5,
+    "first two readings": 83.7,
+    "one bit per doubling": 82.8,
+    "best background of all": 76.8,
+    "learned charge": 83.4,
+    "own conventions, free": 83.2,
+    "own conventions, learned charge": 83.7
+   },
+   "lt": {
+    "pairs": 7000,
+    "anyascii-links": 84.2,
+    "every reading, free": 84.0,
+    "first reading only": 84.2,
+    "first two readings": 84.3,
+    "one bit per doubling": 85.0,
+    "best background of all": 84.9,
+    "learned charge": 84.3,
+    "own conventions, free": 84.1,
+    "own conventions, learned charge": 84.7
+   },
+   "nl": {
+    "pairs": 6886,
+    "anyascii-links": 83.6,
+    "every reading, free": 82.8,
+    "first reading only": 83.7,
+    "first two readings": 83.2,
+    "one bit per doubling": 84.1,
+    "best background of all": 84.0,
+    "learned charge": 83.4,
+    "own conventions, free": 82.8,
+    "own conventions, learned charge": 83.9
+   },
+   "pl": {
+    "pairs": 6946,
+    "anyascii-links": 84.8,
+    "every reading, free": 83.9,
+    "first reading only": 84.7,
+    "first two readings": 84.3,
+    "one bit per doubling": 84.9,
+    "best background of all": 84.8,
+    "learned charge": 84.4,
+    "own conventions, free": 84.3,
+    "own conventions, learned charge": 85.1
+   },
+   "pt": {
+    "pairs": 6909,
+    "anyascii-links": 82.1,
+    "every reading, free": 81.3,
+    "first reading only": 82.2,
+    "first two readings": 81.7,
+    "one bit per doubling": 82.4,
+    "best background of all": 82.5,
+    "learned charge": 82.0,
+    "own conventions, free": 81.4,
+    "own conventions, learned charge": 82.5
+   },
+   "ro": {
+    "pairs": 6858,
+    "anyascii-links": 83.7,
+    "every reading, free": 83.3,
+    "first reading only": 83.7,
+    "first two readings": 83.6,
+    "one bit per doubling": 84.1,
+    "best background of all": 84.0,
+    "learned charge": 83.7,
+    "own conventions, free": 83.4,
+    "own conventions, learned charge": 84.1
+   },
+   "ru": {
+    "pairs": 7000,
+    "anyascii-links": 89.5,
+    "every reading, free": 90.7,
+    "first reading only": 90.0,
+    "first two readings": 90.7,
+    "one bit per doubling": 90.6,
+    "best background of all": 90.2,
+    "learned charge": 90.4,
+    "own conventions, free": 90.6,
+    "own conventions, learned charge": 90.7
+   },
+   "sr": {
+    "pairs": 7000,
+    "anyascii-links": 89.8,
+    "every reading, free": 90.2,
+    "first reading only": 90.4,
+    "first two readings": 90.5,
+    "one bit per doubling": 90.5,
+    "best background of all": 89.8,
+    "learned charge": 90.4,
+    "own conventions, free": 90.3,
+    "own conventions, learned charge": 90.7
+   },
+   "sv": {
+    "pairs": 6887,
+    "anyascii-links": 83.7,
+    "every reading, free": 83.3,
+    "first reading only": 83.8,
+    "first two readings": 83.5,
+    "one bit per doubling": 84.1,
+    "best background of all": 84.0,
+    "learned charge": 83.7,
+    "own conventions, free": 83.7,
+    "own conventions, learned charge": 84.4
+   },
+   "ta": {
+    "pairs": 7000,
+    "anyascii-links": 81.6,
+    "every reading, free": 84.4,
+    "first reading only": 82.3,
+    "first two readings": 84.7,
+    "one bit per doubling": 84.2,
+    "best background of all": 84.4,
+    "learned charge": 83.6,
+    "own conventions, free": 86.0,
+    "own conventions, learned charge": 84.6
+   },
+   "te": {
+    "pairs": 7000,
+    "anyascii-links": 86.7,
+    "every reading, free": 86.4,
+    "first reading only": 87.0,
+    "first two readings": 86.8,
+    "one bit per doubling": 86.7,
+    "best background of all": 86.6,
+    "learned charge": 86.5,
+    "own conventions, free": 88.7,
+    "own conventions, learned charge": 88.7
+   },
+   "th": {
+    "pairs": 7000,
+    "anyascii-links": 75.9,
+    "every reading, free": 79.0,
+    "first reading only": 71.7,
+    "first two readings": 78.9,
+    "one bit per doubling": 77.5,
+    "best background of all": 77.9,
+    "learned charge": 76.9,
+    "own conventions, free": 88.6,
+    "own conventions, learned charge": 86.5
+   },
+   "tr": {
+    "pairs": 6919,
+    "anyascii-links": 79.6,
+    "every reading, free": 78.9,
+    "first reading only": 79.6,
+    "first two readings": 79.3,
+    "one bit per doubling": 79.6,
+    "best background of all": 79.9,
+    "learned charge": 79.4,
+    "own conventions, free": 79.0,
+    "own conventions, learned charge": 79.8
+   },
+   "uk": {
+    "pairs": 7000,
+    "anyascii-links": 89.2,
+    "every reading, free": 90.0,
+    "first reading only": 89.7,
+    "first two readings": 90.2,
+    "one bit per doubling": 89.9,
+    "best background of all": 90.0,
+    "learned charge": 89.8,
+    "own conventions, free": 89.9,
+    "own conventions, learned charge": 89.9
+   },
+   "vi": {
+    "pairs": 6850,
+    "anyascii-links": 74.3,
+    "every reading, free": 72.7,
+    "first reading only": 74.0,
+    "first two readings": 73.3,
+    "one bit per doubling": 74.1,
+    "best background of all": 74.3,
+    "learned charge": 73.6,
+    "own conventions, free": 73.7,
+    "own conventions, learned charge": 74.6
+   },
+   "zh": {
+    "pairs": 7000,
+    "anyascii-links": 54.8,
+    "every reading, free": 57.5,
+    "first reading only": 56.3,
+    "first two readings": 57.6,
+    "one bit per doubling": 56.5,
+    "best background of all": 56.7,
+    "learned charge": 56.2,
+    "own conventions, free": 57.5,
+    "own conventions, learned charge": 57.0
+   }
+  }
+ },
+ "word": {
+  "pairs": 12124,
+  "items": 57,
+  "methods": {
+   "anyascii-links": {
+    "found": 80.7,
+    "cutoff": 148,
+    "beats_close": 97.9,
+    "close_accepted": 2.91,
+    "carried_wrong": [
+     26,
+     23,
+     18,
+     17,
+     15
+    ],
+    "carried_allowed": 19
+   },
+   "every reading, free": {
+    "found": 83.3,
+    "cutoff": 152,
+    "beats_close": 98.2,
+    "close_accepted": 2.51,
+    "carried_wrong": [
+     28,
+     14,
+     18,
+     21,
+     19
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.63,
+     1.63,
+     3.59
+    ],
+    "trailing": [
+     "ja"
+    ]
+   },
+   "first reading only": {
+    "found": 81.4,
+    "cutoff": 146,
+    "beats_close": 98.1,
+    "close_accepted": 2.63,
+    "carried_wrong": [
+     28,
+     12,
+     22,
+     18,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.65,
+     -0.11,
+     1.41
+    ],
+    "trailing": [
+     "bn",
+     "he",
+     "ja",
+     "nl"
+    ]
+   },
+   "first two readings": {
+    "found": 81.6,
+    "cutoff": 151,
+    "beats_close": 98.2,
+    "close_accepted": 2.43,
+    "carried_wrong": [
+     26,
+     14,
+     18,
+     20,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     0.87,
+     0.11,
+     1.64
+    ],
+    "trailing": [
+     "bn",
+     "ja"
+    ]
+   },
+   "one bit per doubling": {
+    "found": 82.9,
+    "cutoff": 139,
+    "beats_close": 98.2,
+    "close_accepted": 2.76,
+    "carried_wrong": [
+     30,
+     12,
+     19,
+     18,
+     20
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.21,
+     1.32,
+     3.15
+    ],
+    "trailing": [
+     "ja"
+    ]
+   },
+   "best background of all": {
+    "found": 83.6,
+    "cutoff": 139,
+    "beats_close": 98.2,
+    "close_accepted": 2.87,
+    "carried_wrong": [
+     28,
+     15,
+     16,
+     18,
+     22
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.9,
+     1.73,
+     4.02
+    ],
+    "trailing": [
+     "ja",
+     "ko"
+    ]
+   },
+   "learned charge": {
+    "found": 82.8,
+    "cutoff": 145,
+    "beats_close": 98.2,
+    "close_accepted": 2.74,
+    "carried_wrong": [
+     27,
+     12,
+     23,
+     20,
+     19
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.11,
+     1.23,
+     3.02
+    ],
+    "trailing": [
+     "ja"
+    ]
+   },
+   "own conventions, free": {
+    "found": 83.3,
+    "cutoff": 152,
+    "beats_close": 98.1,
+    "close_accepted": 2.31,
+    "carried_wrong": [
+     29,
+     13,
+     20,
+     22,
+     19
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     2.57,
+     1.54,
+     3.57
+    ],
+    "trailing": [
+     "ja"
+    ]
+   },
+   "own conventions, learned charge": {
+    "found": 82.6,
+    "cutoff": 145,
+    "beats_close": 98.1,
+    "close_accepted": 2.45,
+    "carried_wrong": [
+     31,
+     12,
+     20,
+     22,
+     17
+    ],
+    "carried_allowed": 19,
+    "gain_over_anyascii": [
+     1.84,
+     0.97,
+     2.76
+    ],
+    "trailing": [
+     "ja"
+    ]
+   }
+  },
+  "languages": {
+   "ar": {
+    "pairs": 1213,
+    "anyascii-links": 63.7,
+    "every reading, free": 82.4,
+    "first reading only": 81.4,
+    "first two readings": 81.1,
+    "one bit per doubling": 79.4,
+    "best background of all": 83.2,
+    "learned charge": 82.0,
+    "own conventions, free": 81.0,
+    "own conventions, learned charge": 79.5
+   },
+   "bn": {
+    "pairs": 913,
+    "anyascii-links": 72.0,
+    "every reading, free": 84.4,
+    "first reading only": 68.2,
+    "first two readings": 66.7,
+    "one bit per doubling": 80.8,
+    "best background of all": 85.1,
+    "learned charge": 80.0,
+    "own conventions, free": 84.2,
+    "own conventions, learned charge": 79.9
+   },
+   "cs": {
+    "pairs": 946,
+    "anyascii-links": 79.6,
+    "every reading, free": 79.3,
+    "first reading only": 79.2,
+    "first two readings": 78.9,
+    "one bit per doubling": 79.9,
+    "best background of all": 80.5,
+    "learned charge": 79.9,
+    "own conventions, free": 79.3,
+    "own conventions, learned charge": 79.6
+   },
+   "de": {
+    "pairs": 865,
+    "anyascii-links": 87.9,
+    "every reading, free": 88.5,
+    "first reading only": 87.8,
+    "first two readings": 87.9,
+    "one bit per doubling": 88.9,
+    "best background of all": 89.4,
+    "learned charge": 88.5,
+    "own conventions, free": 88.7,
+    "own conventions, learned charge": 88.3
+   },
+   "el": {
+    "pairs": 1198,
+    "anyascii-links": 77.3,
+    "every reading, free": 81.9,
+    "first reading only": 81.0,
+    "first two readings": 80.8,
+    "one bit per doubling": 80.7,
+    "best background of all": 80.9,
+    "learned charge": 81.7,
+    "own conventions, free": 81.9,
+    "own conventions, learned charge": 81.1
+   },
+   "en": {
+    "pairs": 886,
+    "anyascii-links": 87.0,
+    "every reading, free": 87.5,
+    "first reading only": 86.4,
+    "first two readings": 86.9,
+    "one bit per doubling": 88.1,
+    "best background of all": 88.0,
+    "learned charge": 87.4,
+    "own conventions, free": 87.6,
+    "own conventions, learned charge": 87.6
+   },
+   "es": {
+    "pairs": 1162,
+    "anyascii-links": 89.4,
+    "every reading, free": 90.4,
+    "first reading only": 90.4,
+    "first two readings": 89.8,
+    "one bit per doubling": 90.8,
+    "best background of all": 91.2,
+    "learned charge": 90.7,
+    "own conventions, free": 90.3,
+    "own conventions, learned charge": 90.3
+   },
+   "fi": {
+    "pairs": 914,
+    "anyascii-links": 88.0,
+    "every reading, free": 88.7,
+    "first reading only": 87.8,
+    "first two readings": 88.1,
+    "one bit per doubling": 88.6,
+    "best background of all": 88.9,
+    "learned charge": 88.7,
+    "own conventions, free": 88.3,
+    "own conventions, learned charge": 88.5
+   },
+   "fr": {
+    "pairs": 944,
+    "anyascii-links": 89.7,
+    "every reading, free": 90.5,
+    "first reading only": 90.0,
+    "first two readings": 89.8,
+    "one bit per doubling": 91.0,
+    "best background of all": 91.5,
+    "learned charge": 91.1,
+    "own conventions, free": 90.5,
+    "own conventions, learned charge": 90.8
+   },
+   "he": {
+    "pairs": 814,
+    "anyascii-links": 78.5,
+    "every reading, free": 80.1,
+    "first reading only": 76.2,
+    "first two readings": 79.0,
+    "one bit per doubling": 78.4,
+    "best background of all": 79.1,
+    "learned charge": 78.6,
+    "own conventions, free": 80.0,
+    "own conventions, learned charge": 77.8
+   },
+   "hu": {
+    "pairs": 1040,
+    "anyascii-links": 88.4,
+    "every reading, free": 89.9,
+    "first reading only": 88.9,
+    "first two readings": 89.1,
+    "one bit per doubling": 89.9,
+    "best background of all": 89.9,
+    "learned charge": 89.6,
+    "own conventions, free": 89.8,
+    "own conventions, learned charge": 89.4
+   },
+   "it": {
+    "pairs": 1161,
+    "anyascii-links": 86.9,
+    "every reading, free": 88.9,
+    "first reading only": 88.6,
+    "first two readings": 87.9,
+    "one bit per doubling": 89.1,
+    "best background of all": 90.1,
+    "learned charge": 89.1,
+    "own conventions, free": 89.1,
+    "own conventions, learned charge": 88.9
+   },
+   "ja": {
+    "pairs": 1138,
+    "anyascii-links": 69.1,
+    "every reading, free": 66.0,
+    "first reading only": 63.8,
+    "first two readings": 64.8,
+    "one bit per doubling": 66.1,
+    "best background of all": 65.7,
+    "learned charge": 66.1,
+    "own conventions, free": 65.7,
+    "own conventions, learned charge": 65.2
+   },
+   "ka": {
+    "pairs": 1198,
+    "anyascii-links": 81.7,
+    "every reading, free": 84.9,
+    "first reading only": 85.1,
+    "first two readings": 84.5,
+    "one bit per doubling": 83.6,
+    "best background of all": 86.2,
+    "learned charge": 85.3,
+    "own conventions, free": 84.9,
+    "own conventions, learned charge": 84.7
+   },
+   "ko": {
+    "pairs": 1138,
+    "anyascii-links": 82.9,
+    "every reading, free": 82.4,
+    "first reading only": 82.6,
+    "first two readings": 82.5,
+    "one bit per doubling": 82.1,
+    "best background of all": 77.7,
+    "learned charge": 82.5,
+    "own conventions, free": 82.6,
+    "own conventions, learned charge": 82.6
+   },
+   "lt": {
+    "pairs": 1140,
+    "anyascii-links": 73.4,
+    "every reading, free": 74.6,
+    "first reading only": 73.9,
+    "first two readings": 72.9,
+    "one bit per doubling": 77.2,
+    "best background of all": 78.0,
+    "learned charge": 75.8,
+    "own conventions, free": 74.4,
+    "own conventions, learned charge": 75.6
+   },
+   "nl": {
+    "pairs": 886,
+    "anyascii-links": 88.0,
+    "every reading, free": 88.5,
+    "first reading only": 86.5,
+    "first two readings": 87.4,
+    "one bit per doubling": 89.3,
+    "best background of all": 89.1,
+    "learned charge": 88.3,
+    "own conventions, free": 88.8,
+    "own conventions, learned charge": 88.7
+   },
+   "pl": {
+    "pairs": 1159,
+    "anyascii-links": 48.4,
+    "every reading, free": 51.7,
+    "first reading only": 50.2,
+    "first two readings": 50.3,
+    "one bit per doubling": 54.2,
+    "best background of all": 54.3,
+    "learned charge": 51.4,
+    "own conventions, free": 51.3,
+    "own conventions, learned charge": 51.0
+   },
+   "pt": {
+    "pairs": 1183,
+    "anyascii-links": 89.2,
+    "every reading, free": 90.5,
+    "first reading only": 89.9,
+    "first two readings": 89.6,
+    "one bit per doubling": 90.7,
+    "best background of all": 91.0,
+    "learned charge": 90.3,
+    "own conventions, free": 90.5,
+    "own conventions, learned charge": 90.2
+   },
+   "ru": {
+    "pairs": 1195,
+    "anyascii-links": 82.4,
+    "every reading, free": 86.4,
+    "first reading only": 80.9,
+    "first two readings": 85.2,
+    "one bit per doubling": 82.0,
+    "best background of all": 82.9,
+    "learned charge": 83.7,
+    "own conventions, free": 86.7,
+    "own conventions, learned charge": 83.7
+   },
+   "sv": {
+    "pairs": 892,
+    "anyascii-links": 87.1,
+    "every reading, free": 88.2,
+    "first reading only": 87.0,
+    "first two readings": 87.4,
+    "one bit per doubling": 88.5,
+    "best background of all": 88.5,
+    "learned charge": 87.9,
+    "own conventions, free": 88.1,
+    "own conventions, learned charge": 88.1
+   },
+   "tr": {
+    "pairs": 1068,
+    "anyascii-links": 87.9,
+    "every reading, free": 89.5,
+    "first reading only": 88.7,
+    "first two readings": 88.9,
+    "one bit per doubling": 90.1,
+    "best background of all": 90.2,
+    "learned charge": 89.2,
+    "own conventions, free": 89.3,
+    "own conventions, learned charge": 89.2
+   },
+   "uk": {
+    "pairs": 1195,
+    "anyascii-links": 80.0,
+    "every reading, free": 83.5,
+    "first reading only": 78.6,
+    "first two readings": 78.9,
+    "one bit per doubling": 79.8,
+    "best background of all": 83.6,
+    "learned charge": 79.2,
+    "own conventions, free": 84.2,
+    "own conventions, learned charge": 80.1
+   }
+  }
+ },
+ "Chinese word": {
+  "pairs": 5000,
+  "items": 4864,
+  "methods": {
+   "anyascii-links": {
+    "found": 96.0,
+    "cutoff": 121,
+    "beats_close": 99.8,
+    "close_accepted": 4.82,
+    "carried_wrong": [
+     17,
+     16,
+     20,
+     27,
+     20
+    ],
+    "carried_allowed": 20
+   },
+   "every reading, free": {
+    "found": 96.0,
+    "cutoff": 129,
+    "beats_close": 99.9,
+    "close_accepted": 3.38,
+    "carried_wrong": [
+     15,
+     14,
+     22,
+     28,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.06,
+     -0.4,
+     0.48
+    ],
+    "trailing": []
+   },
+   "first reading only": {
+    "found": 97.5,
+    "cutoff": 108,
+    "beats_close": 99.9,
+    "close_accepted": 4.4,
+    "carried_wrong": [
+     22,
+     19,
+     22,
+     22,
+     16
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     1.54,
+     1.06,
+     2.03
+    ],
+    "trailing": []
+   },
+   "first two readings": {
+    "found": 96.2,
+    "cutoff": 126,
+    "beats_close": 99.9,
+    "close_accepted": 3.42,
+    "carried_wrong": [
+     13,
+     20,
+     22,
+     30,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.28,
+     -0.18,
+     0.72
+    ],
+    "trailing": []
+   },
+   "one bit per doubling": {
+    "found": 96.3,
+    "cutoff": 114,
+    "beats_close": 99.9,
+    "close_accepted": 3.48,
+    "carried_wrong": [
+     16,
+     16,
+     23,
+     27,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.34,
+     -0.18,
+     0.82
+    ],
+    "trailing": []
+   },
+   "best background of all": {
+    "found": 95.8,
+    "cutoff": 109,
+    "beats_close": 99.9,
+    "close_accepted": 3.34,
+    "carried_wrong": [
+     20,
+     22,
+     24,
+     22,
+     13
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.2,
+     -0.82,
+     0.4
+    ],
+    "trailing": []
+   },
+   "learned charge": {
+    "found": 97.4,
+    "cutoff": 110,
+    "beats_close": 99.9,
+    "close_accepted": 4.22,
+    "carried_wrong": [
+     21,
+     20,
+     20,
+     26,
+     17
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     1.4,
+     0.88,
+     1.86
+    ],
+    "trailing": []
+   },
+   "own conventions, free": {
+    "found": 95.9,
+    "cutoff": 130,
+    "beats_close": 99.9,
+    "close_accepted": 3.22,
+    "carried_wrong": [
+     15,
+     15,
+     23,
+     31,
+     19
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -0.1,
+     -0.56,
+     0.34
+    ],
+    "trailing": []
+   },
+   "own conventions, learned charge": {
+    "found": 97.4,
+    "cutoff": 110,
+    "beats_close": 99.9,
+    "close_accepted": 4.04,
+    "carried_wrong": [
+     20,
+     19,
+     20,
+     26,
+     17
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     1.46,
+     0.97,
+     1.94
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "zh": {
+    "pairs": 5000,
+    "anyascii-links": 96.0,
+    "every reading, free": 96.0,
+    "first reading only": 97.5,
+    "first two readings": 96.2,
+    "one bit per doubling": 96.3,
+    "best background of all": 95.8,
+    "learned charge": 97.4,
+    "own conventions, free": 95.9,
+    "own conventions, learned charge": 97.4
+   },
+   "zh-Latn": {
+    "pairs": 5000,
+    "anyascii-links": 96.0,
+    "every reading, free": 96.0,
+    "first reading only": 97.5,
+    "first two readings": 96.2,
+    "one bit per doubling": 96.3,
+    "best background of all": 95.8,
+    "learned charge": 97.4,
+    "own conventions, free": 95.9,
+    "own conventions, learned charge": 97.4
+   }
+  }
+ },
+ "Chinese title": {
+  "pairs": 537,
+  "items": 532,
+  "methods": {
+   "anyascii-links": {
+    "found": 100.0,
+    "cutoff": 65,
+    "beats_close": 100.0,
+    "close_accepted": 0.37,
+    "carried_wrong": [
+     24,
+     17,
+     0,
+     13,
+     37
+    ],
+    "carried_allowed": 20
+   },
+   "every reading, free": {
+    "found": 100.0,
+    "cutoff": 63,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     16,
+     17,
+     0,
+     13,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "first reading only": {
+    "found": 100.0,
+    "cutoff": 52,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     37,
+     17,
+     0,
+     18,
+     37
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "first two readings": {
+    "found": 100.0,
+    "cutoff": 63,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     16,
+     17,
+     0,
+     13,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "one bit per doubling": {
+    "found": 100.0,
+    "cutoff": 54,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     16,
+     17,
+     0,
+     0,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "best background of all": {
+    "found": 100.0,
+    "cutoff": 61,
+    "beats_close": 100.0,
+    "close_accepted": 0.74,
+    "carried_wrong": [
+     16,
+     17,
+     0,
+     28,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "learned charge": {
+    "found": 100.0,
+    "cutoff": 52,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     16,
+     17,
+     0,
+     0,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "own conventions, free": {
+    "found": 100.0,
+    "cutoff": 69,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     0,
+     17,
+     18,
+     13,
+     39
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   },
+   "own conventions, learned charge": {
+    "found": 100.0,
+    "cutoff": 59,
+    "beats_close": 100.0,
+    "close_accepted": 0.56,
+    "carried_wrong": [
+     37,
+     17,
+     0,
+     0,
+     49
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "zh": {
+    "pairs": 537,
+    "anyascii-links": 100.0,
+    "every reading, free": 100.0,
+    "first reading only": 100.0,
+    "first two readings": 100.0,
+    "one bit per doubling": 100.0,
+    "best background of all": 100.0,
+    "learned charge": 100.0,
+    "own conventions, free": 100.0,
+    "own conventions, learned charge": 100.0
+   },
+   "zh-Latn": {
+    "pairs": 537,
+    "anyascii-links": 100.0,
+    "every reading, free": 100.0,
+    "first reading only": 100.0,
+    "first two readings": 100.0,
+    "one bit per doubling": 100.0,
+    "best background of all": 100.0,
+    "learned charge": 100.0,
+    "own conventions, free": 100.0,
+    "own conventions, learned charge": 100.0
+   }
+  }
+ },
+ "Japanese word": {
+  "pairs": 4755,
+  "items": 4352,
+  "methods": {
+   "anyascii-links": {
+    "found": 6.4,
+    "cutoff": 113,
+    "beats_close": 84.3,
+    "close_accepted": 0.42,
+    "carried_wrong": [
+     20,
+     35,
+     9,
+     15,
+     24
+    ],
+    "carried_allowed": 20
+   },
+   "every reading, free": {
+    "found": 78.9,
+    "cutoff": 178,
+    "beats_close": 98.1,
+    "close_accepted": 3.76,
+    "carried_wrong": [
+     15,
+     12,
+     19,
+     20,
+     34
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     72.51,
+     71.07,
+     73.93
+    ],
+    "trailing": []
+   },
+   "first reading only": {
+    "found": 26.9,
+    "cutoff": 93,
+    "beats_close": 79.8,
+    "close_accepted": 2.36,
+    "carried_wrong": [
+     25,
+     17,
+     13,
+     27,
+     16
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     20.46,
+     18.94,
+     21.87
+    ],
+    "trailing": []
+   },
+   "first two readings": {
+    "found": 62.2,
+    "cutoff": 160,
+    "beats_close": 93.3,
+    "close_accepted": 3.41,
+    "carried_wrong": [
+     19,
+     11,
+     17,
+     27,
+     26
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     55.79,
+     54.26,
+     57.29
+    ],
+    "trailing": []
+   },
+   "one bit per doubling": {
+    "found": 79.2,
+    "cutoff": 156,
+    "beats_close": 98.1,
+    "close_accepted": 3.81,
+    "carried_wrong": [
+     16,
+     15,
+     19,
+     22,
+     30
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     72.79,
+     71.39,
+     74.25
+    ],
+    "trailing": []
+   },
+   "best background of all": {
+    "found": 78.1,
+    "cutoff": 160,
+    "beats_close": 97.9,
+    "close_accepted": 2.9,
+    "carried_wrong": [
+     7,
+     11,
+     30,
+     24,
+     30
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     71.65,
+     70.26,
+     73.08
+    ],
+    "trailing": []
+   },
+   "learned charge": {
+    "found": 78.7,
+    "cutoff": 157,
+    "beats_close": 98.1,
+    "close_accepted": 3.97,
+    "carried_wrong": [
+     14,
+     14,
+     18,
+     28,
+     28
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     72.24,
+     70.86,
+     73.67
+    ],
+    "trailing": []
+   },
+   "own conventions, free": {
+    "found": 78.9,
+    "cutoff": 178,
+    "beats_close": 98.1,
+    "close_accepted": 3.74,
+    "carried_wrong": [
+     15,
+     13,
+     17,
+     22,
+     35
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     72.51,
+     71.09,
+     73.94
+    ],
+    "trailing": []
+   },
+   "own conventions, learned charge": {
+    "found": 78.0,
+    "cutoff": 159,
+    "beats_close": 98.1,
+    "close_accepted": 3.81,
+    "carried_wrong": [
+     13,
+     14,
+     17,
+     26,
+     32
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     71.57,
+     70.18,
+     73.0
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "ja": {
+    "pairs": 4755,
+    "anyascii-links": 6.4,
+    "every reading, free": 78.9,
+    "first reading only": 26.9,
+    "first two readings": 62.2,
+    "one bit per doubling": 79.2,
+    "best background of all": 78.1,
+    "learned charge": 78.7,
+    "own conventions, free": 78.9,
+    "own conventions, learned charge": 78.0
+   },
+   "ja-Latn": {
+    "pairs": 4755,
+    "anyascii-links": 6.4,
+    "every reading, free": 78.9,
+    "first reading only": 26.9,
+    "first two readings": 62.2,
+    "one bit per doubling": 79.2,
+    "best background of all": 78.1,
+    "learned charge": 78.7,
+    "own conventions, free": 78.9,
+    "own conventions, learned charge": 78.0
+   }
+  }
+ },
+ "Japanese person": {
+  "pairs": 4778,
+  "items": 4721,
+  "methods": {
+   "anyascii-links": {
+    "found": 9.6,
+    "cutoff": 68,
+    "beats_close": 85.1,
+    "close_accepted": 0.48,
+    "carried_wrong": [
+     6,
+     28,
+     16,
+     31,
+     20
+    ],
+    "carried_allowed": 20
+   },
+   "every reading, free": {
+    "found": 63.8,
+    "cutoff": 204,
+    "beats_close": 93.6,
+    "close_accepted": 3.39,
+    "carried_wrong": [
+     34,
+     15,
+     11,
+     23,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.21,
+     52.72,
+     55.66
+    ],
+    "trailing": []
+   },
+   "first reading only": {
+    "found": 5.0,
+    "cutoff": -5,
+    "beats_close": 72.1,
+    "close_accepted": 1.03,
+    "carried_wrong": [
+     14,
+     14,
+     11,
+     60,
+     10
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     -4.67,
+     -5.58,
+     -3.74
+    ],
+    "trailing": [
+     "ja",
+     "ja-Latn"
+    ]
+   },
+   "first two readings": {
+    "found": 48.5,
+    "cutoff": 169,
+    "beats_close": 88.8,
+    "close_accepted": 3.64,
+    "carried_wrong": [
+     34,
+     14,
+     6,
+     31,
+     15
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     38.84,
+     37.27,
+     40.45
+    ],
+    "trailing": []
+   },
+   "one bit per doubling": {
+    "found": 63.9,
+    "cutoff": 175,
+    "beats_close": 93.6,
+    "close_accepted": 3.37,
+    "carried_wrong": [
+     35,
+     14,
+     11,
+     24,
+     19
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.29,
+     52.84,
+     55.76
+    ],
+    "trailing": []
+   },
+   "best background of all": {
+    "found": 62.4,
+    "cutoff": 151,
+    "beats_close": 93.1,
+    "close_accepted": 3.37,
+    "carried_wrong": [
+     24,
+     14,
+     10,
+     39,
+     17
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     52.8,
+     51.39,
+     54.25
+    ],
+    "trailing": []
+   },
+   "learned charge": {
+    "found": 63.8,
+    "cutoff": 179,
+    "beats_close": 93.6,
+    "close_accepted": 3.5,
+    "carried_wrong": [
+     36,
+     12,
+     10,
+     26,
+     19
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.21,
+     52.73,
+     55.68
+    ],
+    "trailing": []
+   },
+   "own conventions, free": {
+    "found": 63.9,
+    "cutoff": 204,
+    "beats_close": 93.7,
+    "close_accepted": 3.43,
+    "carried_wrong": [
+     37,
+     13,
+     11,
+     23,
+     19
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.23,
+     52.8,
+     55.66
+    ],
+    "trailing": []
+   },
+   "own conventions, learned charge": {
+    "found": 63.8,
+    "cutoff": 179,
+    "beats_close": 93.6,
+    "close_accepted": 3.54,
+    "carried_wrong": [
+     36,
+     13,
+     10,
+     24,
+     18
+    ],
+    "carried_allowed": 20,
+    "gain_over_anyascii": [
+     54.21,
+     52.78,
+     55.67
+    ],
+    "trailing": []
+   }
+  },
+  "languages": {
+   "ja": {
+    "pairs": 4778,
+    "anyascii-links": 9.6,
+    "every reading, free": 63.8,
+    "first reading only": 5.0,
+    "first two readings": 48.5,
+    "one bit per doubling": 63.9,
+    "best background of all": 62.4,
+    "learned charge": 63.8,
+    "own conventions, free": 63.9,
+    "own conventions, learned charge": 63.8
+   },
+   "ja-Latn": {
+    "pairs": 4778,
+    "anyascii-links": 9.6,
+    "every reading, free": 63.8,
+    "first reading only": 5.0,
+    "first two readings": 48.5,
+    "one bit per doubling": 63.9,
+    "best background of all": 62.4,
+    "learned charge": 63.8,
+    "own conventions, free": 63.9,
+    "own conventions, learned charge": 63.8
+   }
+  }
+ }
+}

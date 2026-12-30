@@ -200,7 +200,7 @@ def time_zones(path: Path, add) -> None:
 
 def elements(path: Path, add) -> None:
     for lang, data in by_language(members(path, r"/po/([^/]+)/kalzium\.po$")).items():
-        for _, original, text, comments in read_po(data):
+        for _, original, text, _ in read_po(data):
             # Newer elements carry one international name. Older ones are translated.
             if re.fullmatch(r"[A-Z][a-z]+ium", original):
                 add(f"element:{original}", "word", "kalzium", "en", original)
