@@ -19,6 +19,9 @@ with tables that swing so much, and more names may also make the links better.
 | `2026-12-wikidata` | the other | 1,817 people, 1,798 places | Development. It was the match test's second sealed sample |
 | `2026-12-links` | the other | 12,000 people, 12,000 places | Names to learn from |
 
+Spellings that a reader turns into more than 40 letters are left out of the tests, because the reference's scorer takes no
+more.
+
 The query service of Wikidata gives the labels of the first and the third list, because the interface that gives exact
 revisions takes only a few requests a minute. Of 8,900 spellings in 400 items, 6 differed between the two, by a letter that
 can't be seen. The gate will be fetched from its revisions, and its plan will state the hash.
@@ -56,7 +59,8 @@ names, and it would not be clear which of the two helped. (At first this rule co
 labels in the languages of the links where those of the reference have 21, so the files would have shrunk. It was corrected
 before anything was scored.)
 
-Nothing else is tuned, and the charge for several readings stays at 22 parts for each doubling.
+Nothing else is tuned. The charge for several readings is 22 parts for each doubling, and the largest tables of libfold are
+scored without it too.
 
 ## What gets scored
 
@@ -75,6 +79,7 @@ alike. For the ranges, whole groups of names are drawn again, and every draw set
 | The lead on people does not grow from 1,500 items to the largest size | The page says that more names help both readers alike |
 | A language is behind AnyAscii's full table on people or places, with its whole range below zero | It goes on the list of weak languages. With about 50 comparisons one or two can fall there by chance |
 | `small` is ahead of AnyAscii's small table on both, with the whole range above zero | The small file goes on too. If not, only the full one does |
+| The charge gains on people and places taken together, and on neither is its whole range below zero | It stays. Otherwise it goes to zero for the new links, and the rules above are read from the scores without it |
 | Outside Wikidata, `full` is behind AnyAscii's full table with its whole range below zero | Nothing goes on until the page can say why |
 
 The tables in use stay as they are, and `make match-reference` keeps testing the comparison itself against them. New links get
