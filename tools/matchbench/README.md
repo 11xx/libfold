@@ -94,6 +94,12 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
 [The page for this sample](blind/2026-12-outside-wikidata.md) was committed before it was scored, and the outcome is below it.
 libfold leads AnyAscii by 1.5 points on places, and no language trails there or on people.
 
+## Links learned elsewhere
+
+`trial.py` scores links files that were learned from other names, such as those of `make match-reference`, on development
+names that share no spelling with them. [This page](trials/2026-12-links-outside-wikidata.md) has a run: the links from
+Wikidata tie with AnyAscii's full table outside Wikidata and trail it in seven languages on places.
+
 ## Several readings of one spelling
 
 The guess was that extra readings raise the scores of strangers. They do. One cutoff serves every language, so the ones that

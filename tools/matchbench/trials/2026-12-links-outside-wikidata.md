@@ -46,3 +46,46 @@ alike. Ranges are 95%, from drawing whole groups of items again.
 | Any other result | Nothing. It is reported as it is |
 
 23 languages are compared with two tables each, so one or two can fall outside their range by chance.
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before. The full numbers are in the file beside
+this one with the ending `.json`.
+
+Share found at 1 wrong in 10,000, in percent, and what `links.full` gains in points with its 95% range:
+
+| | People | Places | Gain on people | Gain on places |
+| --- | ---: | ---: | ---: | ---: |
+| `links.full` | 77.0 | 79.2 | | |
+| `links.small` | 74.7 | 79.5 | 2.3 (1.0 to 4.0) | -0.3 (-0.6 to 0.0) |
+| `anyplain` | 77.4 | 78.7 | -0.3 (-2.2 to 1.6) | 0.5 (-0.2 to 1.3) |
+| `anysmall` | 72.5 | 76.0 | 4.5 (2.1 to 7.5) | 3.2 (2.5 to 4.0) |
+| `ten-line-rule` | 23.9 | 32.5 | 53.1 (48.0 to 58.3) | 46.7 (45.0 to 48.3) |
+| `libfold-0.3-keys` | 14.3 | 15.0 | 62.7 (57.4 to 67.9) | 64.2 (62.6 to 65.8) |
+
+What follows from the table of rules, line by line:
+
+- **AnyAscii as a whole:** no loss. `links.full` beats the small AnyAscii table on both kinds. Against the full one it is a
+  tie on both, and a tie does not meet a gate that asks to beat both tables.
+- **Simple rules:** the lead is far above 5 points.
+- **Single languages:** seven fall behind the full AnyAscii table on places: German, English, French, Georgian, Lithuanian,
+  Polish and Turkish, by 2.4 to 3.9 points. German is behind on people too. Chance explains one or two, not seven. Arabic,
+  Persian, Hebrew, Japanese, Tamil and Thai lead by 2.8 to 10.1 points on places.
+- **Cutoffs:** the cutoff for people in `links.full` lets 681 random pairs pass where 100 are allowed, and the one in
+  `links.small` 515. They have to be fitted again before they ship. The cutoffs for places let 105 and 93 pass.
+
+## A look at the cause
+
+This was tried after the scores were known, on the same names, so it suggests a change and proves none. Six of the seven
+languages have Latin letters and few readings, while one cutoff serves every language. Taking off a flat charge for each
+doubling of the readings of either name gives, for `links.full`:
+
+| Charge | People | Places | Behind the full AnyAscii table on places |
+| --- | ---: | ---: | --- |
+| None | 77.0 | 79.2 | German, English, French, Georgian, Lithuanian, Polish, Turkish |
+| Half a bit | 77.6 | 79.4 | German, English, Lithuanian, Turkish |
+| One bit | 77.6 | 79.4 | German, English, Turkish |
+| Two bits | 77.8 | 79.0 | Greek, Ukrainian |
+
+With one bit the gain over the full table is 0.3 on people (-1.4 to 2.0) and 0.8 on places (0.1 to 1.5). The charge helps the
+languages that trail. It does not turn the tie on people into a lead.
