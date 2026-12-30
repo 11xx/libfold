@@ -81,3 +81,23 @@ samples. The gate stays closed, and the design for people is open again.
 
 The `spent` sample has only 531 people, so its range is wide. The `wikidata` range is narrow around 0.3 points, which says that
 the two are close there and not only that the sample is small.
+
+## Ranges that include the cutoff
+
+The ranges above keep each cutoff as it came out, although about 100 random pairs decide it. So they are too narrow. These
+come from 5 million random pairs, and in each of 1,000 draws every group of items is drawn again, at both ends of a random
+pair too, and every cutoff is set again. The `.json` files have these numbers. The table above has those of the first run.
+
+| | `spent` people | `spent` places | `wikidata` people | `wikidata` places |
+| --- | ---: | ---: | ---: | ---: |
+| Gain from the charge, full | 0.4 (-2.1 to 2.5) | 0.4 (-0.4 to 1.1) | 0.0 (-0.1 to 0.4) | 0.8 (-0.1 to 1.5) |
+| Gain from the charge, small | 0.6 (-1.8 to 3.2) | 0.2 (-0.3 to 1.3) | 0.1 (-0.2 to 0.5) | 0.0 (-0.4 to 1.5) |
+| Charged full over AnyAscii, full table | 4.5 (-4.8 to 9.7) | 2.0 (0.7 to 3.6) | 0.5 (-0.3 to 1.4) | 1.7 (-0.3 to 3.2) |
+| Charged full over AnyAscii, small table | 8.3 (-2.3 to 15.4) | 3.7 (2.1 to 5.3) | 1.7 (0.6 to 3.7) | 4.0 (1.9 to 6.0) |
+
+- **No gain from the charge is shown.** No range lies above zero. None lies below zero either, the mean of the four gains is
+  0.4 points as before, and without the charge Polish and Vietnamese are behind on places in `wikidata`, with it no
+  language. So the charge keeps the three conditions and stays, but it isn't known to help.
+- **The lead on places holds outside Wikidata.** On names from Wikidata the range touches zero. Other random pairs move its
+  low end between -0.3 and 0.4.
+- **On people** nothing changes: no lead over the full table is shown.

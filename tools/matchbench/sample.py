@@ -95,7 +95,8 @@ class Pairs:
     true: np.ndarray
     random: np.ndarray
     close: np.ndarray
-    groups: np.ndarray
+    groups: np.ndarray  # Of each true pair
+    owners: np.ndarray  # The group of each label
 
 
 def spelled_apart(items: list[Item]) -> dict[tuple[str, str], list[Item]]:
@@ -138,9 +139,13 @@ def pairs(
     """Pairs of these items. Random pairs may draw on others too, for a kind that has few items of its own."""
     others = others or items
     numbers: dict[tuple[str, str], int] = {}
+    owners: list[int] = []
 
-    def number(lang: str, text: str) -> int:
-        return numbers.setdefault((lang, text), len(numbers))
+    def number(lang: str, item: Item) -> int:
+        found = numbers.setdefault((lang, item.labels[lang]), len(numbers))
+        if found == len(owners):
+            owners.append(group_numbers[item.group])  # Items that share a spelling share a group too
+        return found
 
     chosen = {
         key: sorted(group, key=lambda item: draw("true", *key, item.name))[:per_pair]
@@ -154,16 +159,16 @@ def pairs(
     for lang in sorted({lang for key in chosen for lang in key}):
         members = [item for item in others if lang in item.labels]
         pools[lang] = (
-            np.array([number(lang, item.labels[lang]) for item in members]),
+            np.array([number(lang, item) for item in members]),
             np.array([group_numbers[item.group] for item in members]),
         )
     total = sum(map(len, chosen.values()))
     for (a, b), group in chosen.items():
         for item in group:
-            true.append((number(a, item.labels[a]), number(b, item.labels[b])))
+            true.append((number(a, item), number(b, item)))
             groups.append(group_numbers[item.group])
             other = next((o for o in near.get(item.name, []) if b in o.labels), None)
-            close_to.append(number(b, other.labels[b]) if other else -1)
+            close_to.append(number(b, other) if other else -1)
         wanted = random_total * len(group) // total
         generator = np.random.Generator(np.random.PCG64(draw("random", a, b)))
         left = generator.integers(len(pools[a][0]), size=2 * wanted + 100)
@@ -177,4 +182,5 @@ def pairs(
         np.concatenate(rand).astype(np.int32),
         np.column_stack((true_pairs[:, 0], np.array(close_to, np.int32))),
         np.array(groups, np.int32),
+        np.array(owners, np.int32),
     )

@@ -20,6 +20,7 @@ import struct
 import subprocess
 import sys
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -31,7 +32,7 @@ import sample
 
 KINDS = {"person": "people", "place": "cities"}
 SHARED = "ar bn de el en fa fr he hi hy ja ka ko lt pl ru ta te th tr uk vi zh".split()
-RANDOM = 1_000_000
+RANDOM = 5_000_000
 LINKS = ("full", "small")
 RIVALS = ("anyplain", "anysmall")
 RULES = {"ten-line-rule": run.METHODS["ten-line-rule"], "libfold-0.3-keys": run.METHODS["libfold-0.3-keys"]}
@@ -121,9 +122,15 @@ def build_scorer(work: Path) -> None:
 
 def score_links(pairs: sample.Pairs, which: np.ndarray, links: Path, work: Path) -> np.ndarray:
     (work / "labels.tsv").write_text("".join(f"{lang}\t{text}\n" for lang, text in pairs.labels), encoding="utf-8")
-    which.astype("<i4").tofile(work / "pairs")
-    subprocess.run([work / "trial", links, work / "labels.tsv", work / "pairs", work / "scores"], check=True)
-    return np.fromfile(work / "scores", "<i4").astype(np.int64)
+    parts = np.array_split(which, os.cpu_count() or 1)
+    running = []
+    for i, part in enumerate(parts):
+        part.astype("<i4").tofile(work / f"pairs{i}")
+        command = [work / "trial", links, work / "labels.tsv", work / f"pairs{i}", work / f"scores{i}"]
+        running.append(subprocess.Popen(command))
+    if any([process.wait() for process in running]):
+        sys.exit(f"the pairs cannot be scored with {links}")
+    return np.concatenate([np.fromfile(work / f"scores{i}", "<i4") for i in range(len(parts))]).astype(np.int64)
 
 
 def score_rival(pairs: sample.Pairs, which: np.ndarray, name: str, args: argparse.Namespace, kind: str) -> np.ndarray:
@@ -159,34 +166,42 @@ def score(pairs: sample.Pairs, kind: str, args: argparse.Namespace, lib) -> dict
 
 def summary(pairs: sample.Pairs, scores: dict[str, dict[str, np.ndarray]], fixed: dict[str, list[float]]) -> dict:
     langs = np.array([run.LANGUAGES.index(lang) for lang, _ in pairs.labels])[pairs.true]
-    weights = run.pair_weights(langs)
-    hits = {name: s["true"] > run.cutoff(s["random"]) for name, s in scores.items()}
+    draws = run.Draws([pairs])
+    weights = draws.weights
+    hits = {name: draws.hits(s["true"], s["random"]) for name, s in scores.items()}
     out = {
         "true": len(pairs.true),
         "random": len(pairs.random),
         "groups": len(set(pairs.groups.tolist())),
-        "found": {name: run.share(hit, weights) for name, hit in hits.items()},
+        "found": {name: run.share(hit[0], weights) for name, hit in hits.items()},
         "wrong": {name: int((s["random"] > run.cutoff(s["random"])).sum()) for name, s in scores.items()},
         "wrong_at_fixed_cutoff": {n: int((scores[n]["random"] > c[0] * 32).sum()) for n, c in fixed.items()},
         "found_at_fixed_cutoff": {n: run.share(scores[n]["true"] > c[0] * 32, weights) for n, c in fixed.items()},
     }
     ours_all = [name for name in hits if name.startswith("links.")]
     for ours in ours_all:
-        out[f"{ours} gains over"] = {
-            name: run.gain(hits[ours], hits[name], weights, pairs.groups) for name in hits if name != ours
-        }
+        out[f"{ours} gains over"] = {name: draws.gain(hits[ours], hits[name]) for name in hits if name != ours}
     for ours in (name for name in ours_all if name.startswith("links.full")):
         rows = {}
         for lang in SHARED:
             here = (langs == run.LANGUAGES.index(lang)).any(1)
             if here.sum() >= 100:
-                part = (weights[here], pairs.groups[here])
-                rows[lang] = {name: run.gain(hits[ours][here], hits[name][here], *part) for name in RIVALS}
+                rows[lang] = {name: draws.gain(hits[ours], hits[name], here) for name in RIVALS}
         out["full by language" + ours.removeprefix("links.full")] = rows
         out["behind" + ours.removeprefix("links.full")] = {
             name: [lang for lang, row in rows.items() if row[name][2] < 0] for name in RIVALS
         }
     return out
+
+
+def compare(kind: str, pairs: sample.Pairs, args: argparse.Namespace) -> dict:
+    args.work /= kind
+    args.work.mkdir(parents=True, exist_ok=True)
+    build_scorer(args.work)
+    cutoffs = json.loads((args.reference / "dev" / "cutoffs.json").read_text())
+    run.BUILD = args.work
+    fixed = {f"links.{n}": cutoffs[f"{n}/{KINDS[kind]}"] for n in LINKS}
+    return summary(pairs, score(pairs, kind, args, engine.library(args.work)), fixed)
 
 
 def main() -> None:
@@ -213,14 +228,8 @@ def main() -> None:
         print(f"{kind}: {len(inside)} items, {sizes}")
     if args.count:
         return
-    build_scorer(args.work)
-    cutoffs = json.loads((args.reference / "dev" / "cutoffs.json").read_text())
-    lib = engine.library(args.work)
-    run.BUILD = args.work
-    result = {}
-    for kind, pairs in tests.items():
-        fixed = {f"links.{n}": cutoffs[f"{n}/{KINDS[kind]}"] for n in LINKS}
-        result[kind] = summary(pairs, score(pairs, kind, args, lib), fixed)
+    with ProcessPoolExecutor(len(tests)) as pool:
+        result = dict(zip(tests, pool.map(compare, tests, tests.values(), [args] * len(tests)), strict=True))
     text = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")
