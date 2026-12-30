@@ -72,6 +72,9 @@ fold_status fold_internal_match_prepare(const fold_links *links, const fold_allo
                                         const fold_match_reading *readings, const uint32_t *numbers, size_t count,
                                         bool complete, fold_match_name **out);
 
+/* What the readings of a name take off its scores. */
+int32_t fold_internal_match_charge(const fold_match_name *name);
+
 uint32_t fold_internal_links_digest(const unsigned char *data, size_t size);
 
 #endif

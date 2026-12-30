@@ -7,7 +7,8 @@ vocab.A.
 
 --names picks the sample: development names of the match test, its spent fifth, which was scored blind once and is an
 ordinary sample since, or the Wikidata names that the reference kept out of its training. The first two come from
-items.tsv of collect.py. --charge scores the links again with a charge for each doubling of the readings.
+items.tsv of collect.py. The links are scored without a charge for several readings, whatever their file says, and with
+--charge once more with that charge for each doubling.
 """
 
 import argparse
@@ -139,11 +140,11 @@ def score_rival(pairs: sample.Pairs, which: np.ndarray, name: str, args: argpars
 
 def score(pairs: sample.Pairs, kind: str, args: argparse.Namespace, lib) -> dict[str, dict[str, np.ndarray]]:
     which = np.concatenate([pairs.true, pairs.random])
-    found = {f"links.{name}": score_links(pairs, which, args.links / f"links.{name}", args.work) for name in LINKS}
-    if args.charge:
+    found = {}
+    for label, charge in {"": 0, " charged": args.charge}.items() if args.charge else [("", 0)]:
         for name in LINKS:
-            charged = with_charge(args.links / f"links.{name}", args.charge, args.work / f"links.{name}")
-            found[f"links.{name} charged"] = score_links(pairs, which, charged, args.work)
+            links = with_charge(args.links / f"links.{name}", charge, args.work / f"links.{name}")
+            found[f"links.{name}{label}"] = score_links(pairs, which, links, args.work)
     found |= {name: score_rival(pairs, which, name, args, kind) for name in RIVALS}
     for name, method in RULES.items():
         found[name] = np.asarray(run.scorer(lib, method, pairs.labels, None)(which)).astype(np.int64)
@@ -189,7 +190,7 @@ def main() -> None:
     parser.add_argument("--links", type=Path, default=readings.ROOT / "build" / "match")
     parser.add_argument("--names", choices=("development", "spent", "wikidata"), default="development")
     parser.add_argument("--items", type=Path, help="items.tsv of collect.py, for all but wikidata")
-    parser.add_argument("--charge", type=int, default=0, help="in 32nds of a natural-log unit")
+    parser.add_argument("--charge", type=int, default=0, help="in 32nds of a natural-log unit, besides none")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "trial")
     parser.add_argument("--count", action="store_true", help="say how many names there are, and score none")
     parser.add_argument("--out", type=Path)

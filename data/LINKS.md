@@ -8,7 +8,9 @@ languages. `fold_links_from_memory()` returns a view of the caller's buffer.
 
 libfold does not include a links file. `make match-reference REFERENCE=<folder>`
 makes two, `links.full` and `links.small`, from a folder of learned weights
-and compares every cost and score with the ones stored beside them.
+and compares every cost and score with the ones stored beside them. Its
+files charge 22 for each doubling. The stored scores know no charge, so
+the check adds it back.
 
 ## Costs
 
@@ -64,8 +66,9 @@ class in that language. Penalties count as at most `333 << 15`.
 
 The cutoffs count in 32nds of a natural-log unit, as scores do. A score
 has to exceed them. In the calibration names, 1 in 10,000 random pairs
-pass the lower one and 1 in 1,000 look-alikes pass the upper one. Other
-names can pass more often, so neither is a promise.
+pass the lower one and 1 in 1,000 look-alikes pass the upper one, counted
+without a charge for several readings. Other names can pass more often, so
+neither is a promise.
 
 ## Checks
 
