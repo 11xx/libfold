@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Draw a sealed sample from Wikidata, or fetch one again from its list of item revisions.
+"""Draw names from Wikidata, or fetch them again from their list of item revisions.
 
---draw NAME writes blind/NAME.items: the kind, item and revision of everything drawn, and the hash of the spellings.
+--draw NAME writes NAME.items: the kind, item and revision of everything drawn, and the hash of the spellings. Sealed
+samples go to blind/ and names to learn from to training/.
 run.py --blind NAME fetches those revisions and refuses spellings with another hash. Wikidata's labels are CC0.
 """
 
@@ -35,15 +36,30 @@ AGENT = {"User-Agent": "matchbench/1.0", "Accept-Encoding": "gzip"}
 WIKIS = sorted(f"{lang}wiki" for lang in collect.SCRIPTS if "-" not in lang)
 # An item needs a page in this many of those wikis, or too few languages have a spelling of it.
 PAGES = 10
-# A hash puts every item in one of two halves. Samples of different halves never share an item.
-HALVES = {"2026-12-wikidata": 0}
 # An item is of the first kind that has one of its classes.
 CLASSES = {
     "person": ["Q5"],
     "title": ["Q11424", "Q7725634", "Q2188189", "Q7889", "Q15416"],  # film, literary, musical, video game, television
     "place": ["Q486972", "Q15284"],  # human settlement, municipality
 }
-WANTED = {"person": 2000, "place": 2000, "title": 1000, "word": 1000, "Japanese person": 800}
+
+
+class Draw(NamedTuple):
+    folder: str
+    half: int
+    wanted: dict[str, int]
+    quick: bool = False  # Whether the query service gives the labels, see quick()
+
+
+# A hash puts every item in one of two halves, so names to learn from never meet the gate. Within a half, a list leaves
+# out the items of the lists before it.
+DRAWS = {
+    "2026-12-wikidata": Draw(
+        "blind", 0, {"person": 2000, "place": 2000, "title": 1000, "word": 1000, "Japanese person": 800}
+    ),
+    "2026-12-links-gate": Draw("blind", 1, {"person": 8000, "place": 3000}, quick=True),
+    "2026-12-links": Draw("training", 0, {"person": 12000, "place": 12000}, quick=True),
+}
 # Where a language keeps its label, best first
 LABELS = {"zh": ["zh", "zh-hans", "zh-cn"], "sr": ["sr", "sr-ec"], "pt": ["pt", "pt-br"]}
 CODES = {code for lang in collect.SCRIPTS for code in LABELS.get(lang, [lang])}
@@ -140,19 +156,20 @@ def kinds(known: dict[str, set[str]], classes: dict[str, set[str]]) -> list[str]
 
 def draw(name: str, cache: Path, used: set[int]) -> list[tuple[str, int]]:
     """Walk the hashed order until every kind has enough items."""
+    wanted = DRAWS[name].wanted
     classes = {kind: subclasses(roots) for kind, roots in CLASSES.items()}
-    order = [item for item in frame(cache) if half(item) == HALVES[name] and item not in used]
+    order = [item for item in frame(cache) if half(item) == DRAWS[name].half and item not in used]
     print(f"{len(order)} items to draw from", file=sys.stderr)
-    found: dict[str, list[int]] = {kind: [] for kind in WANTED}
+    found: dict[str, list[int]] = {kind: [] for kind in wanted}
     seen = 0
     for batch in batches(order, 400):
         known = facts(batch)
         seen += len(batch)
         for item in batch:
             for kind in kinds(known[item], classes):
-                if len(found[kind]) < WANTED[kind]:
+                if len(found.get(kind, ())) < wanted.get(kind, 0):
                     found[kind].append(item)
-        if all(len(found[kind]) == count for kind, count in WANTED.items()):
+        if all(len(found[kind]) == count for kind, count in wanted.items()):
             break
     print(f"{seen} looked at: " + ", ".join(f"{len(v)} {kind}" for kind, v in found.items()), file=sys.stderr)
     return [(kind, item) for kind, items in found.items() for item in sorted(items)]
@@ -180,6 +197,22 @@ def newest(items: list[int]) -> dict[int, tuple[int, Entity]]:
         for item, entity in zip(items, entities, strict=True)
         if entity.get("id") == f"Q{item}" and "lastrevid" in entity
     }
+
+
+def quick(items: list[int]) -> dict[int, tuple[int, Entity]]:
+    """The same from the query service, hundreds of times faster and without names in kana.
+
+    Of 8,900 spellings in 400 items, 6 differed from those at the same revisions, by a letter that can't be seen.
+    """
+    values = " ".join(f"wd:Q{item}" for item in items)
+    codes = ", ".join(f'"{code}"' for code in sorted(CODES))
+    rows = select(f"""SELECT ?i ?r (LANG(?l) AS ?c) ?l WHERE {{ VALUES ?i {{ {values} }}
+        ?i schema:version ?r ; rdfs:label ?l FILTER(LANG(?l) IN ({codes})) }}""")
+    labels: dict[int, dict[str, str]] = {}
+    for row in rows:
+        labels.setdefault(int(row["i"][1:]), {})[row["c"]] = row["l"]
+    revisions = {int(row["i"][1:]): int(row["r"]) for row in rows}
+    return {item: (revisions[item], (found, [])) for item, found in labels.items()}
 
 
 def at_revisions(numbers: list[int]) -> dict[int, Entity]:
@@ -223,14 +256,14 @@ def fetch(listed: list[Row], cache: Path) -> dict[str, tuple[str, str, dict[str,
     return spelled(listed, known)
 
 
-def read_cache(cache: Path) -> dict[int, tuple[int, Entity]]:
-    path = cache / "wikidata-items.jsonl"
+def read_cache(cache: Path, source: str = "items") -> dict[int, tuple[int, Entity]]:
+    path = cache / f"wikidata-{source}.jsonl"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     return {item: (revision, entity) for item, revision, entity in map(json.loads, lines)}
 
 
-def add_to_cache(cache: Path, found: dict[int, tuple[int, Entity]]) -> None:
-    with (cache / "wikidata-items.jsonl").open("a", encoding="utf-8") as out:
+def add_to_cache(cache: Path, found: dict[int, tuple[int, Entity]], source: str = "items") -> None:
+    with (cache / f"wikidata-{source}.jsonl").open("a", encoding="utf-8") as out:
         for item, (revision, entity) in found.items():
             print(json.dumps([item, revision, entity], ensure_ascii=False), file=out)
 
@@ -250,16 +283,32 @@ def read_list(path: Path) -> tuple[str, list[Row]]:
     return first.split()[-1], [Row(kind, int(item[1:]), int(revision)) for kind, item, revision in rows]
 
 
-def sealed(path: Path, cache: Path, archives: list[sample.Item]) -> list[sample.Item]:
-    """The items of a list that share no whole spelling, and people no family name, with anything in the archives."""
+def listed_in(name: str) -> Path:
+    return HERE / DRAWS[name].folder / f"{name}.items"
+
+
+def known(path: Path, cache: Path) -> list[sample.Item]:
+    """The items of a list, with the spellings that its hash stands for.
+
+    Spellings from the query service can't be fetched again, so without the cache they come from the revisions and a few
+    letters that can't be seen differ. A gate needs a hash of what the revisions hold in its own plan.
+    """
     digest, listed = read_list(path)
     written = cache / f"{path.stem}.tsv"
-    collect.write(fetch(listed, cache), written)
+    near = dict(read_cache(cache, "quick").values()) if path.stem in DRAWS and DRAWS[path.stem].quick else {}
+    exact = not near or any(row.revision not in near for row in listed)
+    collect.write(fetch(listed, cache) if exact else spelled(listed, near), written)
     if (found := hashlib.sha256(written.read_bytes()).hexdigest()) != digest:
-        sys.exit(f"the spellings have the hash {found}, not the one in {path}")
-    fresh = sample.load(written)
+        if not (path.stem in DRAWS and DRAWS[path.stem].quick and exact):
+            sys.exit(f"the spellings have the hash {found}, not the one in {path}")
+        print(f"{path.name} was fetched again from its revisions, so its hash differs", file=sys.stderr)
+    return sample.load(written)
+
+
+def sealed(path: Path, cache: Path, archives: list[sample.Item]) -> list[sample.Item]:
+    """The items of a list that share no whole spelling, and people no family name, with anything in the archives."""
     old = [sample.Item(item.name, item.kind, item.source, item.labels) for item in archives]
-    sample.divide(both := [*old, *fresh])
+    sample.divide(both := [*old, *known(path, cache)])
     taken = {item.group for item in old}
     families = {last_word(item) for item in archives if item.kind == "person"}
     kept = [i for i in both if i.source == "wikidata" and i.group not in taken]
@@ -272,26 +321,31 @@ def last_word(item: sample.Item) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--draw", metavar="NAME", required=True, choices=sorted(HALVES))
+    parser.add_argument("--draw", metavar="NAME", required=True, choices=list(DRAWS))
     parser.add_argument("--cache", type=Path, required=True, help="directory that holds the pinned dump")
     parser.add_argument("--used", type=Path, help="file of items to leave out, because someone has worked with them")
     args = parser.parse_args()
-    path = HERE / "blind" / f"{args.draw}.items"
+    path = listed_in(args.draw)
     if path.exists():
-        sys.exit(f"{path} exists: a sample is drawn once")
+        sys.exit(f"{path} exists: a list is drawn once")
     used = {int(item) for item in re.findall(r"\bQ(\d+)\b", args.used.read_text())} if args.used else set()
+    for name in list(DRAWS)[: list(DRAWS).index(args.draw)]:
+        if DRAWS[name].half == DRAWS[args.draw].half:
+            used |= {row.item for row in read_list(listed_in(name))[1]}
     drawn = draw(args.draw, args.cache, used)
-    known = read_cache(args.cache)
-    for batch in batches(sorted({item for _, item in drawn} - set(known)), 50):
-        found = newest(batch)
+    source, ask_for, size = ("quick", quick, 400) if DRAWS[args.draw].quick else ("items", newest, 50)
+    known = read_cache(args.cache, source)
+    for batch in batches(sorted({item for _, item in drawn} - set(known)), size):
+        found = ask_for(batch)
         known |= found
-        add_to_cache(args.cache, found)
+        add_to_cache(args.cache, found, source)
         print(f"{len(known)} items read", file=sys.stderr, flush=True)
     listed = [Row(kind, item, known[item][0]) for kind, item in drawn if item in known]
     written = args.cache / f"{args.draw}.tsv"
     collect.write(spelled(listed, dict(known.values())), written)
     lines = [f"kind, item and revision; sha256 of the spellings: {hashlib.sha256(written.read_bytes()).hexdigest()}"]
     lines += [f"{row.kind}\tQ{row.item}\t{row.revision}" for row in listed]
+    path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

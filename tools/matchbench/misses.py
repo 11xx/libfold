@@ -31,6 +31,8 @@ SPLITS = 4
 CHECKED = 500_000
 # As the reference trains them: libfold's readings with one shared table under each language's own, AnyAscii without.
 READERS = {"R.full": {"HIER": "300"}, "A.anyplain": {}}
+SMALL = {"HIER": "300", "DIFF": ".01"}
+SETTINGS = READERS | {"R.small": SMALL, "A.anysmall": SMALL}
 LONGEST, MOST_LETTERS, MOST_READINGS = 48, 40, 64
 Label = tuple[str, str, str, list[str]]  # Item, part, language and readings
 
@@ -48,8 +50,8 @@ def whole(label: Label) -> bool:
     return 0 < longest < LONGEST and most <= MOST_LETTERS and len(spelled) < MOST_READINGS
 
 
-def vocabulary(labels: list[Label]) -> str:
-    """Every letter of a language, and each pair of letters that is there four times."""
+def vocabulary(labels: list[Label], pair_count: int = 4) -> str:
+    """Every letter of a language, and each pair of letters that is there often enough."""
     counts: dict[str, Counter] = defaultdict(Counter)
     for _, _, lang, spelled in labels:
         for text in (reading.replace(" ", "") for reading in spelled):
@@ -57,21 +59,21 @@ def vocabulary(labels: list[Label]) -> str:
             counts[lang].update(text[k : k + 2] for k in range(len(text) - 1))
     lines = []
     for lang in sorted(counts):
-        for spelling in sorted(s for s, n in counts[lang].items() if len(s) == 1 or n >= 4):
+        for spelling in sorted(s for s, n in counts[lang].items() if len(s) == 1 or n >= pair_count):
             sound = "".join(ch for ch in spelling if ch.isalpha()) or "-"
             lines.append(f"{lang}\t{spelling}\t{sound}\t{counts[lang][spelling]}\n")
     return "".join(lines)
 
 
-def learn(task: tuple[str, list[Label], Path, Path]) -> None:
+def learn(task: tuple[str, list[Label], Path, Path, int]) -> None:
     """One table of one reader. A single thread, so that it comes out the same every time."""
-    system, labels, place, reference = task
+    system, labels, place, reference, pair_count = task
     mode, name = system.split(".")
     place.mkdir(parents=True, exist_ok=True)
     rows = (f"{item}\t0\t{lang}\t{'|'.join(spelled)}\n" for item, _, lang, spelled in labels)
     (place / f"strings.{mode}").write_text("".join(rows), encoding="utf-8")
-    (place / f"vocab.{mode}").write_text(vocabulary(labels), encoding="utf-8")
-    settings = trial.SCORER | READERS[system] | {"BENCH": name, "SNAPSHOT": name, "OMP_NUM_THREADS": "1"}
+    (place / f"vocab.{mode}").write_text(vocabulary(labels, pair_count), encoding="utf-8")
+    settings = trial.SCORER | SETTINGS[system] | {"BENCH": name, "SNAPSHOT": name, "OMP_NUM_THREADS": "1"}
     trainer = (reference / "code" / "final").resolve()
     subprocess.run([trainer, mode, "6"], cwd=place, env=os.environ | settings, check=True, capture_output=True)
 
@@ -98,7 +100,7 @@ def learn_all(args: argparse.Namespace) -> dict[str, Path]:
             for side, half in enumerate(halves(labels, split)):
                 place = args.work / f"{mode}{split}{side}"
                 places[f"{split}{side} {system}"] = place
-                tasks.append((system, half, place, args.reference))
+                tasks.append((system, half, place, args.reference, 4))
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(learn, tasks))
     return places
@@ -147,12 +149,12 @@ def short(items: list[sample.Item]) -> list[sample.Item]:
     return [item for item in out.values() if len(item.labels) > 1]
 
 
-class People:
-    """The pairs of people of one sample, and the score of every method on them."""
+class Names:
+    """The pairs of one kind of name in one sample, and the score of every method on them."""
 
-    def __init__(self, items: list[sample.Item]) -> None:
-        people = short([item for item in items if item.kind == "person"])
-        self.pairs = sample.pairs(people, 40, trial.RANDOM, close=False)
+    def __init__(self, items: list[sample.Item], kind: str = "person", per_pair: int = 40) -> None:
+        inside = short([item for item in items if item.kind == kind])
+        self.pairs = sample.pairs(inside, per_pair, trial.RANDOM, close=False)
         self.which = np.concatenate([self.pairs.true, self.pairs.random])
         self.offered = library_readings(self.pairs.labels)
         self.rival = [trial.anyascii_words(text) for _, text in self.pairs.labels]
@@ -188,7 +190,7 @@ class People:
         return self.draws.hits(scores[:count], scores[count:])
 
 
-def score_table(task: tuple[People, str, str, Path, argparse.Namespace]) -> np.ndarray:
+def score_table(task: tuple[Names, str, str, Path, argparse.Namespace]) -> np.ndarray:
     people, name, mode, tables, args = task
     os.environ["OMP_NUM_THREADS"] = "1"
     own = argparse.Namespace(**vars(args) | {"work": args.work / f"score {name}"})
@@ -197,7 +199,7 @@ def score_table(task: tuple[People, str, str, Path, argparse.Namespace]) -> np.n
     return scores
 
 
-def chance(people: People, hits: dict[str, np.ndarray]) -> dict:
+def chance(people: Names, hits: dict[str, np.ndarray]) -> dict:
     """How often two tables disagree, by whether they share a reader and whether they share their names."""
     kinds: dict[str, list[np.ndarray]] = defaultdict(list)
     lead = []
@@ -225,7 +227,7 @@ def chance(people: People, hits: dict[str, np.ndarray]) -> dict:
     return out
 
 
-def causes(people: People, scores: dict[str, np.ndarray], hits: dict[str, np.ndarray]) -> dict:
+def causes(people: Names, scores: dict[str, np.ndarray], hits: dict[str, np.ndarray]) -> dict:
     """For each kind of pair: whether libfold offers AnyAscii's spelling, and how far below its cutoff the pair is."""
     count = len(people.pairs.true)
     names = ("used R.full", "used A.anyplain", "added R.full")
@@ -284,7 +286,7 @@ def quartiles(values: np.ndarray) -> list[int]:
     return [int(x) for x in np.percentile(values, [25, 50, 75])] if len(values) else []
 
 
-def check_against_library(people: People, args: argparse.Namespace) -> None:
+def check_against_library(people: Names, args: argparse.Namespace) -> None:
     """Stop unless the reference's scorer agrees with the library on the links in use, on some of the pairs."""
     trial.build_scorer(args.work)
     some = copy.copy(people)
@@ -313,11 +315,11 @@ def main() -> None:
         import wikidata
 
         archives = sample.load(args.items)
-        drawn = wikidata.sealed(wikidata.HERE / "blind" / f"{args.wikidata}.items", args.cache, archives)
+        drawn = wikidata.sealed(wikidata.listed_in(args.wikidata), args.cache, archives)
         items = trial.draw_items(args.reference, [item for item in drawn if item.kind == "person"])
     else:
         items = trial.draw("development", args.reference, args.items)
-    people = People(items)
+    people = Names(items)
     words = np.bincount(np.minimum(people.words, 3))[1:]
     print(f"{len(people.pairs.true)} true pairs of people, by words {words.tolist()}", file=sys.stderr)
     if args.count:

@@ -1,0 +1,70 @@
+# Development trial: links learned from more names
+
+Written before any of these names was read or scored, and before any table was learned from them. This is a development run.
+It decides which links go on to the gate. It is not the gate and releases no links file.
+
+## Why
+
+The links in use were learned from 767 items. Taught on another half of the same names, libfold's lead over AnyAscii on people
+swings between 0.5 and 1.7 points ([the trial on misses](2026-12-misses.md)). A lead of the size that is looked for can't be
+seen with tables that swing so much, and more names may also make the links better.
+
+## The lists, in this order
+
+`wikidata.py` draws all of them by a hash of the item number, from the items with a page in 10 or more of 36 Wikipedias.
+
+| List | Half | Holds | Use |
+| --- | --- | --- | --- |
+| `2026-12-links-gate` | the untouched one | 8,000 people, 3,000 places | The gate, once. It is drawn first and only its item numbers are published. Nobody reads or scores its names before the plan of the gate is on `main` |
+| `2026-12-wikidata` | the other | 1,817 people, 1,798 places | Development. It was the match test's second sealed sample |
+| `2026-12-links` | the other | 12,000 people, 12,000 places | Names to learn from |
+
+The query service of Wikidata gives the labels of the first and the third list, because the interface that gives exact
+revisions takes only a few requests a minute. Of 8,900 spellings in 400 items, 6 differed between the two, by a letter that
+can't be seen. The gate will be fetched from its revisions, and its plan will state the hash.
+
+2,000 people gave ranges of 0.3 points either way in the match test. 8,000 should halve that, so that a lead of 0.3 on people
+can be told from none. The 2,290 items of the reference are in none of the lists.
+
+**Kept out of training:** every item that shares a whole spelling in one language with the gate, with the development sample
+or with the archives, and every person who shares a family name with a person there. Only a program compares them, and it
+prints how many it drops and no names.
+
+## What is learned
+
+Four systems, each with the settings of the reference and one thread, so that a table comes out the same every time:
+
+- libfold's readings, full and small
+- AnyAscii's spelling, full and small
+
+Each learns from **1,500 items, 6,000 items and all that are left**, half people and half places, every size inside the next.
+Labels are limited to the 26 languages of the links. Names that state a number are left out, as in the trials before, and so
+are labels whose readings the reference would cut short.
+
+**One setting has to change with the size.** The reference gives a pair of letters a row of its own once it occurs 4 times in
+767 items. That number grows with the items, to 8 for 1,500 and so on, for all four systems alike. Otherwise the files
+would grow with the names, and it would not be clear which of the two helped.
+
+Nothing else is tuned, and the charge for several readings stays at 22 parts for each doubling.
+
+## What gets scored
+
+Every table once on the people and on the places of the development sample, beside the tables in use, at a cutoff of its own
+that 1 in 10,000 of a million random pairs exceed. The names outside Wikidata, `development` and `spent`, are scored as
+well. The rules below go by the sample from Wikidata, because the others were looked at before. Each pair of languages counts
+alike, and ranges come from drawing whole groups of names again.
+
+## What decides
+
+| Result, with the largest tables unless it says otherwise | What follows |
+| --- | --- |
+| `full` leads both AnyAscii tables on people and on places, each with the whole range above zero | These links go on. Their cutoffs are fitted next, and then the plan of the gate is written |
+| `full` does not lead both on people with the whole range above zero | They don't go on. The design for people is open again, and a second route is planned only if the trial on misses calls for it |
+| `full` finds less on people or on places than the smaller sizes do, beyond the range | The best of the three sizes goes on in place of the largest, and the page says that more names hurt there |
+| The lead on people does not grow from 1,500 items to the largest size | The page says that more names help both readers alike |
+| A language is behind AnyAscii's full table on people or places, with its whole range below zero | It goes on the list of weak languages. With about 50 comparisons one or two can fall there by chance |
+| `small` is ahead of AnyAscii's small table on both, with the whole range above zero | The small file goes on too. If not, only the full one does |
+| Outside Wikidata, `full` is behind AnyAscii's full table with its whole range below zero | Nothing goes on until the page can say why |
+
+The tables in use stay as they are, and `make match-reference` keeps testing the comparison itself against them. New links get
+a new version.
