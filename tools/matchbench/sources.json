@@ -1,0 +1,50 @@
+{
+  "stellarium": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/universe/s/stellarium/stellarium_23.4.orig.tar.gz",
+    "sha512": "72c2a81280ee2c0dca75dced3e507b4e1555f8b5b03331656dc46c36d48ca2997fe3331ab51500349b2224f87b973c9a471dcf3cf3cefe978a2c62e51d65795e",
+    "terms": "GPL-2.0-or-later",
+    "gives": "people whose names were given to craters, in 9 or more languages"
+  },
+  "libgweather": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/main/libg/libgweather4/libgweather4_4.4.2.orig.tar.xz",
+    "sha512": "6d74a9e1f82b8284d672006f2150f3f927911d231dc0ae43d88d859cb1821a2d0bb428cb63c97ffe92e4674c5dccf91abacc16c5cde49fa6f351b048ad7fae2f",
+    "terms": "GPL-2.0-or-later",
+    "gives": "cities with a weather station"
+  },
+  "iso-codes": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/main/i/iso-codes/iso-codes_4.16.0.orig.tar.xz",
+    "sha512": "07577f6f0b224c19a089c6c287ee2c03a5bf54376d0e80581633df577ac81490eb3f8d217a6b959c31b6444514a1329ab759d2b30908755f8046106d8807eb1d",
+    "terms": "LGPL-2.1-or-later",
+    "gives": "names of provinces and districts (ISO 3166-2)"
+  },
+  "cldr-dates": {
+    "url": "https://registry.npmjs.org/cldr-dates-full/-/cldr-dates-full-49.1.0.tgz",
+    "sha512": "55f6a5ad42d0a1fc7c948f3cb3d2a9524f400c6f97af0b07c178d1a66cf9a78312a84e698d0fc792baf494a88f4568faadcc0f1965366600cf9c0b6a3471cb1a",
+    "terms": "Unicode-3.0",
+    "gives": "the example city of each time zone, in every language here"
+  },
+  "kalzium": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/universe/k/kalzium/kalzium_23.08.5.orig.tar.xz",
+    "sha512": "102f16f035dba09eddcd10f8454d8aa32f850611b1ab4638417b3da7b1f7eed46e87b10282b44d519d5667a5d7ea03e1da8a1b99ec57fe8a93f370b0c00b05f7",
+    "terms": "GPL-2.0-or-later",
+    "gives": "chemical elements, words that many languages share"
+  },
+  "sword": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/universe/s/sword/sword_1.9.0%2bdfsg.orig.tar.xz",
+    "sha512": "230ba2904f6742da44b5a3141691f96391ff9abe85dd452f1c72f0be497fea9314573ab3aef6342fbf90aa45462f2fac38fd74ee25b4e3de3faa5f6b0527bd11",
+    "terms": "GPL-2.0-only",
+    "gives": "titles of the books of the Bible"
+  },
+  "cc-cedict": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/universe/c/cc-cedict/cc-cedict_0.0%7erepack20240204.orig.tar.xz",
+    "sha512": "bf07edaa62cb2759715d87e6c44d17b18e517e336343eb95896f2ea0262a9a6b06e44df9538ec071849e3007d520d2a93754f4cf25dce45b954ec533958b5807",
+    "terms": "CC-BY-SA-4.0",
+    "gives": "Chinese words and titles with their pinyin, as someone would type them"
+  },
+  "edict": {
+    "url": "http://archive.ubuntu.com/ubuntu/pool/universe/e/edict/edict_2021.02.03.orig.tar.gz",
+    "sha512": "d32fd05d5d8478c1ad5241c9b374d02151106b995ff5d6d289ee4729cec7747c05bb821549a1815377cd86deaa0b3360832f680512812f31f87c9e7b1f1dc088",
+    "terms": "CC-BY-SA-3.0 (EDRDG licence)",
+    "gives": "Japanese words with their kana reading, as someone would type them"
+  }
+}
