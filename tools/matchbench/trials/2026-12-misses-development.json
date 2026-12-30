@@ -1,0 +1,316 @@
+{
+ "found": {
+  "used R.full": 77.6,
+  "used A.anyplain": 77.4,
+  "00 R.full": 77.7,
+  "01 R.full": 79.2,
+  "10 R.full": 78.3,
+  "11 R.full": 77.1,
+  "20 R.full": 77.8,
+  "21 R.full": 77.8,
+  "30 R.full": 77.6,
+  "31 R.full": 77.3,
+  "00 A.anyplain": 76.3,
+  "01 A.anyplain": 77.6,
+  "10 A.anyplain": 77.3,
+  "11 A.anyplain": 76.4,
+  "20 A.anyplain": 76.1,
+  "21 A.anyplain": 77.3,
+  "30 A.anyplain": 75.9,
+  "31 A.anyplain": 76.8,
+  "added R.full": 78.1
+ },
+ "chance": {
+  "libfold, other names": [
+   3.4,
+   2.53,
+   4.33
+  ],
+  "AnyAscii, other names": [
+   4.64,
+   3.47,
+   5.97
+  ],
+  "both readers, same names": [
+   6.7,
+   5.4,
+   8.04
+  ],
+  "both readers, other names": [
+   7.71,
+   6.29,
+   9.23
+  ],
+  "reader, beyond chance": [
+   3.69,
+   2.72,
+   4.71
+  ],
+  "same names, against libfold with other names": [
+   3.3,
+   2.0,
+   4.63
+  ],
+  "lead of libfold in each half": [
+   1.44,
+   1.57,
+   1.08,
+   0.74,
+   1.68,
+   0.53,
+   1.63,
+   0.55
+  ],
+  "one word": {
+   "libfold, other names": [
+    3.58,
+    2.7,
+    4.57
+   ],
+   "AnyAscii, other names": [
+    4.87,
+    3.69,
+    6.22
+   ],
+   "both readers, same names": [
+    6.46,
+    5.17,
+    7.81
+   ],
+   "both readers, other names": [
+    7.52,
+    6.09,
+    8.99
+   ]
+  },
+  "more words": {
+   "libfold, other names": [
+    0.93,
+    0.0,
+    2.66
+   ],
+   "AnyAscii, other names": [
+    1.56,
+    0.34,
+    3.15
+   ],
+   "both readers, same names": [
+    9.9,
+    3.61,
+    16.67
+   ],
+   "both readers, other names": [
+    10.23,
+    3.94,
+    17.09
+   ]
+  }
+ },
+ "causes": {
+  "all": {
+   "both find": {
+    "pairs": 1431,
+    "names": 731,
+    "libfold offers AnyAscii's spelling": 1177,
+    "found with that spelling added": 1431,
+    "below libfold's cutoff, quartiles": [
+     -342,
+     -222,
+     -125
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     -342,
+     -206,
+     -116
+    ]
+   },
+   "only libfold": {
+    "pairs": 57,
+    "names": 46,
+    "libfold offers AnyAscii's spelling": 24,
+    "found with that spelling added": 57,
+    "below libfold's cutoff, quartiles": [
+     -130,
+     -56,
+     -24
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     8,
+     20,
+     50
+    ]
+   },
+   "only AnyAscii": {
+    "pairs": 68,
+    "names": 56,
+    "libfold offers AnyAscii's spelling": 54,
+    "found with that spelling added": 9,
+    "below libfold's cutoff, quartiles": [
+     8,
+     26,
+     42
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     -54,
+     -30,
+     -15
+    ]
+   },
+   "neither": {
+    "pairs": 306,
+    "names": 188,
+    "libfold offers AnyAscii's spelling": 212,
+    "found with that spelling added": 0,
+    "below libfold's cutoff, quartiles": [
+     54,
+     102,
+     238
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     52,
+     121,
+     260
+    ]
+   }
+  },
+  "one word": {
+   "both find": {
+    "pairs": 1346,
+    "names": 704,
+    "libfold offers AnyAscii's spelling": 1129,
+    "found with that spelling added": 1346,
+    "below libfold's cutoff, quartiles": [
+     -336,
+     -212,
+     -120
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     -332,
+     -205,
+     -114
+    ]
+   },
+   "only libfold": {
+    "pairs": 48,
+    "names": 40,
+    "libfold offers AnyAscii's spelling": 22,
+    "found with that spelling added": 48,
+    "below libfold's cutoff, quartiles": [
+     -93,
+     -47,
+     -18
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     8,
+     18,
+     43
+    ]
+   },
+   "only AnyAscii": {
+    "pairs": 68,
+    "names": 56,
+    "libfold offers AnyAscii's spelling": 54,
+    "found with that spelling added": 9,
+    "below libfold's cutoff, quartiles": [
+     8,
+     26,
+     42
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     -54,
+     -30,
+     -15
+    ]
+   },
+   "neither": {
+    "pairs": 301,
+    "names": 187,
+    "libfold offers AnyAscii's spelling": 211,
+    "found with that spelling added": 0,
+    "below libfold's cutoff, quartiles": [
+     52,
+     102,
+     236
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     52,
+     120,
+     254
+    ]
+   }
+  },
+  "more words": {
+   "both find": {
+    "pairs": 85,
+    "names": 40,
+    "libfold offers AnyAscii's spelling": 48,
+    "found with that spelling added": 85,
+    "below libfold's cutoff, quartiles": [
+     -544,
+     -316,
+     -264
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     -538,
+     -296,
+     -142
+    ]
+   },
+   "only libfold": {
+    "pairs": 9,
+    "names": 6,
+    "libfold offers AnyAscii's spelling": 2,
+    "found with that spelling added": 9,
+    "below libfold's cutoff, quartiles": [
+     -298,
+     -168,
+     -134
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     30,
+     82,
+     126
+    ]
+   },
+   "only AnyAscii": {
+    "pairs": 0,
+    "names": 0,
+    "libfold offers AnyAscii's spelling": 0,
+    "found with that spelling added": 0,
+    "below libfold's cutoff, quartiles": [],
+    "below AnyAscii's cutoff, quartiles": []
+   },
+   "neither": {
+    "pairs": 5,
+    "names": 3,
+    "libfold offers AnyAscii's spelling": 1,
+    "found with that spelling added": 0,
+    "below libfold's cutoff, quartiles": [
+     151,
+     246,
+     263
+    ],
+    "below AnyAscii's cutoff, quartiles": [
+     300,
+     310,
+     602
+    ]
+   }
+  },
+  "languages whose spelling is not offered, only AnyAscii": {
+   "ko": 12,
+   "ja": 1,
+   "uk": 1
+  },
+  "libfold over AnyAscii": [
+   0.28,
+   -1.38,
+   2.04
+  ],
+  "gain from AnyAscii's spelling as one more reading": [
+   0.48,
+   0.16,
+   0.93
+  ]
+ }
+}
