@@ -325,6 +325,7 @@ static size_t check_links(const fold_match_detail *d, const fold_match_part *par
         CHECK((link->a_begin == link->a_end || link->a_begin == i) && link->a_end <= part->a_end);
         CHECK((link->b_begin == link->b_end || link->b_begin == j) && link->b_end <= part->b_end);
         CHECK(link->a_begin < link->a_end || link->b_begin < link->b_end);
+        CHECK(link->a_begin >= part->a_begin && link->b_begin >= part->b_begin);
         i = link->a_begin < link->a_end ? link->a_end : i;
         j = link->b_begin < link->b_end ? link->b_end : j;
     }
@@ -438,6 +439,50 @@ static void test_text(const fold_links *links) {
     german = NULL;
     CHECK(fold_match_prepare_text(links, NULL, NULL, "fr", 2, a, strlen(a), &german) == FOLD_INVALID_ARGUMENT);
     CHECK(german == NULL);
+}
+
+/* Words part at the marks between them. The places of a word take in what its reading does not spell. */
+static void test_places(const fold_links *links) {
+    static const struct {
+        const char *text;
+        uint32_t begin; /* The places of the last word. */
+        uint32_t end;
+    } cases[] = {
+        {"abab cdcd", 5, 9},        {"abab,cdcd", 5, 9},     {"abab\tcdcd;", 5, 9},
+        {"abab (cdcd)", 6, 10},     {"a'bab cd\"cd", 6, 11}, {"abab c\u0327dcd\u0301.", 5, 11},
+        {"abab \u02D1cdcd", 5, 10},
+    };
+    fold_match_name *same = prepare(links, 0, (const char *const[]){"abab cdcd"}, 1);
+    fold_match_name *other = prepare(links, 0, (const char *const[]){"cdcd abab"}, 1);
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
+        fold_match_name *name = NULL;
+        CHECK(fold_match_prepare_text(links, NULL, NULL, "de", 2, cases[i].text, strlen(cases[i].text), &name) ==
+              FOLD_OK);
+        CHECK(compare(name, other).score == compare(same, other).score);
+        fold_match_detail d;
+        CHECK(fold_match_explain(NULL, name, other, &d) == FOLD_OK && d.word_count == 2);
+        CHECK(d.words[0].a_begin == 0 && d.words[1].a_begin == cases[i].begin && d.words[1].a_end == cases[i].end);
+        fold_match_detail_free(NULL, &d);
+        fold_match_free(NULL, name);
+    }
+    fold_match_free(NULL, same);
+    fold_match_free(NULL, other);
+
+    uint32_t begins[] = {4, 9};
+    uint32_t ends[] = {6, 12};
+    fold_match_reading reading = {.text = "ab", .len = 2, .source = begins, .source_end = ends};
+    fold_match_name *name = NULL;
+    fold_match_detail d;
+    CHECK(fold_match_prepare(links, NULL, 0, &reading, 1, &name) == FOLD_OK);
+    CHECK(fold_match_explain(NULL, name, name, &d) == FOLD_OK && d.words[0].a_begin == 4 && d.words[0].a_end == 12);
+    fold_match_detail_free(NULL, &d);
+    fold_match_free(NULL, name);
+    name = NULL;
+    ends[1] = 9;
+    CHECK(fold_match_prepare(links, NULL, 0, &reading, 1, &name) == FOLD_INVALID_ARGUMENT && name == NULL);
+    begins[1] = UINT32_MAX;
+    reading.source_end = NULL;
+    CHECK(fold_match_prepare(links, NULL, 0, &reading, 1, &name) == FOLD_INVALID_ARGUMENT && name == NULL);
 }
 
 static void test_answers(const fold_links *links) {
@@ -674,6 +719,7 @@ void test_match(void) {
     const fold_links *links = load(&s, storage);
     test_scores(&random);
     test_text(links);
+    test_places(links);
     test_answers(links);
     test_other_links(links, &random);
     test_charge(links);

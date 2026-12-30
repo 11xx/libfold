@@ -41,14 +41,17 @@ or the comparison is refused.
 
 ## Read the answer
 
-- **Match:** the score is above both cutoffs.
-- **Review:** the score is between the cutoffs, a part of a name was left
-  out, or only one name has a number.
-- **No match:** the score is below both, or the numbers differ.
+- **Match:** the score is above the cutoff for a match.
+- **Review:** the score is above the cutoff for review only.
+- **No match:** the score is above neither, or the numbers differ.
+
+A score equal to a cutoff is not above it. When only one name has a
+number, the answer is review at most.
 
 `reasons` says which of these decided. A name that is too long, has a
 letter the links don't know or can't be read at all goes to review, unless
-the numbers differ.
+the numbers differ. A word that finds no partner lowers the score and
+nothing more, so Adam Smith and Smith Adam John can be a match.
 
 Take ordinals out of a name before you prepare it and pass them to
 `fold_match_decide`. Louis XIV and Louis XV are then never a match.
@@ -66,7 +69,10 @@ mean the same person.
 Шостакович and Shostakovich Dmitri, `words` pairs Дмитрий with Dmitri and
 Шостакович with Shostakovich. `links` goes down to the letters, such as Ш
 beside Sh. Each part has its place in both originals and its evidence,
-which is negative where the parts speak against a match.
+which is negative where the parts speak against a match. The place of a
+word takes in the letters that its reading leaves out. Inside a word that
+libfold reads from a dictionary, the places of single letters are
+estimates.
 
 The links are learned from pairs of names and not reviewed by anyone.
 Call what they show inferred.

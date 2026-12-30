@@ -29,6 +29,12 @@ typedef struct word {
     uint16_t offset; /* Letters before it in the reading. */
 } word;
 
+/* Where a letter stands in the original, end exclusive. */
+typedef struct span {
+    uint32_t begin;
+    uint32_t end;
+} span;
+
 typedef struct reading {
     stretch whole;
     uint32_t first_word; /* In words. */
@@ -44,7 +50,7 @@ struct fold_match_name {
     const stretch *stretches; /* The distinct words. */
     const word *words; /* Reading by reading. */
     const place *places;
-    const uint32_t *sources; /* For the places of whole readings, where the original has the letter. */
+    const span *spans; /* For the places of whole readings. */
     const uint32_t *background; /* What each row costs by itself. */
     uint32_t row_count;
     uint32_t reading_count;
@@ -72,13 +78,32 @@ typedef struct name_builder {
     stretch *stretches;
     word *words;
     place *places;
-    uint32_t *sources;
+    span *spans;
     uint32_t place_count;
     uint32_t reading_count;
     uint32_t stretch_count;
     uint32_t word_count;
     bool complete;
 } name_builder;
+
+static span span_of(const fold_match_reading *text, size_t i) {
+    span s = {.begin = text->source != NULL ? text->source[i] : (uint32_t)i};
+    s.end = text->source != NULL && text->source_end != NULL ? text->source_end[i] : s.begin + 1u;
+    return s;
+}
+
+static bool valid_reading(const fold_match_reading *text) {
+    if (text->text == NULL && text->len > 0) {
+        return false;
+    }
+    for (size_t i = 0; text->source != NULL && i < text->len; i++) {
+        span s = span_of(text, i);
+        if (s.begin >= s.end) {
+            return false;
+        }
+    }
+    return true;
+}
 
 static size_t count_letters(const fold_match_reading *text, size_t *words) {
     size_t letters = 0;
@@ -203,7 +228,7 @@ static void put_reading(name_builder *b, const fold_match_reading *text, uint32_
             b->words[b->word_count++] = (word){(uint16_t)known, (uint16_t)letters};
             r->word_count++;
         }
-        b->sources[r->whole.first + letters++] = text->source != NULL ? text->source[i] : (uint32_t)i;
+        b->spans[r->whole.first + letters++] = span_of(text, i);
     }
 }
 
@@ -236,8 +261,8 @@ static fold_status pack(const name_builder *b, const fold_allocator *alloc, fold
     size_t stretches = readings + b->reading_count * sizeof *b->readings;
     size_t places = stretches + b->stretch_count * sizeof *b->stretches;
     size_t words = places + b->place_count * sizeof *b->places;
-    size_t sources = words + b->word_count * sizeof *b->words;
-    size_t background = sources + b->place_count * sizeof *b->sources;
+    size_t spans = words + b->word_count * sizeof *b->words;
+    size_t background = spans + b->place_count * sizeof *b->spans;
     size_t size = background + b->row_count * sizeof *b->background;
     unsigned char *base = fold_internal_alloc(alloc, size, alignof(fold_match_name));
     if (base == NULL) {
@@ -248,7 +273,7 @@ static fold_status pack(const name_builder *b, const fold_allocator *alloc, fold
     memcpy(base + stretches, b->stretches, b->stretch_count * sizeof *b->stretches);
     memcpy(base + places, b->places, b->place_count * sizeof *b->places);
     memcpy(base + words, b->words, b->word_count * sizeof *b->words);
-    memcpy(base + sources, b->sources, b->place_count * sizeof *b->sources);
+    memcpy(base + spans, b->spans, b->place_count * sizeof *b->spans);
     memcpy(base + background, b->background, b->row_count * sizeof *b->background);
     fold_match_name *name = (void *)base;
     *name = (fold_match_name){
@@ -258,7 +283,7 @@ static fold_status pack(const name_builder *b, const fold_allocator *alloc, fold
         .stretches = (const void *)(base + stretches),
         .words = (const void *)(base + words),
         .places = (const void *)(base + places),
-        .sources = (const void *)(base + sources),
+        .spans = (const void *)(base + spans),
         .background = (const void *)(base + background),
         .row_count = b->row_count,
         .reading_count = b->reading_count,
@@ -284,7 +309,7 @@ fold_status fold_internal_match_prepare(const fold_links *links, const fold_allo
         return FOLD_INVALID_ARGUMENT;
     }
     for (size_t i = 0; i < count; i++) {
-        if (readings[i].text == NULL && readings[i].len > 0) {
+        if (!valid_reading(&readings[i])) {
             return FOLD_INVALID_ARGUMENT;
         }
     }
@@ -303,8 +328,8 @@ fold_status fold_internal_match_prepare(const fold_links *links, const fold_allo
     size_t stretches = readings_at + sizes.readings * sizeof(reading);
     size_t places = stretches + sizes.words * sizeof(stretch);
     size_t words = places + 2 * sizes.letters * sizeof(place);
-    size_t sources = words + sizes.words * sizeof(word);
-    size_t codes = sources + 2 * sizes.letters * sizeof(uint32_t);
+    size_t spans = words + sizes.words * sizeof(word);
+    size_t codes = spans + 2 * sizes.letters * sizeof(span);
     size_t size = codes + most_rows * sizeof(uint16_t);
     unsigned char *work = fold_internal_alloc(&resolved, size, alignof(fold_match_name));
     if (work == NULL) {
@@ -319,7 +344,7 @@ fold_status fold_internal_match_prepare(const fold_links *links, const fold_allo
         .stretches = (void *)(work + stretches),
         .places = (void *)(work + places),
         .words = (void *)(work + words),
-        .sources = (void *)(work + sources),
+        .spans = (void *)(work + spans),
         .codes = (void *)(work + codes),
         .row_count = ROW_FIRST,
         .complete = complete && sizes.complete,
@@ -328,7 +353,7 @@ fold_status fold_internal_match_prepare(const fold_links *links, const fold_allo
     b.background[ROW_EMPTY] = fold_internal_links_expand(links, language, empty, 0, b.rows[ROW_EMPTY]);
     b.background[ROW_NONE] = 0;
     memset(b.rows[ROW_NONE], 0, sizeof b.rows[ROW_NONE]);
-    memset(b.sources, 0, 2 * sizes.letters * sizeof *b.sources);
+    memset(b.spans, 0, 2 * sizes.letters * sizeof *b.spans);
     for (size_t i = 0; i < count && b.reading_count < sizes.readings; i++) {
         size_t ignored;
         if (usable(count_letters(&readings[i], &ignored))) {
@@ -572,24 +597,24 @@ typedef struct parts {
     size_t link_count;
 } parts;
 
-/* Where letters from up to to stand in the original. No letters stand nowhere: right after the letter before them. */
-static void find_range(const fold_match_name *name, const reading *r, uint32_t from, uint32_t to, uint32_t *begin,
-                       uint32_t *end) {
-    const uint32_t *sources = name->sources + r->whole.first;
-    *begin = from < to ? sources[from] : from > 0 ? sources[from - 1] + 1u : sources[0];
-    *end = *begin;
-    for (uint32_t i = from; i < to; i++) {
-        *begin = sources[i] < *begin ? sources[i] : *begin;
-        *end = sources[i] + 1u > *end ? sources[i] + 1u : *end;
+/* Where letters from up to to stand in the original. No letters stand nowhere: right after the letter before them, or
+ * where the word begins that starts at the letter first. */
+static span find_span(const fold_match_name *name, const reading *r, uint32_t first, uint32_t from, uint32_t to) {
+    const span *spans = name->spans + r->whole.first;
+    if (from == to) {
+        uint32_t at = from > first ? spans[from - 1].end : spans[first].begin;
+        return (span){at, at};
     }
+    span all = spans[from];
+    for (uint32_t i = from + 1; i < to; i++) {
+        all.begin = spans[i].begin < all.begin ? spans[i].begin : all.begin;
+        all.end = spans[i].end > all.end ? spans[i].end : all.end;
+    }
+    return all;
 }
 
-static fold_match_part make_part(const comparison *c, const winner *w, const uint32_t a[2], const uint32_t b[2],
-                                 int32_t sixteenths) {
-    fold_match_part part = {.evidence = 2 * sixteenths};
-    find_range(c->a, w->a, a[0], a[1], &part.a_begin, &part.a_end);
-    find_range(c->b, w->b, b[0], b[1], &part.b_begin, &part.b_end);
-    return part;
+static fold_match_part make_part(span a, span b, int32_t sixteenths) {
+    return (fold_match_part){a.begin, a.end, b.begin, b.end, 2 * sixteenths};
 }
 
 /* The row for the letters that end before at, 0 to 2 of them. */
@@ -642,9 +667,9 @@ static void add_links(const comparison *c, const winner *w, const stretch *a, ui
         uint32_t row_a = row_before(pa, i, d);
         uint32_t row_b = row_before(pb, j, e);
         int32_t chance = (int32_t)(c->a->background[row_a] + c->b->background[row_b]);
-        out->links[out->link_count - n] =
-            make_part(c, w, (uint32_t[]){at_a + i - d, at_a + i}, (uint32_t[]){at_b + j - e, at_b + j},
-                      chance - c->costs[(size_t)row_a * c->b->row_count + row_b]);
+        out->links[out->link_count - n] = make_part(find_span(c->a, w->a, at_a, at_a + i - d, at_a + i),
+                                                    find_span(c->b, w->b, at_b, at_b + j - e, at_b + j),
+                                                    chance - c->costs[(size_t)row_a * c->b->row_count + row_b]);
         i -= d;
         j -= e;
     }
@@ -670,9 +695,9 @@ static void add_words(const comparison *c, const winner *w, cells *t, parts *out
         word wb = c->b->words[w->b->first_word + (uint8_t)partners[i]];
         const stretch *sa = &c->a->stretches[wa.stretch];
         const stretch *sb = &c->b->stretches[wb.stretch];
-        out->words[out->word_count++] =
-            make_part(c, w, (uint32_t[]){wa.offset, wa.offset + sa->len}, (uint32_t[]){wb.offset, wb.offset + sb->len},
-                      score_words(c, wa.stretch, wb.stretch));
+        out->words[out->word_count++] = make_part(find_span(c->a, w->a, wa.offset, wa.offset, wa.offset + sa->len),
+                                                  find_span(c->b, w->b, wb.offset, wb.offset, wb.offset + sb->len),
+                                                  score_words(c, wa.stretch, wb.stretch));
         add_links(c, w, sa, wa.offset, sb, wb.offset, t, out);
     }
 }
@@ -724,7 +749,7 @@ fold_status fold_match_explain(const fold_allocator *alloc, const fold_match_nam
             add_words(&c, &w, table, &found);
         } else {
             found.words[found.word_count++] =
-                make_part(&c, &w, (uint32_t[]){0, w.a->whole.len}, (uint32_t[]){0, w.b->whole.len}, w.best);
+                make_part(find_span(a, w.a, 0, 0, w.a->whole.len), find_span(b, w.b, 0, 0, w.b->whole.len), w.best);
             add_links(&c, &w, &w.a->whole, 0, &w.b->whole, 0, table, &found);
         }
         detail.match.score = 2 * w.best + weak_part(&w) - a->charge - b->charge;

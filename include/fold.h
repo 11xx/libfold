@@ -355,16 +355,18 @@ enum {
 typedef struct fold_match_reading {
     const char *text;
     size_t len;
-    /* For each byte, the place in the original it was read from, below UINT32_MAX. NULL counts bytes instead. */
+    /* For each byte, where in the original its letter begins and ends, the end exclusive. Each byte has to end after it
+     * begins. Without source_end a letter takes one place, and without source as well the bytes are counted. */
     const uint32_t *source;
+    const uint32_t *source_end;
 } fold_match_reading;
 
 /* A name made ready to compare. It keeps nothing of the links or the readings, and can be shared across threads. */
 typedef struct fold_match_name fold_match_name;
 
 /* With complete false, a low score is no evidence against a match. A letter that the links do not know, capitals
- * included, cannot be linked, not even to itself. It sinks the score of its reading far below any other: 12 beside 12
- * scores about -62,000 units of evidence. */
+ * included, is linked only within a pair of letters that they do know, never by itself. Where that fails, the score of
+ * its reading sinks far below any other: 12 beside 12 scores about -62,000 units of evidence. */
 typedef struct fold_match {
     int32_t score; /* In FOLD_MATCH_UNIT parts. Above zero, the names look more like one name than like two. */
     bool comparable; /* False when a name has no usable reading. The score is then INT32_MIN. */
@@ -372,7 +374,8 @@ typedef struct fold_match {
 } fold_match;
 
 /* Read a name with the primary fold and the conventions that serve its language, and make it ready to compare.
- * language is a code of the links, such as ja. Places in the original are Unicode scalars from zero. */
+ * language is a code of the links, such as ja. Places in the original are Unicode scalars from zero. Letters that the
+ * reading does not spell, such as combining marks, belong to a letter beside them. */
 FOLD_API fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *tables,
                                              const fold_allocator *alloc, const char *language, size_t language_len,
                                              const char *text, size_t text_len, fold_match_name **out);
@@ -389,7 +392,8 @@ FOLD_API fold_status fold_match_compare(const fold_allocator *alloc, const fold_
 FOLD_API void fold_match_free(const fold_allocator *alloc, fold_match_name *name);
 
 /* A part of one name beside a part of the other, as places in the originals, end exclusive. A link can have nothing on
- * one side. evidence is in FOLD_MATCH_UNIT parts and is negative where the parts speak against a match. */
+ * one side. For a word that libfold reads from a dictionary, the places of its letters are estimates, and those of the
+ * word are exact. evidence is in FOLD_MATCH_UNIT parts and is negative where the parts speak against a match. */
 typedef struct fold_match_part {
     uint32_t a_begin;
     uint32_t a_end;
@@ -402,11 +406,14 @@ typedef struct fold_match_part {
  * they show inferred. */
 typedef struct fold_match_detail {
     fold_match match;
-    uint32_t a_reading; /* The number of the reading that counted, among those given or those of fold_all. */
+    /* The number of the reading that counted, from zero: among those given, or for fold_match_prepare_text among the
+     * items of fold_all with the conventions that fold_conventions_find gives for the language, or with none selected
+     * when it knows none for it. They mean nothing when the names are not comparable. */
+    uint32_t a_reading;
     uint32_t b_reading;
     bool paired; /* Whether words were paired in any order. Otherwise the whole readings were lined up. */
-    int32_t weakest; /* What the score lost because even the best complete pairing of words has a weak pair. */
-    int32_t charge; /* What was taken off because the names have several readings. Zero or more. */
+    int32_t weakest; /* What a weak pair in even the best complete pairing of words adds to the score. Zero or less. */
+    int32_t charge; /* What the score lost because the names have several readings. Zero or more. */
     fold_match_part *words; /* The pairs of words, in order of a, or the whole names. Other words found no partner. */
     size_t word_count;
     fold_match_part *links; /* What spells the same sound, in the order of words. Their evidence need not add up. */

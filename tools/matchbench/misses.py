@@ -105,7 +105,7 @@ def learn_all(args: argparse.Namespace) -> dict[str, Path]:
 
 
 def letters(text: str) -> str:
-    return " ".join(re.sub("[^a-z0-9 ]", "", re.sub("[-=.]", " ", text)).split())
+    return " ".join(re.sub("[^a-z0-9 ]", "", re.sub(r"[-=.,;:/\\|&+()\[\]{}<>_\s]", " ", text)).split())
 
 
 def library_readings(labels: list[tuple[str, str]]) -> list[list[str]]:

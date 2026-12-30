@@ -9,21 +9,66 @@ typedef struct reading_list {
     bool complete;
 } reading_list;
 
-/* Copy a reading with spaces for the marks that part words, without apostrophes and other marks. Returns the letters
- * written, or 0 when the reading kept characters of another script. */
-static size_t copy_letters(const fold_result *reading, char *text, uint32_t *source) {
+/* Room for the readings and for the places of the original. */
+typedef struct letter_builder {
+    char *text;
+    uint32_t *source;
+    uint32_t *source_end;
+    unsigned char *places; /* PLACE_* for each scalar of the original. */
+    size_t place_count;
+} letter_builder;
+
+enum { PLACE_SILENT, PLACE_BETWEEN, PLACE_SPELLED };
+
+/* Whether a character of a reading parts two words. Apostrophes, quotes and the like join what is on their sides. */
+static bool parts_words(char c) {
+    static const char parts[] = "-=.,;:/\\|&+()[]{}<>_";
+    return (unsigned char)c <= ' ' || memchr(parts, c, sizeof parts - 1) != NULL;
+}
+
+/* Give each letter the places around it that no letter was read from, up to the edges of the word. */
+static void find_ends(const letter_builder *b, size_t len) {
+    for (size_t i = 0; i < b->place_count; i++) {
+        b->places[i] = b->places[i] == PLACE_BETWEEN ? PLACE_BETWEEN : PLACE_SILENT;
+    }
+    for (size_t i = 0; i < len; i++) {
+        if (b->text[i] != ' ') {
+            b->places[b->source[i]] = PLACE_SPELLED;
+        }
+    }
+    for (size_t i = 0; i < len; i++) {
+        uint32_t begin = b->source[i];
+        uint32_t end = begin + 1u;
+        while (end < b->place_count && b->places[end] == PLACE_SILENT) {
+            end++;
+        }
+        while (begin > 0 && b->places[begin - 1u] == PLACE_SILENT) {
+            begin--;
+        }
+        b->source_end[i] = end;
+        /* Silent places after another letter are already its own. */
+        if (begin == 0 || b->places[begin - 1u] == PLACE_BETWEEN) {
+            b->source[i] = begin;
+        }
+    }
+}
+
+/* Copy a reading with spaces for the marks that part words and without the other marks. Returns the letters written, or
+ * 0 when the reading kept characters of another script. */
+static size_t copy_letters(const fold_result *reading, const letter_builder *b) {
     size_t len = 0;
     for (size_t i = 0; i < reading->text_len; i++) {
         char c = reading->text[i];
         if ((unsigned char)c >= 0x80u) {
             return 0;
         }
-        bool parts = c == ' ' || c == '-' || c == '=' || c == '.';
+        bool parts = parts_words(c);
         if (parts || fold_internal_link_symbol(c) != 0) {
-            text[len] = parts ? ' ' : c;
-            source[len++] = i < reading->src_index_len ? reading->src_index[i] : 0u;
+            b->text[len] = parts ? ' ' : c;
+            b->source[len++] = i < reading->src_index_len ? reading->src_index[i] : 0u;
         }
     }
+    find_ends(b, len);
     return len;
 }
 
@@ -66,27 +111,37 @@ static void add_reading(reading_list *list, const fold_match_reading *reading, u
 }
 
 static fold_status prepare_readings(const fold_links *links, const fold_allocator *alloc, uint32_t language,
-                                    const fold_all_result *all, fold_match_name **out) {
+                                    const char *src, size_t src_len, const fold_all_result *all,
+                                    fold_match_name **out) {
     size_t letters = 0;
     for (size_t i = 0; i < all->count; i++) {
         letters += all->items[i].text_len;
     }
-    size_t size = letters * (sizeof(uint32_t) + 1u) + sizeof(uint32_t);
+    if (src_len > SIZE_MAX / 2 || letters > (SIZE_MAX / 2 - sizeof(uint32_t)) / (2 * sizeof(uint32_t) + 1u)) {
+        return FOLD_OVERFLOW;
+    }
+    size_t size = letters * (2 * sizeof(uint32_t) + 1u) + src_len + sizeof(uint32_t);
     uint32_t *work = fold_internal_alloc(alloc, size, alignof(uint32_t));
     if (work == NULL) {
         return FOLD_NO_MEMORY;
     }
-    uint32_t *source = work;
-    char *text = (char *)(work + letters);
+    letter_builder b = {.source = work, .source_end = work + letters, .text = (char *)(work + 2 * letters)};
+    b.places = (unsigned char *)b.text + letters;
+    for (size_t at = 0; at < src_len;) {
+        uint32_t cp = 0;
+        at += fold_internal_decode_utf8(src, src_len, at, &cp);
+        b.places[b.place_count++] = fold_internal_is_separator(cp) ? PLACE_BETWEEN : PLACE_SILENT;
+    }
     reading_list list = {.complete = all->complete};
     for (size_t i = 0; i < all->count; i++) {
-        size_t len = copy_letters(&all->items[i], text, source);
-        fold_match_reading reading = {.text = text, .len = len, .source = source};
+        size_t len = copy_letters(&all->items[i], &b);
+        fold_match_reading reading = {.text = b.text, .len = len, .source = b.source, .source_end = b.source_end};
         if (len > 0) {
             add_reading(&list, &reading, (uint32_t)i);
         }
-        text += len;
-        source += len;
+        b.text += len;
+        b.source += len;
+        b.source_end += len;
     }
     fold_status st =
         fold_internal_match_prepare(links, alloc, language, list.items, list.numbers, list.count, list.complete, out);
@@ -115,7 +170,7 @@ fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *
     fold_all_result all = {0};
     st = fold_all(tables, &resolved, text, text_len, &(fold_options){.conventions = &conventions}, &all);
     if (st == FOLD_OK) {
-        st = prepare_readings(links, &resolved, number, &all, out);
+        st = prepare_readings(links, &resolved, number, text, text_len, &all, out);
         fold_all_free(&resolved, &all);
     }
     return st;
