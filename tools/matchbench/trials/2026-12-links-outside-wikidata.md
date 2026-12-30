@@ -77,7 +77,8 @@ What follows from the table of rules, line by line:
 One statement in the plan is wrong. Builds for three instruction sets give the same AnyAscii weights, so the processor
 does not explain why they differ from the reference's, and the cause is not known. Training the libfold tables again in
 the same way moves no weight by more than 2 parts in a million, and 26 of 37.7 million costs by one sixteenth in the full
-profile, 20 in the small one. The AnyAscii tables have no frozen copy here to compare with, but went through the same steps.
+profile, 20 in the small one. The
+reference's own AnyAscii tables give every number in the `.json` file again without a difference.
 
 ## A look at the cause
 

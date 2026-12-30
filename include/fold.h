@@ -433,7 +433,7 @@ enum {
 
 /* What decided besides the score. Test the bits you know and ignore the rest. */
 #define FOLD_REASON_NO_READING (UINT32_C(1) << 0) /* A name could not be read, so nothing was compared. */
-#define FOLD_REASON_INCOMPLETE (UINT32_C(1) << 1) /* A part of a name was left out. */
+#define FOLD_REASON_INCOMPLETE (UINT32_C(1) << 1) /* A reading was over a limit or has a letter unknown to the links. */
 #define FOLD_REASON_SAME_NUMBER (UINT32_C(1) << 2) /* Such as Louis XIV and 路易十四. Adds to the score. */
 #define FOLD_REASON_OTHER_NUMBER (UINT32_C(1) << 3) /* Such as Louis XIV and Louis XV. Never a match. */
 #define FOLD_REASON_ONE_NUMBER (UINT32_C(1) << 4) /* Only one name has a number. Never more than review. */
@@ -445,7 +445,7 @@ typedef struct fold_match_answer {
 } fold_match_answer;
 
 /* Decide about two names. a_number and b_number are ordinals that the names state, such as 14 for Louis XIV, or 0. Take
- * the number out of the name before preparing it. A comparison that left something out is never a plain no. */
+ * the number out of the name before preparing it. An incomplete comparison goes to review unless the numbers differ. */
 FOLD_API fold_match_answer fold_match_decide(const fold_match *match, const fold_match_cutoffs *cutoffs,
                                              uint32_t a_number, uint32_t b_number);
 

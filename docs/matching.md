@@ -47,7 +47,8 @@ or the comparison is refused.
 - **No match:** the score is below both, or the numbers differ.
 
 `reasons` says which of these decided. A name that is too long, has a
-letter the links don't know or can't be read at all never gets a plain no.
+letter the links don't know or can't be read at all goes to review, unless
+the numbers differ.
 
 Take ordinals out of a name before you prepare it and pass them to
 `fold_match_decide`. Louis XIV and Louis XV are then never a match.

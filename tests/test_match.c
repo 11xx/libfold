@@ -453,6 +453,7 @@ static void test_answers(const fold_links *links) {
         {-32, true, true, {0, 0}, FOLD_ANSWER_NO_MATCH, 0},
         {33, true, true, {14, 14}, FOLD_ANSWER_MATCH, FOLD_REASON_SAME_NUMBER},
         {900, true, true, {14, 15}, FOLD_ANSWER_NO_MATCH, FOLD_REASON_OTHER_NUMBER},
+        {900, true, false, {14, 15}, FOLD_ANSWER_NO_MATCH, FOLD_REASON_OTHER_NUMBER | FOLD_REASON_INCOMPLETE},
         {900, true, true, {0, 15}, FOLD_ANSWER_REVIEW, FOLD_REASON_ONE_NUMBER},
         {-900, true, true, {1, 0}, FOLD_ANSWER_NO_MATCH, FOLD_REASON_ONE_NUMBER},
         {-900, true, false, {0, 0}, FOLD_ANSWER_REVIEW, FOLD_REASON_INCOMPLETE},
