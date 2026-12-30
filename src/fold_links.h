@@ -5,7 +5,7 @@
 
 /* The links file, whose layout is in data/LINKS.md. */
 enum {
-    FOLD_LINKS_VERSION = 1,
+    FOLD_LINKS_VERSION = 2,
     FOLD_LINK_CLASSES = 30,
     FOLD_LINK_LANES = 32, /* The classes with padding, so that a row fills whole vectors. */
     FOLD_LINK_SHIFT = 15, /* Fraction bits of a stored penalty, whose whole part counts sixteenths. */
@@ -14,8 +14,9 @@ enum {
     FOLD_LINK_SYMBOLS = 37, /* No letter, a to z, 0 to 9. */
     FOLD_LINK_CODES = FOLD_LINK_SYMBOLS * FOLD_LINK_SYMBOLS,
     FOLD_LINK_UNKNOWN = 221, /* What a letter the language never showed costs in the background. */
-    FOLD_LINKS_HEADER = 32,
+    FOLD_LINKS_HEADER = 36,
     FOLD_LINKS_LANGUAGE = 12,
+    FOLD_LINKS_CUTOFFS = 16,
 };
 
 struct fold_links {
@@ -23,6 +24,7 @@ struct fold_links {
     uint32_t languages;
     uint32_t spellings;
     uint32_t rows;
+    uint32_t kinds;
     uint32_t bitmap; /* Bytes for one bit a spelling. */
     const unsigned char *language; /* code[4], u32 first row, u32 first own value */
     const unsigned char *codes; /* u16 a spelling, ascending. The first is the empty one. */
@@ -33,6 +35,7 @@ struct fold_links {
     const unsigned char *starts; /* u16 a row: its first own value, counted from the language's. */
     const unsigned char *background; /* u8 a row, in sixteenths. */
     const unsigned char *own; /* u24 each. */
+    const unsigned char *cutoffs; /* name[8], i32 for review, i32 for a match */
 };
 
 /* The number of the row for a spelling, or UINT32_MAX when the language does not have it. */
@@ -61,6 +64,11 @@ static inline uint32_t fold_internal_link_symbol(char c) {
 static inline uint32_t fold_internal_link_code(uint32_t first, uint32_t second) {
     return first * FOLD_LINK_SYMBOLS + second;
 }
+
+/* numbers says what to call each reading, or is NULL to count them. complete is false when readings were left out. */
+fold_status fold_internal_match_prepare(const fold_links *links, const fold_allocator *alloc, uint32_t language,
+                                        const fold_match_reading *readings, const uint32_t *numbers, size_t count,
+                                        bool complete, fold_match_name **out);
 
 uint32_t fold_internal_links_digest(const unsigned char *data, size_t size);
 
