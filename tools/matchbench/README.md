@@ -76,9 +76,8 @@ rather than writes by sound are partly filtered out by the English side. The res
   500 random pairs decide a cutoff, so each draw sets every cutoff again.
 - `trailing`: languages where that whole range is below zero.
 
-**`development.json` and `alternatives.json` have older ranges, which are too narrow.** They come from a million random pairs and keep
-each cutoff as it came out. So do the `.json` files of the sealed samples. The ranges in the tables here and at the end
-of the pages set the cutoff again and are about twice as wide.
+**The `.json` files of the sealed samples have older ranges, which are too narrow.** They come from a million random pairs and keep
+each cutoff as it came out. The ranges in the tables here and at the end of the pages set the cutoff again and are about twice as wide.
 
 ## Results in development
 
@@ -87,22 +86,22 @@ Share of true pairs found, in percent, at 1 wrong in 10,000. libfold is the vers
 | Method | People | Places | Elements | Chinese words | Japanese words | Japanese people |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ten-line rule | 28.6 | 36.3 | 23.8 | 19.6 | 1.2 | 0.3 |
-| libfold 0.3.0 keys | 12.2 | 17.0 | 3.8 | 99.9 | 91.2 | 73.9 |
+| libfold 0.3.0 keys | 12.2 | 17.0 | 22.3 | 99.9 | 91.2 | 74.2 |
 | AnyAscii, letters | 41.0 | 45.4 | 37.1 | 98.3 | 3.2 | 1.8 |
-| libfold, letters | 51.1 | 51.8 | 44.2 | 99.8 | 91.6 | 78.6 |
-| AnyAscii, links | 81.1 | 82.3 | 80.7 | 96.0 | 6.4 | 9.6 |
-| ICU, links | 78.2 | 82.6 | 81.0 | 95.5 | 5.8 | 7.8 |
-| uroman, links | 81.8 | 82.8 | 83.1 | 92.5 | 5.9 | 7.3 |
-| Sudachi and AnyAscii, links | 81.2 | 82.9 | 80.9 | 96.6 | 89.0 | 84.3 |
-| libfold, every convention, links | 82.4 | 83.0 | 83.3 | 95.9 | 82.4 | 80.0 |
-| libfold, own conventions, each reading charged, links | 81.9 | 83.6 | 82.9 | 97.4 | 80.6 | 80.1 |
-| libfold, own conventions, one bit for each doubling of the reading pairs, links | 82.5 | 83.7 | 82.6 | 96.3 | 81.5 | 80.0 |
+| libfold, letters | 51.1 | 51.8 | 44.2 | 99.8 | 91.6 | 78.9 |
+| AnyAscii, links | 80.9 | 82.6 | 82.9 | 95.8 | 6.6 | 9.6 |
+| ICU, links | 77.4 | 83.3 | 82.5 | 95.6 | 6.0 | 8.3 |
+| uroman, links | 81.0 | 83.6 | 83.8 | 93.2 | 6.4 | 7.6 |
+| Sudachi and AnyAscii, links | 81.3 | 82.9 | 82.6 | 96.6 | 87.8 | 84.1 |
+| libfold, every convention, links | 82.2 | 83.7 | 85.0 | 96.3 | 80.8 | 80.5 |
+| libfold, own conventions, each reading charged, links | 82.3 | 84.7 | 84.3 | 97.3 | 80.0 | 80.5 |
+| libfold, own conventions, one bit for each doubling of the reading pairs, links | 82.3 | 84.7 | 84.1 | 96.6 | 81.2 | 80.5 |
 
 - **The comparison does most of the work across languages.** Going from letters to links adds 30 to 40 points for either reading
-  system. Going from AnyAscii to libfold under links adds about 1.
+  system. Going from AnyAscii to libfold under links adds 1 to 2.
 - **Within one language it is the other way round.** For Chinese and Japanese words typed in Latin letters, libfold's readings
   find more with plain letters or whole keys than with links. An exact match has to count before any learned link does.
-- **Sudachi's dictionary is ahead on Japanese.** It finds 84.3 percent of the names of people and libfold 80.0, and 89.0 to 81.5
+- **Sudachi's dictionary is ahead on Japanese.** It finds 84.1 percent of the names of people and libfold 80.5, and 87.8 to 81.2
   percent of the words.
 
 ## Results on sealed samples
@@ -124,7 +123,7 @@ pairs and with the cutoff set again in each of 1,000 draws of whole items:
 - **Weak languages:** Swedish may be one, on people from Wikidata, by 1.1 points. Among 36 languages chance can do that. Its
   readings are the plain letters that AnyAscii gives too, so no repair of a reading is known.
 - **Japanese names of people:** Sudachi leads by 14 points on those from Wikidata, scored without the lists of rarer names. With them
-  libfold finds 83.4 percent of the same names and Sudachi 83.3, as [this trial](trials/2026-12-japanese-names.md) shows.
+  libfold finds 84.4 percent of the same names and Sudachi 83.5, as [this trial](trials/2026-12-japanese-names.md) shows.
 - **Thai:** the lead of `thai-written` over ICU on places is beyond chance outside Wikidata only.
 - **Words and titles:** no lead over AnyAscii is shown on those from Wikidata. Most languages translate them, so every method finds few.
 
@@ -140,19 +139,20 @@ shown. `cutoffs.py` fits [the cutoffs](trials/2026-12-cutoffs.md) on names from 
 ## Several readings of one spelling
 
 The guess was that extra readings raise the scores of strangers. They do. One cutoff serves every language, so the ones that
-offer a single reading pay for the ones that offer many. `run.py --alternatives` measures the ways to weigh them, on places:
+offer a single reading pay for the ones that offer many. Even with free readings, though, no language falls behind AnyAscii
+beyond chance. `run.py --alternatives` measures the ways to weigh them, on places:
 
 | How libfold's readings are weighed | Cutoff | Found | Mean of 17 Latin-script languages | Languages behind AnyAscii |
 | --- | ---: | ---: | ---: | ---: |
-| AnyAscii, one reading | 137 | 82.3 | 82.4 | |
-| Every reading, free | 150 | 83.0 | 81.7 | 12 |
-| First reading only | 135 | 82.6 | 82.3 | 3 |
-| First two readings | 146 | 83.2 | 82.0 | 3 |
-| One bit for each doubling of the reading pairs | 136 | 83.2 | 82.6 | 0 |
-| Less the best background of all readings | 135 | 83.1 | 82.6 | 2 |
-| A learned charge | 142 | 82.9 | 82.1 | 3 |
-| The language's own conventions, free | 152 | 83.6 | 81.9 | 8 |
-| The language's own conventions, a learned charge | 141 | 83.8 | 82.6 | 0 |
+| AnyAscii, one reading | 135 | 82.6 | 82.6 | |
+| Every reading, free | 145 | 83.7 | 82.3 | 0 |
+| First reading only | 132 | 83.0 | 82.6 | 1 |
+| First two readings | 143 | 83.6 | 82.3 | 0 |
+| One bit for each doubling of the reading pairs | 130 | 84.1 | 83.4 | 0 |
+| Less the best background of all readings | 134 | 83.2 | 82.7 | 1 |
+| A learned charge | 133 | 84.2 | 83.3 | 0 |
+| The language's own conventions, free | 147 | 84.2 | 82.5 | 0 |
+| The language's own conventions, a learned charge | 134 | 84.7 | 83.5 | 0 |
 
 A language is behind when its whole 95% range is. The learned charge is the number of bits that say how seldom the first, second
 or later reading of a language is the one that matches. The last two rows include `thai-written`, which serves Thai alone and
@@ -160,8 +160,8 @@ adds about 9 points there.
 
 Charging moves points between languages more than it adds any. With the same readings on both sides, neither charge gains
 beyond chance on people or places in either sealed sample. The flat charge of one bit is the one to use: it needs no
-training, and on sealed names it stays within 0.6 points of the learned one. On people there is nothing to gain: 82.4 free, 82.3 with one bit, 81.9 in the last row. That row loses half a point, and Russian
-trails AnyAscii there by 0.7 points with a range that ends just below zero. One such range in 54 is what chance alone gives.
+training, and on sealed names it stays within 0.6 points of the learned one. On people there is nothing to gain:
+free or charged, the readings find 82.2 or 82.3 percent.
 
 Two traps for whoever writes the comparison in C:
 

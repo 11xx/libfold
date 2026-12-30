@@ -70,27 +70,28 @@ else is settled.
 
 Added after scoring. Everything above this heading is as it was committed before the first score.
 
-Share of Japanese people with a right reading, and found at 1 wrong in 10,000 with links learned anew and the flat charge:
+Share of Japanese people with a right reading, and found at 1 wrong in 10,000 with links learned anew and the flat charge. The cutoffs come from
+5 million random pairs, for each fold a million on development:
 
 | | Right reading | Readings for a name | Found |
 | --- | ---: | ---: | ---: |
-| Development, before | 52.8 | 3.5 | 63.9 |
-| Development, after | 71.6 | 4.0 | 80.0 |
-| Wikidata, before | 61.2 | 3.4 | 69.7 |
-| Wikidata, after | 75.4 | 3.9 | 83.4 |
-| Wikidata, Sudachi | 61.4 | 1.0 | 83.3 |
+| Development, before | 52.8 | 3.5 | 64.9 |
+| Development, after | 71.6 | 4.0 | 80.5 |
+| Wikidata, before | 61.2 | 3.4 | 70.0 |
+| Wikidata, after | 75.4 | 3.9 | 84.4 |
+| Wikidata, Sudachi | 61.4 | 1.0 | 83.5 |
 
-The gain on Wikidata is 13.7 points (11.4 to 17.6), so the repair carries over. libfold and Sudachi are level there: the difference is
-0.1 points (-3.6 to 3.9). Both ranges set the cutoff again in each of 1,000 draws of whole people. On development the
-gain is 16.1 points.
+The gain on Wikidata is 14.5 points (11.4 to 17.3), so the repair carries over. libfold is 0.9 points ahead of Sudachi there (-2.9 to
+4.4), which can be chance. On development the gain is 15.6 points (14.4 to 16.8). The ranges set the cutoff again in each of 1,000 draws of whole people.
 
-The rows for Wikidata are a check and no fresh test. The first score there was 82.7, with 74.7 percent right, on lists that a review then
-found faults in. The lists were corrected as [described below](#readings-cut-from-longer-names) and scored again.
+The rows for Wikidata are a check and no fresh test. The first score there was 82.7 with a million random pairs, against 69.7 before and 83.3 for
+Sudachi, and 74.7 percent had a right reading. A review then found faults in the lists. They were corrected as
+[described below](#readings-cut-from-longer-names) and scored again. With 5 million pairs the first lists find 83.7.
 
 - **No right reading is lost** on any of the 4,778 names. The names still misread mostly have both parts listed with another
   sound, such as 学 as Gaku where the person is called Manabu.
-- **Other languages** lose nothing: people gain 0.2 points over all pairs of languages and places 0.1. Pairs with a Japanese or a Chinese
-  side stay within chance or gain. With the learned charge in place of the flat one, German falls behind AnyAscii on places.
+- **Other languages** stay as they were: over all pairs of languages, people and places move by 0.05 points, and pairs with a Japanese or a
+  Chinese side by less than half a point, all within chance.
 - **Two unlisted parts** were not tried. After step 1 only 0.6 percent of the names have no listed part.
 - **One row** of `tests/fold_cases.tsv` changes. 大家啓太郎 gains a reading and loses none.
 - **The default tables** grow by 8.1 percent, 226 KB. Reading a Japanese name takes about 25 microseconds instead of 16, and other

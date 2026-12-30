@@ -9,17 +9,17 @@
     "beats_close": 94.1,
     "close_accepted": 0.38,
     "carried_wrong": [
-     10,
-     7,
-     10,
-     17,
-     6
+     72,
+     61,
+     27,
+     77,
+     47
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -52.44,
-     -56.5,
-     -48.25
+     -52.25,
+     -57.69,
+     -47.32
     ],
     "trailing": [
      "ar",
@@ -54,11 +54,11 @@
      0,
      0
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -68.83,
-     -72.4,
-     -64.93
+     -68.65,
+     -72.66,
+     -44.28
     ],
     "trailing": [
      "ar",
@@ -87,17 +87,17 @@
     "beats_close": 91.9,
     "close_accepted": 0.83,
     "carried_wrong": [
-     11,
-     7,
-     9,
-     20,
-     10
+     51,
+     73,
+     50,
+     94,
+     29
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -40.05,
-     -44.04,
-     -35.86
+     -39.86,
+     -45.21,
+     -34.97
     ],
     "trailing": [
      "ar",
@@ -126,17 +126,17 @@
     "beats_close": 94.6,
     "close_accepted": 0.98,
     "carried_wrong": [
-     14,
-     9,
-     14,
-     24,
-     14
+     68,
+     93,
+     70,
+     116,
+     39
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -30.0,
-     -33.4,
-     -26.54
+     -29.81,
+     -38.64,
+     -25.47
     ],
     "trailing": [
      "ar",
@@ -160,43 +160,41 @@
     ]
    },
    "anyascii-links": {
-    "found": 81.1,
-    "cutoff": 133,
+    "found": 80.9,
+    "cutoff": 135,
     "beats_close": 98.8,
-    "close_accepted": 1.42,
+    "close_accepted": 1.32,
     "carried_wrong": [
-     12,
-     13,
-     32,
-     22,
-     17
+     82,
+     67,
+     118,
+     158,
+     93
     ],
-    "carried_allowed": 19
+    "carried_allowed": 99
    },
    "icu-links": {
-    "found": 78.2,
-    "cutoff": 134,
+    "found": 77.4,
+    "cutoff": 140,
     "beats_close": 98.0,
-    "close_accepted": 1.33,
+    "close_accepted": 1.21,
     "carried_wrong": [
-     12,
-     12,
-     30,
-     26,
-     22
+     68,
+     66,
+     120,
+     127,
+     118
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -2.81,
-     -5.35,
-     -0.57
+     -3.5,
+     -6.65,
+     -0.35
     ],
     "trailing": [
      "ar",
-     "de",
      "en",
      "es",
-     "fr",
      "hu",
      "nl",
      "ru",
@@ -204,106 +202,102 @@
     ]
    },
    "uroman-links": {
-    "found": 81.8,
-    "cutoff": 135,
+    "found": 81.0,
+    "cutoff": 139,
     "beats_close": 98.9,
-    "close_accepted": 1.78,
+    "close_accepted": 1.71,
     "carried_wrong": [
-     15,
-     11,
-     17,
-     35,
-     21
+     83,
+     77,
+     102,
+     137,
+     99
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.69,
-     -0.66,
-     1.75
+     0.1,
+     -1.52,
+     1.91
     ],
     "trailing": []
    },
    "sudachi-links": {
-    "found": 81.2,
-    "cutoff": 131,
+    "found": 81.3,
+    "cutoff": 130,
     "beats_close": 98.9,
-    "close_accepted": 1.3,
+    "close_accepted": 1.31,
     "carried_wrong": [
-     16,
-     11,
-     33,
-     24,
-     17
+     75,
+     74,
+     121,
+     155,
+     81
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.11,
-     -0.22,
-     0.47
+     0.43,
+     -0.26,
+     1.39
     ],
-    "trailing": [
-     "nl"
-    ]
+    "trailing": []
    },
    "libfold-uncharged": {
-    "found": 82.4,
-    "cutoff": 147,
+    "found": 82.2,
+    "cutoff": 149,
     "beats_close": 99.1,
-    "close_accepted": 1.24,
+    "close_accepted": 1.21,
     "carried_wrong": [
-     8,
-     12,
-     24,
-     31,
-     23
+     57,
+     96,
+     112,
+     129,
+     107
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     1.33,
-     0.56,
-     2.21
+     1.29,
+     -0.42,
+     3.05
     ],
     "trailing": []
    },
    "libfold-links": {
-    "found": 81.9,
-    "cutoff": 141,
+    "found": 82.3,
+    "cutoff": 138,
     "beats_close": 99.0,
-    "close_accepted": 1.17,
+    "close_accepted": 1.2,
     "carried_wrong": [
-     13,
-     9,
-     26,
-     31,
-     21
+     65,
+     83,
+     117,
+     134,
+     97
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.82,
-     0.17,
-     1.6
+     1.41,
+     0.03,
+     3.07
     ],
-    "trailing": [
-     "ru"
-    ]
+    "trailing": []
    },
    "libfold-flat-charge": {
-    "found": 82.4,
-    "cutoff": 133,
+    "found": 82.3,
+    "cutoff": 134,
     "beats_close": 99.1,
-    "close_accepted": 1.26,
+    "close_accepted": 1.24,
     "carried_wrong": [
-     10,
-     11,
-     26,
-     29,
-     20
+     56,
+     94,
+     110,
+     136,
+     100
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     1.39,
-     0.62,
-     2.24
+     1.45,
+     -0.07,
+     3.12
     ],
     "trailing": []
    }
@@ -317,7 +311,7 @@
     "libfold-letters": 39.3,
     "anyascii-links": 61.3,
     "icu-links": 46.7,
-    "uroman-links": 59.6,
+    "uroman-links": 58.5,
     "sudachi-links": 61.3,
     "libfold-uncharged": 65.8,
     "libfold-links": 64.7,
@@ -325,17 +319,17 @@
     "gain_over": {
      "anyascii-links": [
       3.38,
-      0.59,
-      6.47
+      0.65,
+      7.34
      ],
      "icu-links": [
       17.97,
-      2.97,
-      38.0
+      2.78,
+      38.32
      ],
      "libfold-uncharged": [
       -1.11,
-      -2.74,
+      -3.09,
       0.0
      ]
     }
@@ -347,27 +341,27 @@
     "anyascii-letters": 49.5,
     "libfold-letters": 54.1,
     "anyascii-links": 94.0,
-    "icu-links": 89.5,
-    "uroman-links": 96.4,
+    "icu-links": 88.2,
+    "uroman-links": 96.2,
     "sudachi-links": 94.9,
     "libfold-uncharged": 95.8,
-    "libfold-links": 95.8,
+    "libfold-links": 96.0,
     "libfold-flat-charge": 95.5,
     "gain_over": {
      "anyascii-links": [
-      1.79,
-      -0.45,
-      5.24
+      2.01,
+      -0.41,
+      5.85
      ],
      "icu-links": [
-      6.25,
-      1.37,
-      12.58
+      7.81,
+      1.3,
+      15.85
      ],
      "libfold-uncharged": [
-      0.0,
-      0.0,
-      0.0
+      0.22,
+      -0.19,
+      1.06
      ]
     }
    },
@@ -377,28 +371,28 @@
     "libfold-0.3-keys": 12.2,
     "anyascii-letters": 45.2,
     "libfold-letters": 53.4,
-    "anyascii-links": 82.8,
-    "icu-links": 82.2,
-    "uroman-links": 84.2,
-    "sudachi-links": 83.0,
-    "libfold-uncharged": 83.8,
-    "libfold-links": 83.5,
+    "anyascii-links": 82.6,
+    "icu-links": 80.7,
+    "uroman-links": 83.8,
+    "sudachi-links": 83.3,
+    "libfold-uncharged": 83.6,
+    "libfold-links": 83.8,
     "libfold-flat-charge": 83.7,
     "gain_over": {
      "anyascii-links": [
-      0.7,
-      -0.43,
-      2.03
+      1.2,
+      -0.4,
+      3.25
      ],
      "icu-links": [
-      1.25,
-      -0.69,
-      3.9
+      3.06,
+      -0.13,
+      6.26
      ],
      "libfold-uncharged": [
-      -0.31,
-      -0.96,
-      0.31
+      0.19,
+      -0.61,
+      1.67
      ]
     }
    },
@@ -408,28 +402,28 @@
     "libfold-0.3-keys": 12.0,
     "anyascii-letters": 43.7,
     "libfold-letters": 52.8,
-    "anyascii-links": 83.7,
-    "icu-links": 81.0,
-    "uroman-links": 83.4,
+    "anyascii-links": 83.6,
+    "icu-links": 80.2,
+    "uroman-links": 82.9,
     "sudachi-links": 83.7,
-    "libfold-uncharged": 83.8,
-    "libfold-links": 83.7,
-    "libfold-flat-charge": 84.5,
+    "libfold-uncharged": 83.5,
+    "libfold-links": 84.2,
+    "libfold-flat-charge": 84.2,
     "gain_over": {
      "anyascii-links": [
-      -0.0,
-      -0.86,
-      0.82
+      0.62,
+      -0.79,
+      2.7
      ],
      "icu-links": [
-      2.72,
-      0.0,
-      6.14
+      4.04,
+      0.69,
+      7.56
      ],
      "libfold-uncharged": [
-      -0.06,
-      -0.57,
-      0.45
+      0.69,
+      -0.33,
+      1.55
      ]
     }
    },
@@ -439,28 +433,28 @@
     "libfold-0.3-keys": 11.4,
     "anyascii-letters": 44.7,
     "libfold-letters": 54.8,
-    "anyascii-links": 85.3,
-    "icu-links": 79.9,
-    "uroman-links": 86.6,
+    "anyascii-links": 85.1,
+    "icu-links": 79.2,
+    "uroman-links": 86.1,
     "sudachi-links": 85.8,
-    "libfold-uncharged": 85.8,
-    "libfold-links": 85.6,
-    "libfold-flat-charge": 86.3,
+    "libfold-uncharged": 85.4,
+    "libfold-links": 85.8,
+    "libfold-flat-charge": 86.2,
     "gain_over": {
      "anyascii-links": [
-      0.26,
-      -0.73,
-      1.51
+      0.7,
+      -0.74,
+      2.58
      ],
      "icu-links": [
-      5.65,
-      2.16,
-      9.49
+      6.59,
+      2.68,
+      10.49
      ],
      "libfold-uncharged": [
-      -0.19,
-      -0.7,
-      0.33
+      0.44,
+      -0.61,
+      1.56
      ]
     }
    },
@@ -470,28 +464,28 @@
     "libfold-0.3-keys": 12.2,
     "anyascii-letters": 44.1,
     "libfold-letters": 53.6,
-    "anyascii-links": 83.5,
-    "icu-links": 80.4,
-    "uroman-links": 83.4,
-    "sudachi-links": 83.2,
-    "libfold-uncharged": 83.7,
-    "libfold-links": 83.2,
+    "anyascii-links": 83.3,
+    "icu-links": 79.5,
+    "uroman-links": 82.6,
+    "sudachi-links": 83.4,
+    "libfold-uncharged": 83.6,
+    "libfold-links": 83.5,
     "libfold-flat-charge": 84.0,
     "gain_over": {
      "anyascii-links": [
-      -0.25,
-      -1.15,
-      0.68
+      0.19,
+      -0.92,
+      2.12
      ],
      "icu-links": [
-      2.79,
-      0.11,
-      6.21
+      4.05,
+      0.83,
+      7.81
      ],
      "libfold-uncharged": [
-      -0.5,
-      -1.01,
-      0.0
+      -0.06,
+      -0.69,
+      1.36
      ]
     }
    },
@@ -501,28 +495,28 @@
     "libfold-0.3-keys": 12.5,
     "anyascii-letters": 44.0,
     "libfold-letters": 53.5,
-    "anyascii-links": 82.6,
-    "icu-links": 81.0,
-    "uroman-links": 82.9,
-    "sudachi-links": 82.4,
-    "libfold-uncharged": 83.8,
-    "libfold-links": 83.4,
-    "libfold-flat-charge": 83.6,
+    "anyascii-links": 82.5,
+    "icu-links": 80.2,
+    "uroman-links": 82.5,
+    "sudachi-links": 82.6,
+    "libfold-uncharged": 83.7,
+    "libfold-links": 83.5,
+    "libfold-flat-charge": 83.5,
     "gain_over": {
      "anyascii-links": [
-      0.79,
-      -0.98,
-      3.13
+      1.04,
+      -0.75,
+      4.39
      ],
      "icu-links": [
-      2.4,
-      -0.35,
-      5.78
+      3.35,
+      0.44,
+      7.31
      ],
      "libfold-uncharged": [
-      -0.38,
-      -0.88,
-      0.18
+      -0.12,
+      -0.69,
+      1.23
      ]
     }
    },
@@ -532,28 +526,28 @@
     "libfold-0.3-keys": 12.0,
     "anyascii-letters": 43.1,
     "libfold-letters": 52.1,
-    "anyascii-links": 83.5,
-    "icu-links": 80.2,
-    "uroman-links": 82.9,
+    "anyascii-links": 83.3,
+    "icu-links": 79.5,
+    "uroman-links": 82.5,
     "sudachi-links": 83.5,
-    "libfold-uncharged": 83.8,
-    "libfold-links": 84.0,
-    "libfold-flat-charge": 84.3,
+    "libfold-uncharged": 83.7,
+    "libfold-links": 84.3,
+    "libfold-flat-charge": 84.1,
     "gain_over": {
      "anyascii-links": [
-      0.51,
-      -0.56,
-      1.65
+      1.01,
+      -0.45,
+      3.38
      ],
      "icu-links": [
-      3.8,
-      0.78,
-      7.48
+      4.74,
+      1.31,
+      8.22
      ],
      "libfold-uncharged": [
-      0.13,
-      -0.36,
-      0.64
+      0.62,
+      -0.5,
+      1.45
      ]
     }
    },
@@ -563,28 +557,28 @@
     "libfold-0.3-keys": 5.6,
     "anyascii-letters": 66.5,
     "libfold-letters": 69.7,
-    "anyascii-links": 92.2,
-    "icu-links": 91.0,
-    "uroman-links": 92.4,
-    "sudachi-links": 92.1,
-    "libfold-uncharged": 92.8,
-    "libfold-links": 92.6,
+    "anyascii-links": 92.1,
+    "icu-links": 90.7,
+    "uroman-links": 91.7,
+    "sudachi-links": 92.2,
+    "libfold-uncharged": 92.6,
+    "libfold-links": 92.8,
     "libfold-flat-charge": 92.6,
     "gain_over": {
      "anyascii-links": [
-      0.36,
-      -0.47,
-      1.6
+      0.74,
+      -0.34,
+      2.08
      ],
      "icu-links": [
-      1.58,
-      0.15,
-      3.46
+      2.11,
+      0.51,
+      3.98
      ],
      "libfold-uncharged": [
-      -0.18,
-      -0.43,
-      0.06
+      0.21,
+      -0.27,
+      0.68
      ]
     }
    },
@@ -594,28 +588,28 @@
     "libfold-0.3-keys": 13.0,
     "anyascii-letters": 42.7,
     "libfold-letters": 51.8,
-    "anyascii-links": 83.0,
-    "icu-links": 81.2,
-    "uroman-links": 82.9,
-    "sudachi-links": 83.0,
-    "libfold-uncharged": 84.2,
-    "libfold-links": 84.2,
-    "libfold-flat-charge": 84.7,
+    "anyascii-links": 82.7,
+    "icu-links": 80.0,
+    "uroman-links": 82.4,
+    "sudachi-links": 83.2,
+    "libfold-uncharged": 83.9,
+    "libfold-links": 84.6,
+    "libfold-flat-charge": 84.4,
     "gain_over": {
      "anyascii-links": [
-      1.2,
+      1.88,
       0.06,
-      2.58
+      3.76
      ],
      "icu-links": [
-      3.03,
-      0.31,
-      6.53
+      4.6,
+      1.32,
+      8.29
      ],
      "libfold-uncharged": [
-      0.0,
-      -0.51,
-      0.57
+      0.69,
+      -0.25,
+      1.56
      ]
     }
    },
@@ -625,28 +619,28 @@
     "libfold-0.3-keys": 7.0,
     "anyascii-letters": 27.9,
     "libfold-letters": 36.9,
-    "anyascii-links": 73.5,
-    "icu-links": 74.1,
-    "uroman-links": 78.5,
-    "sudachi-links": 72.7,
-    "libfold-uncharged": 77.8,
-    "libfold-links": 75.9,
-    "libfold-flat-charge": 77.6,
+    "anyascii-links": 73.2,
+    "icu-links": 72.9,
+    "uroman-links": 77.2,
+    "sudachi-links": 72.9,
+    "libfold-uncharged": 77.5,
+    "libfold-links": 76.5,
+    "libfold-flat-charge": 77.4,
     "gain_over": {
      "anyascii-links": [
-      2.41,
-      0.84,
-      4.06
+      3.29,
+      0.81,
+      5.96
      ],
      "icu-links": [
-      1.85,
-      -0.02,
-      3.79
+      3.61,
+      1.08,
+      6.16
      ],
      "libfold-uncharged": [
-      -1.87,
-      -3.2,
-      -0.97
+      -0.99,
+      -2.69,
+      0.64
      ]
     }
    },
@@ -656,28 +650,28 @@
     "libfold-0.3-keys": 11.7,
     "anyascii-letters": 35.1,
     "libfold-letters": 48.4,
-    "anyascii-links": 84.2,
-    "icu-links": 84.2,
-    "uroman-links": 84.7,
-    "sudachi-links": 84.9,
-    "libfold-uncharged": 86.1,
-    "libfold-links": 86.3,
-    "libfold-flat-charge": 85.8,
+    "anyascii-links": 84.1,
+    "icu-links": 82.9,
+    "uroman-links": 83.6,
+    "sudachi-links": 85.2,
+    "libfold-uncharged": 85.8,
+    "libfold-links": 86.9,
+    "libfold-flat-charge": 85.6,
     "gain_over": {
      "anyascii-links": [
-      2.03,
-      0.53,
-      3.44
+      2.81,
+      0.68,
+      5.48
      ],
      "icu-links": [
-      2.12,
-      0.7,
-      3.56
+      3.94,
+      1.68,
+      6.16
      ],
      "libfold-uncharged": [
-      0.22,
-      -0.25,
-      0.71
+      1.06,
+      0.0,
+      2.97
      ]
     }
    },
@@ -687,28 +681,28 @@
     "libfold-0.3-keys": 12.6,
     "anyascii-letters": 43.5,
     "libfold-letters": 52.8,
-    "anyascii-links": 81.5,
-    "icu-links": 78.8,
-    "uroman-links": 82.1,
+    "anyascii-links": 81.3,
+    "icu-links": 78.2,
+    "uroman-links": 81.7,
     "sudachi-links": 81.6,
-    "libfold-uncharged": 82.8,
-    "libfold-links": 82.5,
-    "libfold-flat-charge": 83.2,
+    "libfold-uncharged": 82.5,
+    "libfold-links": 83.1,
+    "libfold-flat-charge": 82.9,
     "gain_over": {
      "anyascii-links": [
-      0.96,
-      -0.38,
-      2.65
+      1.77,
+      -0.27,
+      4.0
      ],
      "icu-links": [
-      3.67,
-      0.66,
-      7.51
+      4.92,
+      1.53,
+      8.64
      ],
      "libfold-uncharged": [
-      -0.38,
-      -0.96,
-      0.19
+      0.62,
+      -0.64,
+      1.87
      ]
     }
    },
@@ -718,28 +712,28 @@
     "libfold-0.3-keys": 11.9,
     "anyascii-letters": 44.6,
     "libfold-letters": 53.6,
-    "anyascii-links": 84.8,
-    "icu-links": 82.0,
-    "uroman-links": 83.8,
-    "sudachi-links": 84.3,
-    "libfold-uncharged": 84.8,
-    "libfold-links": 84.8,
-    "libfold-flat-charge": 85.2,
+    "anyascii-links": 84.7,
+    "icu-links": 81.4,
+    "uroman-links": 83.2,
+    "sudachi-links": 84.5,
+    "libfold-uncharged": 84.4,
+    "libfold-links": 85.0,
+    "libfold-flat-charge": 85.0,
     "gain_over": {
      "anyascii-links": [
-      -0.06,
-      -0.87,
-      0.8
+      0.25,
+      -0.93,
+      1.8
      ],
      "icu-links": [
-      2.79,
-      0.07,
-      6.3
+      3.6,
+      0.4,
+      7.41
      ],
      "libfold-uncharged": [
-      0.0,
-      -0.44,
-      0.48
+      0.56,
+      -0.3,
+      1.48
      ]
     }
    },
@@ -749,28 +743,28 @@
     "libfold-0.3-keys": 29.5,
     "anyascii-letters": 60.6,
     "libfold-letters": 68.6,
-    "anyascii-links": 88.3,
-    "icu-links": 85.2,
-    "uroman-links": 88.2,
-    "sudachi-links": 88.3,
-    "libfold-uncharged": 88.4,
-    "libfold-links": 87.5,
-    "libfold-flat-charge": 88.5,
+    "anyascii-links": 88.1,
+    "icu-links": 84.3,
+    "uroman-links": 87.5,
+    "sudachi-links": 88.5,
+    "libfold-uncharged": 88.2,
+    "libfold-links": 87.8,
+    "libfold-flat-charge": 88.4,
     "gain_over": {
      "anyascii-links": [
-      -0.76,
-      -1.38,
-      -0.08
+      -0.21,
+      -1.34,
+      1.91
      ],
      "icu-links": [
-      2.36,
-      0.82,
-      4.03
+      3.5,
+      1.5,
+      5.62
      ],
      "libfold-uncharged": [
-      -0.86,
-      -1.53,
-      -0.25
+      -0.33,
+      -1.23,
+      0.82
      ]
     }
    },
@@ -780,28 +774,28 @@
     "libfold-0.3-keys": 12.2,
     "anyascii-letters": 43.6,
     "libfold-letters": 52.2,
-    "anyascii-links": 82.5,
-    "icu-links": 79.9,
-    "uroman-links": 82.2,
-    "sudachi-links": 82.7,
-    "libfold-uncharged": 82.1,
-    "libfold-links": 82.2,
+    "anyascii-links": 82.3,
+    "icu-links": 79.0,
+    "uroman-links": 81.5,
+    "sudachi-links": 82.8,
+    "libfold-uncharged": 81.9,
+    "libfold-links": 82.6,
     "libfold-flat-charge": 83.0,
     "gain_over": {
      "anyascii-links": [
-      -0.3,
-      -1.53,
-      1.1
+      0.32,
+      -1.58,
+      2.51
      ],
      "icu-links": [
-      2.35,
-      -0.52,
-      5.73
+      3.6,
+      0.21,
+      7.0
      ],
      "libfold-uncharged": [
-      0.13,
-      -0.78,
-      1.28
+      0.7,
+      -0.73,
+      2.03
      ]
     }
    },
@@ -811,28 +805,28 @@
     "libfold-0.3-keys": 27.2,
     "anyascii-letters": 57.6,
     "libfold-letters": 65.9,
-    "anyascii-links": 87.3,
-    "icu-links": 85.7,
-    "uroman-links": 87.3,
-    "sudachi-links": 87.4,
-    "libfold-uncharged": 87.7,
-    "libfold-links": 87.1,
-    "libfold-flat-charge": 87.1,
+    "anyascii-links": 87.1,
+    "icu-links": 85.0,
+    "uroman-links": 86.8,
+    "sudachi-links": 87.5,
+    "libfold-uncharged": 87.4,
+    "libfold-links": 87.4,
+    "libfold-flat-charge": 87.0,
     "gain_over": {
      "anyascii-links": [
-      -0.2,
-      -0.98,
-      0.59
+      0.27,
+      -1.13,
+      1.93
      ],
      "icu-links": [
-      1.46,
-      0.32,
-      2.87
+      2.44,
+      0.7,
+      4.5
      ],
      "libfold-uncharged": [
-      -0.59,
-      -1.11,
-      -0.09
+      0.03,
+      -0.75,
+      1.3
      ]
     }
    },
@@ -842,82 +836,82 @@
     "libfold-0.3-keys": 1.4,
     "anyascii-letters": 12.5,
     "libfold-letters": 14.8,
-    "anyascii-links": 55.5,
-    "icu-links": 55.6,
-    "uroman-links": 57.3,
-    "sudachi-links": 56.4,
-    "libfold-uncharged": 57.0,
-    "libfold-links": 55.6,
-    "libfold-flat-charge": 57.2,
+    "anyascii-links": 55.1,
+    "icu-links": 54.2,
+    "uroman-links": 55.7,
+    "sudachi-links": 56.6,
+    "libfold-uncharged": 56.5,
+    "libfold-links": 56.8,
+    "libfold-flat-charge": 56.9,
     "gain_over": {
      "anyascii-links": [
-      0.05,
-      -1.75,
-      2.22
+      1.73,
+      -1.83,
+      5.59
      ],
      "icu-links": [
-      -0.02,
-      -2.12,
-      2.38
+      2.58,
+      -1.08,
+      5.9
      ],
      "libfold-uncharged": [
-      -1.43,
-      -2.69,
-      -0.45
+      0.34,
+      -2.01,
+      2.48
      ]
     }
    }
   },
   "gain_over": {
    "ten-line-rule": [
-    53.26,
-    48.92,
-    57.68
+    53.66,
+    48.5,
+    59.83
    ],
    "libfold-0.3-keys": [
-    69.65,
-    65.49,
-    73.47
+    70.06,
+    46.11,
+    74.08
    ],
    "anyascii-letters": [
-    40.87,
-    36.44,
-    45.22
+    41.27,
+    36.49,
+    46.81
    ],
    "libfold-letters": [
-    30.82,
-    27.32,
-    34.22
+    31.22,
+    27.0,
+    40.08
    ],
    "anyascii-links": [
-    0.82,
-    0.17,
-    1.6
+    1.41,
+    0.03,
+    3.07
    ],
    "icu-links": [
-    3.63,
-    1.18,
-    6.57
+    4.91,
+    1.78,
+    8.23
    ],
    "uroman-links": [
-    0.13,
-    -0.87,
-    1.77
+    1.31,
+    -0.53,
+    3.6
    ],
    "sudachi-links": [
-    0.71,
-    -0.0,
-    1.55
+    0.98,
+    -0.36,
+    2.5
    ],
    "libfold-uncharged": [
-    -0.52,
-    -0.82,
-    -0.25
+    0.12,
+    -0.61,
+    0.97
    ],
    "libfold-flat-charge": [
+    -0.04,
     -0.57,
-    -0.9,
-    -0.28
+    0.61
    ]
   }
  },
@@ -931,17 +925,17 @@
     "beats_close": 93.7,
     "close_accepted": 0.78,
     "carried_wrong": [
-     15,
-     11,
-     12,
-     13,
-     18
+     56,
+     59,
+     76,
+     83,
+     97
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -46.04,
-     -47.54,
-     -44.66
+     -46.34,
+     -64.2,
+     -44.02
     ],
     "trailing": [
      "ar",
@@ -988,17 +982,17 @@
     "beats_close": 74.7,
     "close_accepted": 0.01,
     "carried_wrong": [
-     25,
      0,
-     29,
      0,
-     0
+     0,
+     0,
+     1
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -65.34,
-     -66.5,
-     -64.19
+     -65.65,
+     -67.41,
+     -31.7
     ],
     "trailing": [
      "ar",
@@ -1045,17 +1039,17 @@
     "beats_close": 92.5,
     "close_accepted": 1.41,
     "carried_wrong": [
-     19,
-     8,
-     15,
-     12,
-     12
+     61,
+     47,
+     79,
+     61,
+     73
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -36.93,
-     -37.89,
-     -35.91
+     -37.24,
+     -39.09,
+     -35.0
     ],
     "trailing": [
      "ar",
@@ -1102,17 +1096,17 @@
     "beats_close": 94.0,
     "close_accepted": 0.92,
     "carried_wrong": [
-     28,
-     4,
-     10,
-     2,
-     3
+     43,
+     26,
+     50,
+     26,
+     16
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -30.58,
-     -31.53,
-     -29.57
+     -30.88,
+     -32.36,
+     -22.55
     ],
     "trailing": [
      "ar",
@@ -1154,67 +1148,61 @@
     ]
    },
    "anyascii-links": {
-    "found": 82.3,
-    "cutoff": 137,
+    "found": 82.6,
+    "cutoff": 135,
     "beats_close": 97.6,
-    "close_accepted": 1.78,
+    "close_accepted": 1.84,
     "carried_wrong": [
-     29,
-     11,
-     26,
-     17,
-     16
+     134,
+     66,
+     99,
+     101,
+     93
     ],
-    "carried_allowed": 19
+    "carried_allowed": 99
    },
    "icu-links": {
-    "found": 82.6,
-    "cutoff": 138,
+    "found": 83.3,
+    "cutoff": 133,
     "beats_close": 97.6,
-    "close_accepted": 1.7,
+    "close_accepted": 1.84,
     "carried_wrong": [
-     30,
-     12,
-     25,
-     12,
-     20
+     149,
+     71,
+     89,
+     95,
+     93
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.24,
-     0.01,
-     0.46
+     0.65,
+     -0.32,
+     1.51
     ],
     "trailing": [
      "bn",
-     "hi",
-     "te"
+     "hi"
     ]
    },
    "uroman-links": {
-    "found": 82.8,
-    "cutoff": 143,
+    "found": 83.6,
+    "cutoff": 137,
     "beats_close": 97.7,
-    "close_accepted": 1.77,
+    "close_accepted": 1.94,
     "carried_wrong": [
-     28,
-     10,
-     29,
-     17,
-     19
+     131,
+     85,
+     104,
+     93,
+     79
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.5,
-     0.25,
-     0.75
+     1.0,
+     0.08,
+     1.97
     ],
-    "trailing": [
-     "cs",
-     "de",
-     "pl",
-     "vi"
-    ]
+    "trailing": []
    },
    "sudachi-links": {
     "found": 82.9,
@@ -1222,88 +1210,77 @@
     "beats_close": 97.7,
     "close_accepted": 1.83,
     "carried_wrong": [
-     29,
-     13,
-     27,
-     16,
-     15
+     133,
+     69,
+     107,
+     93,
+     95
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.6,
-     0.51,
-     0.71
+     0.3,
+     -0.3,
+     0.96
     ],
     "trailing": []
    },
    "libfold-uncharged": {
-    "found": 83.1,
-    "cutoff": 149,
+    "found": 83.7,
+    "cutoff": 145,
     "beats_close": 97.7,
-    "close_accepted": 1.81,
+    "close_accepted": 1.93,
     "carried_wrong": [
-     28,
-     14,
-     17,
-     21,
-     18
+     149,
+     74,
+     98,
+     99,
+     81
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.8,
-     0.54,
-     1.05
+     1.07,
+     0.13,
+     2.1
     ],
-    "trailing": [
-     "cs",
-     "de",
-     "es",
-     "fi",
-     "nl",
-     "pl",
-     "pt",
-     "vi"
-    ]
+    "trailing": []
    },
    "libfold-links": {
-    "found": 83.6,
-    "cutoff": 142,
+    "found": 84.7,
+    "cutoff": 134,
     "beats_close": 97.8,
-    "close_accepted": 1.84,
+    "close_accepted": 2.09,
     "carried_wrong": [
-     34,
-     13,
-     22,
-     15,
-     19
+     148,
+     76,
+     100,
+     99,
+     74
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     1.27,
-     1.06,
-     1.48
+     2.03,
+     1.07,
+     2.96
     ],
-    "trailing": [
-     "de"
-    ]
+    "trailing": []
    },
    "libfold-flat-charge": {
-    "found": 83.6,
-    "cutoff": 138,
+    "found": 84.7,
+    "cutoff": 129,
     "beats_close": 97.8,
-    "close_accepted": 1.83,
+    "close_accepted": 2.12,
     "carried_wrong": [
-     35,
-     13,
-     18,
-     19,
-     16
+     150,
+     77,
+     94,
+     99,
+     74
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     1.24,
-     1.02,
-     1.46
+     2.08,
+     1.11,
+     2.99
     ],
     "trailing": []
    }
@@ -1315,28 +1292,28 @@
     "libfold-0.3-keys": 8.6,
     "anyascii-letters": 7.3,
     "libfold-letters": 35.8,
-    "anyascii-links": 80.6,
-    "icu-links": 83.7,
-    "uroman-links": 83.8,
+    "anyascii-links": 81.0,
+    "icu-links": 84.6,
+    "uroman-links": 84.6,
     "sudachi-links": 81.6,
-    "libfold-uncharged": 86.3,
-    "libfold-links": 85.7,
-    "libfold-flat-charge": 85.2,
+    "libfold-uncharged": 86.6,
+    "libfold-links": 86.8,
+    "libfold-flat-charge": 86.4,
     "gain_over": {
      "anyascii-links": [
-      5.1,
-      4.1,
-      6.25
+      5.83,
+      4.26,
+      7.49
      ],
      "icu-links": [
-      2.07,
-      1.21,
-      2.92
+      2.23,
+      0.95,
+      3.56
      ],
      "libfold-uncharged": [
-      -0.54,
-      -0.92,
-      -0.17
+      0.16,
+      -0.79,
+      0.81
      ]
     }
    },
@@ -1346,28 +1323,28 @@
     "libfold-0.3-keys": 17.6,
     "anyascii-letters": 53.2,
     "libfold-letters": 57.0,
-    "anyascii-links": 85.7,
-    "icu-links": 85.2,
-    "uroman-links": 86.2,
+    "anyascii-links": 86.0,
+    "icu-links": 85.9,
+    "uroman-links": 87.1,
     "sudachi-links": 86.4,
-    "libfold-uncharged": 88.0,
-    "libfold-links": 87.8,
-    "libfold-flat-charge": 87.6,
+    "libfold-uncharged": 88.5,
+    "libfold-links": 88.6,
+    "libfold-flat-charge": 88.7,
     "gain_over": {
      "anyascii-links": [
-      2.1,
-      1.52,
-      2.68
+      2.64,
+      1.7,
+      3.76
      ],
      "icu-links": [
-      2.54,
-      1.83,
-      3.24
+      2.71,
+      1.72,
+      3.98
      ],
      "libfold-uncharged": [
-      -0.17,
-      -0.61,
-      0.23
+      0.19,
+      -0.5,
+      1.02
      ]
     }
    },
@@ -1377,28 +1354,28 @@
     "libfold-0.3-keys": 26.7,
     "anyascii-letters": 61.1,
     "libfold-letters": 66.8,
-    "anyascii-links": 89.8,
-    "icu-links": 89.4,
-    "uroman-links": 89.8,
+    "anyascii-links": 90.1,
+    "icu-links": 90.1,
+    "uroman-links": 90.4,
     "sudachi-links": 90.3,
-    "libfold-uncharged": 91.1,
-    "libfold-links": 90.8,
-    "libfold-flat-charge": 90.9,
+    "libfold-uncharged": 91.5,
+    "libfold-links": 91.6,
+    "libfold-flat-charge": 91.8,
     "gain_over": {
      "anyascii-links": [
-      0.99,
-      0.52,
-      1.5
+      1.46,
+      0.58,
+      2.24
      ],
      "icu-links": [
-      1.37,
-      0.82,
-      1.92
+      1.53,
+      0.59,
+      2.52
      ],
      "libfold-uncharged": [
-      -0.26,
-      -0.6,
-      0.07
+      0.14,
+      -0.51,
+      0.67
      ]
     }
    },
@@ -1408,28 +1385,28 @@
     "libfold-0.3-keys": 20.3,
     "anyascii-letters": 48.0,
     "libfold-letters": 55.1,
-    "anyascii-links": 87.6,
-    "icu-links": 82.0,
-    "uroman-links": 88.2,
+    "anyascii-links": 87.9,
+    "icu-links": 83.0,
+    "uroman-links": 88.8,
     "sudachi-links": 88.1,
-    "libfold-uncharged": 88.3,
-    "libfold-links": 87.7,
-    "libfold-flat-charge": 87.7,
+    "libfold-uncharged": 88.7,
+    "libfold-links": 88.7,
+    "libfold-flat-charge": 88.7,
     "gain_over": {
      "anyascii-links": [
-      0.13,
-      -0.58,
-      0.86
+      0.74,
+      -0.33,
+      1.78
      ],
      "icu-links": [
-      5.71,
-      4.88,
-      6.52
+      5.7,
+      4.28,
+      7.25
      ],
      "libfold-uncharged": [
-      -0.61,
-      -0.95,
-      -0.24
+      -0.03,
+      -0.97,
+      0.51
      ]
     }
    },
@@ -1439,28 +1416,28 @@
     "libfold-0.3-keys": 16.9,
     "anyascii-letters": 52.4,
     "libfold-letters": 53.4,
-    "anyascii-links": 82.1,
-    "icu-links": 82.1,
-    "uroman-links": 81.5,
+    "anyascii-links": 82.3,
+    "icu-links": 82.7,
+    "uroman-links": 82.3,
     "sudachi-links": 82.6,
-    "libfold-uncharged": 81.5,
-    "libfold-links": 82.1,
-    "libfold-flat-charge": 82.2,
+    "libfold-uncharged": 82.0,
+    "libfold-links": 82.9,
+    "libfold-flat-charge": 83.3,
     "gain_over": {
      "anyascii-links": [
-      0.03,
-      -0.54,
-      0.5
+      0.61,
+      -0.3,
+      1.7
      ],
      "icu-links": [
-      -0.03,
-      -0.63,
-      0.52
+      0.22,
+      -0.68,
+      1.28
      ],
      "libfold-uncharged": [
-      0.57,
-      0.27,
-      0.89
+      0.97,
+      0.3,
+      1.84
      ]
     }
    },
@@ -1470,28 +1447,28 @@
     "libfold-0.3-keys": 19.6,
     "anyascii-letters": 55.2,
     "libfold-letters": 56.0,
-    "anyascii-links": 85.2,
-    "icu-links": 85.2,
-    "uroman-links": 84.4,
+    "anyascii-links": 85.4,
+    "icu-links": 86.0,
+    "uroman-links": 85.0,
     "sudachi-links": 85.6,
-    "libfold-uncharged": 84.0,
-    "libfold-links": 84.6,
-    "libfold-flat-charge": 84.9,
+    "libfold-uncharged": 84.5,
+    "libfold-links": 85.7,
+    "libfold-flat-charge": 86.0,
     "gain_over": {
      "anyascii-links": [
-      -0.54,
-      -1.04,
-      -0.12
+      0.28,
+      -0.72,
+      1.23
      ],
      "icu-links": [
-      -0.6,
-      -1.11,
-      -0.14
+      -0.23,
+      -1.31,
+      0.78
      ],
      "libfold-uncharged": [
-      0.6,
-      0.3,
-      0.93
+      1.27,
+      0.42,
+      1.93
      ]
     }
    },
@@ -1501,28 +1478,28 @@
     "libfold-0.3-keys": 23.8,
     "anyascii-letters": 41.5,
     "libfold-letters": 60.7,
-    "anyascii-links": 83.5,
-    "icu-links": 83.1,
-    "uroman-links": 83.2,
+    "anyascii-links": 83.7,
+    "icu-links": 83.6,
+    "uroman-links": 83.8,
     "sudachi-links": 84.2,
-    "libfold-uncharged": 84.4,
-    "libfold-links": 84.2,
-    "libfold-flat-charge": 83.9,
+    "libfold-uncharged": 84.8,
+    "libfold-links": 85.5,
+    "libfold-flat-charge": 84.9,
     "gain_over": {
      "anyascii-links": [
-      0.69,
-      -0.38,
-      1.7
+      1.77,
+      0.17,
+      2.87
      ],
      "icu-links": [
-      1.06,
-      -0.15,
-      2.27
+      1.87,
+      0.34,
+      3.16
      ],
      "libfold-uncharged": [
-      -0.17,
-      -0.61,
-      0.21
+      0.66,
+      -0.44,
+      1.4
      ]
     }
    },
@@ -1532,28 +1509,28 @@
     "libfold-0.3-keys": 16.5,
     "anyascii-letters": 51.1,
     "libfold-letters": 51.7,
-    "anyascii-links": 82.5,
-    "icu-links": 82.8,
-    "uroman-links": 82.5,
+    "anyascii-links": 82.7,
+    "icu-links": 83.4,
+    "uroman-links": 83.2,
     "sudachi-links": 82.9,
-    "libfold-uncharged": 82.1,
-    "libfold-links": 82.8,
-    "libfold-flat-charge": 83.1,
+    "libfold-uncharged": 82.6,
+    "libfold-links": 83.8,
+    "libfold-flat-charge": 84.2,
     "gain_over": {
      "anyascii-links": [
-      0.29,
-      -0.22,
-      0.76
+      1.05,
+      -0.03,
+      2.07
      ],
      "icu-links": [
-      0.01,
-      -0.43,
-      0.41
+      0.32,
+      -0.62,
+      1.31
      ],
      "libfold-uncharged": [
-      0.7,
-      0.38,
-      1.01
+      1.17,
+      0.48,
+      1.81
      ]
     }
    },
@@ -1563,28 +1540,28 @@
     "libfold-0.3-keys": 21.3,
     "anyascii-letters": 56.8,
     "libfold-letters": 57.7,
-    "anyascii-links": 84.8,
-    "icu-links": 85.1,
-    "uroman-links": 84.9,
+    "anyascii-links": 85.1,
+    "icu-links": 85.7,
+    "uroman-links": 85.6,
     "sudachi-links": 85.4,
-    "libfold-uncharged": 84.2,
-    "libfold-links": 85.0,
-    "libfold-flat-charge": 85.1,
+    "libfold-uncharged": 84.6,
+    "libfold-links": 85.9,
+    "libfold-flat-charge": 86.2,
     "gain_over": {
      "anyascii-links": [
-      0.14,
-      -0.42,
-      0.62
+      0.79,
+      -0.2,
+      1.68
      ],
      "icu-links": [
-      -0.12,
-      -0.61,
-      0.37
+      0.23,
+      -0.76,
+      1.16
      ],
      "libfold-uncharged": [
-      0.79,
-      0.48,
-      1.11
+      1.3,
+      0.49,
+      1.98
      ]
     }
    },
@@ -1594,28 +1571,28 @@
     "libfold-0.3-keys": 10.3,
     "anyascii-letters": 9.2,
     "libfold-letters": 41.5,
-    "anyascii-links": 81.1,
-    "icu-links": 85.2,
-    "uroman-links": 85.0,
+    "anyascii-links": 81.5,
+    "icu-links": 85.8,
+    "uroman-links": 85.8,
     "sudachi-links": 82.0,
-    "libfold-uncharged": 86.1,
-    "libfold-links": 85.5,
-    "libfold-flat-charge": 84.7,
+    "libfold-uncharged": 86.8,
+    "libfold-links": 86.7,
+    "libfold-flat-charge": 86.0,
     "gain_over": {
      "anyascii-links": [
-      4.49,
-      3.63,
-      5.46
+      5.2,
+      3.57,
+      6.97
      ],
      "icu-links": [
-      0.34,
-      -0.37,
-      1.07
+      0.87,
+      -0.54,
+      1.98
      ],
      "libfold-uncharged": [
-      -0.57,
-      -0.98,
-      -0.17
+      -0.11,
+      -0.96,
+      0.79
      ]
     }
    },
@@ -1625,28 +1602,28 @@
     "libfold-0.3-keys": 16.5,
     "anyascii-letters": 53.3,
     "libfold-letters": 54.3,
-    "anyascii-links": 81.1,
-    "icu-links": 81.6,
-    "uroman-links": 80.8,
+    "anyascii-links": 81.4,
+    "icu-links": 82.2,
+    "uroman-links": 81.6,
     "sudachi-links": 81.4,
-    "libfold-uncharged": 80.2,
-    "libfold-links": 80.9,
-    "libfold-flat-charge": 81.2,
+    "libfold-uncharged": 80.7,
+    "libfold-links": 82.1,
+    "libfold-flat-charge": 82.3,
     "gain_over": {
      "anyascii-links": [
-      -0.15,
-      -0.61,
-      0.29
+      0.7,
+      -0.33,
+      1.84
      ],
      "icu-links": [
-      -0.69,
-      -1.31,
-      -0.09
+      -0.15,
+      -1.25,
+      1.09
      ],
      "libfold-uncharged": [
-      0.77,
-      0.43,
-      1.11
+      1.33,
+      0.51,
+      2.2
      ]
     }
    },
@@ -1656,28 +1633,28 @@
     "libfold-0.3-keys": 16.9,
     "anyascii-letters": 54.0,
     "libfold-letters": 54.3,
-    "anyascii-links": 83.6,
-    "icu-links": 84.0,
-    "uroman-links": 83.7,
+    "anyascii-links": 84.0,
+    "icu-links": 84.6,
+    "uroman-links": 84.5,
     "sudachi-links": 84.4,
-    "libfold-uncharged": 83.5,
-    "libfold-links": 84.0,
-    "libfold-flat-charge": 84.2,
+    "libfold-uncharged": 84.1,
+    "libfold-links": 85.0,
+    "libfold-flat-charge": 85.4,
     "gain_over": {
      "anyascii-links": [
-      0.4,
-      -0.13,
-      0.89
+      1.0,
+      -0.03,
+      1.95
      ],
      "icu-links": [
-      -0.03,
-      -0.59,
-      0.42
+      0.34,
+      -0.7,
+      1.34
      ],
      "libfold-uncharged": [
-      0.44,
-      0.11,
-      0.79
+      0.9,
+      0.18,
+      1.67
      ]
     }
    },
@@ -1687,28 +1664,28 @@
     "libfold-0.3-keys": 9.4,
     "anyascii-letters": 5.0,
     "libfold-letters": 37.1,
-    "anyascii-links": 81.0,
-    "icu-links": 81.5,
-    "uroman-links": 83.4,
+    "anyascii-links": 81.3,
+    "icu-links": 82.2,
+    "uroman-links": 84.5,
     "sudachi-links": 81.7,
-    "libfold-uncharged": 82.7,
-    "libfold-links": 82.0,
-    "libfold-flat-charge": 82.0,
+    "libfold-uncharged": 83.3,
+    "libfold-links": 83.5,
+    "libfold-flat-charge": 83.4,
     "gain_over": {
      "anyascii-links": [
-      1.07,
-      -0.12,
-      2.25
+      2.21,
+      0.57,
+      3.9
      ],
      "icu-links": [
-      0.51,
-      -0.65,
-      1.71
+      1.29,
+      -0.42,
+      2.86
      ],
      "libfold-uncharged": [
-      -0.64,
-      -1.11,
-      -0.18
+      0.21,
+      -1.04,
+      1.15
      ]
     }
    },
@@ -1718,28 +1695,28 @@
     "libfold-0.3-keys": 21.6,
     "anyascii-letters": 48.9,
     "libfold-letters": 58.6,
-    "anyascii-links": 86.9,
-    "icu-links": 81.2,
-    "uroman-links": 87.3,
+    "anyascii-links": 87.1,
+    "icu-links": 82.2,
+    "uroman-links": 88.1,
     "sudachi-links": 87.3,
-    "libfold-uncharged": 87.5,
-    "libfold-links": 87.5,
-    "libfold-flat-charge": 86.4,
+    "libfold-uncharged": 88.1,
+    "libfold-links": 88.5,
+    "libfold-flat-charge": 87.6,
     "gain_over": {
      "anyascii-links": [
-      0.64,
-      -0.03,
-      1.33
+      1.33,
+      0.29,
+      2.55
      ],
      "icu-links": [
-      6.33,
-      5.48,
-      7.2
+      6.3,
+      4.75,
+      7.95
      ],
      "libfold-uncharged": [
-      -0.04,
-      -0.49,
-      0.43
+      0.36,
+      -0.36,
+      1.18
      ]
     }
    },
@@ -1749,28 +1726,28 @@
     "libfold-0.3-keys": 15.1,
     "anyascii-letters": 50.4,
     "libfold-letters": 51.2,
-    "anyascii-links": 81.2,
-    "icu-links": 81.6,
-    "uroman-links": 81.0,
+    "anyascii-links": 81.6,
+    "icu-links": 82.3,
+    "uroman-links": 81.8,
     "sudachi-links": 82.0,
-    "libfold-uncharged": 81.1,
-    "libfold-links": 81.5,
-    "libfold-flat-charge": 81.7,
+    "libfold-uncharged": 81.6,
+    "libfold-links": 82.4,
+    "libfold-flat-charge": 82.7,
     "gain_over": {
      "anyascii-links": [
-      0.27,
-      -0.23,
-      0.73
+      0.8,
+      -0.1,
+      1.82
      ],
      "icu-links": [
-      -0.14,
-      -0.62,
-      0.32
+      0.12,
+      -0.76,
+      1.17
      ],
      "libfold-uncharged": [
-      0.36,
-      0.04,
-      0.67
+      0.81,
+      0.14,
+      1.61
      ]
     }
    },
@@ -1780,28 +1757,28 @@
     "libfold-0.3-keys": 26.7,
     "anyascii-letters": 47.8,
     "libfold-letters": 63.3,
-    "anyascii-links": 82.4,
-    "icu-links": 82.7,
-    "uroman-links": 82.8,
+    "anyascii-links": 82.6,
+    "icu-links": 83.4,
+    "uroman-links": 83.5,
     "sudachi-links": 82.9,
-    "libfold-uncharged": 82.6,
-    "libfold-links": 82.9,
-    "libfold-flat-charge": 82.6,
+    "libfold-uncharged": 83.2,
+    "libfold-links": 83.6,
+    "libfold-flat-charge": 83.4,
     "gain_over": {
      "anyascii-links": [
-      0.57,
-      -0.23,
-      1.35
+      0.95,
+      -0.07,
+      2.02
      ],
      "icu-links": [
-      0.26,
-      -1.06,
-      1.47
+      0.22,
+      -1.41,
+      1.8
      ],
      "libfold-uncharged": [
-      0.3,
-      -0.32,
-      1.03
+      0.36,
+      -0.34,
+      1.34
      ]
     }
    },
@@ -1811,28 +1788,28 @@
     "libfold-0.3-keys": 16.9,
     "anyascii-letters": 52.5,
     "libfold-letters": 53.3,
-    "anyascii-links": 81.6,
-    "icu-links": 81.7,
-    "uroman-links": 81.4,
+    "anyascii-links": 81.9,
+    "icu-links": 82.3,
+    "uroman-links": 82.1,
     "sudachi-links": 82.2,
-    "libfold-uncharged": 81.1,
-    "libfold-links": 81.8,
-    "libfold-flat-charge": 82.1,
+    "libfold-uncharged": 81.7,
+    "libfold-links": 82.7,
+    "libfold-flat-charge": 83.2,
     "gain_over": {
      "anyascii-links": [
-      0.17,
-      -0.33,
-      0.67
+      0.85,
+      -0.16,
+      1.74
      ],
      "icu-links": [
-      0.08,
-      -0.37,
-      0.53
+      0.43,
+      -0.6,
+      1.31
      ],
      "libfold-uncharged": [
-      0.68,
-      0.26,
-      1.06
+      1.0,
+      0.31,
+      1.72
      ]
     }
    },
@@ -1842,28 +1819,28 @@
     "libfold-0.3-keys": 17.1,
     "anyascii-letters": 52.7,
     "libfold-letters": 53.1,
-    "anyascii-links": 81.8,
-    "icu-links": 81.9,
-    "uroman-links": 81.3,
+    "anyascii-links": 82.0,
+    "icu-links": 82.7,
+    "uroman-links": 82.2,
     "sudachi-links": 82.4,
-    "libfold-uncharged": 81.3,
-    "libfold-links": 82.0,
-    "libfold-flat-charge": 82.4,
+    "libfold-uncharged": 82.0,
+    "libfold-links": 83.2,
+    "libfold-flat-charge": 83.5,
     "gain_over": {
      "anyascii-links": [
-      0.23,
-      -0.31,
-      0.72
+      1.21,
+      0.0,
+      2.14
      ],
      "icu-links": [
-      0.11,
-      -0.42,
-      0.64
+      0.48,
+      -0.72,
+      1.5
      ],
      "libfold-uncharged": [
-      0.76,
-      0.43,
-      1.08
+      1.2,
+      0.46,
+      2.01
      ]
     }
    },
@@ -1873,28 +1850,28 @@
     "libfold-0.3-keys": 10.7,
     "anyascii-letters": 31.1,
     "libfold-letters": 36.2,
-    "anyascii-links": 71.6,
-    "icu-links": 73.4,
-    "uroman-links": 74.8,
+    "anyascii-links": 72.1,
+    "icu-links": 74.4,
+    "uroman-links": 76.1,
     "sudachi-links": 72.5,
-    "libfold-uncharged": 77.6,
-    "libfold-links": 76.5,
-    "libfold-flat-charge": 76.7,
+    "libfold-uncharged": 78.4,
+    "libfold-links": 77.8,
+    "libfold-flat-charge": 78.3,
     "gain_over": {
      "anyascii-links": [
-      4.87,
-      3.66,
-      6.13
+      5.73,
+      3.91,
+      7.61
      ],
      "icu-links": [
-      3.04,
-      1.85,
-      4.32
+      3.41,
+      1.54,
+      5.07
      ],
      "libfold-uncharged": [
-      -1.17,
-      -1.61,
-      -0.76
+      -0.6,
+      -1.69,
+      0.25
      ]
     }
    },
@@ -1904,28 +1881,28 @@
     "libfold-0.3-keys": 14.2,
     "anyascii-letters": 55.1,
     "libfold-letters": 55.3,
-    "anyascii-links": 85.1,
-    "icu-links": 85.1,
-    "uroman-links": 85.5,
+    "anyascii-links": 85.4,
+    "icu-links": 85.8,
+    "uroman-links": 86.2,
     "sudachi-links": 85.8,
-    "libfold-uncharged": 85.2,
-    "libfold-links": 85.8,
-    "libfold-flat-charge": 85.9,
+    "libfold-uncharged": 85.8,
+    "libfold-links": 87.0,
+    "libfold-flat-charge": 87.1,
     "gain_over": {
      "anyascii-links": [
-      0.76,
-      0.28,
-      1.24
+      1.51,
+      0.31,
+      2.5
      ],
      "icu-links": [
-      0.74,
-      0.3,
-      1.19
+      1.14,
+      -0.08,
+      2.05
      ],
      "libfold-uncharged": [
-      0.67,
-      0.37,
-      0.97
+      1.2,
+      0.36,
+      1.9
      ]
     }
    },
@@ -1935,28 +1912,28 @@
     "libfold-0.3-keys": 12.4,
     "anyascii-letters": 31.8,
     "libfold-letters": 44.1,
-    "anyascii-links": 81.2,
-    "icu-links": 81.7,
-    "uroman-links": 81.8,
+    "anyascii-links": 81.6,
+    "icu-links": 82.6,
+    "uroman-links": 82.9,
     "sudachi-links": 82.1,
-    "libfold-uncharged": 83.4,
-    "libfold-links": 83.5,
-    "libfold-flat-charge": 82.5,
+    "libfold-uncharged": 84.2,
+    "libfold-links": 85.0,
+    "libfold-flat-charge": 84.0,
     "gain_over": {
      "anyascii-links": [
-      2.29,
-      1.52,
-      3.13
+      3.44,
+      1.91,
+      4.69
      ],
      "icu-links": [
-      1.77,
-      0.96,
-      2.67
+      2.49,
+      0.84,
+      3.73
      ],
      "libfold-uncharged": [
-      0.07,
-      -0.36,
-      0.46
+      0.86,
+      -0.29,
+      1.68
      ]
     }
    },
@@ -1966,28 +1943,28 @@
     "libfold-0.3-keys": 10.8,
     "anyascii-letters": 49.6,
     "libfold-letters": 48.1,
-    "anyascii-links": 84.2,
-    "icu-links": 84.6,
-    "uroman-links": 84.4,
+    "anyascii-links": 84.5,
+    "icu-links": 85.3,
+    "uroman-links": 85.1,
     "sudachi-links": 84.9,
-    "libfold-uncharged": 84.1,
-    "libfold-links": 84.5,
-    "libfold-flat-charge": 84.9,
+    "libfold-uncharged": 84.5,
+    "libfold-links": 85.6,
+    "libfold-flat-charge": 86.1,
     "gain_over": {
      "anyascii-links": [
-      0.29,
-      -0.2,
-      0.77
+      1.16,
+      -0.04,
+      2.19
      ],
      "icu-links": [
-      -0.16,
-      -0.65,
-      0.32
+      0.34,
+      -0.83,
+      1.28
      ],
      "libfold-uncharged": [
-      0.43,
-      0.12,
-      0.77
+      1.07,
+      0.25,
+      1.79
      ]
     }
    },
@@ -1997,28 +1974,28 @@
     "libfold-0.3-keys": 14.3,
     "anyascii-letters": 51.9,
     "libfold-letters": 52.9,
-    "anyascii-links": 83.6,
-    "icu-links": 83.7,
-    "uroman-links": 83.3,
+    "anyascii-links": 83.9,
+    "icu-links": 84.3,
+    "uroman-links": 84.2,
     "sudachi-links": 84.2,
-    "libfold-uncharged": 82.9,
-    "libfold-links": 83.6,
-    "libfold-flat-charge": 84.1,
+    "libfold-uncharged": 83.6,
+    "libfold-links": 84.9,
+    "libfold-flat-charge": 85.2,
     "gain_over": {
      "anyascii-links": [
-      -0.01,
-      -0.51,
-      0.47
+      0.98,
+      -0.17,
+      2.07
      ],
      "icu-links": [
-      -0.04,
-      -0.56,
-      0.52
+      0.63,
+      -0.63,
+      1.55
      ],
      "libfold-uncharged": [
-      0.74,
-      0.38,
-      1.09
+      1.34,
+      0.43,
+      2.12
      ]
     }
    },
@@ -2028,28 +2005,28 @@
     "libfold-0.3-keys": 14.6,
     "anyascii-letters": 51.8,
     "libfold-letters": 52.2,
-    "anyascii-links": 84.8,
-    "icu-links": 84.7,
-    "uroman-links": 83.8,
+    "anyascii-links": 85.0,
+    "icu-links": 85.4,
+    "uroman-links": 84.6,
     "sudachi-links": 85.1,
-    "libfold-uncharged": 84.0,
-    "libfold-links": 84.9,
-    "libfold-flat-charge": 85.1,
+    "libfold-uncharged": 84.6,
+    "libfold-links": 85.8,
+    "libfold-flat-charge": 86.2,
     "gain_over": {
      "anyascii-links": [
-      0.14,
-      -0.39,
-      0.61
+      0.87,
+      -0.1,
+      1.81
      ],
      "icu-links": [
-      0.23,
-      -0.29,
-      0.72
+      0.45,
+      -0.61,
+      1.36
      ],
      "libfold-uncharged": [
-      0.89,
-      0.57,
-      1.19
+      1.26,
+      0.5,
+      1.85
      ]
     }
    },
@@ -2059,28 +2036,28 @@
     "libfold-0.3-keys": 18.4,
     "anyascii-letters": 53.3,
     "libfold-letters": 53.6,
-    "anyascii-links": 82.1,
-    "icu-links": 82.6,
-    "uroman-links": 82.2,
+    "anyascii-links": 82.4,
+    "icu-links": 83.0,
+    "uroman-links": 83.0,
     "sudachi-links": 82.7,
-    "libfold-uncharged": 81.5,
-    "libfold-links": 82.4,
-    "libfold-flat-charge": 82.5,
+    "libfold-uncharged": 82.0,
+    "libfold-links": 83.2,
+    "libfold-flat-charge": 83.5,
     "gain_over": {
      "anyascii-links": [
-      0.22,
-      -0.31,
-      0.72
+      0.83,
+      -0.26,
+      1.78
      ],
      "icu-links": [
-      -0.21,
-      -0.69,
-      0.29
+      0.22,
+      -0.87,
+      1.09
      ],
      "libfold-uncharged": [
-      0.83,
-      0.5,
-      1.18
+      1.24,
+      0.45,
+      1.92
      ]
     }
    },
@@ -2090,28 +2067,28 @@
     "libfold-0.3-keys": 17.6,
     "anyascii-letters": 53.6,
     "libfold-letters": 54.5,
-    "anyascii-links": 83.7,
-    "icu-links": 83.9,
-    "uroman-links": 83.5,
+    "anyascii-links": 84.0,
+    "icu-links": 84.6,
+    "uroman-links": 84.4,
     "sudachi-links": 84.0,
-    "libfold-uncharged": 83.3,
-    "libfold-links": 83.9,
-    "libfold-flat-charge": 84.3,
+    "libfold-uncharged": 83.9,
+    "libfold-links": 84.8,
+    "libfold-flat-charge": 85.1,
     "gain_over": {
      "anyascii-links": [
-      0.22,
-      -0.31,
-      0.69
+      0.83,
+      -0.06,
+      1.74
      ],
      "icu-links": [
-      0.06,
-      -0.43,
-      0.53
+      0.28,
+      -0.66,
+      1.18
      ],
      "libfold-uncharged": [
-      0.64,
-      0.31,
-      0.98
+      0.95,
+      0.37,
+      1.66
      ]
     }
    },
@@ -2121,28 +2098,28 @@
     "libfold-0.3-keys": 27.9,
     "anyascii-letters": 62.0,
     "libfold-letters": 67.7,
-    "anyascii-links": 89.5,
-    "icu-links": 89.1,
-    "uroman-links": 89.6,
+    "anyascii-links": 89.6,
+    "icu-links": 89.5,
+    "uroman-links": 90.1,
     "sudachi-links": 89.9,
-    "libfold-uncharged": 90.7,
-    "libfold-links": 90.5,
-    "libfold-flat-charge": 90.4,
+    "libfold-uncharged": 91.1,
+    "libfold-links": 91.3,
+    "libfold-flat-charge": 91.1,
     "gain_over": {
      "anyascii-links": [
-      1.06,
-      0.61,
-      1.51
+      1.63,
+      0.8,
+      2.35
      ],
      "icu-links": [
-      1.49,
-      0.95,
-      2.05
+      1.74,
+      0.92,
+      2.47
      ],
      "libfold-uncharged": [
-      -0.19,
-      -0.5,
-      0.1
+      0.16,
+      -0.34,
+      0.65
      ]
     }
    },
@@ -2152,28 +2129,28 @@
     "libfold-0.3-keys": 24.7,
     "anyascii-letters": 61.6,
     "libfold-letters": 65.0,
-    "anyascii-links": 89.8,
-    "icu-links": 89.3,
-    "uroman-links": 89.8,
+    "anyascii-links": 90.0,
+    "icu-links": 89.9,
+    "uroman-links": 90.4,
     "sudachi-links": 90.4,
-    "libfold-uncharged": 90.4,
-    "libfold-links": 90.7,
-    "libfold-flat-charge": 90.6,
+    "libfold-uncharged": 90.8,
+    "libfold-links": 91.4,
+    "libfold-flat-charge": 91.5,
     "gain_over": {
      "anyascii-links": [
-      0.9,
-      0.4,
-      1.35
+      1.39,
+      0.58,
+      2.3
      ],
      "icu-links": [
-      1.4,
-      0.86,
-      1.95
+      1.5,
+      0.73,
+      2.5
      ],
      "libfold-uncharged": [
-      0.27,
-      -0.01,
-      0.56
+      0.56,
+      0.0,
+      1.3
      ]
     }
    },
@@ -2183,28 +2160,28 @@
     "libfold-0.3-keys": 20.1,
     "anyascii-letters": 53.9,
     "libfold-letters": 55.5,
-    "anyascii-links": 83.7,
-    "icu-links": 84.0,
-    "uroman-links": 83.6,
+    "anyascii-links": 83.9,
+    "icu-links": 84.4,
+    "uroman-links": 84.3,
     "sudachi-links": 84.0,
-    "libfold-uncharged": 83.4,
-    "libfold-links": 84.2,
-    "libfold-flat-charge": 84.3,
+    "libfold-uncharged": 83.9,
+    "libfold-links": 85.2,
+    "libfold-flat-charge": 85.4,
     "gain_over": {
      "anyascii-links": [
-      0.52,
-      0.03,
-      1.03
+      1.3,
+      0.28,
+      2.13
      ],
      "icu-links": [
-      0.24,
-      -0.22,
-      0.7
+      0.78,
+      -0.29,
+      1.48
      ],
      "libfold-uncharged": [
-      0.81,
-      0.45,
-      1.16
+      1.25,
+      0.41,
+      1.85
      ]
     }
    },
@@ -2214,28 +2191,28 @@
     "libfold-0.3-keys": 13.5,
     "anyascii-letters": 34.4,
     "libfold-letters": 47.7,
-    "anyascii-links": 81.6,
-    "icu-links": 82.0,
-    "uroman-links": 85.7,
+    "anyascii-links": 82.0,
+    "icu-links": 83.1,
+    "uroman-links": 86.4,
     "sudachi-links": 82.2,
-    "libfold-uncharged": 84.6,
-    "libfold-links": 84.4,
-    "libfold-flat-charge": 84.2,
+    "libfold-uncharged": 85.3,
+    "libfold-links": 85.8,
+    "libfold-flat-charge": 85.7,
     "gain_over": {
      "anyascii-links": [
-      2.83,
-      2.03,
-      3.7
+      3.87,
+      2.44,
+      5.41
      ],
      "icu-links": [
-      2.41,
-      1.76,
-      3.16
+      2.74,
+      1.34,
+      4.17
      ],
      "libfold-uncharged": [
-      -0.24,
-      -0.72,
-      0.22
+      0.53,
+      -0.61,
+      1.4
      ]
     }
    },
@@ -2245,28 +2222,28 @@
     "libfold-0.3-keys": 16.9,
     "anyascii-letters": 49.5,
     "libfold-letters": 51.5,
-    "anyascii-links": 86.7,
-    "icu-links": 85.1,
-    "uroman-links": 88.8,
+    "anyascii-links": 86.9,
+    "icu-links": 86.1,
+    "uroman-links": 89.4,
     "sudachi-links": 87.3,
-    "libfold-uncharged": 86.5,
-    "libfold-links": 88.5,
-    "libfold-flat-charge": 87.9,
+    "libfold-uncharged": 87.1,
+    "libfold-links": 89.6,
+    "libfold-flat-charge": 88.9,
     "gain_over": {
      "anyascii-links": [
-      1.81,
-      1.06,
-      2.53
+      2.64,
+      1.26,
+      3.56
      ],
      "icu-links": [
-      3.37,
-      2.76,
-      3.96
+      3.47,
+      2.22,
+      4.61
      ],
      "libfold-uncharged": [
-      2.03,
-      1.51,
-      2.55
+      2.43,
+      1.47,
+      3.09
      ]
     }
    },
@@ -2276,28 +2253,28 @@
     "libfold-0.3-keys": 10.1,
     "anyascii-letters": 21.2,
     "libfold-letters": 39.2,
-    "anyascii-links": 75.9,
-    "icu-links": 84.9,
-    "uroman-links": 77.0,
+    "anyascii-links": 76.4,
+    "icu-links": 85.7,
+    "uroman-links": 78.2,
     "sudachi-links": 77.2,
-    "libfold-uncharged": 79.1,
-    "libfold-links": 86.3,
-    "libfold-flat-charge": 86.8,
+    "libfold-uncharged": 80.0,
+    "libfold-links": 87.5,
+    "libfold-flat-charge": 88.0,
     "gain_over": {
      "anyascii-links": [
-      10.4,
-      8.86,
-      11.96
+      11.17,
+      8.78,
+      13.62
      ],
      "icu-links": [
-      1.4,
-      0.26,
-      2.52
+      1.86,
+      0.23,
+      3.41
      ],
      "libfold-uncharged": [
-      7.23,
-      5.92,
-      8.61
+      7.56,
+      5.95,
+      9.14
      ]
     }
    },
@@ -2307,28 +2284,28 @@
     "libfold-0.3-keys": 15.1,
     "anyascii-letters": 50.6,
     "libfold-letters": 50.4,
-    "anyascii-links": 79.6,
-    "icu-links": 79.9,
-    "uroman-links": 79.5,
+    "anyascii-links": 79.9,
+    "icu-links": 80.6,
+    "uroman-links": 80.2,
     "sudachi-links": 80.1,
-    "libfold-uncharged": 79.2,
-    "libfold-links": 79.8,
-    "libfold-flat-charge": 79.9,
+    "libfold-uncharged": 79.8,
+    "libfold-links": 80.7,
+    "libfold-flat-charge": 81.1,
     "gain_over": {
      "anyascii-links": [
-      0.18,
-      -0.3,
-      0.66
+      0.84,
+      -0.16,
+      1.96
      ],
      "icu-links": [
-      -0.09,
-      -0.59,
-      0.44
+      0.14,
+      -1.0,
+      1.19
      ],
      "libfold-uncharged": [
-      0.63,
-      0.31,
-      0.98
+      0.98,
+      0.3,
+      1.82
      ]
     }
    },
@@ -2338,28 +2315,28 @@
     "libfold-0.3-keys": 28.5,
     "anyascii-letters": 62.4,
     "libfold-letters": 67.3,
-    "anyascii-links": 89.2,
-    "icu-links": 89.0,
-    "uroman-links": 89.5,
+    "anyascii-links": 89.4,
+    "icu-links": 89.6,
+    "uroman-links": 90.0,
     "sudachi-links": 89.5,
-    "libfold-uncharged": 90.1,
-    "libfold-links": 89.8,
-    "libfold-flat-charge": 89.8,
+    "libfold-uncharged": 90.6,
+    "libfold-links": 90.6,
+    "libfold-flat-charge": 90.6,
     "gain_over": {
      "anyascii-links": [
-      0.57,
-      0.14,
-      1.03
+      1.11,
+      0.37,
+      1.9
      ],
      "icu-links": [
-      0.81,
-      0.31,
-      1.31
+      0.93,
+      0.13,
+      1.82
      ],
      "libfold-uncharged": [
-      -0.27,
-      -0.62,
-      0.07
+      -0.01,
+      -0.61,
+      0.58
      ]
     }
    },
@@ -2369,28 +2346,28 @@
     "libfold-0.3-keys": 16.7,
     "anyascii-letters": 45.6,
     "libfold-letters": 46.6,
-    "anyascii-links": 74.3,
-    "icu-links": 74.6,
-    "uroman-links": 73.5,
+    "anyascii-links": 74.6,
+    "icu-links": 75.3,
+    "uroman-links": 74.6,
     "sudachi-links": 74.7,
-    "libfold-uncharged": 72.8,
-    "libfold-links": 74.5,
-    "libfold-flat-charge": 74.4,
+    "libfold-uncharged": 73.7,
+    "libfold-links": 75.5,
+    "libfold-flat-charge": 75.4,
     "gain_over": {
      "anyascii-links": [
-      0.23,
-      -0.51,
-      0.96
+      0.89,
+      -0.19,
+      2.16
      ],
      "icu-links": [
-      -0.13,
-      -0.91,
-      0.57
+      0.14,
+      -1.04,
+      1.28
      ],
      "libfold-uncharged": [
-      1.69,
-      1.05,
-      2.46
+      1.79,
+      0.81,
+      2.94
      ]
     }
    },
@@ -2400,82 +2377,82 @@
     "libfold-0.3-keys": 3.5,
     "anyascii-letters": 14.7,
     "libfold-letters": 14.5,
-    "anyascii-links": 54.8,
-    "icu-links": 54.7,
-    "uroman-links": 54.2,
+    "anyascii-links": 55.5,
+    "icu-links": 56.2,
+    "uroman-links": 55.7,
     "sudachi-links": 55.8,
-    "libfold-uncharged": 57.8,
-    "libfold-links": 56.7,
-    "libfold-flat-charge": 56.3,
+    "libfold-uncharged": 58.8,
+    "libfold-links": 59.1,
+    "libfold-flat-charge": 58.5,
     "gain_over": {
      "anyascii-links": [
-      1.9,
-      0.92,
-      2.7
+      3.53,
+      1.35,
+      5.74
      ],
      "icu-links": [
-      2.09,
-      1.18,
-      2.78
+      2.86,
+      0.64,
+      5.06
      ],
      "libfold-uncharged": [
-      -1.07,
-      -1.67,
-      -0.54
+      0.21,
+      -1.57,
+      1.49
      ]
     }
    }
   },
   "gain_over": {
    "ten-line-rule": [
-    47.31,
-    45.84,
-    48.83
+    48.37,
+    45.95,
+    66.22
    ],
    "libfold-0.3-keys": [
-    66.61,
-    65.45,
-    67.78
+    67.68,
+    33.62,
+    69.51
    ],
    "anyascii-letters": [
-    38.2,
-    37.23,
-    39.13
+    39.27,
+    36.84,
+    41.13
    ],
    "libfold-letters": [
-    31.85,
-    30.86,
-    32.77
+    32.91,
+    24.41,
+    34.51
    ],
    "anyascii-links": [
-    1.27,
-    1.06,
-    1.48
+    2.03,
+    1.07,
+    2.96
    ],
    "icu-links": [
-    1.03,
-    0.81,
-    1.27
+    1.38,
+    0.39,
+    2.28
    ],
    "uroman-links": [
-    0.77,
-    0.54,
-    1.02
+    1.04,
+    0.01,
+    1.87
    ],
    "sudachi-links": [
-    0.67,
-    0.46,
-    0.88
+    1.73,
+    0.71,
+    2.71
    ],
    "libfold-uncharged": [
-    0.47,
-    0.34,
-    0.6
+    0.96,
+    0.24,
+    1.58
    ],
    "libfold-flat-charge": [
-    0.03,
-    -0.05,
-    0.11
+    -0.04,
+    -0.49,
+    0.5
    ]
   }
  },
@@ -2489,17 +2466,17 @@
     "beats_close": 93.8,
     "close_accepted": 0.0,
     "carried_wrong": [
-     19,
-     10,
-     14,
-     21,
-     18
+     80,
+     68,
+     56,
+     88,
+     72
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -56.88,
-     -61.7,
-     -51.97
+     -59.11,
+     -65.37,
+     -53.64
     ],
     "trailing": [
      "ar",
@@ -2528,22 +2505,22 @@
     ]
    },
    "libfold-0.3-keys": {
-    "found": 3.8,
-    "cutoff": 1,
+    "found": 22.3,
+    "cutoff": 0,
     "beats_close": 60.4,
-    "close_accepted": 0.0,
+    "close_accepted": 1.58,
     "carried_wrong": [
+     121,
      0,
-     1,
-     0,
-     0,
-     0
+     98,
+     104,
+     92
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -76.91,
-     -81.38,
-     -72.17
+     -60.61,
+     -82.42,
+     -55.55
     ],
     "trailing": [
      "ar",
@@ -2577,17 +2554,17 @@
     "beats_close": 94.9,
     "close_accepted": 1.35,
     "carried_wrong": [
-     15,
-     5,
-     17,
-     15,
-     11
+     70,
+     43,
+     64,
+     71,
+     53
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -43.61,
-     -47.35,
-     -39.59
+     -45.84,
+     -49.9,
+     -41.98
     ],
     "trailing": [
      "ar",
@@ -2621,17 +2598,17 @@
     "beats_close": 95.8,
     "close_accepted": 1.45,
     "carried_wrong": [
-     22,
-     8,
-     18,
-     20,
-     19
+     90,
+     70,
+     88,
+     88,
+     102
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     -36.48,
-     -40.13,
-     -32.67
+     -38.71,
+     -47.96,
+     -35.25
     ],
     "trailing": [
      "ar",
@@ -2660,36 +2637,36 @@
     ]
    },
    "anyascii-links": {
-    "found": 80.7,
-    "cutoff": 148,
+    "found": 82.9,
+    "cutoff": 134,
     "beats_close": 97.9,
-    "close_accepted": 2.91,
+    "close_accepted": 3.64,
     "carried_wrong": [
-     26,
-     23,
-     18,
-     17,
-     15
+     115,
+     76,
+     114,
+     99,
+     86
     ],
-    "carried_allowed": 19
+    "carried_allowed": 99
    },
    "icu-links": {
-    "found": 81.0,
-    "cutoff": 142,
+    "found": 82.5,
+    "cutoff": 133,
     "beats_close": 97.9,
-    "close_accepted": 3.45,
+    "close_accepted": 3.86,
     "carried_wrong": [
-     31,
-     11,
-     22,
-     14,
-     23
+     115,
+     76,
+     112,
+     101,
+     90
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.28,
-     -0.62,
-     1.18
+     -0.45,
+     -2.0,
+     0.82
     ],
     "trailing": [
      "bn",
@@ -2698,110 +2675,110 @@
     ]
    },
    "uroman-links": {
-    "found": 83.1,
-    "cutoff": 141,
+    "found": 83.8,
+    "cutoff": 136,
     "beats_close": 97.8,
-    "close_accepted": 3.85,
+    "close_accepted": 4.07,
     "carried_wrong": [
-     26,
-     16,
-     18,
-     22,
-     15
+     127,
+     82,
+     108,
+     90,
+     88
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     2.41,
-     1.48,
-     3.41
+     0.88,
+     -0.2,
+     2.32
     ],
     "trailing": [
      "ru"
     ]
    },
    "sudachi-links": {
-    "found": 80.9,
-    "cutoff": 143,
+    "found": 82.6,
+    "cutoff": 132,
     "beats_close": 97.9,
-    "close_accepted": 3.0,
+    "close_accepted": 3.43,
     "carried_wrong": [
-     22,
-     21,
-     22,
-     18,
-     14
+     118,
+     70,
+     121,
+     103,
+     84
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     0.23,
-     -0.08,
-     0.56
+     -0.29,
+     -0.81,
+     0.51
     ],
     "trailing": [
      "ja"
     ]
    },
    "libfold-uncharged": {
-    "found": 83.3,
-    "cutoff": 152,
+    "found": 85.0,
+    "cutoff": 141,
     "beats_close": 98.2,
-    "close_accepted": 2.52,
+    "close_accepted": 3.06,
     "carried_wrong": [
-     29,
-     13,
-     20,
-     20,
-     18
+     133,
+     80,
+     102,
+     90,
+     90
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     2.59,
-     1.58,
-     3.58
+     2.04,
+     0.57,
+     3.41
     ],
     "trailing": [
      "ja"
     ]
    },
    "libfold-links": {
-    "found": 82.7,
-    "cutoff": 144,
+    "found": 84.3,
+    "cutoff": 134,
     "beats_close": 98.1,
-    "close_accepted": 2.55,
+    "close_accepted": 3.17,
     "carried_wrong": [
-     31,
-     11,
-     21,
-     20,
-     16
+     126,
+     79,
+     105,
+     95,
+     87
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     2.0,
-     1.09,
-     2.93
+     1.37,
+     0.17,
+     2.82
     ],
     "trailing": [
      "ja"
     ]
    },
    "libfold-flat-charge": {
-    "found": 82.5,
-    "cutoff": 139,
+    "found": 84.1,
+    "cutoff": 129,
     "beats_close": 98.1,
-    "close_accepted": 2.61,
+    "close_accepted": 3.14,
     "carried_wrong": [
-     31,
-     11,
-     22,
-     16,
-     20
+     125,
+     82,
+     105,
+     94,
+     87
     ],
-    "carried_allowed": 19,
+    "carried_allowed": 99,
     "gain_over_anyascii": [
-     1.82,
-     0.85,
-     2.79
+     1.18,
+     -0.05,
+     2.53
     ],
     "trailing": [
      "ja"
@@ -2815,306 +2792,306 @@
     "libfold-0.3-keys": 0.0,
     "anyascii-letters": 0.7,
     "libfold-letters": 3.6,
-    "anyascii-links": 63.7,
-    "icu-links": 76.7,
-    "uroman-links": 80.5,
-    "sudachi-links": 64.4,
-    "libfold-uncharged": 82.4,
-    "libfold-links": 79.9,
-    "libfold-flat-charge": 75.1,
+    "anyascii-links": 66.5,
+    "icu-links": 79.2,
+    "uroman-links": 81.1,
+    "sudachi-links": 66.7,
+    "libfold-uncharged": 84.2,
+    "libfold-links": 82.2,
+    "libfold-flat-charge": 78.2,
     "gain_over": {
      "anyascii-links": [
-      16.13,
-      10.6,
-      22.74
+      15.73,
+      9.49,
+      22.38
      ],
      "icu-links": [
-      3.11,
-      0.04,
-      6.49
+      2.98,
+      0.07,
+      6.83
      ],
      "libfold-uncharged": [
-      -2.58,
-      -3.94,
-      -1.3
+      -2.06,
+      -3.83,
+      -0.82
      ]
     }
    },
    "bn": {
     "pairs": 913,
     "ten-line-rule": 30.9,
-    "libfold-0.3-keys": 0.0,
+    "libfold-0.3-keys": 33.6,
     "anyascii-letters": 15.6,
     "libfold-letters": 32.1,
-    "anyascii-links": 72.0,
-    "icu-links": 55.2,
-    "uroman-links": 77.4,
-    "sudachi-links": 73.2,
-    "libfold-uncharged": 84.2,
-    "libfold-links": 79.9,
-    "libfold-flat-charge": 80.4,
+    "anyascii-links": 75.7,
+    "icu-links": 58.2,
+    "uroman-links": 78.3,
+    "sudachi-links": 75.8,
+    "libfold-uncharged": 85.6,
+    "libfold-links": 81.9,
+    "libfold-flat-charge": 82.5,
     "gain_over": {
      "anyascii-links": [
-      7.9,
-      3.96,
-      12.19
+      6.16,
+      2.71,
+      11.37
      ],
      "icu-links": [
-      24.68,
-      19.04,
-      30.35
+      23.69,
+      18.12,
+      29.52
      ],
      "libfold-uncharged": [
-      -4.32,
-      -7.17,
-      -2.08
+      -3.76,
+      -6.7,
+      -1.36
      ]
     }
    },
    "cs": {
     "pairs": 946,
     "ten-line-rule": 30.4,
-    "libfold-0.3-keys": 3.2,
+    "libfold-0.3-keys": 27.8,
     "anyascii-letters": 50.0,
     "libfold-letters": 55.8,
-    "anyascii-links": 79.6,
-    "icu-links": 80.2,
-    "uroman-links": 80.3,
-    "sudachi-links": 80.0,
-    "libfold-uncharged": 79.3,
-    "libfold-links": 79.6,
-    "libfold-flat-charge": 79.7,
+    "anyascii-links": 80.5,
+    "icu-links": 81.2,
+    "uroman-links": 80.7,
+    "sudachi-links": 80.9,
+    "libfold-uncharged": 80.8,
+    "libfold-links": 80.9,
+    "libfold-flat-charge": 80.3,
     "gain_over": {
      "anyascii-links": [
-      -0.05,
-      -0.81,
-      0.65
+      0.37,
+      -0.71,
+      1.07
      ],
      "icu-links": [
-      -0.63,
-      -1.76,
-      0.34
+      -0.3,
+      -1.41,
+      0.89
      ],
      "libfold-uncharged": [
-      0.23,
-      -0.35,
-      0.85
+      0.15,
+      -0.49,
+      1.3
      ]
     }
    },
    "de": {
     "pairs": 865,
     "ten-line-rule": 32.0,
-    "libfold-0.3-keys": 5.8,
+    "libfold-0.3-keys": 26.9,
     "anyascii-letters": 50.2,
     "libfold-letters": 55.9,
-    "anyascii-links": 87.9,
-    "icu-links": 88.2,
-    "uroman-links": 88.8,
-    "sudachi-links": 88.2,
-    "libfold-uncharged": 88.5,
-    "libfold-links": 88.3,
-    "libfold-flat-charge": 88.7,
+    "anyascii-links": 89.3,
+    "icu-links": 89.7,
+    "uroman-links": 89.5,
+    "sudachi-links": 89.3,
+    "libfold-uncharged": 89.7,
+    "libfold-links": 90.1,
+    "libfold-flat-charge": 90.0,
     "gain_over": {
      "anyascii-links": [
-      0.44,
-      -0.43,
-      1.41
+      0.8,
+      -0.83,
+      2.19
      ],
      "icu-links": [
-      0.12,
-      -0.53,
-      0.89
+      0.45,
+      -1.14,
+      1.79
      ],
      "libfold-uncharged": [
-      -0.2,
-      -0.84,
-      0.44
+      0.4,
+      -0.85,
+      1.27
      ]
     }
    },
    "el": {
     "pairs": 1198,
     "ten-line-rule": 16.0,
-    "libfold-0.3-keys": 4.9,
+    "libfold-0.3-keys": 18.7,
     "anyascii-letters": 29.4,
     "libfold-letters": 45.0,
-    "anyascii-links": 77.3,
-    "icu-links": 80.5,
-    "uroman-links": 81.0,
-    "sudachi-links": 78.1,
-    "libfold-uncharged": 81.9,
-    "libfold-links": 81.3,
-    "libfold-flat-charge": 79.6,
+    "anyascii-links": 79.9,
+    "icu-links": 81.5,
+    "uroman-links": 81.8,
+    "sudachi-links": 79.6,
+    "libfold-uncharged": 83.4,
+    "libfold-links": 83.4,
+    "libfold-flat-charge": 81.9,
     "gain_over": {
      "anyascii-links": [
-      4.06,
-      1.21,
-      6.88
+      3.45,
+      0.86,
+      6.22
      ],
      "icu-links": [
-      0.87,
-      -1.11,
-      2.69
+      1.86,
+      -0.37,
+      4.03
      ],
      "libfold-uncharged": [
-      -0.52,
-      -1.42,
-      0.23
+      -0.02,
+      -1.28,
+      1.17
      ]
     }
    },
    "en": {
     "pairs": 886,
     "ten-line-rule": 32.9,
-    "libfold-0.3-keys": 5.0,
+    "libfold-0.3-keys": 23.5,
     "anyascii-letters": 47.5,
     "libfold-letters": 53.5,
-    "anyascii-links": 87.0,
-    "icu-links": 87.7,
-    "uroman-links": 88.6,
-    "sudachi-links": 87.8,
-    "libfold-uncharged": 87.6,
-    "libfold-links": 88.0,
-    "libfold-flat-charge": 88.4,
+    "anyascii-links": 88.8,
+    "icu-links": 89.0,
+    "uroman-links": 89.2,
+    "sudachi-links": 89.1,
+    "libfold-uncharged": 88.7,
+    "libfold-links": 88.9,
+    "libfold-flat-charge": 89.2,
     "gain_over": {
      "anyascii-links": [
-      0.98,
-      0.06,
-      1.84
+      0.09,
+      -1.01,
+      1.45
      ],
      "icu-links": [
-      0.29,
-      -0.79,
-      1.23
+      -0.03,
+      -1.33,
+      1.76
      ],
      "libfold-uncharged": [
-      0.41,
-      -0.15,
-      1.11
+      0.22,
+      -0.3,
+      1.33
      ]
     }
    },
    "es": {
     "pairs": 1162,
     "ten-line-rule": 18.0,
-    "libfold-0.3-keys": 5.5,
+    "libfold-0.3-keys": 19.4,
     "anyascii-letters": 45.6,
     "libfold-letters": 48.2,
-    "anyascii-links": 89.4,
-    "icu-links": 89.6,
-    "uroman-links": 91.5,
-    "sudachi-links": 89.3,
-    "libfold-uncharged": 90.3,
-    "libfold-links": 90.6,
-    "libfold-flat-charge": 91.1,
+    "anyascii-links": 91.5,
+    "icu-links": 90.7,
+    "uroman-links": 92.6,
+    "sudachi-links": 90.6,
+    "libfold-uncharged": 91.9,
+    "libfold-links": 91.7,
+    "libfold-flat-charge": 92.2,
     "gain_over": {
      "anyascii-links": [
-      1.22,
-      0.35,
-      2.19
+      0.24,
+      -1.1,
+      1.48
      ],
      "icu-links": [
-      0.95,
-      -0.17,
-      2.0
+      1.02,
+      -0.39,
+      2.46
      ],
      "libfold-uncharged": [
-      0.32,
-      -0.05,
-      0.76
+      -0.13,
+      -0.82,
+      0.91
      ]
     }
    },
    "fi": {
     "pairs": 914,
     "ten-line-rule": 32.5,
-    "libfold-0.3-keys": 4.1,
+    "libfold-0.3-keys": 30.2,
     "anyascii-letters": 53.3,
     "libfold-letters": 59.4,
-    "anyascii-links": 88.0,
-    "icu-links": 88.3,
-    "uroman-links": 88.9,
-    "sudachi-links": 88.5,
-    "libfold-uncharged": 88.6,
-    "libfold-links": 88.6,
-    "libfold-flat-charge": 88.2,
+    "anyascii-links": 89.5,
+    "icu-links": 90.1,
+    "uroman-links": 89.1,
+    "sudachi-links": 89.7,
+    "libfold-uncharged": 89.5,
+    "libfold-links": 89.3,
+    "libfold-flat-charge": 89.4,
     "gain_over": {
      "anyascii-links": [
-      0.52,
-      -1.01,
-      1.82
+      -0.17,
+      -2.51,
+      1.71
      ],
      "icu-links": [
-      0.31,
-      -0.86,
-      1.31
+      -0.81,
+      -3.67,
+      1.52
      ],
      "libfold-uncharged": [
-      -0.05,
-      -0.75,
-      0.52
+      -0.18,
+      -0.69,
+      0.77
      ]
     }
    },
    "fr": {
     "pairs": 944,
     "ten-line-rule": 36.5,
-    "libfold-0.3-keys": 12.5,
+    "libfold-0.3-keys": 35.6,
     "anyascii-letters": 55.7,
     "libfold-letters": 60.6,
-    "anyascii-links": 89.7,
-    "icu-links": 90.3,
+    "anyascii-links": 91.1,
+    "icu-links": 90.7,
     "uroman-links": 91.2,
-    "sudachi-links": 90.3,
-    "libfold-uncharged": 90.5,
-    "libfold-links": 90.7,
-    "libfold-flat-charge": 90.9,
+    "sudachi-links": 91.9,
+    "libfold-uncharged": 91.7,
+    "libfold-links": 91.5,
+    "libfold-flat-charge": 91.4,
     "gain_over": {
      "anyascii-links": [
-      1.0,
-      0.1,
-      1.98
+      0.38,
+      -0.87,
+      1.71
      ],
      "icu-links": [
-      0.45,
-      -0.43,
-      1.39
+      0.83,
+      -0.23,
+      1.95
      ],
      "libfold-uncharged": [
-      0.25,
       -0.17,
-      0.77
+      -0.84,
+      0.93
      ]
     }
    },
    "he": {
     "pairs": 814,
     "ten-line-rule": 10.2,
-    "libfold-0.3-keys": 0.0,
+    "libfold-0.3-keys": 1.8,
     "anyascii-letters": 0.7,
     "libfold-letters": 20.5,
-    "anyascii-links": 78.5,
-    "icu-links": 77.1,
-    "uroman-links": 79.0,
-    "sudachi-links": 78.6,
-    "libfold-uncharged": 79.9,
-    "libfold-links": 78.1,
-    "libfold-flat-charge": 77.8,
+    "anyascii-links": 80.3,
+    "icu-links": 78.7,
+    "uroman-links": 79.6,
+    "sudachi-links": 80.7,
+    "libfold-uncharged": 81.7,
+    "libfold-links": 80.0,
+    "libfold-flat-charge": 80.0,
     "gain_over": {
      "anyascii-links": [
       -0.37,
-      -1.72,
-      0.98
+      -2.53,
+      1.14
      ],
      "icu-links": [
-      0.98,
-      -1.47,
-      3.44
+      1.23,
+      -1.52,
+      3.73
      ],
      "libfold-uncharged": [
       -1.72,
-      -3.56,
+      -3.79,
       0.0
      ]
     }
@@ -3122,457 +3099,457 @@
    "hu": {
     "pairs": 1040,
     "ten-line-rule": 36.4,
-    "libfold-0.3-keys": 10.4,
+    "libfold-0.3-keys": 29.8,
     "anyascii-letters": 57.3,
     "libfold-letters": 63.6,
-    "anyascii-links": 88.4,
-    "icu-links": 89.9,
-    "uroman-links": 90.3,
-    "sudachi-links": 88.9,
-    "libfold-uncharged": 89.9,
-    "libfold-links": 89.4,
-    "libfold-flat-charge": 90.0,
+    "anyascii-links": 90.2,
+    "icu-links": 90.7,
+    "uroman-links": 90.9,
+    "sudachi-links": 90.4,
+    "libfold-uncharged": 90.9,
+    "libfold-links": 90.6,
+    "libfold-flat-charge": 90.7,
     "gain_over": {
      "anyascii-links": [
-      1.02,
-      0.18,
-      1.85
+      0.36,
+      -0.48,
+      1.57
      ],
      "icu-links": [
-      -0.49,
-      -1.17,
-      0.22
+      -0.1,
+      -0.79,
+      0.82
      ],
      "libfold-uncharged": [
-      -0.45,
-      -1.15,
-      0.18
+      -0.26,
+      -1.02,
+      0.64
      ]
     }
    },
    "it": {
     "pairs": 1161,
     "ten-line-rule": 16.5,
-    "libfold-0.3-keys": 4.8,
+    "libfold-0.3-keys": 18.3,
     "anyascii-letters": 43.6,
     "libfold-letters": 45.3,
-    "anyascii-links": 86.9,
-    "icu-links": 87.4,
-    "uroman-links": 89.6,
-    "sudachi-links": 87.4,
-    "libfold-uncharged": 89.1,
-    "libfold-links": 89.2,
-    "libfold-flat-charge": 89.5,
+    "anyascii-links": 89.3,
+    "icu-links": 88.8,
+    "uroman-links": 90.3,
+    "sudachi-links": 88.7,
+    "libfold-uncharged": 90.5,
+    "libfold-links": 90.4,
+    "libfold-flat-charge": 91.0,
     "gain_over": {
      "anyascii-links": [
-      2.26,
-      0.9,
-      3.66
+      1.05,
+      -0.3,
+      2.58
      ],
      "icu-links": [
-      1.78,
-      0.61,
-      2.97
+      1.55,
+      0.31,
+      3.42
      ],
      "libfold-uncharged": [
-      0.1,
-      -0.53,
-      0.7
+      -0.17,
+      -0.87,
+      0.96
      ]
     }
    },
    "ja": {
     "pairs": 1138,
     "ten-line-rule": 18.1,
-    "libfold-0.3-keys": 0.6,
+    "libfold-0.3-keys": 15.6,
     "anyascii-letters": 19.4,
     "libfold-letters": 21.6,
-    "anyascii-links": 69.1,
-    "icu-links": 71.1,
-    "uroman-links": 70.6,
-    "sudachi-links": 61.6,
-    "libfold-uncharged": 65.4,
-    "libfold-links": 64.9,
-    "libfold-flat-charge": 64.5,
+    "anyascii-links": 71.6,
+    "icu-links": 72.3,
+    "uroman-links": 71.4,
+    "sudachi-links": 62.8,
+    "libfold-uncharged": 67.5,
+    "libfold-links": 67.3,
+    "libfold-flat-charge": 67.0,
     "gain_over": {
      "anyascii-links": [
-      -4.19,
-      -7.0,
-      -1.44
+      -4.3,
+      -7.92,
+      -1.69
      ],
      "icu-links": [
-      -6.17,
-      -8.54,
-      -3.74
+      -5.08,
+      -8.3,
+      -2.34
      ],
      "libfold-uncharged": [
-      -0.5,
-      -1.56,
-      0.4
+      -0.21,
+      -1.48,
+      1.27
      ]
     }
    },
    "ka": {
     "pairs": 1198,
     "ten-line-rule": 32.9,
-    "libfold-0.3-keys": 0.0,
+    "libfold-0.3-keys": 35.3,
     "anyascii-letters": 44.1,
     "libfold-letters": 54.8,
-    "anyascii-links": 81.7,
-    "icu-links": 83.6,
-    "uroman-links": 84.5,
-    "sudachi-links": 82.9,
-    "libfold-uncharged": 85.0,
-    "libfold-links": 84.9,
-    "libfold-flat-charge": 83.3,
+    "anyascii-links": 84.0,
+    "icu-links": 85.0,
+    "uroman-links": 85.0,
+    "sudachi-links": 84.1,
+    "libfold-uncharged": 86.4,
+    "libfold-links": 86.1,
+    "libfold-flat-charge": 84.8,
     "gain_over": {
      "anyascii-links": [
-      3.18,
-      1.92,
-      4.51
+      2.13,
+      0.69,
+      3.97
      ],
      "icu-links": [
-      1.27,
-      0.14,
-      2.44
+      1.13,
+      -0.28,
+      2.98
      ],
      "libfold-uncharged": [
-      -0.09,
-      -0.83,
-      0.76
+      -0.26,
+      -0.87,
+      0.92
      ]
     }
    },
    "ko": {
     "pairs": 1138,
     "ten-line-rule": 17.9,
-    "libfold-0.3-keys": 0.9,
+    "libfold-0.3-keys": 28.4,
     "anyascii-letters": 17.0,
     "libfold-letters": 28.0,
-    "anyascii-links": 82.9,
-    "icu-links": 81.9,
-    "uroman-links": 84.2,
-    "sudachi-links": 83.7,
-    "libfold-uncharged": 82.5,
-    "libfold-links": 82.8,
-    "libfold-flat-charge": 81.3,
+    "anyascii-links": 84.9,
+    "icu-links": 83.6,
+    "uroman-links": 84.7,
+    "sudachi-links": 84.8,
+    "libfold-uncharged": 84.6,
+    "libfold-links": 84.4,
+    "libfold-flat-charge": 83.1,
     "gain_over": {
      "anyascii-links": [
-      -0.1,
-      -2.42,
-      1.86
+      -0.58,
+      -3.08,
+      1.68
      ],
      "icu-links": [
-      0.91,
-      -1.02,
-      2.72
+      0.77,
+      -1.49,
+      2.99
      ],
      "libfold-uncharged": [
-      0.34,
-      -0.54,
-      1.25
+      -0.22,
+      -0.96,
+      1.58
      ]
     }
    },
    "lt": {
     "pairs": 1140,
     "ten-line-rule": 10.3,
-    "libfold-0.3-keys": 0.0,
+    "libfold-0.3-keys": 0.5,
     "anyascii-letters": 37.8,
     "libfold-letters": 41.1,
-    "anyascii-links": 73.4,
-    "icu-links": 73.9,
-    "uroman-links": 75.3,
-    "sudachi-links": 73.9,
-    "libfold-uncharged": 74.6,
-    "libfold-links": 76.3,
-    "libfold-flat-charge": 76.9,
+    "anyascii-links": 77.3,
+    "icu-links": 76.7,
+    "uroman-links": 76.3,
+    "sudachi-links": 77.6,
+    "libfold-uncharged": 78.8,
+    "libfold-links": 79.4,
+    "libfold-flat-charge": 79.7,
     "gain_over": {
      "anyascii-links": [
-      2.94,
-      1.28,
-      4.86
+      2.11,
+      -0.81,
+      4.41
      ],
      "icu-links": [
-      2.47,
-      1.03,
-      4.0
+      2.63,
+      0.21,
+      5.4
      ],
      "libfold-uncharged": [
-      1.78,
-      0.25,
-      3.65
+      0.57,
+      -0.9,
+      2.59
      ]
     }
    },
    "nl": {
     "pairs": 886,
     "ten-line-rule": 32.6,
-    "libfold-0.3-keys": 4.7,
+    "libfold-0.3-keys": 28.2,
     "anyascii-letters": 52.0,
     "libfold-letters": 57.4,
-    "anyascii-links": 88.0,
-    "icu-links": 88.8,
-    "uroman-links": 89.6,
-    "sudachi-links": 88.4,
-    "libfold-uncharged": 88.6,
-    "libfold-links": 88.8,
-    "libfold-flat-charge": 89.5,
+    "anyascii-links": 89.4,
+    "icu-links": 89.6,
+    "uroman-links": 90.3,
+    "sudachi-links": 89.7,
+    "libfold-uncharged": 89.8,
+    "libfold-links": 90.3,
+    "libfold-flat-charge": 90.6,
     "gain_over": {
      "anyascii-links": [
-      0.75,
-      -1.13,
-      2.29
+      0.9,
+      -0.45,
+      2.1
      ],
      "icu-links": [
-      -0.08,
-      -1.51,
-      1.07
+      0.71,
+      -0.65,
+      1.89
      ],
      "libfold-uncharged": [
-      0.16,
-      -0.37,
-      0.78
+      0.54,
+      -0.36,
+      1.63
      ]
     }
    },
    "pl": {
     "pairs": 1159,
     "ten-line-rule": 17.8,
-    "libfold-0.3-keys": 0.7,
+    "libfold-0.3-keys": 14.7,
     "anyascii-letters": 15.3,
     "libfold-letters": 17.5,
-    "anyascii-links": 48.4,
-    "icu-links": 52.2,
-    "uroman-links": 52.4,
-    "sudachi-links": 50.0,
-    "libfold-uncharged": 51.7,
-    "libfold-links": 51.2,
-    "libfold-flat-charge": 53.6,
+    "anyascii-links": 52.5,
+    "icu-links": 54.4,
+    "uroman-links": 54.1,
+    "sudachi-links": 53.9,
+    "libfold-uncharged": 55.0,
+    "libfold-links": 55.3,
+    "libfold-flat-charge": 56.7,
     "gain_over": {
      "anyascii-links": [
-      2.79,
-      1.45,
-      4.13
+      2.86,
+      0.14,
+      6.15
      ],
      "icu-links": [
-      -1.06,
-      -2.74,
-      0.37
+      0.89,
+      -1.97,
+      3.91
      ],
      "libfold-uncharged": [
-      -0.5,
-      -1.4,
-      0.37
+      0.34,
+      -1.15,
+      2.92
      ]
     }
    },
    "pt": {
     "pairs": 1183,
     "ten-line-rule": 17.0,
-    "libfold-0.3-keys": 8.3,
+    "libfold-0.3-keys": 20.1,
     "anyascii-letters": 44.2,
     "libfold-letters": 46.7,
-    "anyascii-links": 89.2,
-    "icu-links": 89.6,
-    "uroman-links": 92.1,
-    "sudachi-links": 89.2,
-    "libfold-uncharged": 90.4,
-    "libfold-links": 90.5,
-    "libfold-flat-charge": 90.4,
+    "anyascii-links": 91.0,
+    "icu-links": 90.7,
+    "uroman-links": 92.3,
+    "sudachi-links": 90.2,
+    "libfold-uncharged": 91.9,
+    "libfold-links": 91.4,
+    "libfold-flat-charge": 92.1,
     "gain_over": {
      "anyascii-links": [
-      1.24,
-      0.19,
-      2.32
+      0.43,
+      -0.77,
+      1.6
      ],
      "icu-links": [
-      0.84,
-      -0.24,
-      2.01
+      0.73,
+      -0.5,
+      2.5
      ],
      "libfold-uncharged": [
-      0.11,
-      -0.39,
-      0.66
+      -0.46,
+      -1.15,
+      0.65
      ]
     }
    },
    "ru": {
     "pairs": 1195,
     "ten-line-rule": 17.5,
-    "libfold-0.3-keys": 5.0,
+    "libfold-0.3-keys": 20.8,
     "anyascii-letters": 39.9,
     "libfold-letters": 51.6,
-    "anyascii-links": 82.4,
-    "icu-links": 78.0,
-    "uroman-links": 76.9,
-    "sudachi-links": 82.8,
-    "libfold-uncharged": 86.4,
-    "libfold-links": 83.7,
-    "libfold-flat-charge": 82.6,
+    "anyascii-links": 85.5,
+    "icu-links": 80.3,
+    "uroman-links": 77.9,
+    "sudachi-links": 86.0,
+    "libfold-uncharged": 88.2,
+    "libfold-links": 85.6,
+    "libfold-flat-charge": 84.7,
     "gain_over": {
      "anyascii-links": [
-      1.25,
-      -0.62,
-      3.31
+      0.03,
+      -2.03,
+      2.84
      ],
      "icu-links": [
-      5.64,
-      2.41,
-      8.96
+      5.25,
+      2.11,
+      9.07
      ],
      "libfold-uncharged": [
-      -2.7,
-      -4.07,
-      -1.42
+      -2.61,
+      -4.16,
+      -1.06
      ]
     }
    },
    "sv": {
     "pairs": 892,
     "ten-line-rule": 32.3,
-    "libfold-0.3-keys": 5.5,
+    "libfold-0.3-keys": 29.6,
     "anyascii-letters": 54.2,
     "libfold-letters": 60.4,
-    "anyascii-links": 87.1,
-    "icu-links": 88.0,
-    "uroman-links": 88.7,
-    "sudachi-links": 87.5,
-    "libfold-uncharged": 88.1,
-    "libfold-links": 88.2,
-    "libfold-flat-charge": 88.5,
+    "anyascii-links": 88.1,
+    "icu-links": 88.5,
+    "uroman-links": 89.2,
+    "sudachi-links": 88.3,
+    "libfold-uncharged": 88.9,
+    "libfold-links": 88.8,
+    "libfold-flat-charge": 89.3,
     "gain_over": {
      "anyascii-links": [
-      1.04,
-      0.28,
-      1.89
+      0.77,
+      -0.31,
+      2.0
      ],
      "icu-links": [
-      0.19,
-      -0.52,
-      1.04
+      0.3,
+      -0.49,
+      1.38
      ],
      "libfold-uncharged": [
-      0.09,
-      -0.41,
-      0.63
+      -0.05,
+      -0.74,
+      0.77
      ]
     }
    },
    "tr": {
     "pairs": 1068,
     "ten-line-rule": 37.5,
-    "libfold-0.3-keys": 1.3,
+    "libfold-0.3-keys": 35.7,
     "anyascii-letters": 46.6,
     "libfold-letters": 50.0,
-    "anyascii-links": 87.9,
-    "icu-links": 89.4,
-    "uroman-links": 90.5,
-    "sudachi-links": 88.5,
-    "libfold-uncharged": 89.5,
-    "libfold-links": 89.2,
-    "libfold-flat-charge": 89.9,
+    "anyascii-links": 89.2,
+    "icu-links": 90.3,
+    "uroman-links": 90.9,
+    "sudachi-links": 89.1,
+    "libfold-uncharged": 90.6,
+    "libfold-links": 90.0,
+    "libfold-flat-charge": 90.4,
     "gain_over": {
      "anyascii-links": [
-      1.3,
-      0.51,
-      2.16
+      0.81,
+      0.0,
+      1.86
      ],
      "icu-links": [
-      -0.21,
-      -0.8,
-      0.45
+      -0.36,
+      -1.07,
+      0.66
      ],
      "libfold-uncharged": [
-      -0.28,
-      -0.9,
-      0.26
+      -0.67,
+      -1.19,
+      0.33
      ]
     }
    },
    "uk": {
     "pairs": 1195,
     "ten-line-rule": 17.5,
-    "libfold-0.3-keys": 4.8,
+    "libfold-0.3-keys": 20.6,
     "anyascii-letters": 38.0,
     "libfold-letters": 48.8,
-    "anyascii-links": 80.0,
-    "icu-links": 77.5,
-    "uroman-links": 82.2,
-    "sudachi-links": 81.0,
-    "libfold-uncharged": 83.4,
-    "libfold-links": 80.2,
-    "libfold-flat-charge": 80.2,
+    "anyascii-links": 83.7,
+    "icu-links": 79.6,
+    "uroman-links": 83.6,
+    "sudachi-links": 83.2,
+    "libfold-uncharged": 86.0,
+    "libfold-links": 81.7,
+    "libfold-flat-charge": 81.9,
     "gain_over": {
      "anyascii-links": [
-      0.21,
-      -1.93,
-      2.47
+      -2.0,
+      -4.55,
+      1.11
      ],
      "icu-links": [
-      2.62,
-      0.0,
-      5.26
+      2.06,
+      -0.92,
+      5.22
      ],
      "libfold-uncharged": [
-      -3.25,
-      -5.15,
-      -1.51
+      -4.37,
+      -6.75,
+      -1.37
      ]
     }
    }
   },
   "gain_over": {
    "ten-line-rule": [
-    58.88,
-    53.51,
-    63.88
+    60.48,
+    54.69,
+    66.6
    ],
    "libfold-0.3-keys": [
-    78.91,
-    74.2,
-    83.29
+    61.98,
+    57.08,
+    84.05
    ],
    "anyascii-letters": [
-    45.61,
-    41.7,
-    49.33
+    47.21,
+    43.04,
+    51.6
    ],
    "libfold-letters": [
-    38.48,
-    34.83,
-    42.16
+    40.08,
+    36.31,
+    49.3
    ],
    "anyascii-links": [
-    2.0,
-    1.09,
-    2.93
+    1.37,
+    0.17,
+    2.82
    ],
    "icu-links": [
-    1.72,
-    0.86,
-    2.59
+    1.82,
+    0.59,
+    3.37
    ],
    "uroman-links": [
-    -0.42,
-    -1.21,
-    0.31
+    0.49,
+    -0.88,
+    1.51
    ],
    "sudachi-links": [
-    1.77,
-    0.99,
-    2.57
+    1.66,
+    0.33,
+    2.83
    ],
    "libfold-uncharged": [
-    -0.59,
-    -0.96,
-    -0.23
+    -0.67,
+    -1.31,
+    0.23
    ],
    "libfold-flat-charge": [
-    0.18,
-    -0.15,
-    0.52
+    0.19,
+    -0.48,
+    0.75
    ]
   }
  },
@@ -3586,17 +3563,17 @@
     "beats_close": 95.4,
     "close_accepted": 0.3,
     "carried_wrong": [
-     8,
-     13,
-     6,
-     5,
-     5
+     39,
+     64,
+     51,
+     26,
+     55
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -76.32,
-     -77.64,
-     -75.14
+     -76.16,
+     -77.82,
+     -74.51
     ],
     "trailing": [
      "zh",
@@ -3609,17 +3586,17 @@
     "beats_close": 100.0,
     "close_accepted": 0.02,
     "carried_wrong": [
+     1,
      0,
      0,
-     0,
-     2,
+     3,
      0
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     3.98,
-     3.36,
-     4.56
+     4.14,
+     2.8,
+     5.48
     ],
     "trailing": []
    },
@@ -3629,17 +3606,17 @@
     "beats_close": 99.9,
     "close_accepted": 5.62,
     "carried_wrong": [
-     8,
-     11,
-     7,
-     9,
-     18
+     44,
+     55,
+     60,
+     70,
+     56
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     2.36,
-     1.8,
-     2.92
+     2.52,
+     1.25,
+     3.74
     ],
     "trailing": []
    },
@@ -3649,74 +3626,71 @@
     "beats_close": 100.0,
     "close_accepted": 5.86,
     "carried_wrong": [
-     10,
-     16,
-     8,
-     14,
-     17
+     51,
+     66,
+     66,
+     88,
+     74
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     3.88,
-     3.26,
-     4.46
+     4.04,
+     2.64,
+     5.33
     ],
     "trailing": []
    },
    "anyascii-links": {
-    "found": 96.0,
-    "cutoff": 121,
+    "found": 95.8,
+    "cutoff": 122,
     "beats_close": 99.8,
     "close_accepted": 4.82,
     "carried_wrong": [
-     17,
-     16,
-     20,
-     27,
-     20
+     125,
+     86,
+     90,
+     98,
+     95
     ],
-    "carried_allowed": 20
+    "carried_allowed": 100
    },
    "icu-links": {
-    "found": 95.5,
-    "cutoff": 123,
+    "found": 95.6,
+    "cutoff": 122,
     "beats_close": 99.8,
-    "close_accepted": 4.34,
+    "close_accepted": 4.4,
     "carried_wrong": [
-     15,
-     16,
-     18,
-     30,
-     20
+     106,
+     95,
+     90,
+     104,
+     96
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -0.46,
-     -0.82,
-     -0.12
+     -0.18,
+     -0.94,
+     0.68
     ],
-    "trailing": [
-     "zh",
-     "zh-Latn"
-    ]
+    "trailing": []
    },
    "uroman-links": {
-    "found": 92.5,
-    "cutoff": 129,
+    "found": 93.2,
+    "cutoff": 125,
     "beats_close": 99.5,
-    "close_accepted": 4.54,
+    "close_accepted": 4.96,
     "carried_wrong": [
-     16,
-     24,
-     18,
-     19,
-     22
+     117,
+     104,
+     86,
+     91,
+     92
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -3.46,
-     -4.02,
-     -2.96
+     -2.64,
+     -3.81,
+     -1.97
     ],
     "trailing": [
      "zh",
@@ -3725,41 +3699,41 @@
    },
    "sudachi-links": {
     "found": 96.6,
-    "cutoff": 118,
+    "cutoff": 117,
     "beats_close": 99.8,
-    "close_accepted": 4.62,
+    "close_accepted": 4.74,
     "carried_wrong": [
-     20,
-     15,
-     21,
-     27,
-     16
+     130,
+     89,
+     97,
+     94,
+     97
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     0.6,
-     0.32,
-     0.84
+     0.8,
+     0.08,
+     1.37
     ],
     "trailing": []
    },
    "libfold-uncharged": {
-    "found": 95.8,
-    "cutoff": 130,
+    "found": 96.3,
+    "cutoff": 125,
     "beats_close": 99.9,
-    "close_accepted": 3.32,
+    "close_accepted": 3.58,
     "carried_wrong": [
-     14,
-     16,
-     22,
-     30,
-     18
+     106,
+     101,
+     59,
+     107,
+     114
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -0.2,
-     -0.66,
-     0.24
+     0.46,
+     -0.72,
+     1.42
     ],
     "trailing": []
    },
@@ -3769,37 +3743,37 @@
     "beats_close": 99.9,
     "close_accepted": 3.9,
     "carried_wrong": [
-     18,
-     19,
-     20,
-     26,
-     17
+     108,
+     96,
+     82,
+     102,
+     106
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     1.34,
-     0.84,
-     1.81
+     1.5,
+     0.44,
+     2.36
     ],
     "trailing": []
    },
    "libfold-flat-charge": {
-    "found": 96.3,
-    "cutoff": 114,
+    "found": 96.6,
+    "cutoff": 111,
     "beats_close": 99.9,
-    "close_accepted": 3.48,
+    "close_accepted": 3.68,
     "carried_wrong": [
-     15,
-     15,
-     24,
-     28,
-     17
+     99,
+     89,
+     85,
+     110,
+     113
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     0.32,
-     -0.18,
-     0.8
+     0.82,
+     -0.4,
+     1.7
     ],
     "trailing": []
    }
@@ -3811,28 +3785,28 @@
     "libfold-0.3-keys": 99.9,
     "anyascii-letters": 98.3,
     "libfold-letters": 99.8,
-    "anyascii-links": 96.0,
-    "icu-links": 95.5,
-    "uroman-links": 92.5,
+    "anyascii-links": 95.8,
+    "icu-links": 95.6,
+    "uroman-links": 93.2,
     "sudachi-links": 96.6,
-    "libfold-uncharged": 95.8,
+    "libfold-uncharged": 96.3,
     "libfold-links": 97.3,
-    "libfold-flat-charge": 96.3,
+    "libfold-flat-charge": 96.6,
     "gain_over": {
      "anyascii-links": [
-      1.34,
-      0.84,
-      1.81
+      1.5,
+      0.44,
+      2.36
      ],
      "icu-links": [
-      1.8,
-      1.34,
-      2.3
+      1.68,
+      0.54,
+      2.61
      ],
      "libfold-uncharged": [
-      1.54,
-      1.16,
-      1.92
+      1.04,
+      0.4,
+      1.71
      ]
     }
    },
@@ -3842,28 +3816,28 @@
     "libfold-0.3-keys": 99.9,
     "anyascii-letters": 98.3,
     "libfold-letters": 99.8,
-    "anyascii-links": 96.0,
-    "icu-links": 95.5,
-    "uroman-links": 92.5,
+    "anyascii-links": 95.8,
+    "icu-links": 95.6,
+    "uroman-links": 93.2,
     "sudachi-links": 96.6,
-    "libfold-uncharged": 95.8,
+    "libfold-uncharged": 96.3,
     "libfold-links": 97.3,
-    "libfold-flat-charge": 96.3,
+    "libfold-flat-charge": 96.6,
     "gain_over": {
      "anyascii-links": [
-      1.34,
-      0.84,
-      1.81
+      1.5,
+      0.44,
+      2.36
      ],
      "icu-links": [
-      1.8,
-      1.34,
-      2.3
+      1.68,
+      0.54,
+      2.61
      ],
      "libfold-uncharged": [
-      1.54,
-      1.16,
-      1.92
+      1.04,
+      0.4,
+      1.71
      ]
     }
    }
@@ -3871,53 +3845,53 @@
   "gain_over": {
    "ten-line-rule": [
     77.66,
-    76.52,
+    76.02,
     78.99
    ],
    "libfold-0.3-keys": [
     -2.64,
-    -3.14,
-    -2.14
+    -3.94,
+    -1.77
    ],
    "anyascii-letters": [
     -1.02,
-    -1.6,
-    -0.44
+    -2.32,
+    -0.06
    ],
    "libfold-letters": [
     -2.54,
-    -3.02,
-    -2.03
+    -3.8,
+    -1.62
    ],
    "anyascii-links": [
-    1.34,
-    0.84,
-    1.81
+    1.5,
+    0.44,
+    2.36
    ],
    "icu-links": [
-    1.8,
-    1.34,
-    2.3
+    1.68,
+    0.54,
+    2.61
    ],
    "uroman-links": [
-    4.8,
-    4.16,
-    5.41
+    4.14,
+    3.1,
+    5.31
    ],
    "sudachi-links": [
-    0.74,
-    0.26,
-    1.22
+    0.7,
+    -0.26,
+    1.65
    ],
    "libfold-uncharged": [
-    1.54,
-    1.16,
-    1.92
+    1.04,
+    0.4,
+    1.71
    ],
    "libfold-flat-charge": [
-    1.02,
-    0.72,
-    1.34
+    0.68,
+    0.18,
+    1.32
    ]
   }
  },
@@ -3935,13 +3909,13 @@
      0,
      0,
      0,
-     89
+     410
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -59.59,
-     -63.93,
-     -55.68
+     -87.34,
+     -38.35
     ],
     "trailing": [
      "zh",
@@ -3955,16 +3929,16 @@
     "close_accepted": 0.0,
     "carried_wrong": [
      0,
-     56,
+     194,
      0,
-     12,
+     83,
      0
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      0.0,
-     0.0,
-     0.0
+     -0.37,
+     14.4
     ],
     "trailing": []
    },
@@ -3976,35 +3950,35 @@
     "carried_wrong": [
      0,
      0,
-     28,
-     13,
-     27
+     169,
+     92,
+     117
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -0.19,
-     -0.56,
-     0.0
+     -1.12,
+     11.18
     ],
     "trailing": []
    },
    "libfold-letters": {
     "found": 99.8,
-    "cutoff": 2,
+    "cutoff": 3,
     "beats_close": 100.0,
-    "close_accepted": 1.12,
+    "close_accepted": 0.74,
     "carried_wrong": [
      0,
      0,
-     28,
-     39,
-     27
+     169,
+     245,
+     117
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -0.19,
      -0.56,
-     0.0
+     13.04
     ],
     "trailing": []
    },
@@ -4014,13 +3988,13 @@
     "beats_close": 100.0,
     "close_accepted": 0.37,
     "carried_wrong": [
-     24,
-     17,
+     100,
+     112,
      0,
-     13,
-     37
+     92,
+     180
     ],
-    "carried_allowed": 20
+    "carried_allowed": 100
    },
    "icu-links": {
     "found": 98.3,
@@ -4028,40 +4002,37 @@
     "beats_close": 100.0,
     "close_accepted": 0.74,
     "carried_wrong": [
-     21,
+     115,
      0,
      0,
-     41,
-     58
+     224,
+     242
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -1.68,
-     -2.79,
-     -0.74
+     -11.46,
+     0.93
     ],
-    "trailing": [
-     "zh",
-     "zh-Latn"
-    ]
+    "trailing": []
    },
    "uroman-links": {
-    "found": 98.3,
-    "cutoff": 72,
+    "found": 98.0,
+    "cutoff": 84,
     "beats_close": 100.0,
     "close_accepted": 0.74,
     "carried_wrong": [
-     61,
-     17,
+     315,
+     112,
      0,
-     32,
-     27
+     169,
+     117
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -1.68,
-     -2.79,
-     -0.74
+     -2.05,
+     -9.11,
+     -0.37
     ],
     "trailing": [
      "zh",
@@ -4075,76 +4046,76 @@
     "close_accepted": 0.74,
     "carried_wrong": [
      0,
-     17,
-     31,
-     13,
-     27
+     112,
+     178,
+     92,
+     117
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      0.0,
      0.0,
-     0.0
+     0.93
     ],
     "trailing": []
    },
    "libfold-uncharged": {
     "found": 100.0,
-    "cutoff": 60,
+    "cutoff": 66,
     "beats_close": 100.0,
-    "close_accepted": 0.74,
+    "close_accepted": 0.56,
     "carried_wrong": [
-     16,
-     17,
+     115,
+     112,
      0,
-     28,
-     49
+     0,
+     241
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      0.0,
      0.0,
-     0.0
+     7.45
     ],
     "trailing": []
    },
    "libfold-links": {
     "found": 100.0,
-    "cutoff": 44,
+    "cutoff": 53,
     "beats_close": 100.0,
     "close_accepted": 0.56,
     "carried_wrong": [
-     16,
-     17,
+     115,
+     112,
      0,
      0,
-     49
+     241
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      0.0,
      0.0,
-     0.0
+     7.46
     ],
     "trailing": []
    },
    "libfold-flat-charge": {
     "found": 100.0,
-    "cutoff": 54,
+    "cutoff": 55,
     "beats_close": 100.0,
     "close_accepted": 0.56,
     "carried_wrong": [
-     16,
-     17,
+     115,
+     112,
      0,
      0,
-     49
+     241
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      0.0,
      0.0,
-     0.0
+     6.48
     ],
     "trailing": []
    }
@@ -4158,7 +4129,7 @@
     "libfold-letters": 99.8,
     "anyascii-links": 100.0,
     "icu-links": 98.3,
-    "uroman-links": 98.3,
+    "uroman-links": 98.0,
     "sudachi-links": 100.0,
     "libfold-uncharged": 100.0,
     "libfold-links": 100.0,
@@ -4167,12 +4138,12 @@
      "anyascii-links": [
       0.0,
       0.0,
-      0.0
+      7.46
      ],
      "icu-links": [
       1.68,
-      0.74,
-      2.79
+      0.0,
+      12.15
      ],
      "libfold-uncharged": [
       0.0,
@@ -4189,7 +4160,7 @@
     "libfold-letters": 99.8,
     "anyascii-links": 100.0,
     "icu-links": 98.3,
-    "uroman-links": 98.3,
+    "uroman-links": 98.0,
     "sudachi-links": 100.0,
     "libfold-uncharged": 100.0,
     "libfold-links": 100.0,
@@ -4198,12 +4169,12 @@
      "anyascii-links": [
       0.0,
       0.0,
-      0.0
+      7.46
      ],
      "icu-links": [
       1.68,
-      0.74,
-      2.79
+      0.0,
+      12.15
      ],
      "libfold-uncharged": [
       0.0,
@@ -4216,43 +4187,43 @@
   "gain_over": {
    "ten-line-rule": [
     59.59,
-    55.68,
-    63.93
+    38.47,
+    87.39
    ],
    "libfold-0.3-keys": [
     0.0,
-    0.0,
-    0.0
+    -6.51,
+    0.37
    ],
    "anyascii-letters": [
     0.19,
-    0.0,
-    0.56
+    -3.0,
+    1.12
    ],
    "libfold-letters": [
     0.19,
-    0.0,
+    -4.49,
     0.56
    ],
    "anyascii-links": [
     0.0,
     0.0,
-    0.0
+    7.46
    ],
    "icu-links": [
     1.68,
-    0.74,
-    2.79
+    0.0,
+    12.15
    ],
    "uroman-links": [
-    1.68,
-    0.74,
-    2.79
+    2.05,
+    0.37,
+    17.5
    ],
    "sudachi-links": [
     0.0,
     0.0,
-    0.0
+    6.72
    ],
    "libfold-uncharged": [
     0.0,
@@ -4262,7 +4233,7 @@
    "libfold-flat-charge": [
     0.0,
     0.0,
-    0.0
+    0.94
    ]
   }
  },
@@ -4276,17 +4247,17 @@
     "beats_close": 66.8,
     "close_accepted": 0.06,
     "carried_wrong": [
-     4,
-     6,
-     9,
-     8,
-     13
+     49,
+     59,
+     28,
+     37,
+     66
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -5.22,
-     -5.97,
-     -4.51
+     -5.38,
+     -6.48,
+     -4.54
     ],
     "trailing": [
      "ja",
@@ -4300,16 +4271,16 @@
     "close_accepted": 0.02,
     "carried_wrong": [
      1,
-     0,
-     0,
-     1,
-     0
+     3,
+     3,
+     6,
+     5
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     84.75,
-     83.7,
-     85.8
+     84.58,
+     83.28,
+     85.76
     ],
     "trailing": []
    },
@@ -4319,17 +4290,17 @@
     "beats_close": 70.1,
     "close_accepted": 0.53,
     "carried_wrong": [
-     17,
-     15,
-     20,
-     17,
-     7
+     60,
+     70,
+     89,
+     54,
+     82
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -3.24,
-     -4.05,
-     -2.44
+     -3.41,
+     -4.58,
+     -2.41
     ],
     "trailing": [
      "ja",
@@ -4342,73 +4313,50 @@
     "beats_close": 97.9,
     "close_accepted": 3.3,
     "carried_wrong": [
-     16,
-     16,
-     7,
-     10,
-     8
+     67,
+     69,
+     40,
+     50,
+     64
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     85.22,
-     84.12,
-     86.27
+     85.05,
+     83.72,
+     86.14
     ],
     "trailing": []
    },
    "anyascii-links": {
-    "found": 6.4,
-    "cutoff": 113,
+    "found": 6.6,
+    "cutoff": 112,
     "beats_close": 84.3,
     "close_accepted": 0.42,
     "carried_wrong": [
-     20,
-     35,
-     9,
-     15,
-     24
+     69,
+     121,
+     107,
+     116,
+     77
     ],
-    "carried_allowed": 20
+    "carried_allowed": 100
    },
    "icu-links": {
-    "found": 5.8,
-    "cutoff": 115,
+    "found": 6.0,
+    "cutoff": 114,
     "beats_close": 84.4,
-    "close_accepted": 0.44,
+    "close_accepted": 0.48,
     "carried_wrong": [
-     23,
-     31,
-     7,
-     19,
-     23
+     87,
+     124,
+     101,
+     94,
+     78
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -0.63,
-     -1.06,
-     -0.21
-    ],
-    "trailing": [
-     "ja",
-     "ja-Latn"
-    ]
-   },
-   "uroman-links": {
-    "found": 5.9,
-    "cutoff": 112,
-    "beats_close": 83.4,
-    "close_accepted": 0.44,
-    "carried_wrong": [
-     23,
-     20,
-     13,
-     25,
-     18
-    ],
-    "carried_allowed": 20,
-    "gain_over_anyascii": [
-     -0.48,
-     -0.91,
+     -1.49,
      -0.06
     ],
     "trailing": [
@@ -4416,83 +4364,103 @@
      "ja-Latn"
     ]
    },
-   "sudachi-links": {
-    "found": 89.0,
-    "cutoff": 131,
-    "beats_close": 99.0,
-    "close_accepted": 4.37,
+   "uroman-links": {
+    "found": 6.4,
+    "cutoff": 109,
+    "beats_close": 83.4,
+    "close_accepted": 0.46,
     "carried_wrong": [
-     17,
-     23,
-     18,
-     15,
-     29
+     80,
+     135,
+     95,
+     118,
+     73
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     82.63,
-     81.44,
-     83.78
+     -0.23,
+     -1.14,
+     0.44
+    ],
+    "trailing": []
+   },
+   "sudachi-links": {
+    "found": 87.8,
+    "cutoff": 137,
+    "beats_close": 99.0,
+    "close_accepted": 3.93,
+    "carried_wrong": [
+     84,
+     105,
+     81,
+     102,
+     115
+    ],
+    "carried_allowed": 100,
+    "gain_over_anyascii": [
+     81.18,
+     77.89,
+     83.9
     ],
     "trailing": []
    },
    "libfold-uncharged": {
-    "found": 82.1,
-    "cutoff": 170,
+    "found": 80.8,
+    "cutoff": 174,
     "beats_close": 98.0,
-    "close_accepted": 3.87,
+    "close_accepted": 3.53,
     "carried_wrong": [
-     16,
-     13,
-     17,
-     27,
-     31
+     72,
+     84,
+     75,
+     103,
+     184
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     75.71,
-     74.31,
-     77.08
+     74.17,
+     70.21,
+     77.24
     ],
     "trailing": []
    },
    "libfold-links": {
-    "found": 81.2,
-    "cutoff": 150,
+    "found": 80.0,
+    "cutoff": 154,
     "beats_close": 98.1,
-    "close_accepted": 3.89,
+    "close_accepted": 3.58,
     "carried_wrong": [
-     13,
-     15,
-     15,
-     24,
-     38
+     71,
+     84,
+     82,
+     95,
+     177
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     74.76,
      73.44,
-     76.22
+     69.82,
+     76.07
     ],
     "trailing": []
    },
    "libfold-flat-charge": {
-    "found": 81.5,
-    "cutoff": 149,
+    "found": 81.2,
+    "cutoff": 151,
     "beats_close": 98.1,
-    "close_accepted": 3.87,
+    "close_accepted": 3.64,
     "carried_wrong": [
-     16,
-     13,
-     14,
-     22,
-     35
+     73,
+     77,
+     85,
+     97,
+     178
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     75.08,
-     73.7,
-     76.49
+     74.57,
+     70.55,
+     77.13
     ],
     "trailing": []
    }
@@ -4504,28 +4472,28 @@
     "libfold-0.3-keys": 91.2,
     "anyascii-letters": 3.2,
     "libfold-letters": 91.6,
-    "anyascii-links": 6.4,
-    "icu-links": 5.8,
-    "uroman-links": 5.9,
-    "sudachi-links": 89.0,
-    "libfold-uncharged": 82.1,
-    "libfold-links": 81.2,
-    "libfold-flat-charge": 81.5,
+    "anyascii-links": 6.6,
+    "icu-links": 6.0,
+    "uroman-links": 6.4,
+    "sudachi-links": 87.8,
+    "libfold-uncharged": 80.8,
+    "libfold-links": 80.0,
+    "libfold-flat-charge": 81.2,
     "gain_over": {
      "anyascii-links": [
-      74.76,
       73.44,
-      76.22
+      69.82,
+      76.07
      ],
      "icu-links": [
-      75.39,
       74.07,
-      76.81
+      70.8,
+      76.86
      ],
      "libfold-uncharged": [
-      -0.95,
-      -1.47,
-      -0.4
+      -0.74,
+      -2.27,
+      0.89
      ]
     }
    },
@@ -4535,82 +4503,82 @@
     "libfold-0.3-keys": 91.2,
     "anyascii-letters": 3.2,
     "libfold-letters": 91.6,
-    "anyascii-links": 6.4,
-    "icu-links": 5.8,
-    "uroman-links": 5.9,
-    "sudachi-links": 89.0,
-    "libfold-uncharged": 82.1,
-    "libfold-links": 81.2,
-    "libfold-flat-charge": 81.5,
+    "anyascii-links": 6.6,
+    "icu-links": 6.0,
+    "uroman-links": 6.4,
+    "sudachi-links": 87.8,
+    "libfold-uncharged": 80.8,
+    "libfold-links": 80.0,
+    "libfold-flat-charge": 81.2,
     "gain_over": {
      "anyascii-links": [
-      74.76,
       73.44,
-      76.22
+      69.82,
+      76.07
      ],
      "icu-links": [
-      75.39,
       74.07,
-      76.81
+      70.8,
+      76.86
      ],
      "libfold-uncharged": [
-      -0.95,
-      -1.47,
-      -0.4
+      -0.74,
+      -2.27,
+      0.89
      ]
     }
    }
   },
   "gain_over": {
    "ten-line-rule": [
-    79.98,
-    78.69,
-    81.26
+    78.82,
+    75.48,
+    81.38
    ],
    "libfold-0.3-keys": [
-    -9.99,
-    -11.28,
-    -8.74
+    -11.15,
+    -14.52,
+    -8.44
    ],
    "anyascii-letters": [
-    78.0,
-    76.61,
-    79.43
+    76.85,
+    73.58,
+    79.48
    ],
    "libfold-letters": [
-    -10.45,
-    -11.69,
-    -9.33
+    -11.61,
+    -14.96,
+    -8.92
    ],
    "anyascii-links": [
-    74.76,
     73.44,
-    76.22
+    69.82,
+    76.07
    ],
    "icu-links": [
-    75.39,
     74.07,
-    76.81
+    70.8,
+    76.86
    ],
    "uroman-links": [
-    75.25,
-    73.87,
-    76.63
+    73.67,
+    70.35,
+    76.46
    ],
    "sudachi-links": [
-    -7.87,
-    -9.01,
-    -6.7
+    -7.74,
+    -10.6,
+    -4.84
    ],
    "libfold-uncharged": [
-    -0.95,
-    -1.47,
-    -0.4
+    -0.74,
+    -2.27,
+    0.89
    ],
    "libfold-flat-charge": [
-    -0.32,
-    -0.71,
-    0.08
+    -1.14,
+    -1.78,
+    0.23
    ]
   }
  },
@@ -4624,17 +4592,17 @@
     "beats_close": 61.0,
     "close_accepted": 0.04,
     "carried_wrong": [
-     16,
-     10,
-     18,
-     15,
-     13
+     94,
+     63,
+     88,
+     108,
+     82
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -9.31,
-     -10.11,
-     -8.54
+     -10.43,
+     -7.93
     ],
     "trailing": [
      "ja",
@@ -4647,17 +4615,17 @@
     "beats_close": 87.0,
     "close_accepted": 1.09,
     "carried_wrong": [
-     18,
-     15,
-     17,
-     12,
-     20
+     71,
+     60,
+     71,
+     49,
+     100
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      64.55,
-     63.1,
-     65.88
+     62.88,
+     66.42
     ],
     "trailing": []
    },
@@ -4667,17 +4635,17 @@
     "beats_close": 61.8,
     "close_accepted": 0.44,
     "carried_wrong": [
-     14,
-     14,
-     8,
-     10,
-     27
+     51,
+     65,
+     53,
+     77,
+     83
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      -7.83,
-     -8.66,
-     -6.99
+     -8.98,
+     -6.34
     ],
     "trailing": [
      "ja",
@@ -4690,17 +4658,17 @@
     "beats_close": 95.6,
     "close_accepted": 5.04,
     "carried_wrong": [
-     34,
-     10,
-     20,
-     11,
-     8
+     85,
+     105,
+     100,
+     87,
+     68
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
      69.32,
-     67.94,
-     70.65
+     67.46,
+     70.99
     ],
     "trailing": []
    },
@@ -4710,31 +4678,31 @@
     "beats_close": 85.1,
     "close_accepted": 0.48,
     "carried_wrong": [
-     6,
-     28,
-     16,
-     31,
-     20
+     67,
+     133,
+     63,
+     172,
+     61
     ],
-    "carried_allowed": 20
+    "carried_allowed": 100
    },
    "icu-links": {
-    "found": 7.8,
-    "cutoff": 69,
+    "found": 8.3,
+    "cutoff": 66,
     "beats_close": 85.0,
-    "close_accepted": 0.33,
+    "close_accepted": 0.36,
     "carried_wrong": [
-     15,
-     27,
-     16,
-     29,
-     12
+     78,
+     118,
+     76,
+     157,
+     60
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -1.8,
-     -2.26,
-     -1.32
+     -1.3,
+     -2.09,
+     -0.36
     ],
     "trailing": [
      "ja",
@@ -4742,22 +4710,22 @@
     ]
    },
    "uroman-links": {
-    "found": 7.3,
-    "cutoff": 66,
+    "found": 7.6,
+    "cutoff": 64,
     "beats_close": 82.9,
-    "close_accepted": 0.42,
+    "close_accepted": 0.46,
     "carried_wrong": [
-     16,
-     24,
-     13,
-     28,
-     18
+     86,
+     114,
+     58,
+     155,
+     82
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     -2.37,
+     -2.07,
      -2.91,
-     -1.84
+     -1.04
     ],
     "trailing": [
      "ja",
@@ -4765,82 +4733,82 @@
     ]
    },
    "sudachi-links": {
-    "found": 84.3,
-    "cutoff": 70,
+    "found": 84.1,
+    "cutoff": 74,
     "beats_close": 97.9,
-    "close_accepted": 4.58,
+    "close_accepted": 4.35,
     "carried_wrong": [
-     35,
-     15,
-     19,
-     17,
-     20
+     103,
+     93,
+     91,
+     104,
+     101
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     74.7,
-     73.4,
-     75.98
+     74.51,
+     73.02,
+     76.45
     ],
     "trailing": []
    },
    "libfold-uncharged": {
-    "found": 80.2,
-    "cutoff": 182,
+    "found": 80.5,
+    "cutoff": 172,
     "beats_close": 96.3,
-    "close_accepted": 4.1,
+    "close_accepted": 4.58,
     "carried_wrong": [
-     37,
-     11,
-     12,
-     22,
-     18
+     108,
+     97,
+     72,
+     120,
+     95
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     70.59,
-     69.28,
-     71.83
+     70.82,
+     69.38,
+     72.62
     ],
     "trailing": []
    },
    "libfold-links": {
-    "found": 80.2,
-    "cutoff": 148,
+    "found": 80.5,
+    "cutoff": 142,
     "beats_close": 96.3,
-    "close_accepted": 4.4,
+    "close_accepted": 4.86,
     "carried_wrong": [
-     43,
-     11,
-     11,
-     23,
-     18
+     108,
+     106,
+     68,
+     117,
+     101
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     70.62,
-     69.3,
-     71.86
+     70.82,
+     69.34,
+     72.64
     ],
     "trailing": []
    },
    "libfold-flat-charge": {
-    "found": 80.2,
-    "cutoff": 151,
+    "found": 80.5,
+    "cutoff": 140,
     "beats_close": 96.4,
-    "close_accepted": 4.12,
+    "close_accepted": 4.83,
     "carried_wrong": [
-     43,
-     11,
-     11,
-     23,
-     20
+     110,
+     93,
+     70,
+     122,
+     111
     ],
-    "carried_allowed": 20,
+    "carried_allowed": 100,
     "gain_over_anyascii": [
-     70.53,
-     69.21,
-     71.77
+     70.89,
+     69.37,
+     72.67
     ],
     "trailing": []
    }
@@ -4853,27 +4821,27 @@
     "anyascii-letters": 1.8,
     "libfold-letters": 78.9,
     "anyascii-links": 9.6,
-    "icu-links": 7.8,
-    "uroman-links": 7.3,
-    "sudachi-links": 84.3,
-    "libfold-uncharged": 80.2,
-    "libfold-links": 80.2,
-    "libfold-flat-charge": 80.2,
+    "icu-links": 8.3,
+    "uroman-links": 7.6,
+    "sudachi-links": 84.1,
+    "libfold-uncharged": 80.5,
+    "libfold-links": 80.5,
+    "libfold-flat-charge": 80.5,
     "gain_over": {
      "anyascii-links": [
-      70.62,
-      69.3,
-      71.86
+      70.82,
+      69.34,
+      72.64
      ],
      "icu-links": [
-      72.42,
-      71.15,
-      73.67
+      72.12,
+      70.7,
+      73.9
      ],
      "libfold-uncharged": [
-      0.02,
-      -0.15,
-      0.19
+      0.0,
+      -0.27,
+      0.27
      ]
     }
    },
@@ -4884,81 +4852,81 @@
     "anyascii-letters": 1.8,
     "libfold-letters": 78.9,
     "anyascii-links": 9.6,
-    "icu-links": 7.8,
-    "uroman-links": 7.3,
-    "sudachi-links": 84.3,
-    "libfold-uncharged": 80.2,
-    "libfold-links": 80.2,
-    "libfold-flat-charge": 80.2,
+    "icu-links": 8.3,
+    "uroman-links": 7.6,
+    "sudachi-links": 84.1,
+    "libfold-uncharged": 80.5,
+    "libfold-links": 80.5,
+    "libfold-flat-charge": 80.5,
     "gain_over": {
      "anyascii-links": [
-      70.62,
-      69.3,
-      71.86
+      70.82,
+      69.34,
+      72.64
      ],
      "icu-links": [
-      72.42,
-      71.15,
-      73.67
+      72.12,
+      70.7,
+      73.9
      ],
      "libfold-uncharged": [
-      0.02,
-      -0.15,
-      0.19
+      0.0,
+      -0.27,
+      0.27
      ]
     }
    }
   },
   "gain_over": {
    "ten-line-rule": [
-    79.93,
-    78.78,
-    81.06
+    80.14,
+    78.84,
+    81.38
    ],
    "libfold-0.3-keys": [
-    6.07,
-    5.33,
-    6.8
+    6.28,
+    5.37,
+    7.22
    ],
    "anyascii-letters": [
-    78.44,
-    77.21,
-    79.62
+    78.65,
+    77.34,
+    79.91
    ],
    "libfold-letters": [
-    1.3,
-    0.75,
-    1.82
+    1.51,
+    0.94,
+    2.88
    ],
    "anyascii-links": [
-    70.62,
-    69.3,
-    71.86
+    70.82,
+    69.34,
+    72.64
    ],
    "icu-links": [
-    72.42,
-    71.15,
-    73.67
+    72.12,
+    70.7,
+    73.9
    ],
    "uroman-links": [
-    72.98,
-    71.67,
-    74.22
+    72.9,
+    71.46,
+    74.43
    ],
    "sudachi-links": [
-    -4.08,
-    -5.47,
-    -2.83
+    -3.68,
+    -5.23,
+    -2.37
    ],
    "libfold-uncharged": [
-    0.02,
-    -0.15,
-    0.19
+    0.0,
+    -0.27,
+    0.27
    ],
    "libfold-flat-charge": [
-    0.08,
-    -0.04,
-    0.21
+    -0.06,
+    -0.23,
+    0.17
    ]
   }
  }
