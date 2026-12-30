@@ -99,6 +99,8 @@ libfold leads AnyAscii by 1.5 points on places, and no language trails there or 
 `trial.py` scores links files that were learned from other names, such as those of `make match-reference`, on development
 names that share no spelling with them. [This page](trials/2026-12-links-outside-wikidata.md) has a run: the links from
 Wikidata tie with AnyAscii's full table outside Wikidata and trail it in seven languages on places.
+[A charge for several readings](trials/2026-12-reading-charge.md) closes that gap, and `cutoffs.py` fits
+[the cutoffs](trials/2026-12-cutoffs.md) on names from two sources.
 
 ## Several readings of one spelling
 

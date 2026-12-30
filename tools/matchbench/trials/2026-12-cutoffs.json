@@ -1,0 +1,370 @@
+{
+ "full person": {
+  "asked": {
+   "development": {
+    "review": 256,
+    "match": 488
+   },
+   "held": {
+    "review": 218,
+    "match": 420
+   }
+  },
+  "chosen": {
+   "review": 256,
+   "match": 488
+  },
+  "before": {
+   "review": 144,
+   "match": 214
+  },
+  "development": {
+   "chosen": {
+    "random above review": 97,
+    "random": 999976,
+    "look-alikes above match": 65,
+    "look-alikes": 65264,
+    "true above review": 79.9,
+    "true above match": 37.1
+   },
+   "before": {
+    "random above review": 501,
+    "random": 999976,
+    "look-alikes above match": 2184,
+    "look-alikes": 65264,
+    "true above review": 92.1,
+    "true above match": 85.7
+   }
+  },
+  "held": {
+   "chosen": {
+    "random above review": 70,
+    "random": 999856,
+    "look-alikes above match": 7,
+    "look-alikes": 15176,
+    "true above review": 88.8,
+    "true above match": 75.5
+   },
+   "before": {
+    "random above review": 201,
+    "random": 999856,
+    "look-alikes above match": 86,
+    "look-alikes": 15176,
+    "true above review": 91.7,
+    "true above match": 90.0
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 128,
+    "random": 999975,
+    "look-alikes above match": 19,
+    "look-alikes": 18146,
+    "true above review": 81.1,
+    "true above match": 37.5
+   },
+   "before": {
+    "random above review": 544,
+    "random": 999975,
+    "look-alikes above match": 211,
+    "look-alikes": 18146,
+    "true above review": 93.7,
+    "true above match": 87.2
+   }
+  },
+  "sealed": {
+   "chosen": {
+    "random above review": 113,
+    "random": 999856,
+    "look-alikes above match": 4,
+    "look-alikes": 15225,
+    "true above review": 89.9,
+    "true above match": 75.1
+   },
+   "before": {
+    "random above review": 303,
+    "random": 999856,
+    "look-alikes above match": 142,
+    "look-alikes": 15225,
+    "true above review": 92.1,
+    "true above match": 90.8
+   }
+  }
+ },
+ "full place": {
+  "asked": {
+   "development": {
+    "review": 258,
+    "match": 510
+   },
+   "held": {
+    "review": 242,
+    "match": 312
+   }
+  },
+  "chosen": {
+   "review": 258,
+   "match": 510
+  },
+  "before": {
+   "review": 286,
+   "match": 330
+  },
+  "development": {
+   "chosen": {
+    "random above review": 99,
+    "random": 999856,
+    "look-alikes above match": 131,
+    "look-alikes": 132631,
+    "true above review": 79.4,
+    "true above match": 33.0
+   },
+   "before": {
+    "random above review": 65,
+    "random": 999856,
+    "look-alikes above match": 1609,
+    "look-alikes": 132631,
+    "true above review": 75.6,
+    "true above match": 68.0
+   }
+  },
+  "held": {
+   "chosen": {
+    "random above review": 69,
+    "random": 999791,
+    "look-alikes above match": 0,
+    "look-alikes": 12239,
+    "true above review": 79.7,
+    "true above match": 34.7
+   },
+   "before": {
+    "random above review": 40,
+    "random": 999791,
+    "look-alikes above match": 9,
+    "look-alikes": 12239,
+    "true above review": 75.9,
+    "true above match": 69.6
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 69,
+    "random": 999781,
+    "look-alikes above match": 225,
+    "look-alikes": 127293,
+    "true above review": 80.7,
+    "true above match": 33.7
+   },
+   "before": {
+    "random above review": 41,
+    "random": 999781,
+    "look-alikes above match": 1246,
+    "look-alikes": 127293,
+    "true above review": 76.6,
+    "true above match": 69.3
+   }
+  },
+  "sealed": {
+   "chosen": {
+    "random above review": 81,
+    "random": 999835,
+    "look-alikes above match": 1,
+    "look-alikes": 11969,
+    "true above review": 82.5,
+    "true above match": 37.8
+   },
+   "before": {
+    "random above review": 57,
+    "random": 999835,
+    "look-alikes above match": 19,
+    "look-alikes": 11969,
+    "true above review": 79.3,
+    "true above match": 72.6
+   }
+  }
+ },
+ "small person": {
+  "asked": {
+   "development": {
+    "review": 264,
+    "match": 516
+   },
+   "held": {
+    "review": 234,
+    "match": 470
+   }
+  },
+  "chosen": {
+   "review": 264,
+   "match": 516
+  },
+  "before": {
+   "review": 181,
+   "match": 262
+  },
+  "development": {
+   "chosen": {
+    "random above review": 97,
+    "random": 999976,
+    "look-alikes above match": 65,
+    "look-alikes": 65264,
+    "true above review": 78.5,
+    "true above match": 31.3
+   },
+   "before": {
+    "random above review": 370,
+    "random": 999976,
+    "look-alikes above match": 1519,
+    "look-alikes": 65264,
+    "true above review": 88.2,
+    "true above match": 78.7
+   }
+  },
+  "held": {
+   "chosen": {
+    "random above review": 79,
+    "random": 999856,
+    "look-alikes above match": 5,
+    "look-alikes": 15176,
+    "true above review": 88.4,
+    "true above match": 71.5
+   },
+   "before": {
+    "random above review": 162,
+    "random": 999856,
+    "look-alikes above match": 73,
+    "look-alikes": 15176,
+    "true above review": 90.4,
+    "true above match": 88.4
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 114,
+    "random": 999975,
+    "look-alikes above match": 20,
+    "look-alikes": 18146,
+    "true above review": 78.7,
+    "true above match": 31.0
+   },
+   "before": {
+    "random above review": 358,
+    "random": 999975,
+    "look-alikes above match": 135,
+    "look-alikes": 18146,
+    "true above review": 89.7,
+    "true above match": 78.8
+   }
+  },
+  "sealed": {
+   "chosen": {
+    "random above review": 124,
+    "random": 999856,
+    "look-alikes above match": 3,
+    "look-alikes": 15225,
+    "true above review": 89.3,
+    "true above match": 71.2
+   },
+   "before": {
+    "random above review": 246,
+    "random": 999856,
+    "look-alikes above match": 114,
+    "look-alikes": 15225,
+    "true above review": 91.3,
+    "true above match": 89.4
+   }
+  }
+ },
+ "small place": {
+  "asked": {
+   "development": {
+    "review": 266,
+    "match": 517
+   },
+   "held": {
+    "review": 242,
+    "match": 319
+   }
+  },
+  "chosen": {
+   "review": 266,
+   "match": 517
+  },
+  "before": {
+   "review": 298,
+   "match": 328
+  },
+  "development": {
+   "chosen": {
+    "random above review": 99,
+    "random": 999856,
+    "look-alikes above match": 131,
+    "look-alikes": 132631,
+    "true above review": 78.4,
+    "true above match": 30.7
+   },
+   "before": {
+    "random above review": 57,
+    "random": 999856,
+    "look-alikes above match": 1854,
+    "look-alikes": 132631,
+    "true above review": 73.4,
+    "true above match": 68.1
+   }
+  },
+  "held": {
+   "chosen": {
+    "random above review": 67,
+    "random": 999791,
+    "look-alikes above match": 0,
+    "look-alikes": 12239,
+    "true above review": 78.5,
+    "true above match": 32.3
+   },
+   "before": {
+    "random above review": 36,
+    "random": 999791,
+    "look-alikes above match": 11,
+    "look-alikes": 12239,
+    "true above review": 74.2,
+    "true above match": 69.5
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 70,
+    "random": 999781,
+    "look-alikes above match": 214,
+    "look-alikes": 127293,
+    "true above review": 79.3,
+    "true above match": 31.4
+   },
+   "before": {
+    "random above review": 44,
+    "random": 999781,
+    "look-alikes above match": 1468,
+    "look-alikes": 127293,
+    "true above review": 74.5,
+    "true above match": 69.2
+   }
+  },
+  "sealed": {
+   "chosen": {
+    "random above review": 95,
+    "random": 999835,
+    "look-alikes above match": 1,
+    "look-alikes": 11969,
+    "true above review": 81.3,
+    "true above match": 35.7
+   },
+   "before": {
+    "random above review": 68,
+    "random": 999835,
+    "look-alikes above match": 26,
+    "look-alikes": 11969,
+    "true above review": 77.0,
+    "true above match": 72.0
+   }
+  }
+ }
+}

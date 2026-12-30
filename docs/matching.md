@@ -53,10 +53,12 @@ the numbers differ.
 Take ordinals out of a name before you prepare it and pass them to
 `fold_match_decide`. Louis XIV and Louis XV are then never a match.
 
-The cutoffs fit one set of calibration names. On other names more wrong
-pairs can pass, so treat a match as a strong hint and don't promise a
-rate of errors. libfold compares text. It doesn't know
-whether two records mean the same person.
+The cutoffs are strict about names that look alike, so many true pairs
+land in review. Of the places that score above the lower cutoff, more than
+half do. Other names can let more wrong pairs through than the names
+behind the cutoffs did. Treat a match as a strong hint and don't promise a
+rate of errors. libfold compares text. It doesn't know whether two records
+mean the same person.
 
 ## Show why
 
