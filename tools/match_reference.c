@@ -33,7 +33,6 @@ typedef struct row {
 /* Everything the links file holds, before it is packed. */
 typedef struct model {
     const char *profile;
-    char *cutoffs; /* The text of cutoffs.json. */
     char names[MAX_LANGUAGES][5];
     uint32_t first[MAX_LANGUAGES + 1];
     uint32_t languages;
@@ -463,25 +462,27 @@ static void put_languages(const model *m, buffer *out, const uint32_t *masks) {
     out->size += m->languages * bitmap;
 }
 
-/* The reference writes, for each profile and kind, the cutoff for random pairs and the one for look-alikes. */
+/* From tools/matchbench/cutoffs.py: the score to exceed for review and for a match. */
 static void put_cutoffs(const model *m, buffer *out) {
     static const struct {
-        const char *reference;
+        const char *profile;
         const char name[8];
-    } kinds[KINDS] = {{"people", "people"}, {"cities", "places"}};
-    for (size_t i = 0; i < KINDS; i++) {
-        char key[32];
-        snprintf(key, sizeof key, "\"%s/%s\": [", m->profile, kinds[i].reference);
-        const char *at = strstr(m->cutoffs, key);
-        double values[2];
-        if (at == NULL || sscanf(at + strlen(key), "%lf ,%lf", &values[0], &values[1]) != 2) {
-            fail("no cutoffs", key);
+        uint32_t review;
+        uint32_t match;
+    } cutoffs[] = {
+        {"full", "people", 256, 488},
+        {"full", "places", 258, 510},
+        {"small", "people", 264, 516},
+        {"small", "places", 266, 517},
+    };
+    for (size_t i = 0; i < sizeof cutoffs / sizeof *cutoffs; i++) {
+        if (strcmp(cutoffs[i].profile, m->profile) == 0) {
+            for (size_t j = 0; j < sizeof cutoffs[i].name; j++) {
+                put(out, (unsigned char)cutoffs[i].name[j], 1);
+            }
+            put(out, cutoffs[i].review, 4);
+            put(out, cutoffs[i].match, 4);
         }
-        for (size_t j = 0; j < sizeof kinds[i].name; j++) {
-            put(out, (unsigned char)kinds[i].name[j], 1);
-        }
-        put(out, (uint32_t)(int32_t)(values[0] * FOLD_MATCH_UNIT), 4);
-        put(out, (uint32_t)(int32_t)(values[1] * FOLD_MATCH_UNIT), 4);
     }
 }
 
@@ -697,7 +698,6 @@ int main(int argc, char **argv) {
         m->profile = profiles[p];
         read_vocabulary(m, argv[1]);
         read_weights(m, argv[1]);
-        m->cutoffs = (char *)read_file(argv[1], "dev/cutoffs.json").data;
         find_shared(m);
         repair_costs(m);
         buffer file = pack(m);
@@ -718,7 +718,6 @@ int main(int argc, char **argv) {
             free(m->costs[i / MAX_LANGUAGES][i % MAX_LANGUAGES]);
         }
         free(m->background);
-        free(m->cutoffs);
         free(m->rows);
         free(m);
         free(storage);

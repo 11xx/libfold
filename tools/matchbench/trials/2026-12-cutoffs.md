@@ -41,3 +41,37 @@ name comes back in many pairs.
 | The new cutoffs hold in every test | Still no error rate is promised. That takes an upper bound on two fresh samples in a row |
 
 No cutoff is changed after the left-out samples are scored, except by the rule in the table.
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before. The full numbers are in the file beside
+this one with the ending `.json`.
+
+**The new cutoffs are taken for both profiles and both kinds.** On the names left out of the fit, none lets more than 128 of
+a million random pairs pass review, where 200 is the limit, and none more than 1.77 in 1,000 look-alikes pass match, where 2
+is. Scores and cutoffs count in 32nds of a natural-log unit:
+
+| | Review, before | Review, new | Match, before | Match, new |
+| --- | ---: | ---: | ---: | ---: |
+| `links.full`, people | 144 | 256 | 214 | 488 |
+| `links.full`, places | 286 | 258 | 330 | 510 |
+| `links.small`, people | 181 | 264 | 262 | 516 |
+| `links.small`, places | 298 | 266 | 328 | 517 |
+
+What passes with `links.full` on the names left out, before and after:
+
+| | Random pairs above review, of a million | Look-alikes above match, in 1,000 | True pairs above review, in percent | True pairs above match, in percent |
+| --- | ---: | ---: | ---: | ---: |
+| `spent` people | 544 to 128 | 11.6 to 1.0 | 93.7 to 81.1 | 87.2 to 37.5 |
+| `sealed` people | 303 to 113 | 9.3 to 0.3 | 92.1 to 89.9 | 90.8 to 75.1 |
+| `spent` places | 41 to 69 | 9.8 to 1.8 | 76.6 to 80.7 | 69.3 to 33.7 |
+| `sealed` places | 57 to 81 | 1.6 to 0.1 | 79.3 to 82.5 | 72.6 to 37.8 |
+
+- **The match cutoff costs a lot.** It keeps look-alikes out, and more than half of the true pairs that pass review on places
+  no longer pass as a match. They go to a person instead.
+- **Names outside Wikidata set all four pairs of cutoffs.** They ask for more than the ones from Wikidata every time.
+- **What the look-alikes are.** Among the development names that still pass as a match with `links.full` are Janesville and
+  Zanesville, Princeton and Provincetown, Sibelius and Simpelius. A few are one name listed twice, such as Cheongju and
+  Ch'ongju, which makes the cutoff a little stricter than it has to be. This was looked at after scoring and changed nothing.
+- **No error rate follows.** For people, the review cutoffs of both profiles let more than 100 random pairs pass in both
+  samples left out, although at most 100 pass in the names they are fitted on.

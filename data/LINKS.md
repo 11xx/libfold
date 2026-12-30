@@ -65,10 +65,11 @@ Otherwise it is the shared penalty of the spelling plus the shift of the
 class in that language. Penalties count as at most `333 << 15`.
 
 The cutoffs count in 32nds of a natural-log unit, as scores do. A score
-has to exceed them. In the calibration names, 1 in 10,000 random pairs
-pass the lower one and 1 in 1,000 look-alikes pass the upper one, counted
-without a charge for several readings. Other names can pass more often, so
-neither is a promise.
+has to exceed them. In the names they are fitted on, at most 1 in 10,000
+random pairs pass the one for review and 1 in 1,000 look-alikes the one
+for a match. On names left out of the fit, up to 1.3 in 10,000 and 1.8 in
+1,000 passed. [The page on the fit](../tools/matchbench/trials/2026-12-cutoffs.md)
+has the numbers. Other names can pass more often, so neither is a promise.
 
 ## Checks
 
