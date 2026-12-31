@@ -207,7 +207,7 @@ class Draws:
     """
 
     COUNT = 1000
-    DEPTH = 50  # A cutoff in a draw lies above the score that this many times the rate exceed.
+    DEPTH = 50  # Cutoffs are first looked for above the score that this many times the rate exceed.
 
     def __init__(self, tests: list[sample.Pairs]) -> None:
         self.weights = pair_weights(np.concatenate([languages_of(pairs) for pairs in tests]))
@@ -228,19 +228,27 @@ class Draws:
 
     def cutoffs(self, random: np.ndarray) -> np.ndarray:
         """The score that no more than the rate of the random pairs of each draw exceed."""
-        floor = cutoff(random, RATE * self.DEPTH)
-        top = np.flatnonzero(random > floor)
-        top = top[np.argsort(-random[top], kind="stable")]
-        if not len(top):
-            return np.full(len(self.times), floor)
-        starts = np.flatnonzero(np.r_[True, np.diff(random[top]) != 0])
-        values = np.concatenate([random[top][starts].astype(np.int64), [floor]])
-        found = []
-        for times, allowed in zip(np.array_split(self.times, 20), np.array_split(self.allowed, 20), strict=True):
-            above = np.add.reduceat(times[:, self.ends[top, 0]] * times[:, self.ends[top, 1]], starts, axis=1)
-            over = np.cumsum(above, axis=1, dtype=np.float64) > allowed[:, None]
-            found.append(values[np.where(over.any(1), over.argmax(1), len(values) - 1)])
-        return np.concatenate(found)
+        depth, lowest = self.DEPTH, random.min()
+        while True:
+            floor = cutoff(random, RATE * depth) if RATE * depth < 1 else lowest
+            depth *= 4
+            top = np.flatnonzero(random > floor)
+            top = top[np.argsort(-random[top], kind="stable")]
+            if not len(top):
+                if floor == lowest:
+                    return np.full(len(self.times), floor)
+                continue
+            starts = np.flatnonzero(np.r_[True, np.diff(random[top]) != 0])
+            values = np.concatenate([random[top][starts].astype(np.int64), [floor]])
+            found, enough = [], True
+            for times, allowed in zip(np.array_split(self.times, 20), np.array_split(self.allowed, 20), strict=True):
+                above = np.add.reduceat(times[:, self.ends[top, 0]] * times[:, self.ends[top, 1]], starts, axis=1)
+                over = np.cumsum(above, axis=1, dtype=np.float64) > allowed[:, None]
+                found.append(values[np.where(over.any(1), over.argmax(1), len(values) - 1)])
+                enough = enough and bool(over.any(1).all())
+            # Where too few pairs lie above the floor, the cutoff is further down, unless nothing is.
+            if enough or floor == lowest:
+                return np.concatenate(found)
 
     def hits(self, true: np.ndarray, random: np.ndarray) -> np.ndarray:
         """The true pairs above the cutoff of each draw."""

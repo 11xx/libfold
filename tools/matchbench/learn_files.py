@@ -3,8 +3,9 @@
 the gate found one too low.
 
 AnyAscii gets two files of the same kind, learned from the same names, so that gate.py can score every system with the
-library. `make links-tools` builds the two programs that this needs. The files come out the same every time from the
-same spellings, but see known() in wikidata.py on fetching those again.
+library. `make links-tools` builds what this needs. The files come out the same every time from the same spellings and
+readings, but see known() in wikidata.py on fetching the spellings again. --fold-cli names another build, for the readings
+of an older commit.
 """
 
 import argparse
@@ -80,11 +81,13 @@ def main() -> None:
     parser.add_argument("--items", type=Path, required=True, help="items.tsv of collect.py")
     parser.add_argument("--cache", type=Path, required=True, help="where wikidata.py keeps what it fetched")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "learned", help="for the weights")
+    parser.add_argument("--fold-cli", type=Path, default=readings.CLI, help="the build whose readings teach the links")
     parser.add_argument("--general", action="store_true", help="add the row und, for languages that the links lack")
     parser.add_argument("--keep", action="store_true", help="use the weights that are there, for new cutoffs")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    readings.CLI = args.fold_cli
     places = {system: args.work / f"all.{system}" for system in more_names.SYSTEMS}
     if not args.keep:
         items = names_learned(args.items, args.cache)

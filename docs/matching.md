@@ -127,7 +127,7 @@ it refuses the name. `fold_links_language` says whether the links know a languag
   Chinese, had the links not learned them, it would lose 16 to 32. [The trial](../tools/matchbench/trials/2026-12-new-languages.md)
   used names from Wikidata only, and single languages lose more than the average.
 - **It needs readings.** Where libfold leaves a script unread, there is nothing to compare and the answer is review.
-- **Use the codes of the links.** `jpn` is not `ja`. It gets the general row and finds less, without a warning.
+- **Use the codes of the links.** `jpn` is not `ja`. It gets the general row and finds less. Only `fold-cli` says so.
   A tag such as `zh-Hant` is refused.
 
 The links can learn a new language from names that are spelled in it and in others. How many it takes depends on the
@@ -175,12 +175,15 @@ higher than all but 1 in 10,000 random pairs, in percent:
 | A ten-line rule for similar letters | 56.3 | 32.9 |
 
 Most of the gain over simple rules comes from the learned links, which work with other
-spellings too. libfold's readings add 0.6 points on people (0.3 to 1.0) and 3.3 on places
-(2.0 to 4.2). They add most in Thai, Tamil, Telugu, Arabic and Persian.
+spellings too. `links.full` is ahead of AnyAscii with links of its own by 0.6 points on people (0.3 to 1.0) and
+3.3 on places (2.0 to 4.2). Each of the two was learned with the settings that suit it. With the same settings for both, in
+the size of `links.small`, libfold's readings give 1.1 points more on people (0.7 to 1.5) and 3.6 on places (2.3 to 4.9).
+They help most in Thai, Tamil, Telugu, Arabic and Persian.
 
 - **No language is weak as a whole** beside AnyAscii. In 12 of the 23 the two tie on people.
 - **People between Chinese and Japanese** are 3.9 points behind AnyAscii. The two languages often write
   a name with the same characters. libfold reads each in its own language, so that likeness is lost.
+  [Compare the characters first](#limits).
 - **Chinese with Thai** is the lowest of the reported pairs of scripts, with 70 percent of people and 51 percent of
   places. Latin letters count as one script there, so a single pair of languages can be lower.
 - **Other names will differ.** Those of the test are names that Wikidata has in many languages.
@@ -211,8 +214,11 @@ Call what they show inferred.
 
 ## Limits
 
+- **The same characters in two languages are no match by themselves.** 黒澤明 in Japanese and 黑澤明 in Chinese are
+  read `kurosawaakira` and `heizeming`, and the answer is no match. Fold both with `fold_primary` first: it gives 黑泽明 for each,
+  and equal folds are the same spelling.
 - 64 readings for each name and 40 letters for each reading.
-- Words pair in any order only when both names have 2 to 6 of them. A name
+- Words pair in any order only when both names have 2 to 6 of them, and the answer doesn't say when one has more. A name
   written without spaces, such as 坂本龍一, is compared in the order it is
   written. Ryuichi Sakamoto is not found that way.
 - Both links files know 23 languages: ar bn de el en fa fr he hi hy ja ka ko lt

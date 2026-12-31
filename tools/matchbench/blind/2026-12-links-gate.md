@@ -123,7 +123,7 @@ By the rules above:
 - **The lead rests on no single language.** Without any one of them it stays above zero.
 - **People between Chinese and Japanese** are behind by 3.9 points (3.1 to 4.8). Both languages often write such a name with the same
   characters. AnyAscii reads them alike in both, and libfold reads each in its own language. The rules look at whole languages, so nothing follows for the files.
-- **The lowest of the reported pairs of scripts** is Chinese with Thai: 70 percent of people and 51 of places. Most pairs of scripts hold
+- **The lowest of the reported pairs of scripts** is Chinese with Thai: 70 percent of people and 51 of places. Some pairs of scripts hold
   several pairs of languages, and the `.json` has no share for each of those.
 - **Pairs with a name of one word** show no lead on people, 0.5 points (-0.7 to 1.8). These are the pairs where AnyAscii gives at most one word for at
   least one of the two names. The other name can have more. Pairs with more words on both sides lead by 0.6 (0.4 to 0.9).

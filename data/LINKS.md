@@ -25,7 +25,8 @@ prepared with one file can't be compared with names prepared with the other.
 languages above. [The list](../tools/matchbench/training/2026-12-links.items)
 names the items they were taken from, and
 [learn_files.py](../tools/matchbench/learn_files.py) makes the files from them
-with `--general`. It gives these bytes with the readings of commit 32ead0d.
+with `--general`. It gives these bytes with the readings of commit 32ead0d: build
+`fold-cli` there and name it with `--fold-cli`.
 Later repairs of readings change 15 of the 260,712 different spellings that
 the items on the list have in the 23 languages.
 
@@ -43,8 +44,8 @@ had read, under [rules written before](../tools/matchbench/blind/2026-12-links-g
 That was before the general row was added. It moves some costs of the 23 languages by
 one or two in the last place. After rounding none of the 25.6 million costs
 between two of the languages differs in either file, so their scores are the ones that were tested.
-The items on the list of the test have 131,408 different spellings in the 23 languages. 7 of them have been read
-differently since, 4 Japanese ones and 3 Korean.
+The items on the list of the test have 131,408 different spellings in the 23 languages. 9 of them have been read
+differently since, 6 Japanese ones and 3 Korean.
 
 ## Where the numbers come from
 

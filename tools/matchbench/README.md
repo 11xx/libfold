@@ -24,7 +24,7 @@ readings are. Scoring them apart shows where a miss comes from.
 | libfold with the conventions of the language | `letters`, the number of letters to change |
 | AnyAscii | `rule`, ten lines that merge similar letters and drop vowels |
 | ICU `Any-Latin; Latin-ASCII` | `keys`, the 0.3.0 sound keys |
-| uroman, told the language | |
+| uroman, told the language where it has rules for it | |
 | Sudachi for Japanese, AnyAscii for the rest | |
 
 `links` has the design of the library's [matcher](../../docs/matching.md): spelling groups of 0 to 2 letters, one table for
@@ -75,6 +75,14 @@ rather than writes by sound are partly filtered out by the English side. The res
 - `gain_over_anyascii`: points gained, with a 95% range from drawing whole items again, at both ends of a random pair too. About
   500 random pairs decide a cutoff, so each draw sets every cutoff again.
 - `trailing`: languages where that whole range is below zero.
+
+**Two things make the older numbers rougher than they look.** They are those of `development.json`, the two sealed samples and the
+trials before the cutoffs of the gate.
+
+- **Pairs of languages don't count alike in a cutoff.** One with more true names has more random pairs too. In a draw it also counts for more when
+  its names come up more often. The gate and the trial of new languages count each pair alike.
+- **Some look-alikes aren't alike.** An item whose English name has a letter such as Ø was taken for a neighbour of the others like it.
+  That is 9 percent of the look-alikes of places in development, and it raises `beats_close` and lowers `close_accepted`.
 
 **The `.json` files of the sealed samples have older ranges, which are too narrow.** They come from a million random pairs and keep
 each cutoff as it came out. The ranges in the tables here and at the end of the pages set the cutoff again and are about twice as wide.
@@ -146,7 +154,17 @@ shown.
 [their cutoffs](trials/2026-12-gate-cutoffs.md) on names from two sources, and `gate.py` scores them once on fresh names by the rules of
 [the gate](blind/2026-12-links-gate.md). `make links-tools` builds the programs they need.
 
-`learn_files.py` needs only names from Wikidata and the archives above, and it takes the cutoffs from the repository. Repeating
+`learn_files.py` needs only names from Wikidata and the archives above, and it takes the cutoffs from the repository. For the
+bytes of the files here it also needs the readings that taught them, from a second checkout:
+
+```sh
+make links-tools
+git worktree add ../libfold-32ead0d 32ead0d && make -C ../libfold-32ead0d build/fold-cli
+venv/bin/python tools/matchbench/learn_files.py --general --fold-cli ../libfold-32ead0d/build/fold-cli \
+    --items build/matchbench/items.tsv --cache build/links --out build/new-links
+```
+
+Repeating
 the fit of the cutoffs takes more: `cutoffs.py` also reads the names of the reference of `make match-reference`, which are not in
 this repository. They are one of its two samples left out of the fit.
 

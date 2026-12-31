@@ -50,13 +50,18 @@ def plain(text: str) -> str:
     return re.sub(r"\s*[(,\uff08\u060c\u3001].*$", "", text).casefold().strip()
 
 
+def english_words(labels: dict[str, str]) -> set[str]:
+    """The words of the English name in plain letters. One with another letter, such as \u00d8rsted, leaves the rest in."""
+    return {plain_word for word in labels.get("en", "").split() for plain_word in readings.words(word).split()}
+
+
 def known_names(reference: Path) -> tuple[set[tuple[str, str]], set[str]]:
     """Every spelling the reference has in each language, and every English word of four letters or more."""
     spellings, english = set(), set()
     for path in sorted((reference / "data").glob("*.json")):
         for labels in json.loads(path.read_text(encoding="utf-8")).values():
             spellings |= {(lang, plain(text)) for lang, text in labels.items()}
-            english |= {word for word in readings.words(labels.get("en", "")).split() if len(word) > 3}
+            english |= {word for word in english_words(labels) if len(word) > 3}
     return spellings, english
 
 
@@ -67,7 +72,7 @@ def draw_items(reference: Path, items: list[sample.Item]) -> list[sample.Item]:
     for item in items:
         item.labels = {lang: text for lang, text in item.labels.items() if lang in SHARED}
         seen = any((lang, plain(text)) in spellings for lang, text in item.labels.items())
-        if len(item.labels) > 1 and not seen and not english & set(readings.words(item.labels.get("en", "")).split()):
+        if len(item.labels) > 1 and not seen and not english & english_words(item.labels):
             kept.append(item)
     return kept
 

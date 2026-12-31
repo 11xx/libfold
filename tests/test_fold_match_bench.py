@@ -30,6 +30,7 @@ import new_languages
 import readings
 import run
 import sample
+import trial
 import wikidata
 
 
@@ -121,6 +122,32 @@ class SampleTest(unittest.TestCase):
             self.assertNotEqual(group[found.labels[a]], group[found.labels[b]])
         for a, b in found.true.tolist():
             self.assertEqual(group[found.labels[a]], group[found.labels[b]])
+
+
+    def test_names_without_plain_letters_are_no_neighbours(self) -> None:
+        items = [person("a", en="Ødsted"), person("b", en="Ærø"), person("c", en="Anna"), person("d", en="Hanna")]
+        sample.divide(items)
+        near = {name: [item.name for item in found] for name, found in sample.neighbours(items).items()}
+        self.assertEqual(near, {"a": [], "b": [], "c": ["d"], "d": ["c"]})
+
+    def test_a_letter_like_o_with_a_stroke_leaves_the_other_words(self) -> None:
+        self.assertEqual(trial.english_words({"en": "Hans Christian Ørsted"}), {"hans", "christian"})
+
+
+class DrawsTest(unittest.TestCase):
+    def test_a_cutoff_can_lie_far_below_a_tied_score(self) -> None:
+        labels = [("de" if i % 2 else "ru", str(i)) for i in range(20)]
+        generator = np.random.default_rng(3)
+        ends = np.column_stack((2 * generator.integers(10, size=10_000), 2 * generator.integers(10, size=10_000) + 1))
+        ends = ends[ends[:, 0] // 2 != ends[:, 1] // 2]
+        true = np.array([[2 * i, 2 * i + 1] for i in range(10)], np.int32)
+        owners = np.arange(20) // 2
+        draws = run.Draws([sample.Pairs(labels, true, ends, true, np.arange(10), owners)])
+        limits = draws.cutoffs(np.where(ends[:, 0] == 0, 99, 7))
+        absent = draws.times[:, 0] == 0
+        self.assertGreater(absent.sum(), 100)
+        self.assertEqual(set(limits[absent].tolist()), {7})
+        self.assertEqual(set(limits[~absent].tolist()), {99})
 
 
 class CutoffsTest(unittest.TestCase):

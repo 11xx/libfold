@@ -115,22 +115,32 @@ def spelled_apart(items: list[Item]) -> dict[tuple[str, str], list[Item]]:
 
 
 def neighbours(items: list[Item]) -> dict[str, list[Item]]:
-    """The other items whose English or typed spelling shares most letter pairs. No reading system has a say."""
+    """The other items whose English or typed spelling shares most letter pairs. No reading system has a say.
+
+    An item without such a spelling in plain letters has none. The 60 that share the most pairs are ranked by the share
+    of all pairs that they have in common, so a shorter spelling that is closer can be left out.
+    """
     grams: dict[str, frozenset[str]] = {}
     index: dict[str, list[int]] = {}
     for i, item in enumerate(items):
         spelling = item.labels.get("en") or item.labels.get("ja-Latn") or item.labels.get("zh-Latn") or ""
         text = f"^{words(spelling)}$"
+        if text == "^$":
+            continue
         grams[item.name] = frozenset(text[k : k + 2] for k in range(len(text) - 1))
         for gram in sorted(grams[item.name]):
             index.setdefault(gram, []).append(i)
     found = {}
     for item in items:
+        if item.name not in grams:
+            found[item.name] = []
+            continue
         shared = np.bincount(np.concatenate([index[gram] for gram in sorted(grams[item.name])]), minlength=len(items))
         likeness = shared / np.array([len(grams[item.name]) + 1])
         order = np.lexsort((np.arange(len(items)), -likeness))[:60]
+        order = [i for i in order if shared[i] > 0]
         order = sorted(order, key=lambda i: (-shared[i] / len(grams[items[i].name] | grams[item.name]), i))
-        found[item.name] = [items[i] for i in order if items[i].group != item.group and shared[i] > 0]
+        found[item.name] = [items[i] for i in order if items[i].group != item.group]
     return found
 
 
@@ -145,7 +155,8 @@ def pairs(
 ) -> Pairs:
     """Pairs of these items. Random pairs may draw on others too, for a kind that has few items of its own.
 
-    Each pair of languages gets random pairs in step with its true ones, or as many as any other if even.
+    Each pair of languages gets random pairs in step with its true ones, or as many as any other if even. A new test should
+    ask for even: found counts each pair of languages alike, and otherwise the cutoff doesn't.
     among says which pairs of languages to take.
     """
     others = others or items
