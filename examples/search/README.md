@@ -4,8 +4,8 @@ A recipe to copy into your program. It uses `fold_tokens` as it is and
 adds only simple rules. With a [links file](../../data/LINKS.md) it also finds names
 that only sound alike. [search.py](search.py) keeps the index in SQLite FTS5.
 [search.js](search.js) keeps it in the memory of a page. Both return the same
-results in the same order. The titles as written are the exception for letters newer than the Unicode data of Python or the
-browser: the two can disagree there on which small letter belongs to a capital.
+results in the same order. Letters newer than the Unicode data of Python or the browser are the exception: the two can
+disagree on which small letter belongs to a capital, in a title as written and in what sounds alike.
 
 ```sh
 make search-example

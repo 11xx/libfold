@@ -6,6 +6,15 @@ const {wasm, records, queries, removed, limit, failing, links, review, text = ""
     JSON.parse(readFileSync(0, "utf-8"));
 const fold = await Fold.load(new Uint8Array(readFileSync(wasm)));
 const index = new Index(fold, links && new Links(fold, new Uint8Array(readFileSync(links))));
+if (links) {
+    let refused = false;
+    try {
+        new Links(fold, new Uint8Array(readFileSync(links)));
+    } catch {
+        refused = true;
+    }
+    if (!refused) throw new Error("a Fold took a second links file");
+}
 if (review !== undefined) index.links.review = review;
 for (const record of records) index.add(...record);
 for (const id of removed) index.remove(id);

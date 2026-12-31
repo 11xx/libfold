@@ -103,9 +103,10 @@ export class Fold {
     }
 }
 
-// How alike two names sound, from the bytes of a links file. A Fold holds one of them at a time.
+// How alike two names sound, from the bytes of a links file. A Fold holds one of them, so another file needs its own Fold.
 export class Links {
     constructor(fold, bytes) {
+        if (fold.links) throw new Error("this Fold has a links file already");
         this.wasm = fold.wasm;
         const input = this.wasm.search_input(bytes.length);
         if (input === 0) throw new Error("the links file is too long");
@@ -113,6 +114,7 @@ export class Links {
         const at = this.wasm.search_links(bytes.length);
         if (at === 0) throw new Error("this is no links file for this libfold");
         this.fold = fold;
+        fold.links = this;
         this.review = new Int32Array(this.wasm.memory.buffer, at, 1)[0];
     }
 

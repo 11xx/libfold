@@ -455,7 +455,7 @@ class Index:
 
 
 def read_records(path: pathlib.Path) -> list[tuple[int, str, list[str]]]:
-    rows = [line.split("\t") for line in path.read_text("utf-8").split("\n") if line and not line.startswith("#")]
+    rows = [line.split("\t") for line in path.read_text("utf-8-sig").split("\n") if line and not line.startswith("#")]
     return [(i, row[0], [text for text in row[1:] if text]) for i, row in enumerate(rows, start=1)]
 
 
