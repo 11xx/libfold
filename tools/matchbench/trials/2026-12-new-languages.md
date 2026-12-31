@@ -177,9 +177,15 @@ What follows, line by line from the table of rules:
 
 ### How to read it
 
-- **What a stand-in finds depends on the language.** For a language in Latin or Cyrillic letters the general row is within 3 points of links that
-  learned it, when the other name is in a language they know. For Chinese it finds 44 percent of the places where the control finds 76.
+- **What a stand-in finds depends on the language.** For languages in Latin or Cyrillic letters the general row is on average within 3 points of links
+  that learned them, when the other name is in a language they know. Portuguese places are the furthest, by 4.8. For Chinese it finds 44 percent of the places where the control finds 76.
 - **The first names help most where the general row is weak.** In East Asia 16 names make up more than half of what is missing. For the
   languages outside, 64 names add half a point.
 - **Luck matters with 16 names.** Three draws of names lie up to 6.7 points apart, and at 64 names up to 3.1.
 - **The control has met these names' neighbours.** All of this is Wikidata, on both ends. A second source is still missing, as the plan for new languages asks.
+
+### The small file
+
+The plan did not ask for this. `links.small` with `und` was scored once, after everything above, for the languages outside with one side in them. It
+finds 87.5 percent of the people and 83.8 of the places, where `links.full` finds 87.8 and 85.5. It has no control of its own. The file grows by 4
+percent, and none of the 2,079,318 pairs in the 23 languages changes its score there either.

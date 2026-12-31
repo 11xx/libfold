@@ -154,6 +154,9 @@ AnyAscii with links learned from the same names:
 | `links.full` over the full table | 0.6 (0.3 to 1.0) | 3.3 (2.0 to 4.2) |
 | `links.small` over the small table | 1.1 (0.7 to 1.5) | 3.6 (2.3 to 4.9) |
 
+`new_languages.py` keeps families of languages out of the training names and gives a few names back.
+[That trial](trials/2026-12-new-languages.md) is behind the row `und`, which serves languages that the links never learned.
+
 ## Several readings of one spelling
 
 The guess was that extra readings raise the scores of strangers. They do. One cutoff serves every language, so the ones that

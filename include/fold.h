@@ -377,9 +377,9 @@ typedef struct fold_match {
     bool complete; /* False when a reading was over a limit or has a letter the links do not know. */
 } fold_match;
 
-/* Read a name with the primary fold and the conventions that serve its language, and make it ready to compare.
- * language is a code of the links, such as ja. Places in the original are Unicode scalars from zero. Letters that the
- * reading does not spell, such as combining marks, belong to a letter beside them. */
+/* Read a name by the conventions of its language, a code such as ja, and make it ready to compare. A language that the
+ * links lack, such as sv, takes their row und if they have one. Places in the original are Unicode scalars from zero.
+ * Letters that the reading does not spell, such as combining marks, belong to a letter beside them. */
 FOLD_API fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *tables,
                                              const fold_allocator *alloc, const char *language, size_t language_len,
                                              const char *text, size_t text_len, fold_match_name **out);

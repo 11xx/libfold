@@ -149,11 +149,26 @@ static fold_status prepare_readings(const fold_links *links, const fold_allocato
     return st;
 }
 
+/* The number of a language, or that of und when the links have it and lack the language. A tag such as zh-Hant is
+ * refused rather than compared worse than zh. */
+static fold_status find_language(const fold_links *links, const char *code, size_t len, uint32_t *number) {
+    fold_status st = fold_links_language(links, code, len, number);
+    if (st == FOLD_OK || code == NULL || len < 2 || len > 3) {
+        return st;
+    }
+    for (size_t i = 0; i < len; i++) {
+        if (code[i] < 'a' || code[i] > 'z') {
+            return st;
+        }
+    }
+    return fold_links_language(links, "und", 3, number);
+}
+
 fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *tables, const fold_allocator *alloc,
                                     const char *language, size_t language_len, const char *text, size_t text_len,
                                     fold_match_name **out) {
     uint32_t number;
-    if (links == NULL || out == NULL || fold_links_language(links, language, language_len, &number) != FOLD_OK) {
+    if (links == NULL || out == NULL || find_language(links, language, language_len, &number) != FOLD_OK) {
         return FOLD_INVALID_ARGUMENT;
     }
     fold_allocator resolved = {0};

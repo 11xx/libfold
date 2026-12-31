@@ -31,7 +31,6 @@ import trial
 import wikidata
 
 SYSTEM, PROFILE = "R.full", "full"
-GENERAL = "und"
 SIZES, DRAWS = (16, 64, 256), 3
 RANDOM, PER_PAIR = 1_000_000, 200
 OUTSIDE = tuple(lang for lang in run.LANGUAGES if "-" not in lang and lang not in trial.SHARED)
@@ -102,21 +101,6 @@ def lessons(kinds: dict[str, str], labels: list[misses.Label], away: Collection[
     }
 
 
-def spellings(labels: list[misses.Label], sparse: Collection[str], pair_count: int) -> str:
-    """A vocabulary in which a language with few names or none has every spelling of the other languages."""
-    full = misses.vocabulary([label for label in labels if label[2] not in sparse], pair_count).splitlines(True)
-    lines = defaultdict(list)
-    for line in full:
-        lines[line.split("\t")[0]].append(line)
-    everywhere = {line.split("\t")[1] for line in full}
-    for lang in sparse:
-        own = misses.vocabulary([label for label in labels if label[2] == lang], 1).splitlines()
-        seen = {line.split("\t")[1]: line.split("\t")[3] for line in own}
-        for text in sorted(everywhere | {text for text in seen if len(text) == 1}):
-            lines[lang].append(f"{lang}\t{text}\t{text}\t{seen.get(text, 0)}\n")
-    return "".join(line for lang in sorted(lines) for line in lines[lang])
-
-
 def learn(table: Table, kinds: dict[str, str], labels: list[misses.Label], pair_count: int, work: Path) -> None:
     """One links file, kept for the next run. The weights and the names behind it go away again."""
     folder = table.folder(work)
@@ -129,7 +113,8 @@ def learn(table: Table, kinds: dict[str, str], labels: list[misses.Label], pair_
     if table.size is None or table.own:
         vocabulary = misses.vocabulary(kept, pair_count)
     else:
-        vocabulary = spellings(kept, away if table.size else (GENERAL,), pair_count)
+        sparse = away if table.size else (misses.GENERAL,)
+        vocabulary = misses.sparse_vocabulary(kept, sparse, pair_count)
     misses.teach(SYSTEM, kept, vocabulary, folder)
     learn_files.make_file((SYSTEM, folder, folder))
     for name in (f"{PROFILE}.costs", f"{PROFILE}.background", "strings.R"):
@@ -157,9 +142,9 @@ def draw_pairs(test: Test, items: list[sample.Item]) -> sample.Pairs:
 
 # How a name in a withheld language is read and which row of the links it takes when they never learned it
 STAND_INS = {
-    "general": lambda lang: GENERAL,
-    "general, plain reading": lambda lang: GENERAL,
-    "relative": lambda lang: RELATIVES.get(lang, GENERAL),
+    "general": lambda lang: misses.GENERAL,
+    "general, plain reading": lambda lang: misses.GENERAL,
+    "relative": lambda lang: RELATIVES.get(lang, misses.GENERAL),
     "English": lambda lang: "en",
 }
 
@@ -170,7 +155,7 @@ def write_names(test: Test, pairs: sample.Pairs, work: Path) -> None:
     folder.mkdir(exist_ok=True)
     np.concatenate([pairs.true, pairs.random]).astype("<i4").tofile(folder / "pairs")
     own = misses.library_readings(pairs.labels)
-    plain = misses.library_readings([(GENERAL, text) for _, text in pairs.labels])
+    plain = misses.library_readings([(misses.GENERAL, text) for _, text in pairs.labels])
     away = GROUPS[test.group]
     for name, stand_in in {"learned": lambda lang: lang, **STAND_INS}.items():
         with (folder / f"{name}.tsv").open("w", encoding="utf-8") as out:

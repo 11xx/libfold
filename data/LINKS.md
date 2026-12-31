@@ -59,6 +59,11 @@ it occurs. It writes the weights there as `fit.PROFILE`, and the whole
 costs that they give. `tools/make_links.c` packs the weights and stops
 unless the library reads back every cost.
 
+A language with few names, up to 256 or so, needs help in `vocab.READER`: every spelling that any
+language has, with 0 for the ones that its own names don't show. It then starts from the table of
+all languages. A language with no names at all, listed in the same way, stays there. The one called `und` is
+[the row for languages that the file lacks](#languages-that-a-file-lacks).
+
 `tools/matchbench/learn_files.py` runs both on names from Wikidata. The
 same spellings give the same files with any number of threads. Another
 C library may round a logarithm otherwise and change a last digit.
@@ -87,6 +92,21 @@ has as many chances to look like a stranger. Its charge times the binary
 logarithm of the number of readings, in whole 256ths, comes off the score
 for each of the two names. The result is rounded to whole 32nds of a
 natural-log unit.
+
+## Languages that a file lacks
+
+A file can hold a language called `und`, which stands for no language in particular. `--general` of
+`learn_files.py` adds it. It has every spelling of the file and the table that all languages share. The
+layout is the same, and the scores between other languages stay as they are. `links.full` grows by 7 percent and `links.small` by 4.
+
+For a language that the file lacks, `fold_match_prepare_text()` takes `und` and still reads the name by
+the conventions of that language. Without `und` in the file it refuses the name.
+
+How much that finds depends on the language. For 13 languages that the file lacks, such as Swedish, Serbian and
+Indonesian, it finds 88 percent of the people and 85 of the places. Links that learned them find 89 and
+88. For Japanese, Korean and Chinese, withheld together, it is 71 and 58 against 88 and 82, and 64
+names in each of the three bring that to 86 and 79. All of this is at 1 wrong in 10,000 random
+pairs, with the other name in a language of the file. [The trial](../tools/matchbench/trials/2026-12-new-languages.md) has the rest.
 
 ## Layout
 

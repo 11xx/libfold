@@ -441,6 +441,48 @@ static void test_text(const fold_links *links) {
     CHECK(german == NULL);
 }
 
+/* A language that the links lack takes the row und if there is one, and is still read by its own conventions. */
+static void test_unknown_language(const sample *s) {
+    sample general = *s;
+    memcpy(general.data + FOLD_LINKS_HEADER, "und", 4);
+    seal(&general);
+    alignas(16) unsigned char storage[256];
+    const fold_links *links = load(&general, storage);
+    uint32_t number = 7;
+    CHECK(fold_links_language(links, "de", 2, &number) == FOLD_INVALID_ARGUMENT && number == 7);
+    CHECK(fold_links_language(links, "und", 3, &number) == FOLD_OK && number == 0);
+    const char *kana = "\xE3\x81\xB0\xE3\x81\xA0\xE3\x81\xB0"; /* ばだば */
+    const char *hindi = "\xE0\xA4\xAC\xE0\xA4\xBE\xE0\xA4\xA6"; /* बाद, which only Hindi conventions read. */
+    fold_match_name *other = NULL;
+    CHECK(fold_match_prepare_text(links, NULL, NULL, "ja", 2, kana, strlen(kana), &other) == FOLD_OK);
+    static const char *const codes[] = {"und", "de", "jpn"};
+    fold_match_name *plain = prepare(links, 0, (const char *const[]){"bad"}, 1);
+    for (size_t i = 0; i < sizeof codes / sizeof *codes; i++) {
+        fold_match_name *name = NULL;
+        CHECK(fold_match_prepare_text(links, NULL, NULL, codes[i], strlen(codes[i]), "Bad", 3, &name) == FOLD_OK);
+        CHECK(compare(name, other).score == compare(plain, other).score);
+        fold_match_free(NULL, name);
+    }
+    fold_match_name *read = NULL;
+    fold_match_name *unread = NULL;
+    CHECK(fold_match_prepare_text(links, NULL, NULL, "hi", 2, hindi, strlen(hindi), &read) == FOLD_OK);
+    CHECK(fold_match_prepare_text(links, NULL, NULL, "und", 3, hindi, strlen(hindi), &unread) == FOLD_OK);
+    CHECK(compare(read, other).comparable && !compare(unread, other).comparable);
+    static const char *const refused[] = {"", "d", "DE", "de-D", "zh-Hant", "d1"};
+    for (size_t i = 0; i < sizeof refused / sizeof *refused; i++) {
+        fold_match_name *name = NULL;
+        CHECK_MSG(fold_match_prepare_text(links, NULL, NULL, refused[i], strlen(refused[i]), "Bad", 3, &name) ==
+                      FOLD_INVALID_ARGUMENT,
+                  refused[i]);
+    }
+    fold_match_name *none = NULL;
+    CHECK(fold_match_prepare_text(links, NULL, NULL, NULL, 2, "Bad", 3, &none) == FOLD_INVALID_ARGUMENT);
+    fold_match_free(NULL, plain);
+    fold_match_free(NULL, other);
+    fold_match_free(NULL, read);
+    fold_match_free(NULL, unread);
+}
+
 /* Words part at the marks between them. The places of a word take in what its reading does not spell. */
 static void test_places(const fold_links *links) {
     static const struct {
@@ -719,6 +761,7 @@ void test_match(void) {
     const fold_links *links = load(&s, storage);
     test_scores(&random);
     test_text(links);
+    test_unknown_language(&s);
     test_places(links);
     test_answers(links);
     test_other_links(links, &random);

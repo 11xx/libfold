@@ -12,6 +12,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -24,6 +25,8 @@ import wikidata
 
 CUTOFFS = Path(__file__).resolve().parent / "trials" / "2026-12-gate-cutoffs.json"
 GATE = Path(__file__).resolve().parent / "blind" / "2026-12-links-gate.json"
+# With up to this many names a language is better off with every spelling, see trials/2026-12-new-languages.md
+FEW = 256
 
 
 def names_learned(archives: Path, cache: Path) -> list[sample.Item]:
@@ -41,6 +44,13 @@ def digest(items: list[sample.Item]) -> str:
     """The SHA-256 of every spelling that teaches, in order."""
     lines = (f"{item.name}\t{lang}\t{text}\n" for item in items for lang, text in sorted(item.labels.items()))
     return hashlib.sha256("".join(lines).encode()).hexdigest()
+
+
+def vocabulary(labels: list[misses.Label], general: bool) -> str:
+    """The spellings of each language, and every spelling for one with few names or for no language in particular."""
+    names = Counter(lang for _, _, lang, _ in labels)
+    sparse = [lang for lang, count in names.items() if count <= FEW] + [misses.GENERAL] * general
+    return misses.sparse_vocabulary(labels, sparse, round(more_names.PAIR_COUNT * len(labels) / more_names.PAIR_LABELS))
 
 
 def cutoffs_of(profile: str) -> list[int]:
@@ -69,6 +79,7 @@ def main() -> None:
     parser.add_argument("--items", type=Path, required=True, help="items.tsv of collect.py")
     parser.add_argument("--cache", type=Path, required=True, help="where wikidata.py keeps what it fetched")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "learned", help="for the weights")
+    parser.add_argument("--general", action="store_true", help="add the row und, for languages that the links lack")
     parser.add_argument("--keep", action="store_true", help="use the weights that are there, for new cutoffs")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -78,10 +89,10 @@ def main() -> None:
         items = names_learned(args.items, args.cache)
         print(f"{len(items)} items to learn from, sha256 {digest(items)}", file=sys.stderr)
         labels = {mode: more_names.spelled(items, mode) for mode in "RA"}
-        counts = {m: round(more_names.PAIR_COUNT * len(v) / more_names.PAIR_LABELS) for m, v in labels.items()}
-        tasks = [(system, labels[system[0]], place, counts[system[0]]) for system, place in places.items()]
+        known = {mode: vocabulary(own, args.general and mode == "R") for mode, own in labels.items()}
         with ProcessPoolExecutor(4) as pool:
-            list(pool.map(misses.learn, tasks))
+            tasks = zip(*((s, labels[s[0]], known[s[0]], place) for s, place in places.items()), strict=True)
+            list(pool.map(misses.teach, *tasks))
     with ProcessPoolExecutor(4) as pool:
         for found in pool.map(make_file, [(system, place, args.out) for system, place in places.items()]):
             sys.stdout.write(found)

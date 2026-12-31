@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -33,6 +34,8 @@ CHECKED = 500_000
 READERS = {"R.full": ("300", "0"), "A.anyplain": ("0", "0")}
 SMALL = ("300", ".01")
 SETTINGS = READERS | {"R.small": SMALL, "A.anysmall": SMALL}
+# The language that stands for any that the links do not know
+GENERAL = "und"
 LONGEST, MOST_LETTERS, MOST_READINGS = 48, 40, 64
 Label = tuple[str, str, str, list[str]]  # Item, part, language and readings
 
@@ -63,6 +66,21 @@ def vocabulary(labels: list[Label], pair_count: int = 4) -> str:
             sound = "".join(ch for ch in spelling if ch.isalpha()) or "-"
             lines.append(f"{lang}\t{spelling}\t{sound}\t{counts[lang][spelling]}\n")
     return "".join(lines)
+
+
+def sparse_vocabulary(labels: list[Label], sparse: Collection[str], pair_count: int) -> str:
+    """The same, but languages with few names or none have every spelling of the others, however seldom they show it."""
+    full = vocabulary([label for label in labels if label[2] not in sparse], pair_count).splitlines(True)
+    lines = defaultdict(list)
+    for line in full:
+        lines[line.split("\t")[0]].append(line)
+    everywhere = {line.split("\t")[1] for line in full}
+    for lang in sparse:
+        own = vocabulary([label for label in labels if label[2] == lang], 1).splitlines()
+        seen = {line.split("\t")[1]: line.split("\t")[3] for line in own}
+        for text in sorted(everywhere | {text for text in seen if len(text) == 1}):
+            lines[lang].append(f"{lang}\t{text}\t{text}\t{seen.get(text, 0)}\n")
+    return "".join(line for lang in sorted(lines) for line in lines[lang])
 
 
 def learn(task: tuple[str, list[Label], Path, int]) -> None:

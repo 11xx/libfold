@@ -115,6 +115,24 @@ const fold_links *open_links(void *storage) {
 The library itself has no links, so a program that never compares names
 doesn't grow.
 
+## A language that the links don't know
+
+Pass its code all the same, such as `sv` for Swedish. The name is read by the
+conventions of its language and compared through `und`, a general row that
+stands for no language in particular. Both links files have it. A file without
+it refuses the name. `fold_links_language` says whether the links know a language.
+
+- **It finds less.** For Swedish and 12 other languages in Latin or Cyrillic letters it loses 1 to 3
+  points when the other name is in a language the links know, and up to 5 when neither is. For Japanese, Korean and
+  Chinese, had the links not learned them, it would lose 16 to 32. [The trial](../tools/matchbench/trials/2026-12-new-languages.md)
+  used names from Wikidata only.
+- **It needs readings.** Where libfold leaves a script unread, there is nothing to compare and the answer is review.
+- **Use the codes of the links.** `jpn` is not `ja`. It gets the general row and finds less, without a warning.
+  A tag such as `zh-Hant` is refused.
+
+About 64 names, each spelled in several languages, teach the links a new language to within a few points of
+thousands. [The links file](../data/LINKS.md) says how.
+
 ## Read the answer
 
 - **Match:** the score is above the cutoff for a match.
@@ -194,7 +212,8 @@ Call what they show inferred.
 - Words pair in any order only when both names have 2 to 6 of them. A name
   written without spaces, such as 坂本龍一, is compared in the order it is
   written. Ryuichi Sakamoto is not found that way.
-- Only the languages of the links file. Both files hold 23: ar bn de el en fa
-  fr he hi hy ja ka ko lt pl ru ta te th tr uk vi zh.
+- Both links files know 23 languages: ar bn de el en fa fr he hi hy ja ka ko lt
+  pl ru ta te th tr uk vi zh. [Any other](#a-language-that-the-links-dont-know) is
+  compared less well.
 - A name with a rare Han character can have no reading in a build with
   `FOLD_DATA_PROFILE=unlicense-core`. It goes to review.

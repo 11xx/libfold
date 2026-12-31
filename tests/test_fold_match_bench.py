@@ -23,6 +23,7 @@ import engine
 import even
 import gate
 import japanese_names
+import learn_files
 import misses
 import new_languages
 import readings
@@ -323,12 +324,20 @@ class NewLanguageTest(unittest.TestCase):
 
     def test_a_sparse_language_has_every_spelling(self) -> None:
         usual = misses.vocabulary([label for label in self.labels if label[2] != "ja"], 4)
-        found = new_languages.spellings(self.labels, ("ja", "und"), 4)
+        found = misses.sparse_vocabulary(self.labels, ("ja", "und"), 4)
         rows = [line.split("\t") for line in found.splitlines()]
         self.assertEqual("".join(line for line in found.splitlines(True) if line[:2] in ("en", "ru")), usual)
         counts = {lang: {row[1]: int(row[3]) for row in rows if row[0] == lang} for lang in ("ja", "und")}
         self.assertEqual(counts["ja"], {"a": 20, "ab": 0, "b": 0, "ba": 0, "q": 20})
         self.assertEqual(counts["und"], {"a": 0, "ab": 0, "b": 0, "ba": 0})
+
+    def test_links_files_help_a_language_with_few_names(self) -> None:
+        with mock.patch.object(learn_files, "FEW", 20):
+            rows = [line.split("\t") for line in learn_files.vocabulary(self.labels, True).splitlines()]
+            counts = Counter(row[0] for row in rows)
+            self.assertEqual(counts, {"en": 4, "ja": 5, "ru": 4, "und": 4})
+        with mock.patch.object(learn_files, "FEW", 0):
+            self.assertEqual(learn_files.vocabulary(self.labels, False), misses.vocabulary(self.labels, 0))
 
     def test_pairs_of_some_languages(self) -> None:
         items = crowd(60)
