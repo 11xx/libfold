@@ -308,7 +308,7 @@ def measure(job: Job) -> tuple[collections.Counter, list[tuple]]:
                     counts[label, method, "three"] += place is not None and place < 3
                     counts[label, method, "listed"] += place is not None
                     counts[label, method, "wrong"] += place != 0 and bool(found)
-                    if method == "recipe" and place is None:
+                    if method == ("with links" if links else "recipe") and place is None:
                         misses.append((label, language, title, text))
     if linked:
         for item in towns[language]:
@@ -376,7 +376,7 @@ def main() -> None:
     parser.add_argument("directory", type=pathlib.Path)
     parser.add_argument("--part", choices=("dev", "reserved"), default="dev")
     parser.add_argument("--sample", type=int, default=100, help="queries for each task and title language")
-    parser.add_argument("--misses", type=pathlib.Path, help="write what the recipe missed to this file")
+    parser.add_argument("--misses", type=pathlib.Path, help="write what was missed to this file")
     parser.add_argument("--links", type=pathlib.Path, help="search by sound too, with this links file")
     parser.add_argument("--cities", action="store_true", help="leave out the titles typed another way")
     parser.add_argument("--speed", type=int, nargs="*", metavar="TITLES", help="time lists of these sizes")

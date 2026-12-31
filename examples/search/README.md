@@ -62,10 +62,10 @@ of [the matcher](../../docs/matching.md). Show them as a guess. The score orders
 4. **Ask for more in a longer list.** Among more names, more of them sound like the typed one by chance. The
    cutoff for review in the links file serves up to 1,000 names, and each doubling adds 32 to it.
 
-Trying Latin letters in every language of the links instead of English alone found one city in a hundred more,
-offered more wrong ones and took several times as long. Knowing the true languages found no more
-than the script did. Of the names that would pass the cutoff, the nearest 1,000 hold about 98 percent in a list of 8,000
-and 90 percent in one of 100,000. These numbers come from the development part described below.
+Trying Latin letters in all seven languages of the links instead of English alone found one city in a hundred more
+and offered more wrong ones, for seven times the comparisons. Knowing the true languages found no more than the
+script did. Of the right names that score above 300, the nearest 1,000 hold about 98 percent in a list of 8,000 and
+90 percent in one of 100,000. These numbers come from the development part described below.
 
 Preparing and comparing a name takes about 28 microseconds, so a program can compare all of 3,000 names in 100 ms.
 If it keeps the names prepared, a comparison takes about 8 microseconds and the limit is nearer to 12,000, but each
@@ -89,27 +89,37 @@ of a title can answer two typed ones. Check a phrase in the [token graph](../../
 Percent of searches with the right title first, on names from Unicode
 CLDR 49.1.0 in 30 languages. An index holds about 4,000 titles of one language.
 **SQLite alone** is `unicode61` without accents. **Flat list** is the
-[plain FTS5 index](../../docs/search.md#sqlite-fts5) of `fold_tokens`.
+[plain FTS5 index](../../docs/search.md#sqlite-fts5) of `fold_tokens`. **With links** adds the names
+that sound alike, from `links.small`. It was measured on the cities only.
 
-| Search | Searches | SQLite alone | Flat list | Recipe |
-| --- | ---: | ---: | ---: | ---: |
-| Whole title, as written | 1,800 | 98.9 | 99.3 | 100.0 |
-| Whole title without accents | 660 | 99.4 | 99.4 | 100.0 |
-| Whole title, one space left out | 1,668 | 13.4 | 5.0 | 100.0 |
-| Whole title, one space too many | 1,490 | 0.0 | 8.7 | 100.0 |
-| Whole title, last word unfinished | 1,769 | 82.1 | 83.9 | 84.1 |
-| Two words from inside a title | 1,623 | 88.2 | 92.2 | 92.4 |
-| The same in the other order | 1,623 | 87.7 | 92.2 | 92.2 |
-| The same, the space left out | 1,623 | 8.2 | 2.3 | 97.6 |
-| The same, one space too many | 1,213 | 0.0 | 0.0 | 93.6 |
-| City typed in English, title in another language | 1,673 | 23.3 | 28.2 | 28.2 |
-| City typed in another language, title in English | 600 | 22.2 | 26.2 | 29.3 |
-| City in two languages, neither English | 1,740 | 7.0 | 14.0 | 19.0 |
-| The same, with the English name supplied | 1,740 | 11.2 | 18.6 | 23.9 |
+| Search | Searches | SQLite alone | Flat list | Recipe | With links |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Whole title, as written | 1,800 | 98.9 | 99.3 | 100.0 | |
+| Whole title without accents | 660 | 99.4 | 99.4 | 100.0 | |
+| Whole title, one space left out | 1,668 | 13.4 | 5.0 | 100.0 | |
+| Whole title, one space too many | 1,490 | 0.0 | 8.7 | 100.0 | |
+| Whole title, last word unfinished | 1,769 | 82.1 | 83.9 | 84.1 | |
+| Two words from inside a title | 1,623 | 88.2 | 92.2 | 92.4 | |
+| The same in the other order | 1,623 | 87.7 | 92.2 | 92.2 | |
+| The same, the space left out | 1,623 | 8.2 | 2.3 | 97.6 | |
+| The same, one space too many | 1,213 | 0.0 | 0.0 | 93.6 | |
+| City typed in English, title in another language | 1,673 | 23.3 | 28.2 | 28.2 | 59.8 |
+| City typed in another language, title in English | 600 | 22.2 | 26.2 | 29.3 | 72.5 |
+| City in two languages, neither English | 1,740 | 7.0 | 14.0 | 19.0 | 71.8 |
+| The same, with the English name supplied | 1,740 | 11.2 | 18.6 | 23.9 | 76.3 |
 
 Where the first title was wrong for an unfinished word or two words, the right one was
 in the first ten at least 99.4 percent of the time. For cities, a different
-title came first in 0.5 percent of searches or fewer. The rest found nothing.
+title came first in 0.5 percent of searches or fewer, and in 1.5 percent or fewer with links. Nearly all of the
+rest found nothing.
+
+Three more counts show what links do in longer titles and when the city is not there:
+
+| Search with links | Searches | Result |
+| --- | ---: | --- |
+| City in two languages, followed by an emoji name in the title | 1,740 | 63.9 percent right first, 18.7 without links |
+| City that is not in the list of 4,000 titles | 3,473 | 2.2 percent get a wrong offer |
+| City that is not there, in a list of 7,981 city names in 30 languages | 500 | 3.2 percent get a wrong offer |
 
 Leaving out one rule at a time shows what each is for. Without joined
 title words, two words with the space left out fall from 97.6 to 11.0. Without joined typed
@@ -117,10 +127,19 @@ words, a space too many falls from 93.6 to 8.7. Without the usual
 spelling, cities fall from 29.3 to 26.3 and from 19.0 to 14.1. Without
 whole titles first, a title as written falls from 100.0 to 99.3.
 
-An index of 100,000 titles in SQLite takes 42 MB for 2.3 MB of text. In two runs on a
+An index of 100,000 titles in SQLite takes 42 MB for 2.3 MB of text, and 72 MB with links. In two runs on a
 shared four-core machine it took 11 and 16 seconds to build. Half of the searches
-took less than 2 ms and the slowest 23 ms.
-The WebAssembly module is 3.0 MB, or 1.2 MB compressed.
+took less than 2 ms and the slowest 23 ms. Links add the most time where the first step
+finds fewer titles than were asked for. These are milliseconds of processor time for a typed city, on another
+machine that was busy with other work:
+
+| | 4,000 titles, half within | 95 percent within | 100,000 titles, half within | 95 percent within |
+| --- | ---: | ---: | ---: | ---: |
+| SQLite | 0.5 | 1.8 | 0.8 | 3.3 |
+| SQLite, with links | 43 | 59 | 110 | 158 |
+| Browser code in Node, with links | 22 | 42 | 98 | 132 |
+
+The WebAssembly module is 3.2 MB, or 1.2 MB compressed. `links.small` is 0.1 MB.
 
 To repeat this, get the two packages from npm. They are under the
 Unicode license and stay out of this repository.
@@ -128,19 +147,25 @@ Unicode license and stay out of this repository.
 ```sh
 npm pack cldr-dates-full@49.1.0 cldr-annotations-full@49.1.0
 examples/search/measure.py . --part reserved --sample 60
-examples/search/measure.py . --speed
+examples/search/measure.py . --part reserved --sample 60 --cities --links data/links/links.small
+examples/search/measure.py . --speed --links data/links/links.small
 ```
 
 The numbers come from items left out while the recipe was adjusted, scored
-once. They can't serve as a blind test again. Rules made the typing mistakes, not
-people, and the titles are emoji names. City names include translations and
+once. They can't serve as a blind test again. The column with links is no blind test at all: the same items had been
+scored for the other columns, and the links were learned from names on Wikidata that can include these cities.
+Rules made the typing mistakes, not people, and the titles are emoji names. City names include translations and
 old names, such as 사이공 (Saigon) for Ho Chi Minh City, which no spelling rule can match.
 
 ## What it misses
 
-- **Another language's spelling of a sound**, without a links file. With one, short names are still missed, since
-  a few letters are little evidence. So are some words of a title that is written without spaces: Sakamotto does not
-  find 坂本龍一. Scripts outside `SPOKEN` are read as if they were English.
+This is the list without links. In a short list, links find some of the later ones too: among the names
+in `names.tsv`, Copenhagen finds København and New York City finds New York.
+
+- **Another language's spelling of a sound.** With links, many short names are still missed,
+  because a few letters are little evidence. Among 4,000 titles Kijev does not find Kiev.
+- **One word of a title written without spaces**, by its sound, with links too. Sakamotto does not find 坂本龍一.
+- **Sounds of other scripts.** Those outside `SPOKEN` are read as if they were English.
 - **Names that are translated or replaced**, unless you supply them: Copenhagen for København.
 - **Typing mistakes.** `sakamto` finds nothing.
 - **A word too many.** Every typed word has to match, so New York City does not find New York.
