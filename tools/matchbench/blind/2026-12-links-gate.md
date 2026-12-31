@@ -9,18 +9,19 @@ The list beside this page with the ending `.items`: 8,397 people and 3,200 place
 item number from the half of all items that nothing else here has touched. [The trial of more names](../trials/2026-12-more-names.md) says
 how the list was drawn and why it is this long.
 
-Programs have compared these names with others to keep them out of training, and printed counts only. Nobody has seen, listed
-or scored one.
+Programs have compared these names with others to keep them out of training, and printed counts only. Nobody has read or scored
+the list. Someone who worked on readings looked at other samples of people on Wikidata, and some of these may have been among them. That work
+is not in the code that the gate scores.
 
 ## What is fixed
 
 `gate.py` holds the SHA-256 of each of these and stops if one differs:
 
 - **The names,** as they were at the revisions in the list.
-- **`links.full` and `links.small`,** learned from 16,866 other items, with
+- **`links.full` and `links.small`,** learned from 16,814 other items, with
   [the cutoffs fitted for them](../trials/2026-12-gate-cutoffs.md).
 - **AnyAscii's full and small tables,** learned from the same items by the same program and made into files of the same kind.
-- **The spellings that taught them.** The gate drops every item that shares a whole spelling in one language with them, and every
+- **The spellings that taught them,** as they were after every selection. The gate drops every item that shares a whole spelling in one language with them, and every
   person whose English name ends in the same word. Training was kept apart from the gate already, but by spellings from the query service, and a few of
   those differ by a letter that can't be seen.
 
@@ -34,12 +35,17 @@ Names that state a number are dropped as well, and spellings that a reader turns
 Every system once, on people and on places apart: both links files and both tables of AnyAscii, all with the library's own
 comparison, the ten-line rule, and the keys of libfold 0.3.0.
 
-- **Share found.** Each system gets the cutoff that 1 in 10,000 of 5 million random pairs exceed. Each pair of languages counts alike.
+- **Each pair of languages counts alike,** in the true pairs and in the random pairs that set the cutoff. There are 5 million random
+  pairs of each kind, the same number for each pair of languages.
+- **Share found.** Each system gets the cutoff that 1 in 10,000 random pairs exceed.
 - **Every true pair** of two languages that spell the item differently. The trials took 40 for each pair of languages.
-- **Ranges** come from drawing whole groups of names again, 1,000 times, with every cutoff set again in each draw. They hold 95 percent of the draws.
+- **Ranges** come from drawing whole groups of names again, 1,000 times. Every cutoff is set again in each draw, and every share is worked
+  out from the names drawn. They hold 95 percent of the draws.
 - **At the cutoffs in the files:** how many random pairs, look-alikes and true pairs pass.
 
 ## What each result will change
+
+The rules go by numbers that nobody has rounded. A **tie** is a range that holds zero. **Behind** means that the whole range is below zero.
 
 | Result | What follows |
 | --- | --- |
@@ -50,7 +56,7 @@ comparison, the ten-line rule, and the keys of libfold 0.3.0.
 | More than 200 of a million random pairs pass a review cutoff, or more than 2 in 1,000 look-alikes a match cutoff | The lead still decides about the file. That cutoff is raised to the one these names ask for, and `data/LINKS.md` says that nothing has tested the new one |
 | The upper end of the range of random pairs above a review cutoff is at most 100 of a million | It is the first fresh sample that holds the rate. A rate is promised only after a second one in a row |
 | A language is behind AnyAscii's full table with its whole range below zero | `docs/matching.md` names it as weak. With 46 comparisons one or two can fall there by chance |
-| Without one of the languages the lead over AnyAscii's full table is no longer above zero | `docs/matching.md` says that the lead rests on that language |
+| Without the names in one of the languages, and with cutoffs set without them, the lead over AnyAscii's full table is a tie | `docs/matching.md` says that the lead rests on that language |
 | Any other result | Nothing. It is reported as it is |
 
 A gate that is not passed is not scored again with other settings. Its names become development names, and the next attempt needs
@@ -60,14 +66,17 @@ If the program fails before it shows a score, only the failure is repaired, and 
 
 ## What to expect
 
-A rehearsal scored the development sample of the trial of more names in the same way, 1,953 people and 2,000 places. Points gained there:
+A rehearsal scored the development sample of the trial of more names with the same program, 1,953 people and 2,000 places. Points gained there:
 
 | | People | Places |
 | --- | ---: | ---: |
-| `full` over AnyAscii's full table | 1.0 (0.5 to 1.6) | 3.7 (2.6 to 4.9) |
-| `full` over AnyAscii's small table | 1.9 (1.4 to 2.7) | 6.1 (4.6 to 7.4) |
-| `small` over AnyAscii's small table | 1.1 (0.6 to 1.8) | 4.3 (3.0 to 5.6) |
+| `full` over AnyAscii's full table | 0.7 (0.2 to 1.3) | 2.7 (1.7 to 4.3) |
+| `full` over AnyAscii's small table | 1.7 (1.1 to 2.3) | 5.1 (3.8 to 6.6) |
+| `small` over AnyAscii's small table | 1.1 (0.4 to 1.7) | 3.2 (1.8 to 4.7) |
 
-The trial found 0.6 and 2.7 in the first row, with 40 true pairs for each pair of languages in place of all. Without any one
-language the first lead on people stays above zero. Four times the people should leave a range about half as wide. The better simple rule
-finds 37 points less on people and 43 less on places.
+The trial found 0.6 and 2.7 in the first row. That is nearer to 0.6 than to 0.2, so the list stays as long as it is. Four times the people should leave a
+range about half as wide. Polish and Turkish are behind on people there, by 0.7 points each. The better simple rule finds 37
+points less on people and 43 less on places.
+
+A review of the program before this page was finished found that random pairs were not shared out evenly among the languages, which
+made the lead on people look larger, 1.0 points. The program has counted evenly since, and [a test](../../../tests/test_fold_match_bench.py) works out the same numbers in a second way.

@@ -20,6 +20,7 @@ UROMAN_CODES = {
     "zh": "zho", "ja": "jpn", "ko": "kor", "de": "deu", "tr": "tur", "vi": "vie", "lt": "lit", "pl": "pol",
 }  # fmt: skip
 
+APOSTROPHES = "'\u2019\u02bc\u02bb`\u02b9\u02ba"
 Reader = Callable[[str, list[str]], list[list[str]]]
 
 
@@ -27,7 +28,7 @@ def words(text: str) -> str:
     """Lower-case a to z, one space between words, or nothing if a letter is left unread."""
     text = unicodedata.normalize("NFKD", text.casefold())
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"['\u2019\u02bc\u02bb`\u02b9\u02ba]", "", text)
+    text = re.sub(f"[{APOSTROPHES}]", "", text)
     if re.search(r"[^\W\d_a-z]", text):
         return ""
     return " ".join(re.findall("[a-z]+", text))

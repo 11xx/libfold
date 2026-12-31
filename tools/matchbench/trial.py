@@ -112,10 +112,10 @@ def with_charge(links: Path, charge: int, out: Path) -> Path:
 
 
 def anyascii_words(text: str) -> str:
-    """The clean-up the reference gives AnyAscii."""
+    """What AnyAscii gives, parted into words where the library parts its own readings."""
     from anyascii import anyascii
 
-    apart = re.compile("[-=.\u00b7\u30fb,\u060c()]")
+    apart = re.compile(r"[-=.,;:/\\|&+()\[\]{}<>_\s\u00b7\u30fb\u060c]")
     text = apart.sub(" ", anyascii(apart.sub(" ", text)).lower().replace("'", ""))
     return " ".join(word for part in text.split() if (word := re.sub("[^a-z0-9]", "", part)))
 

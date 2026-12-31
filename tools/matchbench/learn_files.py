@@ -7,6 +7,7 @@ same spellings, but see known() in wikidata.py on fetching those again.
 """
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -34,6 +35,12 @@ def names_learned(archives: Path, cache: Path) -> list[sample.Item]:
     return more_names.nested(kept)["all"]
 
 
+def digest(items: list[sample.Item]) -> str:
+    """The SHA-256 of every spelling that teaches, in order."""
+    lines = (f"{item.name}\t{lang}\t{text}\n" for item in items for lang, text in sorted(item.labels.items()))
+    return hashlib.sha256("".join(lines).encode()).hexdigest()
+
+
 def cutoffs_of(profile: str) -> list[int]:
     known = json.loads(CUTOFFS.read_text()) if CUTOFFS.exists() else {}
     rows = [known[f"{profile} {kind}"]["chosen"] if f"{profile} {kind}" in known else {} for kind in trial.KINDS]
@@ -59,7 +66,7 @@ def main() -> None:
     places = {system: args.work / f"all.{system}" for system in more_names.SYSTEMS}
     if not args.keep:
         items = names_learned(args.items, args.cache)
-        print(f"{len(items)} items to learn from", file=sys.stderr)
+        print(f"{len(items)} items to learn from, sha256 {digest(items)}", file=sys.stderr)
         labels = {mode: more_names.spelled(items, mode) for mode in "RA"}
         counts = {m: round(more_names.PAIR_COUNT * len(v) / more_names.PAIR_LABELS) for m, v in labels.items()}
         tasks = [(system, labels[system[0]], place, counts[system[0]]) for system, place in places.items()]

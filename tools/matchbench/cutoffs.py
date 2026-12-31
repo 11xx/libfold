@@ -47,7 +47,7 @@ def samples(args: argparse.Namespace) -> dict[str, list[sample.Item]]:
 def lookalikes(items: list[sample.Item], labels: dict[tuple[str, str], int]) -> np.ndarray:
     """Each item beside the items with the most similar English spelling, in a few pairs of languages."""
     pairs = set()
-    items = [item for item in items if "en" in item.labels]
+    items = [item for item in items if readings.words(item.labels.get("en", ""))]
     by_name = {item.name: item for item in items}
     for name, near in sample.neighbours(items).items():
         item = by_name[name]
@@ -66,7 +66,7 @@ def score(task: tuple[str, str, list[sample.Item], Path, Path]) -> tuple[str, st
     work = work / f"{name}-{kind}"
     work.mkdir(parents=True, exist_ok=True)
     trial.build_scorer(work)
-    pairs = sample.pairs(items, 40, RANDOM, close=False)
+    pairs = sample.pairs(items, 40, RANDOM, close=False, even=True)
     labels = {label: i for i, label in enumerate(pairs.labels)}
     near = lookalikes(items, labels)
     pairs.labels = list(labels)

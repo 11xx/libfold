@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -367,7 +368,10 @@ def sealed(path: Path, cache: Path, archives: list[sample.Item]) -> list[sample.
 
 
 def last_word(item: sample.Item) -> str:
-    return (readings.words(item.labels.get("en", "")).split() or [""])[-1]
+    """The last word of the English name, without accents. A letter such as \u0142 stays, so that no name is left without one."""
+    text = unicodedata.normalize("NFKD", item.labels.get("en", "").casefold())
+    text = "".join(ch for ch in text if not unicodedata.combining(ch) and ch not in readings.APOSTROPHES)
+    return (re.findall(r"[^\W\d_]+", text) or [""])[-1]
 
 
 def main() -> None:

@@ -134,9 +134,13 @@ def neighbours(items: list[Item]) -> dict[str, list[Item]]:
 
 
 def pairs(
-    items: list[Item], per_pair: int, random_total: int, others: list[Item] | None = None, close: bool = True
+    items: list[Item], per_pair: int, random_total: int, others: list[Item] | None = None, close: bool = True,
+    even: bool = False
 ) -> Pairs:
-    """Pairs of these items. Random pairs may draw on others too, for a kind that has few items of its own."""
+    """Pairs of these items. Random pairs may draw on others too, for a kind that has few items of its own.
+
+    Each pair of languages gets random pairs in step with its true ones, or as many as any other if even.
+    """
     others = others or items
     numbers: dict[tuple[str, str], int] = {}
     owners: list[int] = []
@@ -169,7 +173,7 @@ def pairs(
             groups.append(group_numbers[item.group])
             other = next((o for o in near.get(item.name, []) if b in o.labels), None)
             close_to.append(number(b, other) if other else -1)
-        wanted = random_total * len(group) // total
+        wanted = random_total // len(chosen) if even else random_total * len(group) // total
         generator = np.random.Generator(np.random.PCG64(draw("random", a, b)))
         left = generator.integers(len(pools[a][0]), size=2 * wanted + 100)
         right = generator.integers(len(pools[b][0]), size=2 * wanted + 100)

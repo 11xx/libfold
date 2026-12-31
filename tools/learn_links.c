@@ -418,6 +418,11 @@ static void renew_alone(language *l) {
     }
 }
 
+/* A class that nothing met in has no table of its own, so every spelling counts alike there. */
+static double share_of(double met, double total) {
+    return (total > 0 ? met / total : 0) + 1e-6;
+}
+
 /* Pull every language toward all languages together. */
 static void renew_together(model *m) {
     double (*all)[K] = get(FOLD_LINK_CODES, sizeof *all);
@@ -438,11 +443,11 @@ static void renew_together(model *m) {
             double shared = 0;
             for (int x = 0; x < l->spellings; x++) {
                 met += (double)l->met[x * K + k];
-                shared += all[l->codes[x]][k] / totals[k] + 1e-6;
+                shared += share_of(all[l->codes[x]][k], totals[k]);
             }
             double sum = 0;
             for (int x = 0; x < l->spellings; x++) {
-                double common = (all[l->codes[x]][k] / totals[k] + 1e-6) / shared;
+                double common = share_of(all[l->codes[x]][k], totals[k]) / shared;
                 double value = ((double)l->met[x * K + k] + m->shrink * common) / (met + m->shrink);
                 value = fabs(value - common) < m->difference ? common : value;
                 l->weight[x * K + k] = (float)value;

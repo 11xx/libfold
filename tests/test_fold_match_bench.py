@@ -20,6 +20,7 @@ except ImportError as error:
 import collect
 import cutoffs
 import engine
+import even
 import gate
 import japanese_names
 import readings
@@ -135,7 +136,54 @@ class CutoffsTest(unittest.TestCase):
             self.assertEqual(gate.file_cutoffs(path), {"people": (1, 2), "places": (3, 4)})
 
 
+class EvenTest(unittest.TestCase):
+    def test_every_pair_of_languages_counts_alike_in_every_draw(self) -> None:
+        generator = np.random.Generator(np.random.PCG64(5))
+        labels = [(lang, f"{lang}{i}") for i in range(40) for lang in ("de", "ja", "ru")]
+        owners = np.array([i for i in range(40) for _ in range(3)], np.int32)
+        true = np.array([(3 * i, 3 * i + 1) for i in range(40)] + [(3 * i, 3 * i + 2) for i in range(8)], np.int32)
+        ends = generator.integers(40, size=(30000, 2))
+        ends = ends[ends[:, 0] != ends[:, 1]]
+        random = np.column_stack((3 * ends[:, 0], 3 * ends[:, 1] + np.where(np.arange(len(ends)) % 9 == 0, 2, 1)))
+        pairs = sample.Pairs(labels, true, random.astype(np.int32), true, true[:, 0] // 3, owners)
+        with mock.patch.object(even.Even, "COUNT", 20), mock.patch.object(even, "RATE", 0.01):
+            draws = even.Even(pairs)
+            scores = generator.integers(500, size=len(random))
+            hits = generator.integers(400, 520, size=len(true))
+            limits = draws.cutoffs(scores)
+            found = draws.found(hits, limits)
+            # A score of two values, one of them too common to be the cutoff
+            self.assertEqual(set(draws.cutoffs((scores > 300).astype(int))), {1})
+            # Few enough pass in some draws that the lowest score will do
+            self.assertEqual(set(draws.cutoffs((scores > 494).astype(int))), {0, 1})
+            whole = np.mean([(scores[draws.of_random == i] > 490).mean() for i in (0, 1)])
+            self.assertAlmostEqual(draws.passing(scores, 490)[0], 1e6 * whole, places=0)
+        rare = np.arange(len(true)) >= 40
+        for times, limit, row in zip(draws.times, limits, found, strict=True):
+
+            def passing(score: int) -> float:
+                weights = times[ends[:, 0]] * times[ends[:, 1]]
+                parts = (np.arange(len(ends)) % 9 == 0) == np.array([[False], [True]])
+                return float(np.mean([weights[part & (scores > score)].sum() / weights[part].sum() for part in parts]))
+
+            self.assertLessEqual(passing(limit), 0.01)
+            self.assertGreater(passing(limit - 1), 0.01)
+            for part, value in zip((~rare, rare), row, strict=True):
+                weights = times[draws.groups]
+                order = part[draws.true_order]
+                expected = (weights * (hits[draws.true_order] > limit))[order].sum() / weights[order].sum()
+                self.assertAlmostEqual(value, expected, places=5)
+
+    def test_wins_and_losses_that_cancel_leave_no_range(self) -> None:
+        found = np.array([[1.0, 0.0], [1.0, 0.0], [np.nan, 0.0]])
+        self.assertEqual(even.points(found[:2], 1 - found[:2]), [0, 0, 0])
+
+
 class WikidataTest(unittest.TestCase):
+    def test_a_last_word_with_a_letter_of_its_own_is_kept(self) -> None:
+        for name, last in (("Łucja Smith", "smith"), ("Lech Wałęsa", "wałesa"), ("Conan O’Brien", "obrien"), ("", "")):
+            self.assertEqual(wikidata.last_word(person("a", en=name)), last)
+
     def test_a_revision_that_is_gone_is_left_out(self) -> None:
         rows = [wikidata.Row("person", item, item) for item in (1, 2)]
         entity = ({"en": "Ada Lovelace", "ru": "Ада Лавлейс"}, [])
