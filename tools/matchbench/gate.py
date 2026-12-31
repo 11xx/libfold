@@ -35,7 +35,7 @@ FLOOR = {"person": 450, "place": 270}  # 90 percent of what the list was drawn f
 FILES = {"libfold full": "full", "libfold small": "small", "AnyAscii full": "anyplain", "AnyAscii small": "anysmall"}
 # The names at their revisions, the names that taught the links, and what learn_files.py made of them
 HASHES = {
-    "names": "",
+    "names": "c0bf1a38e303442439f1dffc4a42e91eb0c2ea569fdbc852af332702c69be550",
     "taught": "70af4199d5edabd9d637f203750eb12a46d605f3af987bd3bbb28fb8ca357a3c",
     "links.full": "630fb3263fc68406b2832af8018eafb1a7d38512481b55e570423df1ab370c38",
     "links.small": "919978ad19e3744b066b716795423472257f82e060c84ad9996a0e94205168e9",

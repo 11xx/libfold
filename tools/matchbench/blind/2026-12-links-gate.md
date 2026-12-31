@@ -29,6 +29,7 @@ is not in the code that the gate scores.
 
 Names that state a number are dropped as well, and spellings that a reader turns into more than 40 letters. The floors of 500 people and
 300 places in each language were counted before that. If a language keeps less than 90 percent of its floor, the program stops without a score.
+**8,194 people and 3,200 places are left.** The rarest languages have 498 (Telugu) and 584 (Tamil) people, 300 (Telugu) and 333 (Thai) places.
 
 ## What gets scored
 
