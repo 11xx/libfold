@@ -57,10 +57,12 @@ class LinksFiles(unittest.TestCase):
                     subprocess.run([CC, *STRICT, "-fsyntax-only", "-x", "c", "-"], input=code, text=True, check=True)
 
     def test_languages_of_the_page(self) -> None:
-        listed = re.search(r"Both files hold (\d+): ([a-z\s]+)\.", (ROOT / "docs/matching.md").read_text(encoding="utf-8"))
-        refused = match("people", "xx", "a", "en", "a")
-        self.assertEqual(refused.returncode, 2)
-        self.assertEqual(refused.stderr.split("only ")[1].split(), listed[2].split())
+        listed = re.search(r"Both links files know (\d+) languages: ([a-z\s]+)\.", (ROOT / "docs/matching.md").read_text(encoding="utf-8"))
+        for language, code in (("sv", 0), ("sv-SE", 2)):
+            with self.subTest(language=language):
+                found = match("people", language, "a", "en", "a")
+                self.assertEqual(found.returncode, code)
+                self.assertEqual(found.stderr.split("only know ")[1].split(), listed[2].split())
         self.assertEqual(len(listed[2].split()), int(listed[1]))
 
 
@@ -70,6 +72,11 @@ class MatchCommand(unittest.TestCase):
         self.assertEqual(match("places", *tokyo).stdout.splitlines(), [
             "review: score 364, review above 237, match above 510", "  東京 = Tokyo  +386  東>To 京>kyo"])
         self.assertIn("review above 240, match above 692", match("people", *tokyo).stdout)
+
+    def test_a_language_that_the_links_lack(self) -> None:
+        found = match("people", "sr", "Новак Ђоковић", "ja", "ノバク・ジョコビッチ")
+        self.assertEqual((found.returncode, found.stdout.split(":")[0]), (0, "match"))
+        self.assertIn("'sr' by the general row", found.stderr)
 
     def test_no_reading(self) -> None:
         self.assertEqual(match("people", "en", "!!", "ru", "Иван").stdout, "review: a name could not be read\n")

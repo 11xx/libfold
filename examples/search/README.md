@@ -46,7 +46,7 @@ for Chostakovitch and for ショスタコーヴィチ:
 examples/search/search.py Chostakovitch ショスタコーヴィチ
 ```
 
-Both programs use `data/links/links.small`, which has 123 KB. Without a links file they do the first
+Both programs use `data/links/links.small`, which has 127 KB. Without a links file they do the first
 step only.
 
 These hits come after all others and never move one. They say `sounds like` and carry the score

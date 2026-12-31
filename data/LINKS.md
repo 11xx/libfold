@@ -8,14 +8,15 @@ languages. `fold_links_from_memory()` returns a view of the caller's buffer.
 
 ## The files
 
-[links](links) holds two, with 23 languages each. `make install` copies them
+[links](links) holds two, with 23 languages each and
+[a general row](#languages-that-a-file-lacks) for the rest. `make install` copies them
 to `share/libfold`, and [Matching names](../docs/matching.md) shows how to use
 them.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `links.full` | 714,434 | `387fa148f2c3361ede28b6e9fbef69b46e66584853b415ea2aa696916ee775c7` |
-| `links.small` | 122,681 | `fd8d4c74c52cb662144108228b439b02131941e05ede7208dadfaf62aeda45c3` |
+| `links.full` | 764,744 | `54902514748ba054965eb3ab39e7632ea359d128a7c6999e3d2d6dd0e6db5084` |
+| `links.small` | 127,298 | `57956841d8c6341fa828a4ae77618410b94cabd583e78cde98e76c0e875bb838` |
 
 `links.small` drops most of what sets a language apart from the others. Names
 prepared with one file can't be compared with names prepared with the other.
@@ -23,7 +24,8 @@ prepared with one file can't be compared with names prepared with the other.
 **Source:** 16,814 people and places from Wikidata, as spelled in the
 languages above. [The list](../tools/matchbench/training/2026-12-links.items)
 names the items they were taken from, and
-[learn_files.py](../tools/matchbench/learn_files.py) makes the files from them.
+[learn_files.py](../tools/matchbench/learn_files.py) makes the files from them
+with `--general`.
 
 **Terms:** Wikidata puts its labels under
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/). libfold's own work
@@ -36,6 +38,9 @@ in each file, were also fitted on names from
 
 **Test:** both files were scored once on 11,394 names from Wikidata that nobody
 had read, under [rules written before](../tools/matchbench/blind/2026-12-links-gate.md).
+That was before the general row was added. It moves some costs of the 23 languages by
+one or two in the last place. After rounding none of the 25.6 million costs
+between two of the languages differs in either file, so their scores are the ones that were tested.
 
 ## Where the numbers come from
 
@@ -95,18 +100,25 @@ natural-log unit.
 
 ## Languages that a file lacks
 
-A file can hold a language called `und`, which stands for no language in particular. `--general` of
-`learn_files.py` adds it. It has every spelling of the file and the table that all languages share. The
-layout is the same, and the scores between other languages stay as they are. `links.full` grows by 7 percent and `links.small` by 4.
+A file can hold a language called `und`, which stands for no language in
+particular. It has every spelling of the file and the table that all
+languages share. For a language that the file lacks,
+`fold_match_prepare_text()` takes `und` and still reads the name by the
+conventions of that language. Without `und` in the file it refuses the name.
 
-For a language that the file lacks, `fold_match_prepare_text()` takes `und` and still reads the name by
-the conventions of that language. Without `und` in the file it refuses the name.
+Both files here have it. `learn_files.py --general` adds it, which makes
+`links.full` 7 percent larger and `links.small` 4.
 
-How much that finds depends on the language. For 13 languages that the file lacks, such as Swedish, Serbian and
-Indonesian, it finds 88 percent of the people and 85 of the places. Links that learned them find 89 and
-88. For Japanese, Korean and Chinese, withheld together, it is 71 and 58 against 88 and 82, and 64
-names in each of the three bring that to 86 and 79. All of this is at 1 wrong in 10,000 random
-pairs, with the other name in a language of the file. [The trial](../tools/matchbench/trials/2026-12-new-languages.md) has the rest.
+How much it finds depends on the language, here with the other name in a
+language of the file and at 1 wrong in 10,000 random pairs:
+
+| Languages that the links had not learned | People | Places | Learned: people | Learned: places |
+| --- | ---: | ---: | ---: | ---: |
+| 13 others in Latin or Cyrillic letters, such as Swedish and Serbian | 88 | 85 | 89 | 88 |
+| Japanese, Korean and Chinese, withheld for the trial | 71 | 58 | 88 | 82 |
+| The same three, with 64 names for each | 86 | 79 | 88 | 82 |
+
+[The trial](../tools/matchbench/trials/2026-12-new-languages.md) has the rest.
 
 ## Layout
 

@@ -467,13 +467,21 @@ static fold_status prepare_name(const fold_links *links, const cli_name *name, f
                                    strlen(name->text), out);
 }
 
-/* Whether the links hold the language of a name. If not, say which ones they do hold. */
-static bool knows_language(const fold_links *links, const char *language) {
+/* Whether a name can be compared, by its language or by the general row. Without its language, say which ones have
+ * links of their own. */
+static bool takes_language(const fold_links *links, const char *language) {
     uint32_t number;
     if (fold_links_language(links, language, strlen(language), &number) == FOLD_OK) {
         return true;
     }
-    fprintf(stderr, "fold-cli: --match has no language '%s', only", language);
+    fold_match_name *probe = NULL;
+    const cli_name name = {.language = language, .text = "a"};
+    bool taken = prepare_name(links, &name, &probe) == FOLD_OK;
+    fold_match_free(NULL, probe);
+    fprintf(stderr,
+            taken ? "fold-cli: comparing '%s' by the general row, because the links only know"
+                  : "fold-cli: --match has no language '%s', and the links only know",
+            language);
     for (int i = 0; i < 26 * 26; i++) {
         const char code[] = {(char)('a' + i / 26), (char)('a' + i % 26), '\0'};
         if (fold_links_language(links, code, 2, &number) == FOLD_OK) {
@@ -481,7 +489,7 @@ static bool knows_language(const fold_links *links, const char *language) {
         }
     }
     fputc('\n', stderr);
-    return false;
+    return taken;
 }
 
 static int match_names(const cli_args *args) {
@@ -499,7 +507,7 @@ static int match_names(const cli_args *args) {
         rc = report_failure("fold_links_from_memory", st);
     } else if (fold_links_cutoffs(links, args->kind, strlen(args->kind), &cutoffs) != FOLD_OK) {
         fprintf(stderr, "fold-cli: --match compares people or places, not '%s'\n", args->kind);
-    } else if (knows_language(links, args->a.language) && knows_language(links, args->b.language)) {
+    } else if (takes_language(links, args->a.language) && takes_language(links, args->b.language)) {
         st = prepare_name(links, &args->a, &a);
         st = st == FOLD_OK ? prepare_name(links, &args->b, &b) : st;
         st = st == FOLD_OK ? fold_match_explain(NULL, a, b, &detail) : st;

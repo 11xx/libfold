@@ -30,6 +30,8 @@ places	zh	北京	0	ru	Пекин	0	review 254	review 256
 places	hi	मुंबई	0	en	Mumbai	0	match 556	match 548
 places	th	เชียงใหม่	0	en	Chiang Mai	0	match 596	match 582
 places	ka	თბილისი	0	hy	Թբիլիսի	0	match 584	match 578
+# A language that the links lack
+people	sr	Новак Ђоковић	0	ja	ノバク・ジョコビッチ	0	match 740	review 650
 # Words in another order. A name without spaces is compared as it is written
 people	en	Adam Smith	0	en	Smith Adam John	0	review 568	review 566
 people	el	Καζαντζάκης Νίκος	0	ru	Никос Казандзакис	0	match 1205	match 1189
