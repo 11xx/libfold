@@ -1,0 +1,56 @@
+# kind<TAB>language<TAB>name<TAB>number<TAB>language<TAB>name<TAB>number<TAB>links.full<TAB>links.small
+# A number is the ordinal that the name states, or 0. What each links file says is the answer and the score.
+# One name in two languages
+people	ru	Дмитрий Шостакович	0	en	Dmitri Shostakovich	0	match 1490	match 1456
+people	ru	Дмитрий Шостакович	0	en	Shostakovich Dmitri	0	match 1426	match 1392
+people	ru	Шостакович	0	ja	ショスタコーヴィチ	0	match 783	match 759
+people	ko	쇼스타코비치	0	ja	ショスタコーヴィチ	0	match 951	match 937
+people	ja	坂本龍一	0	en	Sakamoto Ryuichi	0	match 1104	match 1108
+people	zh	王菲	0	en	Wang Fei	0	review 464	review 442
+people	ar	نجيب محفوظ	0	en	Naguib Mahfouz	0	match 977	match 969
+people	fa	عباس کیارستمی	0	en	Abbas Kiarostami	0	match 1222	match 1192
+people	he	עמוס עוז	0	en	Amos Oz	0	review 492	review 486
+people	el	Νίκος Καζαντζάκης	0	en	Nikos Kazantzakis	0	match 1265	match 1239
+people	hy	Արամ Խաչատրյան	0	ru	Арам Хачатурян	0	match 955	match 1013
+people	ka	ნიკო ფიროსმანი	0	ru	Нико Пиросмани	0	match 1044	match 1026
+people	hi	रवीन्द्रनाथ ठाकुर	0	bn	রবীন্দ্রনাথ ঠাকুর	0	match 1389	match 1375
+people	ta	சீனிவாச இராமானுசன்	0	en	Srinivasa Ramanujan	0	match 863	match 789
+people	te	ఘంటసాల	0	en	Ghantasala	0	match 798	match 792
+people	th	ภูมิพลอดุลยเดช	0	en	Bhumibol Adulyadej	0	match 1003	match 945
+people	vi	Hồ Chí Minh	0	zh	胡志明	0	review 442	review 410
+people	tr	Orhan Pamuk	0	ru	Орхан Памук	0	match 930	match 916
+people	pl	Fryderyk Chopin	0	ru	Фридерик Шопен	0	match 940	match 886
+people	uk	Тарас Шевченко	0	lt	Tarasas Ševčenka	0	match 830	match 840
+people	de	Johann Sebastian Bach	0	ja	ヨハン・ゼバスティアン・バッハ	0	match 1220	match 1264
+people	fr	Victor Hugo	0	ar	فيكتور هوغو	0	match 867	match 855
+places	ru	Москва	0	en	Moscow	0	review 434	review 402
+places	ja	東京	0	en	Tokyo	0	review 364	review 392
+places	ko	서울	0	en	Seoul	0	review 372	review 370
+places	zh	北京	0	ru	Пекин	0	review 254	review 256
+places	hi	मुंबई	0	en	Mumbai	0	match 556	match 548
+places	th	เชียงใหม่	0	en	Chiang Mai	0	match 596	match 582
+places	ka	თბილისი	0	hy	Թբիլիսի	0	match 584	match 578
+# Words in another order. A name without spaces is compared as it is written
+people	en	Adam Smith	0	en	Smith Adam John	0	review 568	review 566
+people	el	Καζαντζάκης Νίκος	0	ru	Никос Казандзакис	0	match 1205	match 1189
+people	ja	坂本龍一	0	en	Ryuichi Sakamoto	0	no -948	no -700
+# Strangers
+people	ru	Лев Толстой	0	en	Haruki Murakami	0	no -999	no -907
+people	ja	村上春樹	0	ko	김대중	0	no -985	no -833
+people	el	Αριστοτέλης	0	he	דוד בן גוריון	0	no -860	no -626
+places	el	Αθήνα	0	ko	부산	0	no -497	no -379
+places	hi	दिल्ली	0	pl	Warszawa	0	no -615	no -603
+# Other names that look alike
+places	en	Austria	0	ru	Австралия	0	review 264	no 246
+places	en	Iran	0	ar	العراق	0	no -136	no -64
+people	de	Johann Strauss	0	ru	Рихард Штраус	0	review 264	no 129
+people	ja	加藤	0	en	Saito	0	no -288	no -142
+people	zh	李娜	0	en	Li Ning	0	no -8	no -88
+places	ja	京都	0	en	Tokyo	0	no -72	no -36
+# Numbers, such as Louis XIV
+people	fr	Louis	14	zh	路易	14	no 238	review 262
+people	de	Friedrich Wilhelm	4	ru	Фридрих Вильгельм	4	match 1320	match 1316
+people	de	Friedrich Wilhelm	4	ru	Фридрих Вильгельм	3	no 1192	no 1188
+people	de	Friedrich Wilhelm	4	ru	Фридрих Вильгельм	0	review 1192	review 1188
+# Nothing to read
+people	en	!!	0	ru	Иван	0	review	review

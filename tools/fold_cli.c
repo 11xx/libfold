@@ -19,14 +19,24 @@ typedef enum cli_mode {
     CLI_MODE_SIGNATURE,
     CLI_MODE_PROFILE,
     CLI_MODE_LIST_CONVENTIONS,
+    CLI_MODE_MATCH,
     CLI_MODE_HELP,
 } cli_mode;
+
+/* A name to match and the language it is written in. */
+typedef struct cli_name {
+    const char *language;
+    const char *text;
+} cli_name;
 
 typedef struct cli_args {
     cli_mode mode;
     bool chooses;
     bool sound;
     fold_convention_set chosen;
+    const char *kind; /* For the cutoffs of --match. */
+    cli_name a;
+    cli_name b;
 } cli_args;
 
 static const struct {
@@ -45,11 +55,13 @@ static const struct {
     {"--list-conventions", CLI_MODE_LIST_CONVENTIONS, "every convention with its languages"},
     {"--signature", CLI_MODE_SIGNATURE, "the value to store beside saved output"},
     {"--profile", CLI_MODE_PROFILE, "the data profile"},
+    {"--match", CLI_MODE_MATCH, "whether two names are likely one, and which parts belong together"},
     {"--help", CLI_MODE_HELP, "this text"},
 };
 
 static void print_usage(FILE *stream, const char *prog) {
-    fprintf(stream, "usage: %s [MODE] [--sound] [--conventions NAME[,NAME]...] < lines\n\n", prog);
+    fprintf(stream, "usage: %s [MODE] [--sound] [--conventions NAME[,NAME]...] < lines\n", prog);
+    fprintf(stream, "       %s --match people|places LANGUAGE NAME LANGUAGE NAME\n\n", prog);
     for (size_t i = 0; i < sizeof MODES / sizeof MODES[0]; i++) {
         fprintf(stream, "  %-19s %s\n", MODES[i].flag, MODES[i].help);
     }
@@ -57,6 +69,8 @@ static void print_usage(FILE *stream, const char *prog) {
     fputs("\nA NAME is a convention (latin-german) or a language (pt). Without --conventions, defaults apply.\n",
           stream);
     fputs("Use default,NAME to extend the defaults, all for every convention, or NAME[,NAME] for only those.\n",
+          stream);
+    fputs("\n--match takes the languages as codes such as ru and ja, and reads numbers such as XIV as letters.\n",
           stream);
 }
 
@@ -107,12 +121,19 @@ static bool parse_args(int argc, char **argv, cli_args *out) {
         while (m < sizeof MODES / sizeof MODES[0] && strcmp(flag, MODES[m].flag) != 0) {
             m++;
         }
-        if (m == sizeof MODES / sizeof MODES[0] || has_mode) {
+        bool matches = m < sizeof MODES / sizeof MODES[0] && MODES[m].mode == CLI_MODE_MATCH;
+        if (m == sizeof MODES / sizeof MODES[0] || has_mode || (matches && argc - a <= 5)) {
             print_usage(stderr, argv[0]);
             return false;
         }
         out->mode = MODES[m].mode;
         has_mode = true;
+        if (matches) {
+            out->kind = argv[a + 1];
+            out->a = (cli_name){.language = argv[a + 2], .text = argv[a + 3]};
+            out->b = (cli_name){.language = argv[a + 4], .text = argv[a + 5]};
+            a += 5;
+        }
     }
     if (out->sound && out->mode != CLI_MODE_TOKENS && out->mode != CLI_MODE_GRAPH) {
         fputs("fold-cli: --sound requires --tokens or --graph\n", stderr);
@@ -165,6 +186,15 @@ static size_t next_scalar(const char *text, size_t len, size_t pos) {
     return pos;
 }
 
+/* Offset of a scalar by its number, or len past the end. */
+static size_t scalar_offset(const char *text, size_t len, uint32_t number) {
+    size_t pos = 0;
+    for (uint32_t k = 0; k < number && pos < len; k++) {
+        pos = next_scalar(text, len, pos);
+    }
+    return pos;
+}
+
 /* The characters that changed and what each became, such as M>m ü>ue. */
 static void print_changes(const char *line, size_t len, const fold_result *reading) {
     size_t pos = 0;
@@ -174,10 +204,7 @@ static void print_changes(const char *line, size_t len, const fold_result *readi
         for (; i < reading->src_index_len && reading->src_index[i] == index; i++) {
             pos = next_scalar(reading->text, reading->text_len, pos);
         }
-        size_t src = 0;
-        for (uint32_t k = 0; k < index && src < len; k++) {
-            src = next_scalar(line, len, src);
-        }
+        size_t src = scalar_offset(line, len, index);
         size_t src_len = src < len ? next_scalar(line, len, src) - src : 0;
         if (src_len != pos - begin || memcmp(line + src, reading->text + begin, src_len) != 0) {
             printf(" %.*s>%.*s", (int)src_len, line + src, (int)(pos - begin), reading->text + begin);
@@ -375,6 +402,119 @@ static int process_line(const cli_args *args, const fold_options *options, const
     return 0;
 }
 
+static void print_scalars(const char *text, uint32_t begin, uint32_t end) {
+    size_t len = strlen(text);
+    size_t from = scalar_offset(text, len, begin);
+    printf("%.*s", (int)(scalar_offset(text, len, end) - from), text + from);
+}
+
+static bool within(const fold_match_part *link, const fold_match_part *word) {
+    return link->a_begin >= word->a_begin && link->a_end <= word->a_end && link->b_begin >= word->b_begin &&
+           link->b_end <= word->b_end;
+}
+
+/* The links of a word from number k on, such as Ш>Sh, with those that share a character as one. Returns the next k. */
+static size_t print_links(const cli_args *args, const fold_match_detail *detail, const fold_match_part *word,
+                          size_t k) {
+    while (k < detail->link_count && within(&detail->links[k], word)) {
+        fold_match_part group = detail->links[k++];
+        for (; k < detail->link_count && within(&detail->links[k], word); k++) {
+            const fold_match_part *next = &detail->links[k];
+            if (next->a_begin >= group.a_end && next->b_begin >= group.b_end) {
+                break;
+            }
+            group.a_end = next->a_end > group.a_end ? next->a_end : group.a_end;
+            group.b_end = next->b_end > group.b_end ? next->b_end : group.b_end;
+        }
+        putchar(' ');
+        print_scalars(args->a.text, group.a_begin, group.a_end);
+        putchar('>');
+        print_scalars(args->b.text, group.b_begin, group.b_end);
+    }
+    return k;
+}
+
+/* The answer, then each pair of words with its evidence and the letters that spell the same sound. */
+static void print_match(const cli_args *args, const fold_match_cutoffs *cutoffs, const fold_match_detail *detail) {
+    static const char *const answers[] = {
+        [FOLD_ANSWER_NO_MATCH] = "no match",
+        [FOLD_ANSWER_REVIEW] = "review",
+        [FOLD_ANSWER_MATCH] = "match",
+    };
+    fold_match_answer answer = fold_match_decide(&detail->match, cutoffs, 0, 0);
+    printf("%s", answers[answer.answer]);
+    if ((answer.reasons & FOLD_REASON_NO_READING) != 0u) {
+        puts(": a name could not be read");
+        return;
+    }
+    printf(": score %" PRId32 ", review above %" PRId32 ", match above %" PRId32 "%s\n", answer.score, cutoffs->review,
+           cutoffs->match, (answer.reasons & FOLD_REASON_INCOMPLETE) != 0u ? ", not fully read" : "");
+    size_t k = 0;
+    for (size_t i = 0; i < detail->word_count; i++) {
+        const fold_match_part *word = &detail->words[i];
+        fputs("  ", stdout);
+        print_scalars(args->a.text, word->a_begin, word->a_end);
+        fputs(" = ", stdout);
+        print_scalars(args->b.text, word->b_begin, word->b_end);
+        printf("  %+" PRId32 " ", word->evidence);
+        k = print_links(args, detail, word, k);
+        putchar('\n');
+    }
+}
+
+static fold_status prepare_name(const fold_links *links, const cli_name *name, fold_match_name **out) {
+    return fold_match_prepare_text(links, NULL, NULL, name->language, strlen(name->language), name->text,
+                                   strlen(name->text), out);
+}
+
+/* Whether the links hold the language of a name. If not, say which ones they do hold. */
+static bool knows_language(const fold_links *links, const char *language) {
+    uint32_t number;
+    if (fold_links_language(links, language, strlen(language), &number) == FOLD_OK) {
+        return true;
+    }
+    fprintf(stderr, "fold-cli: --match has no language '%s', only", language);
+    for (int i = 0; i < 26 * 26; i++) {
+        const char code[] = {(char)('a' + i / 26), (char)('a' + i % 26), '\0'};
+        if (fold_links_language(links, code, 2, &number) == FOLD_OK) {
+            fprintf(stderr, " %s", code);
+        }
+    }
+    fputc('\n', stderr);
+    return false;
+}
+
+static int match_names(const cli_args *args) {
+    size_t size;
+    const unsigned char *data = fold_links_data(&size);
+    const fold_links *links = NULL;
+    fold_match_cutoffs cutoffs;
+    fold_match_name *a = NULL;
+    fold_match_name *b = NULL;
+    fold_match_detail detail;
+    void *storage = malloc(fold_links_storage_size());
+    int rc = 2;
+    fold_status st = fold_links_from_memory(data, size, storage, fold_links_storage_size(), &links);
+    if (st != FOLD_OK) {
+        rc = report_failure("fold_links_from_memory", st);
+    } else if (fold_links_cutoffs(links, args->kind, strlen(args->kind), &cutoffs) != FOLD_OK) {
+        fprintf(stderr, "fold-cli: --match compares people or places, not '%s'\n", args->kind);
+    } else if (knows_language(links, args->a.language) && knows_language(links, args->b.language)) {
+        st = prepare_name(links, &args->a, &a);
+        st = st == FOLD_OK ? prepare_name(links, &args->b, &b) : st;
+        st = st == FOLD_OK ? fold_match_explain(NULL, a, b, &detail) : st;
+        if (st == FOLD_OK) {
+            print_match(args, &cutoffs, &detail);
+            fold_match_detail_free(NULL, &detail);
+        }
+        rc = st == FOLD_OK ? 0 : report_failure("matching", st);
+    }
+    fold_match_free(NULL, a);
+    fold_match_free(NULL, b);
+    free(storage);
+    return rc;
+}
+
 static void print_profile(void) {
     uint32_t flags = fold_tables_profile_flags(NULL);
     if ((flags & FOLD_PROFILE_FULL) != 0u) {
@@ -406,6 +546,9 @@ int main(int argc, char **argv) {
     if (args.mode == CLI_MODE_PROFILE) {
         print_profile();
         return 0;
+    }
+    if (args.mode == CLI_MODE_MATCH) {
+        return match_names(&args);
     }
 
     char *buf = NULL;

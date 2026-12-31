@@ -42,8 +42,8 @@ serve for tests only. The repository carries neither their lists nor any table l
 - **Words:** chemical elements, and Chinese and Japanese words beside what someone would type for them.
 - **Titles:** Chinese entries whose meaning mentions a book, film or song, which is a loose test, and the books of the Bible.
 
-[wikidata.py](wikidata.py) draws samples of the same kinds from Wikidata, whose labels are CC0. They serve for sealed tests
-only, and nothing here learns from them.
+[wikidata.py](wikidata.py) draws samples of the same kinds from Wikidata, whose labels are CC0. `run.py` learns nothing from
+them. [learn_files.py](learn_files.py) learns [the links files](../../data/LINKS.md) from a list that shares no item with the sealed ones.
 
 Pairs with the same spelling on both sides are left out, since any method finds those. Names that a language translates
 rather than writes by sound are partly filtered out by the English side. The rest stay in and lower every method alike.
@@ -145,6 +145,14 @@ shown.
 [More names](trials/2026-12-more-names.md) give better links. `learn_files.py` learns them and makes the files, `cutoffs.py` fits
 [their cutoffs](trials/2026-12-gate-cutoffs.md) on names from two sources, and `gate.py` scores them once on fresh names by the rules of
 [the gate](blind/2026-12-links-gate.md). `make links-tools` builds what they need, and none of it is private.
+
+Both files passed on 8,194 people and 3,200 places, so [libfold includes them](../../data/LINKS.md). These are the points gained over
+AnyAscii with links learned from the same names:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `links.full` over the full table | 0.6 (0.3 to 1.0) | 3.3 (2.0 to 4.2) |
+| `links.small` over the small table | 1.1 (0.7 to 1.5) | 3.6 (2.3 to 4.9) |
 
 ## Several readings of one spelling
 

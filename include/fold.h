@@ -329,8 +329,8 @@ FOLD_API fold_status fold_census(const fold_tables *tables, const fold_allocator
 FOLD_API fold_status fold_normalize_nfc(const fold_tables *tables, const fold_allocator *alloc, const char *src,
                                         size_t src_len, fold_result *out);
 
-/* Matching names between languages. The links are a separate file that says how each language spells a small set of
- * shared classes, and any two languages meet through those classes. The library does not include such a file. */
+/* Matching names between languages. The links are a separate file, such as links.full, that says how each language
+ * spells a small set of shared classes, and any two languages meet through those classes. */
 typedef struct fold_links fold_links;
 FOLD_API size_t fold_links_storage_size(void);
 FOLD_API size_t fold_links_storage_align(void);
@@ -339,6 +339,10 @@ FOLD_API size_t fold_links_storage_align(void);
  * fold_tables_from_memory. A file of another version or with any damage gives FOLD_INVALID_TABLES. */
 FOLD_API fold_status fold_links_from_memory(const unsigned char *data, size_t size, void *storage, size_t storage_size,
                                             const fold_links **out);
+
+/* The bytes of a links file, for a program that cannot open one. Not part of the library: link one of the objects that
+ * `make links` or `make wasm-links` builds. */
+const unsigned char *fold_links_data(size_t *size);
 
 /* The number of a language by its code, such as ja. FOLD_INVALID_ARGUMENT, with number unchanged, for one the links do
  * not hold. */

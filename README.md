@@ -23,7 +23,7 @@ On Linux, use GNU Make and a C11 compiler such as GCC or Clang.
 
 ```sh
 make          # Build the library and command-line tool
-make install  # Install the library and header under ~/.local
+make install  # Install the library, header and links files under ~/.local
 ```
 
 Set `PREFIX` to install elsewhere. The pkg-config package is `fold`.
@@ -80,6 +80,27 @@ Save as `example.c` and compile with
 Only `FOLD_OK` means the call succeeded. A successful call can still leave
 out readings. Before saving an index, check the result's `complete` flag.
 
+## Compare names across languages
+
+Two spellings of a name can have no letters in common. Give both with their
+languages to see whether they are likely the same name and which parts
+belong together:
+
+```sh
+build/fold-cli --match people ru 'Дмитрий Шостакович' en 'Shostakovich Dmitri'
+```
+
+```text
+match: score 1426, review above 240, match above 692
+  Дмитрий = Dmitri  +548  Д>D м>m и>i т>t р>r ий>i
+  Шостакович = Shostakovich  +986  Ш>Sh о>o с>s т>t а>a к>k о>o в>v и>i ч>ch
+```
+
+The answer is `match`, `review` or `no match`. Names in between go to review,
+for a person to decide. The comparison needs a links file, which comes with
+libfold for 23 languages. [Matching names](docs/matching.md) shows how to do
+this in C and what the answers can't tell.
+
 ## Reference
 
 See [fold.h](include/fold.h) for the C API and `build/fold-cli --help` for CLI options.
@@ -87,8 +108,7 @@ libfold is a pre-release. Until 1.0, a minor version such as 0.4 can change
 the C interface, and its release notes say what to update. Patch versions
 such as 0.3.1 never do.
 
-Read [Indexing text](docs/search.md) for phrase search and highlighting,
-[Matching names](docs/matching.md) to compare a name across languages, or
+Read [Indexing text](docs/search.md) for phrase search and highlighting, or
 [Editing the language data](docs/editing.md) to change a reading.
 
 The [match test](tools/matchbench/README.md) measures how well names match across
@@ -96,8 +116,9 @@ languages, beside AnyAscii, ICU and others.
 
 ## License
 
-The code is under the [Unlicense](UNLICENSE). The default build includes
-attributed Unihan and rare Han data under [separate terms](data/tables/han/NOTICE).
+The code is under the [Unlicense](UNLICENSE), and so are the
+[links files](data/LINKS.md#the-files). The default build includes attributed
+Unihan and rare Han data under [separate terms](data/tables/han/NOTICE).
 
 `make install FOLD_DATA_PROFILE=unlicense-core` omits those tables. Both
 profiles use Unicode data for normalization and character classes and ship

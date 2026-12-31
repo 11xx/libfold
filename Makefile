@@ -29,6 +29,7 @@ LIBDIR ?= $(PREFIX)/lib
 INCLUDEDIR ?= $(PREFIX)/include
 PKGCONFIGDIR ?= $(LIBDIR)/pkgconfig
 LICENSEDIR ?= $(PREFIX)/share/licenses/libfold
+LINKSDIR ?= $(PREFIX)/share/libfold
 
 IS_CLANG := $(findstring clang,$(shell $(CC) --version 2>/dev/null | head -n 1))
 
@@ -67,11 +68,16 @@ PIC_OBJS := $(patsubst src/%.c,$(PIC_OBJ_DIR)/%.o,$(LIB_SRCS))
 WASM_OBJ_DIR := $(BUILD_DIR)/wasm32/$(FOLD_DATA_PROFILE)
 WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
 
-TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c tests/test_tokens.c tests/test_match.c
+LINKS_FILES := $(sort $(wildcard data/links/links.*))
+LINKS_OBJS := $(LINKS_FILES:data/links/%=$(BUILD_DIR)/%.o)
+WASM_LINKS_OBJS := $(LINKS_FILES:data/links/%=$(BUILD_DIR)/wasm32/%.o)
 
-FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c tools/*.c tests/*.h tests/*.c tests/*.cpp examples/*/*.c))
+TEST_FOLD := -DNFC_CASES_PATH='"$(wildcard data/ucd/*/NormalizationTest.txt)"' tests/test_fold.c tests/test_tokens.c \
+	tests/test_match.c tests/test_links.c
 
-.PHONY: FORCE all lib wasm search-example tables install check check-style check-tables tables-full tables-core fresh-full fresh-core check-install clean fuzz bench \
+FORMAT_FILES := $(sort $(wildcard include/*.h src/*.h src/*.c src/*/*.c tools/*.c tests/*.h tests/*.c tests/*.cpp examples/*/*.c))
+
+.PHONY: FORCE all lib wasm links wasm-links search-example tables install check check-style check-tables tables-full tables-core fresh-full fresh-core check-install clean fuzz bench \
 	test-c11-gcc test-c11-clang test-cpp26-gxx test-cpp26-clangxx \
 	test-asan test-stress stress test-wasm32 test-python
 
@@ -139,6 +145,23 @@ $(WASM_OBJ_DIR)/libfold.a: $(WASM_OBJS)
 	rm -f $@
 	$(WASM_AR) rcs $@ $(WASM_OBJS)
 
+# Each links file as an object with fold_links_data(), for programs that cannot open a file. Link one of them.
+links: $(LINKS_OBJS)
+
+wasm-links: $(WASM_LINKS_OBJS)
+
+$(BUILD_DIR)/embed/%/links.inc: data/links/%
+	@mkdir -p $(dir $@)
+	od -An -v -tu1 $< | sed 's/[0-9][0-9]*/&,/g' > $@.tmp
+	mv $@.tmp $@
+
+$(LINKS_OBJS): $(BUILD_DIR)/%.o: src/embed/fold_links_data.c $(BUILD_DIR)/embed/%/links.inc include/fold.h
+	$(CC) $(LIB_CFLAGS) -fPIC -I$(BUILD_DIR)/embed/$* -c $< -o $@
+
+$(WASM_LINKS_OBJS): $(BUILD_DIR)/wasm32/%.o: src/embed/fold_links_data.c $(BUILD_DIR)/embed/%/links.inc include/fold.h
+	@mkdir -p $(dir $@)
+	$(WASM_CC) $(C11_CLANG_WARN_FLAGS) -O2 -ffreestanding -Iinclude -I$(BUILD_DIR)/embed/$* -c $< -o $@
+
 # What examples/search needs: the shared library for SQLite and a WebAssembly module for a page.
 search-example: $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold_search.wasm
 
@@ -147,25 +170,29 @@ $(BUILD_DIR)/fold_search.wasm: examples/search/fold_wasm.c $(WASM_OBJ_DIR)/libfo
 		-Wl,--no-entry -Wl,--export=search_input -Wl,--export=search_tokens -Wl,--export=search_convention \
 		$< $(WASM_OBJ_DIR)/libfold.a -o $@
 
-$(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/libfold.a include/fold.h | $(BUILD_DIR)
-	$(CC) $(CLI_CFLAGS) tools/fold_cli.c $(BUILD_DIR)/libfold.a -o $@
+$(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/links.full.o $(BUILD_DIR)/libfold.a include/fold.h | $(BUILD_DIR)
+	$(CC) $(CLI_CFLAGS) tools/fold_cli.c $(BUILD_DIR)/links.full.o $(BUILD_DIR)/libfold.a -o $@
 
 # Install paths may change between build and install invocations.
 PC_LIBDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LIBDIR))
 PC_INCLUDEDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(INCLUDEDIR))
+PC_LINKSDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LINKSDIR))
 $(BUILD_DIR)/fold.pc: fold.pc.in VERSION FORCE | $(BUILD_DIR)
 	sed -e 's|@PREFIX@|$(PREFIX)|g' \
 	    -e 's|@LIBDIR@|$(PC_LIBDIR)|g' \
 	    -e 's|@INCLUDEDIR@|$(PC_INCLUDEDIR)|g' \
+	    -e 's|@LINKSDIR@|$(PC_LINKSDIR)|g' \
 	    -e 's|@VERSION@|$(VERSION)|g' "$<" > "$@"
 
 install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc
-	install -d "$(DESTDIR)$(INCLUDEDIR)" "$(DESTDIR)$(LIBDIR)" "$(DESTDIR)$(PKGCONFIGDIR)" "$(DESTDIR)$(LICENSEDIR)"
+	install -d "$(DESTDIR)$(INCLUDEDIR)" "$(DESTDIR)$(LIBDIR)" "$(DESTDIR)$(PKGCONFIGDIR)" "$(DESTDIR)$(LICENSEDIR)" \
+		"$(DESTDIR)$(LINKSDIR)"
 	install -m 644 include/fold.h "$(DESTDIR)$(INCLUDEDIR)/fold.h"
 	install -m 644 $(BUILD_DIR)/libfold.a "$(DESTDIR)$(LIBDIR)/libfold.a"
 	install -m 755 $(BUILD_DIR)/$(SONAME) "$(DESTDIR)$(LIBDIR)/$(SONAME)"
 	ln -sf $(SONAME) "$(DESTDIR)$(LIBDIR)/libfold.so"
 	install -m 644 $(BUILD_DIR)/fold.pc "$(DESTDIR)$(PKGCONFIGDIR)/fold.pc"
+	install -m 644 $(LINKS_FILES) "$(DESTDIR)$(LINKSDIR)"
 ifeq ($(FOLD_DATA_PROFILE),full)
 	install -d "$(DESTDIR)$(LICENSEDIR)/licenses"
 	install -m 644 UNLICENSE "$(DESTDIR)$(LICENSEDIR)/UNLICENSE"
@@ -185,7 +212,7 @@ check-style:
 		echo "NOTE: clang-format not found; skipped formatter dry-run"; \
 	fi
 
-test-c11-gcc: | $(BUILD_DIR)
+test-c11-gcc: $(BUILD_DIR)/embed/links.full/links.inc | $(BUILD_DIR)
 	$(CC_GCC) $(C11_GCC_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_gcc_full_o0
 	$(BUILD_DIR)/test_fold_gcc_full_o0
@@ -199,11 +226,11 @@ test-c11-gcc: | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_fold_gcc_core_o2
 	$(BUILD_DIR)/test_fold_gcc_core_o2
 	$(CC_GCC) $(C11_GCC_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tools/fold_cli.c \
-		-o $(BUILD_DIR)/fold_cli_gcc
+		src/embed/fold_links_data.c -I$(BUILD_DIR)/embed/links.full -o $(BUILD_DIR)/fold_cli_gcc
 	$(BUILD_DIR)/fold_cli_gcc --profile >/dev/null
 	$(BUILD_DIR)/fold_cli_gcc --signature >/dev/null
 
-test-c11-clang: | $(BUILD_DIR)
+test-c11-clang: $(BUILD_DIR)/embed/links.full/links.inc | $(BUILD_DIR)
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O0 $(INC_FLAGS) $(LIB_SRCS) $(TEST_FOLD) \
 		-o $(BUILD_DIR)/test_fold_clang_full_o0
 	$(BUILD_DIR)/test_fold_clang_full_o0
@@ -217,7 +244,7 @@ test-c11-clang: | $(BUILD_DIR)
 		-o $(BUILD_DIR)/test_fold_clang_core_o2
 	$(BUILD_DIR)/test_fold_clang_core_o2
 	$(CC_CLANG) $(C11_CLANG_FLAGS) -O2 $(INC_FLAGS) $(LIB_SRCS) tools/fold_cli.c \
-		-o $(BUILD_DIR)/fold_cli_clang
+		src/embed/fold_links_data.c -I$(BUILD_DIR)/embed/links.full -o $(BUILD_DIR)/fold_cli_clang
 
 test-cpp26-gxx: $(BUILD_DIR)/libfold.a | $(BUILD_DIR)
 	$(CXX_GXX) $(CPP26_FLAGS) -O2 -Iinclude tests/test_cpp26.cpp $(BUILD_DIR)/libfold.a \
@@ -289,7 +316,7 @@ $(filter stress-tables-%,$(STRESS_JOBS)): stress-tables-%: $(STRESS)
 stress-growth: $(STRESS)
 	$(STRESS) growth 4000
 
-test-wasm32: $(WASM_OBJ_DIR)/libfold.a | $(BUILD_DIR)
+test-wasm32: $(WASM_OBJ_DIR)/libfold.a $(BUILD_DIR)/wasm32/links.full.o | $(BUILD_DIR)
 	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -DFOLD_FREESTANDING -msimd128 -O2 \
 		-nostdlib -Wl,--no-entry -Wl,--export-all \
 		$(C11_CLANG_FLAGS) $(INC_FLAGS) $(LIB_SRCS) tests/test_wasm32.c \
@@ -303,8 +330,12 @@ test-wasm32: $(WASM_OBJ_DIR)/libfold.a | $(BUILD_DIR)
 	$(CC_CLANG) --target=wasm32 -std=c11 -ffreestanding -O2 -nostdlib -Iinclude -Wl,--no-entry \
 		-Wl,--export=consumer_smoke tests/test_wasm32_runtime.c $(WASM_OBJ_DIR)/libfold.a \
 		-o $(BUILD_DIR)/fold_runtime_test.wasm
+	$(CC_CLANG) --target=wasm32 -ffreestanding -O2 -nostdlib $(C11_CLANG_FLAGS) -Iinclude -Wl,--no-entry \
+		-Wl,--export=wasm_run_smoke tests/test_wasm32_links.c $(BUILD_DIR)/wasm32/links.full.o \
+		$(WASM_OBJ_DIR)/libfold.a -o $(BUILD_DIR)/fold_links_test.wasm
+	$(PYTHON) tools/check_wasm.py $(BUILD_DIR)/fold_links_test.wasm
 	@if [ -n "$(NODE)" ]; then \
-		"$(NODE)" -e 'const fs=require("fs");for(const p of ["$(BUILD_DIR)/fold_full_test.wasm","$(BUILD_DIR)/fold_core_test.wasm"]){const m=new WebAssembly.Module(fs.readFileSync(p));const i=new WebAssembly.Instance(m,{});const rc=i.exports.wasm_run_smoke();console.log("wasm32 smoke "+p+": rc="+rc);if(rc!==0)process.exit(1);}const r=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync("$(BUILD_DIR)/fold_runtime_test.wasm")),{}).exports.consumer_smoke();console.log("wasm32 smoke with the program\x27s own memcpy: rc="+r);if(r!==0)process.exit(1);'; \
+		"$(NODE)" -e 'const fs=require("fs");for(const p of ["$(BUILD_DIR)/fold_full_test.wasm","$(BUILD_DIR)/fold_core_test.wasm","$(BUILD_DIR)/fold_links_test.wasm"]){const m=new WebAssembly.Module(fs.readFileSync(p));const i=new WebAssembly.Instance(m,{});const rc=i.exports.wasm_run_smoke();console.log("wasm32 smoke "+p+": rc="+rc);if(rc!==0)process.exit(1);}const r=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync("$(BUILD_DIR)/fold_runtime_test.wasm")),{}).exports.consumer_smoke();console.log("wasm32 smoke with the program\x27s own memcpy: rc="+r);if(r!==0)process.exit(1);'; \
 	else \
 		echo "FAIL: node runtime not found for wasm32 smoke test" >&2; \
 		exit 1; \
@@ -336,6 +367,8 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=prefix fold)" = "/fold-destdir"; \
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=libdir fold)" = "/fold-destdir/lib64"; \
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=includedir fold)" = "/fold-destdir/headers"; \
+	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=linksdir fold)" = "/fold-destdir/share/libfold"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/libfold/links.full"; \
 	rm -rf "$(BUILD_DIR)/stage-destdir"; \
 	core_prefix="$(CURDIR)/$(BUILD_DIR)/stage-core"; \
 	$(MAKE) --no-print-directory BUILD_DIR="$(BUILD_DIR)/stage-build" \
@@ -349,6 +382,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	core_licenses="$$(find "$$core_prefix/share/licenses/libfold" -type f | sort)"; \
 	expected_core_licenses="$$(printf '%s\n%s\n' "$$core_prefix/share/licenses/libfold/UNICODE-LICENSE.txt" "$$core_prefix/share/licenses/libfold/UNLICENSE")"; \
 	test "$$core_licenses" = "$$expected_core_licenses"; \
+	test -f "$$core_prefix/share/libfold/links.full"; \
 	rm -rf "$(BUILD_DIR)/stage-core"; \
 	stage_prefix="$(CURDIR)/$(BUILD_DIR)/stage-install"; \
 	stage_pcdir="$$stage_prefix/lib/pkgconfig"; \
@@ -364,6 +398,8 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	test -f "$$stage_prefix/lib/libfold.a"; \
 	test -f "$$stage_prefix/lib/libfold.so"; \
 	test -f "$$stage_pcdir/fold.pc"; \
+	stage_links="$$(PKG_CONFIG_PATH="$$stage_pcdir" $(PKG_CONFIG) --variable=linksdir fold)"; \
+	for links in $(notdir $(LINKS_FILES)); do cmp "data/links/$$links" "$$stage_links/$$links"; done; \
 	if [ "$$(find "$$stage_prefix/include" -type f | sort)" != "$$stage_prefix/include/fold.h" ]; then \
 		echo "FAIL: unexpected headers installed under $$stage_prefix/include" >&2; \
 		exit 1; \

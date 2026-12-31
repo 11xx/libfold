@@ -1925,6 +1925,7 @@ int main(void) {
     test_arena_and_oom();
     test_tokens();
     test_match();
+    test_links();
     test_invalid_utf8();
     printf("test_fold: all checks passed\n");
     return 0;

@@ -68,3 +68,20 @@ in the text itself shows that.
 list is complete. The count of readings can't tell, because each script
 has limits of its own. An application can keep the few texts with a cut
 list aside and search their originals as well.
+
+## From spellings to evidence
+
+Шостакович reads as `shostakovich` and ショスタコーヴィチ as
+`shosutakovichi`. More spellings would not make the two meet, and a rule
+loose enough to join them also joins strangers.
+
+The [matcher](docs/matching.md) weighs evidence instead. It lines up two names
+and asks of each piece how often the two languages write one sound that
+way. The answer is a score and the parts behind it, so a person can see why
+two names were put together.
+
+A table for every two languages would grow with each language added. In a
+[links file](data/LINKS.md) each language says only how it writes 30 shared
+classes, and any two meet there. The files are learned from Wikidata, whose
+labels anyone may use, so libfold can include them. They stay outside the
+library, because a search box never needs them.

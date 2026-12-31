@@ -85,5 +85,6 @@ static inline fold_status token_text(const fold_tables *tables, const char *text
 
 void test_tokens(void); /* test_tokens.c */
 void test_match(void); /* test_match.c */
+void test_links(void); /* test_links.c */
 
 #endif

@@ -6,11 +6,36 @@ with nothing, one letter or two letters of a reading. Any two languages
 meet through those classes, so the file has no tables for pairs of
 languages. `fold_links_from_memory()` returns a view of the caller's buffer.
 
-libfold does not include a links file. `make match-reference REFERENCE=<folder>`
-makes two, `links.full` and `links.small`, from a folder of learned weights
-and compares every cost and score with the ones stored beside them. Its
-files charge 22 for each doubling. The stored scores know no charge, so
-the check adds it back.
+## The files
+
+[links](links) holds two, with 23 languages each. `make install` copies them
+to `share/libfold`, and [Matching names](../docs/matching.md) shows how to use
+them.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `links.full` | 714,434 | `387fa148f2c3361ede28b6e9fbef69b46e66584853b415ea2aa696916ee775c7` |
+| `links.small` | 122,681 | `fd8d4c74c52cb662144108228b439b02131941e05ede7208dadfaf62aeda45c3` |
+
+`links.small` drops most of what sets a language apart from the others. Names
+prepared with one file can't be compared with names prepared with the other.
+
+**Source:** 16,814 people and places from Wikidata, as spelled in the
+languages above. [The list](../tools/matchbench/training/2026-12-links.items)
+names the items they were taken from, and
+[learn_files.py](../tools/matchbench/learn_files.py) makes the files from them.
+
+**Terms:** Wikidata puts its labels under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/). libfold's own work
+on the files is under the [Unlicense](../UNLICENSE), like the code, so they can
+be used for anything without attribution. A file holds costs that sum up all
+those names. It has no name in it and no reading of a character. The names
+were read with the tables of the default build, and the cutoffs, four numbers
+in each file, were also fitted on names from
+[archives with terms of their own](../tools/matchbench/sources.json).
+
+**Test:** both files were scored once on 11,394 names from Wikidata that nobody
+had read, under [rules written before](../tools/matchbench/blind/2026-12-links-gate.md).
 
 ## Where the numbers come from
 
@@ -37,6 +62,11 @@ unless the library reads back every cost.
 `tools/matchbench/learn_files.py` runs both on names from Wikidata. The
 same spellings give the same files with any number of threads. Another
 C library may round a logarithm otherwise and change a last digit.
+
+`make match-reference REFERENCE=<folder>` checks the code instead. It builds two
+files from the learned weights of another implementation and compares every
+cost and score with the ones stored beside them. The stored scores know no
+charge for several readings, so the check adds it back.
 
 ## Costs
 
@@ -93,9 +123,14 @@ class in that language. Penalties count as at most `333 << 15`.
 The cutoffs count in 32nds of a natural-log unit, as scores do. A score
 has to exceed them. In the names they are fitted on, at most 1 in 10,000
 random pairs pass the one for review and 1 in 1,000 look-alikes the one
-for a match. On names left out of the fit, up to 1.3 in 10,000 and 1.8 in
-1,000 passed. [The page on the fit](../tools/matchbench/trials/2026-12-cutoffs.md)
-has the numbers. Other names can pass more often, so neither is a promise.
+for a match. [The page on the fit](../tools/matchbench/trials/2026-12-gate-cutoffs.md)
+has the numbers.
+
+On fresh names the test found 54 to 62 of a million random pairs above
+review. Of 1,000 look-alikes about 1.6 of places passed the cutoff for a
+match, but about 3 of people. So the one for people was raised to what those
+names ask for: 692 in `links.full` and 700 in `links.small`. Nothing has
+tested these two. Other names can pass more often, so no cutoff is a promise.
 
 ## Checks
 

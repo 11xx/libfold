@@ -2,6 +2,7 @@ prefix=@PREFIX@
 exec_prefix=${prefix}
 libdir=@LIBDIR@
 includedir=@INCLUDEDIR@
+linksdir=@LINKSDIR@
 
 Name: fold
 Description: Freestanding C11 universal text-folding, transliteration, and tokenization library
