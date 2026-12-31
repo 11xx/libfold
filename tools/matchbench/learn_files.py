@@ -53,9 +53,10 @@ def vocabulary(labels: list[misses.Label], general: bool) -> str:
     return misses.sparse_vocabulary(labels, sparse, round(more_names.PAIR_COUNT * len(labels) / more_names.PAIR_LABELS))
 
 
-def cutoffs_of(profile: str) -> list[int]:
-    """For people, then for places. The files that the gate scored came from this without its result."""
+def cutoffs_of(profile: str, raised: bool = True) -> list[int]:
+    """For people, then for places. The files that the gate scored have the ones that its result had not raised."""
     known, gate = (json.loads(path.read_text()) if path.exists() else {} for path in (CUTOFFS, GATE))
+    gate = gate if raised else {}
     found = []
     for kind in trial.KINDS:
         row = known.get(f"{profile} {kind}", {}).get("chosen", {"review": 0, "match": 0})
@@ -67,10 +68,10 @@ def cutoffs_of(profile: str) -> list[int]:
     return found
 
 
-def make_file(task: tuple[str, Path, Path]) -> str:
+def make_file(task: tuple[str, Path, Path], raised: bool = True) -> str:
     system, folder, out = task
     reader, profile = system.split(".")
-    command = [readings.ROOT / "build" / "make_links", folder, reader, profile, *map(str, cutoffs_of(profile))]
+    command = [readings.ROOT / "build" / "make_links", folder, reader, profile, *map(str, cutoffs_of(profile, raised))]
     return subprocess.run([*command, out / f"links.{profile}"], check=True, capture_output=True, text=True).stdout
 
 

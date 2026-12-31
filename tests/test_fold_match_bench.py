@@ -1,5 +1,6 @@
 """The match test's own rules: items are never divided, junk never reaches the learning, and the scorer adds up."""
 
+import argparse
 import hashlib
 import struct
 import sys
@@ -177,6 +178,18 @@ class EvenTest(unittest.TestCase):
                 expected = (weights * (hits[draws.true_order] > limit))[order].sum() / weights[order].sum()
                 self.assertAlmostEqual(value, expected, places=5)
 
+    def test_scores_that_are_all_equal_give_a_cutoff(self) -> None:
+        labels = [("de", "a"), ("ru", "b"), ("de", "c"), ("ru", "d")]
+        ends = np.tile(np.array([[0, 3], [2, 1]], np.int32), (5000, 1))
+        true = np.array([[0, 1], [2, 3]], np.int32)
+        pairs = sample.Pairs(labels, true, ends, true, np.array([0, 1]), np.array([0, 0, 1, 1], np.int32))
+        with mock.patch.object(even.Even, "COUNT", 20):
+            draws = even.Even(pairs)
+            for score in (0, -7):
+                limits = draws.cutoffs(np.full(len(ends), score, np.int32))
+                self.assertEqual(limits.tolist(), [score] * 21)
+                self.assertEqual(np.nansum(draws.found(np.full(2, score), limits)), 0)
+
     def test_wins_and_losses_that_cancel_leave_no_range(self) -> None:
         found = np.array([[1.0, 0.0], [1.0, 0.0], [np.nan, 0.0]])
         self.assertEqual(even.points(found[:2], 1 - found[:2]), [0, 0, 0])
@@ -338,6 +351,44 @@ class NewLanguageTest(unittest.TestCase):
             self.assertEqual(counts, {"en": 4, "ja": 5, "ru": 4, "und": 4})
         with mock.patch.object(learn_files, "FEW", 0):
             self.assertEqual(learn_files.vocabulary(self.labels, False), misses.vocabulary(self.labels, 0))
+
+    def test_a_work_folder_serves_one_set_of_names(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            new_languages.claim(work, self.labels)
+            new_languages.claim(work, self.labels)
+            with self.assertRaises(SystemExit):
+                new_languages.claim(work, self.labels[1:])
+        with tempfile.TemporaryDirectory() as folder:
+            links = Path(folder) / "inside all" / "links.full"
+            links.parent.mkdir()
+            links.touch()
+            with self.assertRaises(SystemExit):
+                new_languages.claim(Path(folder), self.labels)
+
+    def test_other_names_are_refused(self) -> None:
+        args = argparse.Namespace(items=Path(), learned=Path())
+        with mock.patch.object(learn_files, "names_learned", return_value=crowd(4)), self.assertRaises(SystemExit):
+            new_languages.taught(args)
+
+    def test_the_control_has_the_cutoffs_of_the_gate(self) -> None:
+        self.assertEqual(learn_files.cutoffs_of("full", raised=False), [240, 564, 237, 510])
+        self.assertEqual(learn_files.cutoffs_of("full"), [240, 692, 237, 510])
+
+    def test_every_pair_of_languages_has_as_many_random_pairs(self) -> None:
+        items = crowd(60)
+        sample.divide(items)
+        for i, item in enumerate(items):
+            item.kind = "place"
+            if i % 5 == 0:
+                item.labels["de"] = item.labels["en"] + "x"
+        with mock.patch.object(new_languages, "RANDOM", 2_000):
+            pairs = new_languages.draw_pairs(new_languages.Test("Ukrainian", "place", 0), items)
+        true, rand = (
+            Counter(tuple(pairs.labels[i][0] for i in pair) for pair in ends) for ends in (pairs.true, pairs.random)
+        )
+        self.assertGreater(len(set(true.values())), 1)
+        self.assertEqual(len(set(rand.values())), 1)
 
     def test_pairs_of_some_languages(self) -> None:
         items = crowd(60)

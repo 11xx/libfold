@@ -144,7 +144,11 @@ shown.
 
 [More names](trials/2026-12-more-names.md) give better links. `learn_files.py` learns them and makes the files, `cutoffs.py` fits
 [their cutoffs](trials/2026-12-gate-cutoffs.md) on names from two sources, and `gate.py` scores them once on fresh names by the rules of
-[the gate](blind/2026-12-links-gate.md). `make links-tools` builds what they need, and none of it is private.
+[the gate](blind/2026-12-links-gate.md). `make links-tools` builds the programs they need.
+
+`learn_files.py` needs only names from Wikidata and the archives above, and it takes the cutoffs from the repository. Repeating
+the fit of the cutoffs takes more: `cutoffs.py` also reads the names of the reference of `make match-reference`, which are not in
+this repository. They are one of its two samples left out of the fit.
 
 Both files passed on 8,194 people and 3,200 places, so [libfold includes them](../../data/LINKS.md). These are the points gained over
 AnyAscii with links learned from the same names:

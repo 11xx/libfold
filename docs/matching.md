@@ -179,7 +179,8 @@ spellings too. libfold's readings add 0.6 points on people (0.3 to 1.0) and 3.3 
 - **No language is weak as a whole** beside AnyAscii. In 12 of the 23 the two tie on people.
 - **People between Chinese and Japanese** are 3.9 points behind AnyAscii. The two languages often write
   a name with the same characters. libfold reads each in its own language, so that likeness is lost.
-- **Chinese with Thai** is the hardest pair. It finds 70 percent of people and 51 percent of places.
+- **Chinese with Thai** is the lowest of the reported pairs of scripts, with 70 percent of people and 51 percent of
+  places. Latin letters count as one script there, so a single pair of languages can be lower.
 - **Other names will differ.** Those of the test are names that Wikidata has in many languages.
 
 ## Show why

@@ -2,12 +2,17 @@
 """How well do names match in a language that the links never learned, or learned from a few names only?
 
 Whole families of languages are kept out of the training names. Then some of their names come back, and every table is
-scored beside links that learned all of them. `make links-tools` builds the two programs that this needs. The plan is
-in trials/2026-12-new-languages.md.
+scored beside links that learned all of them, with every pair of languages counting alike. The plan is in
+trials/2026-12-new-languages.md.
+
+`make links-tools` builds the two programs that this needs. It stops unless the names are the ones behind the links files
+and the control has the bytes of the links that the gate scored. Those come from the readings of commit 32ead0d, so
+--fold-cli has to name a build of it.
 """
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -21,6 +26,8 @@ from typing import NamedTuple
 import numpy as np
 
 import engine
+import even
+import gate
 import learn_files
 import misses
 import more_names
@@ -66,9 +73,12 @@ class Table(NamedTuple):
         return work / f"{self.group} {size}"
 
 
+INSIDE = Table("inside", None)
+
+
 def control(group: str) -> Table:
-    """Links that learned every language of the test from all names. Most groups share one."""
-    return Table(group if group == "outside" else "inside", None)
+    """Links that learned every language of the test from all names. Most groups share the ones that the gate scored."""
+    return Table(group, None) if group == "outside" else INSIDE
 
 
 def tables_of(group: str) -> list[Table]:
@@ -78,7 +88,10 @@ def tables_of(group: str) -> list[Table]:
 
 def taught(args: argparse.Namespace) -> list[sample.Item]:
     """The items behind the links files, with their spellings in the languages outside the links as well."""
-    names = {item.name for item in learn_files.names_learned(args.items, args.learned)}
+    learned = learn_files.names_learned(args.items, args.learned)
+    if (found := learn_files.digest(learned)) != gate.HASHES["taught"]:
+        sys.exit(f"the names to learn from have the hash {found}, not the one of the names behind the links")
+    names = {item.name for item in learned}
     items = [i for i in wikidata.known(wikidata.listed_in(more_names.LEARN), args.learned) if i.name in names]
     for item in items:
         item.labels = {
@@ -101,6 +114,18 @@ def lessons(kinds: dict[str, str], labels: list[misses.Label], away: Collection[
     }
 
 
+def claim(work: Path, labels: list[misses.Label]) -> None:
+    """Keep a work folder to one set of names and readings, because the tables in it are not learned again."""
+    found = hashlib.sha256(json.dumps(labels).encode()).hexdigest()
+    note = work / "learned-from.sha256"
+    if not note.exists():
+        if any(work.rglob(f"links.{PROFILE}")):
+            sys.exit(f"{work} has tables, and nothing says what taught them")
+        note.write_text(found)
+    if note.read_text() != found:
+        sys.exit(f"the tables in {work} were learned from other names or readings")
+
+
 def learn(table: Table, kinds: dict[str, str], labels: list[misses.Label], pair_count: int, work: Path) -> None:
     """One links file, kept for the next run. The weights and the names behind it go away again."""
     folder = table.folder(work)
@@ -116,7 +141,7 @@ def learn(table: Table, kinds: dict[str, str], labels: list[misses.Label], pair_
         sparse = away if table.size else (misses.GENERAL,)
         vocabulary = misses.sparse_vocabulary(kept, sparse, pair_count)
     misses.teach(SYSTEM, kept, vocabulary, folder)
-    learn_files.make_file((SYSTEM, folder, folder))
+    learn_files.make_file((SYSTEM, folder, folder), raised=False)
     for name in (f"{PROFILE}.costs", f"{PROFILE}.background", "strings.R"):
         (folder / name).unlink()
 
@@ -137,7 +162,7 @@ def draw_pairs(test: Test, items: list[sample.Item]) -> sample.Pairs:
     def among(a: str, b: str) -> bool:
         return (a in away) + (b in away) == test.sides
 
-    return sample.pairs(inside, PER_PAIR, RANDOM, close=False, among=among)
+    return sample.pairs(inside, PER_PAIR, RANDOM, close=False, even=True, among=among)
 
 
 # How a name in a withheld language is read and which row of the links it takes when they never learned it
@@ -187,30 +212,34 @@ def score_all(test: Test, work: Path, pool: ThreadPoolExecutor) -> dict[str, np.
 
 
 def compare(task: tuple[Test, sample.Pairs, dict[str, np.ndarray], int]) -> dict:
-    """Shares found with the range of drawing whole groups of names again. Each pair of languages counts alike."""
+    """Shares found with the range of drawing whole groups of names again.
+
+    Each pair of languages counts alike in the true pairs, in the random pairs that set a cutoff or pass one, and again
+    in every draw.
+    """
     test, pairs, scores, review = task
-    draws = run.Draws([pairs])
-    langs = run.languages_of(pairs)
-    away = GROUPS[test.group]
-    related = np.isin(langs, [run.LANGUAGES.index(x) for x in RELATIVES] if test.sides else [])
-    withheld = np.isin(langs, [run.LANGUAGES.index(x) for x in away])
-    parts = {"all": np.ones(len(langs), bool), "with a relative": (related | ~withheld).all(1)}
-    parts |= {lang: (langs == run.LANGUAGES.index(lang)).any(1) for lang in away if len(away) > 1}
+    draws = even.Even(pairs)
+    away = {lang: run.LANGUAGES.index(lang) for lang in GROUPS[test.group]}
+    withheld = np.isin(draws.languages, list(away.values()))
+    related = np.isin(draws.languages, [run.LANGUAGES.index(lang) for lang in RELATIVES])
+    parts = {"all": np.ones(len(draws.keys), bool), "with a relative": (related | ~withheld).all(1)}
+    parts |= {lang: (draws.languages == i).any(1) for lang, i in away.items() if len(away) > 1}
     means: dict[str, dict[str, np.ndarray]] = defaultdict(dict)
     fixed = {}
     for name, found in scores.items():
         true, rand = found[: len(pairs.true)], found[len(pairs.true) :]
-        hits = draws.hits(true, rand)
+        shares = draws.found(true, draws.cutoffs(rand))
         for part, here in parts.items():
             if here.any():
-                means[part][name] = draws.means(hits, here)
+                means[part][name] = 100 * np.nanmean(shares[:, here], axis=1)
         if name != "ten-line rule":
-            above = np.broadcast_to(true > review, (len(draws.times), len(true)))
-            fixed[name] = {"of a million": draws.passing(rand, review), "found": draws.points(above)}
+            above = 100 * np.nanmean(draws.found(true, np.full(len(draws.times), review)), axis=1)
+            passing = gate.spread(draws.passing(rand, review))
+            fixed[name] = {"of a million": [round(x, 1) for x in passing], "found": run.Draws.span(above)}
     for rows in means.values():
         rows |= {str(size): np.mean([rows[f"{size}, draw {i + 1}"] for i in range(DRAWS)], axis=0) for size in SIZES}
     every, near = means["all"], means.get("with a relative", {})
-    span = draws.span
+    span = run.Draws.span
     out = {
         "size": {"true": len(pairs.true), "random": len(pairs.random), "groups": len(set(pairs.groups.tolist()))},
         "found": {name: span(found) for name, found in every.items()},
@@ -237,18 +266,26 @@ def main() -> None:
     parser.add_argument("--items", type=Path, required=True, help="items.tsv of collect.py")
     parser.add_argument("--learned", type=Path, required=True, help="where wikidata.py keeps what it fetched")
     parser.add_argument("--work", type=Path, default=readings.ROOT / "build" / "new-languages")
+    parser.add_argument("--fold-cli", type=Path, default=readings.CLI, help="the build whose readings taught the links")
     parser.add_argument("--groups", nargs="+", choices=GROUPS, default=list(GROUPS))
     parser.add_argument("--threads", type=int, default=os.cpu_count() or 1)
     parser.add_argument("--learn", action="store_true", help="make the links files and score nothing")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
+    readings.CLI = args.fold_cli
     items = taught(args)
     kinds = {item.name: item.kind for item in items}
     labels = more_names.spelled(items, "R")
     inside = sum(label[2] in trial.SHARED for label in labels)
     pair_count = round(more_names.PAIR_COUNT * inside / more_names.PAIR_LABELS)
     print(f"{len(items)} items, {inside} labels, {len(labels)} with the languages outside", file=sys.stderr)
+    claim(args.work, labels)
+    # The control comes first and alone, so that nothing else is learned beside a wrong one.
+    os.environ["OMP_NUM_THREADS"] = str(args.threads)
+    learn(INSIDE, kinds, labels, pair_count, args.work)
+    links = INSIDE.folder(args.work) / f"links.{PROFILE}"
+    gate.check(f"links.{PROFILE}", links)
     os.environ["OMP_NUM_THREADS"] = "1"  # Many tables side by side, each with one thread
     tables = list(dict.fromkeys(table for group in args.groups for table in tables_of(group)))
     tables.sort(key=lambda table: table != control("outside"))  # The longest first
@@ -267,7 +304,8 @@ def main() -> None:
         wide: misses.short(more_names.usable(copy.deepcopy(develop), run.LANGUAGES if wide else trial.SHARED))
         for wide in (False, True)
     }
-    review = {kind: learn_files.cutoffs_of(PROFILE)[2 * i] for i, kind in enumerate(trial.KINDS)}
+    limits = gate.file_cutoffs(links)
+    review = {kind: limits[name.replace("cities", "places")][0] for kind, name in trial.KINDS.items()}
     result: dict[str, dict] = {group: {} for group in args.groups}
     with ThreadPoolExecutor(args.threads) as pool, ProcessPoolExecutor(2) as counting:
         waiting = {}

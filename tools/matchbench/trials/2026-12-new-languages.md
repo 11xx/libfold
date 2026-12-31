@@ -101,91 +101,112 @@ A share is called usable in the documentation only with its number beside it. No
 Added after scoring. Everything above this heading is as it was committed before. The full numbers are in the file beside
 this one with the ending `.json`.
 
-The control has the bytes of the links behind the gate as they were when this was written. With the row `und` added, the weights of the
-23 languages come out bit for bit the same, and none of 2,079,318 pairs of names in them changes its score.
+**This is the repeat of the trial.** A development trial may be repeated, and a review found three faults in the first run:
+
+- **The weights were uneven.** A pair of languages with 200 true names got 40 times as many random pairs as one with 5, so it counted for more in
+  the cutoffs and in the rates. In a draw, a pair of languages counted for more when its names came up more often. Now every pair of
+  languages counts alike in the true pairs, in the random pairs and in each draw, as in the gate.
+- **Some last names were shared.** The 16,866 items of the plan shared nine last English words of people with the sample. The repeat learns from
+  the 16,814 items behind the files that the gate scored. They share no last English word of a person with the sample, and no spelling.
+- **The control was an older file.** The repeat has the `links.full` that the gate scored, byte for byte, and its cutoffs for review: 240
+  for people and 237 for places, not the 242 and 238 of the plan.
+
+`new_languages.py` stops if the names or the control have another hash. All tables were learned again, with the readings that taught
+`links.full`, those of commit 32ead0d. The sample, the sizes, the groups and the rules are the same.
+
+**One result differs from the first run:** at 64 names the gate now holds for Thai, which the first run could not show. For East Asia and India one test
+misses instead of two. Every other rule has the same consequence as before, and the links files keep the row `und`.
+
+With the row `und` added, the weights of the 23 languages come out bit for bit the same, and none of 2,079,185 pairs of names in them
+changes its score. The table with `und` has the weights of the `links.full` that libfold includes.
 
 Share found at 1 wrong in 10,000, in percent. The numbers above the columns are the names that taught each withheld language, and
 0 is the general row:
 
 | Group and test | Ten-line rule | 0 names | 16 | 64 | 256 | Control |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| East Asia, people, one side | 32.9 | 71.2 | 82.8 | 85.8 | 86.5 | 87.6 |
-| East Asia, people, both sides | 27.5 | 59.5 | 82.7 | 85.0 | 85.4 | 86.2 |
-| East Asia, places, one side | 17.7 | 57.7 | 73.3 | 78.9 | 81.0 | 82.2 |
-| East Asia, places, both sides | 17.3 | 49.7 | 72.7 | 78.6 | 79.8 | 82.0 |
-| India, people, one side | 53.4 | 87.9 | 88.8 | 89.5 | 89.8 | 89.9 |
-| India, people, both sides | 55.6 | 88.8 | 89.3 | 90.7 | 92.5 | 93.0 |
-| India, places, one side | 30.6 | 86.6 | 87.4 | 88.2 | 89.0 | 88.9 |
-| India, places, both sides | 33.1 | 80.9 | 84.3 | 86.5 | 86.9 | 88.3 |
-| Greek, people, one side | 52.8 | 89.9 | 90.7 | 91.0 | 91.0 | 91.6 |
-| Greek, places, one side | 31.1 | 84.9 | 87.8 | 89.0 | 90.6 | 91.4 |
-| Thai, people, one side | 48.4 | 83.4 | 83.5 | 83.6 | 83.6 | 83.7 |
-| Thai, places, one side | 25.4 | 76.4 | 79.2 | 82.3 | 83.4 | 83.7 |
-| Ukrainian, people, one side | 58.5 | 93.2 | 93.3 | 93.4 | 93.6 | 93.9 |
-| Ukrainian, places, one side | 43.5 | 89.1 | 89.5 | 89.8 | 90.9 | 91.8 |
-| Vietnamese, people, one side | 35.4 | 82.3 | 82.5 | 82.5 | 82.9 | 83.6 |
-| Vietnamese, places, one side | 38.7 | 84.5 | 84.4 | 84.3 | 85.1 | 86.0 |
-| Outside, people, one side | 47.6 | 87.8 | 88.0 | 88.2 | 88.5 | 88.7 |
-| Outside, people, both sides | 52.9 | 85.1 | 85.1 | 85.4 | 85.8 | 86.3 |
-| Outside, places, one side | 40.3 | 85.5 | 85.5 | 86.0 | 86.8 | 88.0 |
-| Outside, places, both sides | 28.2 | 76.8 | 77.4 | 78.3 | 79.6 | 82.2 |
+| East Asia, people, one side | 32.9 | 71.3 | 82.9 | 85.8 | 86.6 | 87.7 |
+| East Asia, people, both sides | 27.5 | 59.5 | 83.1 | 85.1 | 85.4 | 86.2 |
+| East Asia, places, one side | 17.7 | 58.6 | 74.7 | 80.5 | 81.8 | 82.6 |
+| East Asia, places, both sides | 17.3 | 49.7 | 72.4 | 78.7 | 79.9 | 81.7 |
+| India, people, one side | 53.4 | 87.9 | 88.5 | 89.0 | 89.4 | 89.4 |
+| India, people, both sides | 55.6 | 88.8 | 89.5 | 90.4 | 92.3 | 93.0 |
+| India, places, one side | 30.6 | 86.2 | 86.9 | 87.8 | 88.1 | 88.1 |
+| India, places, both sides | 33.1 | 80.9 | 85.2 | 86.3 | 87.5 | 88.5 |
+| Greek, people, one side | 52.8 | 90.3 | 91.3 | 91.3 | 91.6 | 91.8 |
+| Greek, places, one side | 31.1 | 85.3 | 88.3 | 89.2 | 90.7 | 91.4 |
+| Thai, people, one side | 48.4 | 82.6 | 82.9 | 82.8 | 83.0 | 83.4 |
+| Thai, places, one side | 25.4 | 77.6 | 80.7 | 83.0 | 84.9 | 84.5 |
+| Ukrainian, people, one side | 47.8 | 93.0 | 93.2 | 93.4 | 93.4 | 93.9 |
+| Ukrainian, places, one side | 43.5 | 89.1 | 89.1 | 89.5 | 90.9 | 92.1 |
+| Vietnamese, people, one side | 47.0 | 82.5 | 82.6 | 82.6 | 83.0 | 83.8 |
+| Vietnamese, places, one side | 38.7 | 84.1 | 83.9 | 83.8 | 84.3 | 85.5 |
+| Outside, people, one side | 47.6 | 89.0 | 89.0 | 89.0 | 89.0 | 89.1 |
+| Outside, people, both sides | 52.9 | 84.3 | 84.6 | 85.1 | 85.5 | 86.4 |
+| Outside, places, one side | 40.3 | 85.1 | 85.3 | 85.8 | 86.5 | 88.1 |
+| Outside, places, both sides | 28.2 | 75.2 | 75.8 | 76.7 | 78.5 | 81.5 |
 
 Against the control on the same pairs, in points:
 
 | Group and test | 0 names | 16 | 64 | 256 |
 | --- | ---: | ---: | ---: | ---: |
-| East Asia, people, one side | -16.4 (-18.8 to -13.3) | -4.8 (-6.2 to -3.5) | -1.8 (-2.9 to -1.0) | -1.1 (-1.8 to -0.5) |
-| East Asia, people, both sides | -26.7 (-30.9 to -21.9) | -3.4 (-5.7 to -1.6) | -1.2 (-3.1 to 0.3) | -0.8 (-2.1 to 1.0) |
-| East Asia, places, one side | -24.5 (-28.8 to -19.8) | -8.9 (-11.8 to -5.5) | -3.2 (-5.8 to -0.6) | -1.2 (-3.1 to 1.1) |
-| East Asia, places, both sides | -32.3 (-38.5 to -22.9) | -9.3 (-13.5 to -2.7) | -3.4 (-7.1 to 1.0) | -2.2 (-5.1 to 2.0) |
-| India, people, one side | -2.0 (-3.4 to -0.6) | -1.1 (-2.2 to -0.1) | -0.4 (-1.2 to 0.3) | -0.1 (-0.6 to 0.6) |
-| India, people, both sides | -4.2 (-8.5 to 4.8) | -3.8 (-7.5 to 4.6) | -2.3 (-5.9 to 4.6) | -0.6 (-2.7 to 6.1) |
-| India, places, one side | -2.3 (-4.8 to 0.0) | -1.5 (-3.3 to 0.5) | -0.7 (-2.1 to 1.1) | 0.1 (-1.2 to 1.4) |
-| India, places, both sides | -7.4 (-12.6 to -0.2) | -4.1 (-8.2 to 0.6) | -1.9 (-5.1 to 1.6) | -1.4 (-3.9 to 2.7) |
-| Greek, people, one side | -1.7 (-3.2 to -0.3) | -0.9 (-1.8 to 0.0) | -0.6 (-1.4 to 0.1) | -0.6 (-0.9 to 0.1) |
-| Greek, places, one side | -6.5 (-9.0 to -3.6) | -3.6 (-5.6 to -1.6) | -2.3 (-3.8 to -0.5) | -0.8 (-1.7 to 0.3) |
-| Thai, people, one side | -0.3 (-1.8 to 1.2) | -0.1 (-0.9 to 0.8) | -0.1 (-0.9 to 0.7) | 0.0 (-0.6 to 0.8) |
-| Thai, places, one side | -7.3 (-12.5 to -2.2) | -4.5 (-8.2 to -1.1) | -1.4 (-5.8 to 0.7) | -0.3 (-2.1 to 1.8) |
-| Ukrainian, people, one side | -0.6 (-1.4 to -0.2) | -0.5 (-1.3 to -0.1) | -0.5 (-1.1 to -0.1) | -0.2 (-0.8 to 0.0) |
-| Ukrainian, places, one side | -2.7 (-4.7 to -1.0) | -2.3 (-4.6 to -0.9) | -1.9 (-3.6 to -0.7) | -0.8 (-2.4 to 0.0) |
-| Vietnamese, people, one side | -1.2 (-3.0 to -0.1) | -1.1 (-2.8 to -0.1) | -1.1 (-2.5 to -0.1) | -0.7 (-1.9 to 0.4) |
-| Vietnamese, places, one side | -1.5 (-3.7 to 0.3) | -1.6 (-3.6 to 0.1) | -1.7 (-3.5 to 0.1) | -0.9 (-2.6 to 0.5) |
-| Outside, people, one side | -0.9 (-1.6 to 0.1) | -0.7 (-1.3 to 0.2) | -0.5 (-1.1 to 0.2) | -0.2 (-0.9 to 0.3) |
-| Outside, people, both sides | -1.2 (-3.0 to -0.5) | -1.2 (-2.6 to -0.5) | -0.9 (-2.1 to -0.3) | -0.5 (-1.4 to 0.0) |
-| Outside, places, one side | -2.5 (-4.5 to -1.3) | -2.5 (-4.2 to -1.3) | -2.0 (-3.4 to -1.0) | -1.2 (-2.3 to -0.4) |
-| Outside, places, both sides | -5.4 (-7.9 to -3.2) | -4.8 (-7.1 to -3.0) | -3.8 (-5.9 to -2.4) | -2.6 (-4.1 to -1.3) |
+| East Asia, people, one side | -16.4 (-21.4 to -13.6) | -4.7 (-6.3 to -3.5) | -1.9 (-2.6 to -1.0) | -1.1 (-1.5 to -0.3) |
+| East Asia, people, both sides | -26.7 (-30.7 to -21.9) | -3.1 (-5.4 to -1.2) | -1.1 (-3.2 to 0.5) | -0.7 (-2.1 to 1.0) |
+| East Asia, places, one side | -23.9 (-27.7 to -20.3) | -7.9 (-10.7 to -5.5) | -2.1 (-4.5 to -0.2) | -0.8 (-2.6 to 0.8) |
+| East Asia, places, both sides | -32.0 (-38.0 to -22.8) | -9.2 (-13.2 to -2.5) | -2.9 (-7.0 to 1.3) | -1.7 (-5.3 to 2.3) |
+| India, people, one side | -1.5 (-3.2 to -0.1) | -1.0 (-2.0 to 0.1) | -0.5 (-1.4 to 0.5) | -0.1 (-0.7 to 0.6) |
+| India, people, both sides | -4.2 (-8.5 to 4.0) | -3.5 (-7.8 to 3.8) | -2.6 (-5.7 to 2.6) | -0.7 (-3.2 to 4.7) |
+| India, places, one side | -1.9 (-4.1 to 0.6) | -1.2 (-3.0 to 1.1) | -0.3 (-2.2 to 1.3) | 0.0 (-0.9 to 1.4) |
+| India, places, both sides | -7.6 (-13.0 to -0.2) | -3.3 (-8.0 to 1.1) | -2.1 (-4.4 to 2.1) | -1.0 (-3.8 to 2.8) |
+| Greek, people, one side | -1.5 (-2.7 to -0.0) | -0.5 (-1.2 to 0.4) | -0.5 (-1.2 to 0.3) | -0.2 (-0.8 to 0.2) |
+| Greek, places, one side | -6.0 (-9.2 to -3.6) | -3.1 (-5.4 to -1.4) | -2.1 (-4.1 to -0.5) | -0.7 (-1.9 to 0.3) |
+| Thai, people, one side | -0.8 (-2.5 to 0.7) | -0.5 (-1.5 to 0.5) | -0.6 (-1.8 to 0.5) | -0.4 (-1.0 to 0.5) |
+| Thai, places, one side | -6.9 (-12.2 to -1.7) | -3.8 (-8.1 to -0.6) | -1.6 (-4.2 to 1.1) | 0.4 (-1.6 to 2.1) |
+| Ukrainian, people, one side | -0.8 (-1.4 to -0.2) | -0.6 (-1.1 to -0.2) | -0.4 (-0.9 to -0.0) | -0.4 (-0.8 to 0.0) |
+| Ukrainian, places, one side | -3.0 (-5.1 to -1.4) | -3.0 (-4.9 to -1.5) | -2.6 (-4.1 to -1.1) | -1.2 (-2.8 to -0.2) |
+| Vietnamese, people, one side | -1.4 (-3.0 to -0.1) | -1.2 (-2.7 to -0.1) | -1.3 (-2.6 to -0.1) | -0.9 (-1.9 to 0.2) |
+| Vietnamese, places, one side | -1.4 (-4.3 to 0.6) | -1.7 (-4.1 to 0.6) | -1.8 (-3.8 to 0.5) | -1.2 (-3.1 to 0.6) |
+| Outside, people, one side | -0.1 (-0.9 to 0.5) | -0.1 (-0.8 to 0.5) | -0.1 (-0.7 to 0.4) | -0.1 (-0.6 to 0.4) |
+| Outside, people, both sides | -2.1 (-3.7 to -0.8) | -1.8 (-3.1 to -0.8) | -1.3 (-2.5 to -0.4) | -0.9 (-1.7 to -0.1) |
+| Outside, places, one side | -3.1 (-4.5 to -1.1) | -2.8 (-4.5 to -1.0) | -2.3 (-3.7 to -0.7) | -1.6 (-2.8 to -0.2) |
+| Outside, places, both sides | -6.3 (-8.7 to -3.9) | -5.7 (-7.7 to -3.6) | -4.8 (-6.7 to -2.9) | -3.0 (-4.5 to -1.5) |
 
 What follows, line by line from the table of rules:
 
-- **The gate holds for Greek, Ukrainian and Vietnamese at 64 names.** The whole range is above -5 in each of their tests.
-- **It is not shown for East Asia, India, Thai and the languages outside.** In every one of their tests the mean is within 5 points of the
-  control, and the furthest is -3.8. But in one or two tests of each group the range reaches past -5. East Asia misses on places, India on both
-  sides, Thai on places and the languages outside on places with both sides.
-- **No group fails it.** At 256 names every range but one is above -5: places with both sides in East Asia reach -5.1.
-- **The links files get the row `und`.** It is 22 to 56 points ahead of the ten-line rule, with every range above zero, in all 7 groups.
-- **`und` and not a relative.** The relative is shown to be ahead for Ukrainian alone, by 0.5 points on people and 1.9 on places. In
-  East Asia it is 4 to 6 points behind.
-- **`und` and not English.** On one side, English is shown to be ahead in 2 tests, both on places: 2.0 points for Vietnamese and 1.4 for
-  the languages outside. It is shown to be behind in 2, by 5.2 points on people and 4.0 on places in East Asia. That is even, so English does not win.
-- **The library has to read by the language's own conventions.** Plain readings lose 17 to 22 points in East Asia and 5 to 8 in Greek. For India
-  and Thai they find nothing at all, because the primary fold leaves those scripts unread. For the languages outside there is no
-  difference.
-- **The cutoffs for review hold.** With the general row 20 to 108 of a million random pairs pass on one side and up to 137 on both, and the
-  rule asked for more than 200. With the control it is 35 to 93 and up to 128.
-- **A language with few names starts with every spelling.** That is ahead of the usual rule in 11 of 20 tests and behind in none. On
-  places in East Asia it gives 13.3 points (8.4 to 16.7).
+- **The gate holds for Greek, Thai, Ukrainian and Vietnamese at 64 names.** The whole range is above -5 in each of their tests.
+- **It is not shown for East Asia, India and the languages outside.** In every one of their tests the mean is within 5 points of the control, and the
+  furthest is -4.8. But in one test of each group the range reaches past -5, always with both sides in the group: places in East Asia (-7.0), people
+  in India (-5.7) and places in the languages outside (-6.7).
+- **No group fails it.** At 256 names every range but one is above -5: places with both sides in East Asia reach -5.3.
+- **The links files get the row `und`.** On one side it is 34 to 56 points ahead of the ten-line rule, and 31 to 56 over all 20 tests. Every range is
+  above zero, in all 7 groups.
+- **`und` and not a relative.** The relative is shown to be ahead in one test, by 2.2 points on Ukrainian places. On one side it is shown to be behind by 6 to 7
+  points in East Asia and by 1 to 2 in India.
+- **`und` and not English.** On one side, English is shown to be ahead in 1 test, by 2.0 points on Vietnamese places. It is shown to be behind in 4: by
+  5.5 points on people and 4.6 on places in East Asia, and by 1.6 and 2.2 in India.
+- **The library has to read by the language's own conventions.** On one side, plain readings lose 18 to 21 points in East Asia and 5 to 10 in Greek. For India
+  and Thai they find nothing at all, because the primary fold leaves those scripts unread. For Ukrainian, Vietnamese and the languages outside no
+  difference is shown: it is at most 0.3 points, and every range includes zero.
+- **The cutoffs for review hold.** With the general row 17 to 104 of a million random pairs pass on one side, and the rule asked for more than 200. With
+  the control it is 39 to 90. With both sides in the group it is up to 190 with the general row, on places in the languages outside (126 to 268), and up to
+  126 with the control.
+- **A language with few names starts with every spelling.** That is ahead of the usual rule in 13 of 20 tests and shown to be behind in none. On
+  places in East Asia it gives 13.4 points (9.4 to 16.9).
 
 ### How to read it
 
-- **What a stand-in finds depends on the language.** For languages in Latin or Cyrillic letters the general row is on average within 3 points of links
-  that learned them, when the other name is in a language they know. Portuguese places are the furthest, by 4.8. For Chinese it finds 44 percent of the places where the control finds 76.
-- **The first names help most where the general row is weak.** In East Asia 16 names make up more than half of what is missing. For the
-  languages outside, 64 names add half a point.
-- **Luck matters with 16 names.** Three draws of names lie up to 6.7 points apart, and at 64 names up to 3.1.
+- **The results are for groups on one source.** A mean over 13 languages says little about one of them. With 64 names Portuguese places are 5.1 points behind
+  the control on one side, and Italian ones 8.2 with both sides. The rules look at groups, so nothing follows from that, but 64 names are no promise for
+  any one language.
+- **What a stand-in finds depends on the language.** For the groups in Latin or Cyrillic letters the general row is on average 0 to 3 points behind links
+  that learned them, when the other name is in a language they know. Portuguese places are the furthest, by 5.4. For Chinese it finds 44 percent of the places where the control finds 76.
+- **The first names help most where the general row is weak.** In East Asia 16 names make up two thirds of what is missing or more. For the
+  languages outside, 64 names add at most 1.5 points.
+- **Luck matters with few names.** Three draws of 16 names lie up to 6.3 points apart, of 64 names up to 2.6 and of 256 up to 3.4.
 - **The control has met these names' neighbours.** All of this is Wikidata, on both ends. A second source is still missing, as the plan for new languages asks.
 
 ### The small file
 
-The plan did not ask for this. `links.small` with `und` was scored once, after everything above, for the languages outside with one side in them. It
-finds 87.5 percent of the people and 83.8 of the places, where `links.full` finds 87.8 and 85.5. It has no control of its own. The file grows by 4
-percent, and none of the 2,079,318 pairs in the 23 languages changes its score there either.
+The plan did not ask for this. The `links.small` that libfold includes was scored on the languages outside with one side in them. It
+finds 88.8 percent of the people and 84.3 of the places, where `links.full` finds 89.0 and 85.1. It has no control of its own. With `und` the file is
+4 percent larger, and none of the 2,079,185 pairs in the 23 languages changes its score there either.

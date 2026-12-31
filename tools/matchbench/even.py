@@ -63,6 +63,8 @@ class Even:
             depth *= 4
             top = np.flatnonzero(random > floor)
             if not len(top):  # A score can be so common that none lies above the floor.
+                if floor == lowest:
+                    return np.full(len(self.times), lowest)
                 continue
             top = top[np.argsort(-random[top], kind="stable")]
             starts = np.flatnonzero(np.r_[True, np.diff(random[top]) != 0])
