@@ -68,13 +68,18 @@ def vocabulary(labels: list[Label], pair_count: int = 4) -> str:
 def learn(task: tuple[str, list[Label], Path, int]) -> None:
     """One table of one reader, by tools/learn_links.c."""
     system, labels, place, pair_count = task
+    teach(system, labels, vocabulary(labels, pair_count), place)
+
+
+def teach(system: str, labels: list[Label], spellings: str, place: Path) -> None:
+    """The same with a vocabulary of the caller's. The table is the same with any number of threads."""
     mode, name = system.split(".")
     place.mkdir(parents=True, exist_ok=True)
     rows = (f"{item}\t0\t{lang}\t{'|'.join(spelled)}\n" for item, _, lang, spelled in labels)
     (place / f"strings.{mode}").write_text("".join(rows), encoding="utf-8")
-    (place / f"vocab.{mode}").write_text(vocabulary(labels, pair_count), encoding="utf-8")
+    (place / f"vocab.{mode}").write_text(spellings, encoding="utf-8")
     trainer = readings.ROOT / "build" / "learn_links"
-    alone = os.environ | {"OMP_NUM_THREADS": "4"}
+    alone = {"OMP_NUM_THREADS": "4"} | os.environ
     subprocess.run([trainer, place, mode, name, *SETTINGS[system]], env=alone, check=True, stdout=subprocess.DEVNULL)
 
 

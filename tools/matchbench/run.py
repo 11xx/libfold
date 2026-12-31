@@ -246,12 +246,19 @@ class Draws:
         """The true pairs above the cutoff of each draw."""
         return true[None, :] > self.cutoffs(random)[:, None]
 
-    def points(self, values: np.ndarray, part: np.ndarray | slice = slice(None)) -> list[float]:
-        """The weighted mean of what each pair adds, in points, with its 95% range."""
+    def means(self, values: np.ndarray, part: np.ndarray | slice = slice(None)) -> np.ndarray:
+        """The weighted mean of what each pair adds, in points, for the sample as it is and for each draw."""
         shares = self.shares[:, part]
         with np.errstate(invalid="ignore"):
-            means = 100 * np.einsum("ij,ij->i", values[:, part], shares, dtype=np.float64) / shares.sum(1, np.float64)
+            return 100 * np.einsum("ij,ij->i", values[:, part], shares, dtype=np.float64) / shares.sum(1, np.float64)
+
+    @staticmethod
+    def span(means: np.ndarray) -> list[float]:
+        """The first of those means with the 95% range of the others."""
         return [round(float(x), 2) for x in (means[0], *np.nanpercentile(means[1:], [2.5, 97.5]))]
+
+    def points(self, values: np.ndarray, part: np.ndarray | slice = slice(None)) -> list[float]:
+        return self.span(self.means(values, part))
 
     def gain(self, hits: np.ndarray, rival: np.ndarray, part: np.ndarray | slice = slice(None)) -> list[float]:
         return self.points(hits.astype(np.int8) - rival, part)

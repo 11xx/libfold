@@ -23,6 +23,8 @@ import engine
 import even
 import gate
 import japanese_names
+import misses
+import new_languages
 import readings
 import run
 import sample
@@ -298,6 +300,44 @@ class ScoreTest(unittest.TestCase):
             engine.set_costs(texts, ranks)
             first = texts.text_start[len(names)]
             self.assertGreater(texts.cost[first + 1], texts.cost[first])
+
+
+class NewLanguageTest(unittest.TestCase):
+    """What a language learns from when most of its names are withheld."""
+
+    def setUp(self) -> None:
+        self.kinds = {f"i{n}": "person" if n % 2 else "place" for n in range(40)}
+        self.labels = [
+            (name, "0", lang, [text])
+            for n, name in enumerate(self.kinds)
+            for lang, text in (("en", "abab"), ("ja", "qa"), ("ru", "aba"))
+            if lang != "ja" or n % 4 < 2
+        ]
+
+    def test_restored_names(self) -> None:
+        small, large = (new_languages.lessons(self.kinds, self.labels, ("ja",), size, 0) for size in (4, 8))
+        self.assertLess(small, large)
+        self.assertEqual(Counter(self.kinds[name] for name, _ in large), {"person": 4, "place": 4})
+        self.assertLessEqual(large, {(name, lang) for name, _, lang, _ in self.labels})
+        self.assertNotEqual(small, new_languages.lessons(self.kinds, self.labels, ("ja",), 4, 1))
+
+    def test_a_sparse_language_has_every_spelling(self) -> None:
+        usual = misses.vocabulary([label for label in self.labels if label[2] != "ja"], 4)
+        found = new_languages.spellings(self.labels, ("ja", "und"), 4)
+        rows = [line.split("\t") for line in found.splitlines()]
+        self.assertEqual("".join(line for line in found.splitlines(True) if line[:2] in ("en", "ru")), usual)
+        counts = {lang: {row[1]: int(row[3]) for row in rows if row[0] == lang} for lang in ("ja", "und")}
+        self.assertEqual(counts["ja"], {"a": 20, "ab": 0, "b": 0, "ba": 0, "q": 20})
+        self.assertEqual(counts["und"], {"a": 0, "ab": 0, "b": 0, "ba": 0})
+
+    def test_pairs_of_some_languages(self) -> None:
+        items = crowd(60)
+        sample.divide(items)
+        for item in items:
+            item.labels["de"] = item.labels["en"] + "x"
+        pairs = sample.pairs(items, 40, 2_000, close=False, among=lambda a, b: "ru" in (a, b))
+        langs = {tuple(sorted(pairs.labels[i][0] for i in pair)) for pair in (*pairs.true, *pairs.random)}
+        self.assertEqual(langs, {("de", "ru"), ("en", "ru")})
 
 
 if __name__ == "__main__":

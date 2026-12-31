@@ -7,7 +7,7 @@
 
 enum {
     K = FOLD_LINK_CLASSES,
-    MAX_LANGUAGES = 32,
+    MAX_LANGUAGES = 40,
     MAX_LETTERS = 40,
     ROUNDS = 6,
     GRID = MAX_LETTERS + 1,

@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import sys
+from collections.abc import Collection
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -41,10 +42,10 @@ def apart(learn: list[sample.Item], tests: list[sample.Item]) -> list[sample.Ite
     return [i for i in kept if i.kind != "person" or not wikidata.last_word(i) or wikidata.last_word(i) not in families]
 
 
-def usable(items: list[sample.Item]) -> list[sample.Item]:
-    """Items in the languages of the links, without those that state a number."""
+def usable(items: list[sample.Item], langs: Collection[str] = trial.SHARED) -> list[sample.Item]:
+    """Items in some languages, those of the links by default, without the items that state a number."""
     for item in items:
-        item.labels = {lang: text for lang, text in item.labels.items() if lang in trial.SHARED}
+        item.labels = {lang: text for lang, text in item.labels.items() if lang in langs}
     return [i for i in items if len(i.labels) > 1 and not any(trial.NUMBER.search(t) for t in i.labels.values())]
 
 

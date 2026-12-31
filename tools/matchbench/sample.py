@@ -1,6 +1,7 @@
 """Items, their division into parts, and the pairs to score. Everything follows from hashes of the item names."""
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -134,12 +135,18 @@ def neighbours(items: list[Item]) -> dict[str, list[Item]]:
 
 
 def pairs(
-    items: list[Item], per_pair: int, random_total: int, others: list[Item] | None = None, close: bool = True,
-    even: bool = False
+    items: list[Item],
+    per_pair: int,
+    random_total: int,
+    others: list[Item] | None = None,
+    close: bool = True,
+    even: bool = False,
+    among: Callable[[str, str], bool] = lambda a, b: True,
 ) -> Pairs:
     """Pairs of these items. Random pairs may draw on others too, for a kind that has few items of its own.
 
     Each pair of languages gets random pairs in step with its true ones, or as many as any other if even.
+    among says which pairs of languages to take.
     """
     others = others or items
     numbers: dict[tuple[str, str], int] = {}
@@ -154,7 +161,7 @@ def pairs(
     chosen = {
         key: sorted(group, key=lambda item: draw("true", *key, item.name))[:per_pair]
         for key, group in sorted(spelled_apart(items).items())
-        if len(group) >= 5
+        if len(group) >= 5 and among(*key)
     }
     near = neighbours(items) if close else {}
     true, close_to, groups, rand = [], [], [], []

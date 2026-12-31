@@ -2,7 +2,7 @@
 #include "links_model.h"
 
 enum {
-    MAX_LANGUAGES = 32,
+    MAX_LANGUAGES = 40,
     K = FOLD_LINK_CLASSES,
     TOLERANCE = 1, /* How far a stored penalty may sit from the exact one, in its last place. */
     VOTE_SHIFT = 6, /* Extra fraction bits while looking for the shared part. */
