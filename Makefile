@@ -444,8 +444,9 @@ match-reference: $(BUILD_DIR)/match_reference
 	@mkdir -p $(BUILD_DIR)/match
 	$(BUILD_DIR)/match_reference "$(REFERENCE)" $(BUILD_DIR)/match
 
-$(BUILD_DIR)/match_reference: tools/match_reference.c $(BUILD_DIR)/libfold.a $(LIB_HEADERS)
-	$(CC) $(CLI_CFLAGS) -Isrc tools/match_reference.c $(BUILD_DIR)/libfold.a -o $@
+# make_links turns any folder of learned weights into a links file.
+$(BUILD_DIR)/match_reference $(BUILD_DIR)/make_links: $(BUILD_DIR)/%: tools/%.c tools/links_model.c tools/links_model.h $(BUILD_DIR)/libfold.a $(LIB_HEADERS)
+	$(CC) $(CLI_CFLAGS) -Isrc $< tools/links_model.c $(BUILD_DIR)/libfold.a -o $@
 
 clean:
 	rm -rf $(BUILD_DIR)
