@@ -175,7 +175,7 @@ class Links:
 
     def prepare(self, text: str) -> list[ctypes.c_void_p]:
         """The text made ready to compare, once for each language that the links know."""
-        data, found = text.encode("utf-8", "replace"), []
+        data, found = text.replace("\n", " ").encode("utf-8", "replace"), []
         for language in languages(text):
             name = ctypes.c_void_p()
             code = language.encode()
@@ -348,7 +348,7 @@ JOIN parts USING (part) ORDER BY 1.0 * shared / (pairs + ?) DESC, part LIMIT ?""
 class Index:
     def __init__(self, database: str = ":memory:", fold: Fold | None = None, links: Links | None = None) -> None:
         self.fold, self.links = fold or Fold(), links
-        signature = self.fold.signature() + ("+sounds" if links else "")
+        signature = f"{self.fold.signature()}+unicode{unicodedata.unidata_version}" + ("+sounds" if links else "")
         self.db = sqlite3.connect(database)
         if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'about'").fetchone():
             self.db.executescript(SCHEMA)
@@ -449,7 +449,8 @@ class Index:
             if score > cutoff:
                 for id_, title, size in self.db.execute(
                         "SELECT id, title, size FROM holders JOIN names USING (id) WHERE part = ?", (part,)):
-                    found[id_] = min(found.get(id_, (0,)), (-score, size, id_, title))
+                    hit = (-score, size, id_, title)
+                    found[id_] = min(found.get(id_, hit), hit)
         return [Hit(id_, title, "sounds like", -score) for score, _, id_, title in sorted(found.values())]
 
 

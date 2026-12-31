@@ -68,7 +68,7 @@ PIC_OBJS := $(patsubst src/%.c,$(PIC_OBJ_DIR)/%.o,$(LIB_SRCS))
 WASM_OBJ_DIR := $(BUILD_DIR)/wasm32/$(FOLD_DATA_PROFILE)
 WASM_OBJS := $(patsubst src/%.c,$(WASM_OBJ_DIR)/%.o,$(LIB_SRCS))
 
-LINKS_FILES := $(sort $(wildcard data/links/links.*))
+LINKS_FILES := data/links/links.full data/links/links.small
 LINKS_OBJS := $(LINKS_FILES:data/links/%=$(BUILD_DIR)/%.o)
 WASM_LINKS_OBJS := $(LINKS_FILES:data/links/%=$(BUILD_DIR)/wasm32/%.o)
 
@@ -178,11 +178,13 @@ $(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/links.full.o $(BUILD_DIR)/l
 PC_LIBDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LIBDIR))
 PC_INCLUDEDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(INCLUDEDIR))
 PC_LINKSDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LINKSDIR))
+# A path as sed takes it on the right side: & and the mark between the sides are letters there.
+pc_path = $(subst |,\|,$(subst &,\&,$(subst \,\\,$(1))))
 $(BUILD_DIR)/fold.pc: fold.pc.in VERSION FORCE | $(BUILD_DIR)
-	sed -e 's|@PREFIX@|$(PREFIX)|g' \
-	    -e 's|@LIBDIR@|$(PC_LIBDIR)|g' \
-	    -e 's|@INCLUDEDIR@|$(PC_INCLUDEDIR)|g' \
-	    -e 's|@LINKSDIR@|$(PC_LINKSDIR)|g' \
+	sed -e 's|@PREFIX@|$(call pc_path,$(PREFIX))|g' \
+	    -e 's|@LIBDIR@|$(call pc_path,$(PC_LIBDIR))|g' \
+	    -e 's|@INCLUDEDIR@|$(call pc_path,$(PC_INCLUDEDIR))|g' \
+	    -e 's|@LINKSDIR@|$(call pc_path,$(PC_LINKSDIR))|g' \
 	    -e 's|@VERSION@|$(VERSION)|g' "$<" > "$@"
 
 install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold.pc
@@ -352,6 +354,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 		FOLD_DATA_PROFILE=full \
 		PREFIX="/fold-destdir" \
 		LIBDIR="/fold-destdir/lib64" \
+		LINKSDIR="/fold-destdir/links&more" \
 		INCLUDEDIR="/fold-destdir/headers" \
 		PKGCONFIGDIR="/fold-destdir/lib64/pkgconfig" \
 		DESTDIR="$(CURDIR)/$(BUILD_DIR)/stage-destdir" \
@@ -368,8 +371,8 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=prefix fold)" = "/fold-destdir"; \
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=libdir fold)" = "/fold-destdir/lib64"; \
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=includedir fold)" = "/fold-destdir/headers"; \
-	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=linksdir fold)" = "/fold-destdir/share/libfold"; \
-	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/share/libfold/links.full"; \
+	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=linksdir fold)" = "/fold-destdir/links&more"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/links&more/links.full"; \
 	rm -rf "$(BUILD_DIR)/stage-destdir"; \
 	core_prefix="$(CURDIR)/$(BUILD_DIR)/stage-core"; \
 	$(MAKE) --no-print-directory BUILD_DIR="$(BUILD_DIR)/stage-build" \

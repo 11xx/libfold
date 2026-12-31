@@ -4,7 +4,8 @@ A recipe to copy into your program. It uses `fold_tokens` as it is and
 adds only simple rules. With a [links file](../../data/LINKS.md) it also finds names
 that only sound alike. [search.py](search.py) keeps the index in SQLite FTS5.
 [search.js](search.js) keeps it in the memory of a page. Both return the same
-results in the same order.
+results in the same order. The titles as written are the exception for letters newer than the Unicode data of Python or the
+browser: the two can disagree there on which small letter belongs to a capital.
 
 ```sh
 make search-example
@@ -75,7 +76,7 @@ name then takes about 4 KB of memory.
 
 Popularity, permissions and storage belong to your program. Sort by
 your own measure in place of `size` if you have one. The index
-remembers the signature of the library and refuses to open with another, or with
+remembers the signature of the library and the Unicode version of Python, and refuses to open with another, or with
 links when it was made without them. Build it again from the titles then.
 
 `unchecked` counts records outside the hits with more spellings than libfold lists. A
@@ -108,8 +109,8 @@ that sound alike, from `links.small`. It was measured on the cities only.
 | City in two languages, neither English | 1,740 | 7.0 | 14.0 | 19.0 | 71.9 |
 | The same, with the English name supplied | 1,740 | 11.2 | 18.6 | 23.9 | 76.4 |
 
-Where the first title was wrong for an unfinished word or two words, the right one was
-in the first ten at least 99.4 percent of the time. For cities, a different
+For an unfinished word or two words from inside a title, the right title was among the first ten in
+at least 99.4 percent of all searches. For cities, a different
 title came first in 0.5 percent of searches or fewer, and in 1.5 percent or fewer with links. Nearly all of the
 rest found nothing.
 
@@ -118,8 +119,8 @@ Three more counts show what links do in longer titles and when the city is not t
 | Search with links | Searches | Result |
 | --- | ---: | --- |
 | City in two languages, followed by an emoji name in the title | 1,740 | 64.0 percent right first, 18.7 without links |
-| City that is not in the list of 4,000 titles | 3,473 | 2.2 percent get a wrong offer |
-| City that is not there, in a list of 7,981 city names in 30 languages | 500 | 3.2 percent get a wrong offer |
+| City that is not in the list of 4,000 titles | 3,473 | 2.2 percent get a wrong offer by sound |
+| City taken out of a list of 7,981 city names in 30 languages | 500 | 5.4 percent get a wrong offer by sound |
 
 Leaving out one rule at a time shows what each is for. Without joined
 title words, two words with the space left out fall from 97.6 to 11.0. Without joined typed

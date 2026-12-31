@@ -12,7 +12,7 @@ cities and emoji names of its language.
 
 With a links file the cities are also searched by sound: in those indexes, with an emoji name after each city, and after
 the cities asked for are taken out, when every name offered is wrong. Strangers does the same in one list that holds
-nothing but the cities, in all the languages.
+nothing but the cities, in all the languages, without any spelling of the city asked for.
 
 One third of the items, picked by hash, is for development. The rest is reserved. Score it once: the results change the
 numbers and the misses in README.md, and not the recipe.
@@ -233,9 +233,9 @@ def indexes(records: Iterable[tuple[int, str, list[str]]], fold: search.Fold,
     return plain, linked if links else None
 
 
-def offers(index: search.Index, text: str, own: set[int] = frozenset()) -> int:
-    """Records offered for the sound of a text, other than its own."""
-    return sum(hit.how == "sounds like" and hit.id not in own for hit in index.search(text, FIRST).hits)
+def offers(index: search.Index, text: str) -> int:
+    """Records offered for the sound of a text."""
+    return sum(hit.how == "sounds like" for hit in index.search(text, FIRST).hits)
 
 
 Job = tuple[pathlib.Path, str, str, int, pathlib.Path | None, bool]
@@ -338,7 +338,13 @@ def strangers(directory: pathlib.Path, part: str, links: pathlib.Path, count: in
         for item in items[title]:
             held[item].add(i)
     typed = [title for title in titles if all(in_part(item, part) for item in items[title])][:count]
-    offered = [offers(index, title, set().union(*(held[item] for item in items[title]))) for title in typed]
+    offered = []
+    for title in typed:
+        own = [(i, titles[i], []) for i in sorted(set().union(*(held[item] for item in items[title])))]
+        for i, _, _ in own:
+            index.remove(i)
+        offered.append(offers(index, title))
+        index.add(own)
     print(f"{len(titles)} city names in one list, {len(typed)} searches: "
           f"{100 * sum(map(bool, offered)) / len(typed):.1f}% offer another city, "
           f"{sum(offered) / len(typed):.2f} offers a search")

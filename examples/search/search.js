@@ -123,7 +123,7 @@ export class Links {
 
     // The best score of the text with each name.
     scores(text, names) {
-        const lines = name => languages(name).map(language => `${language} ${name}`);
+        const lines = name => languages(name).map(language => `${language} ${name.replaceAll("\n", " ")}`);
         const typed = lines(text), tried = names.map(lines), all = tried.flat();
         const at = this.wasm.search_scores(this.fold.write([...typed, ...all].join("\n")), typed.length, all.length);
         if (at === 0) throw new Error("fold_match_compare failed");

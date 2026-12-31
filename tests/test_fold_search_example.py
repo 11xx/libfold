@@ -267,6 +267,16 @@ class SearchBySoundTests(unittest.TestCase):
             with self.subTest(call=call), mock.patch.object(self.links, "lib", lib), self.assertRaises(RuntimeError):
                 self.links.scores("Salem", ["Salem"])
 
+    def test_any_cutoff_and_any_text(self) -> None:
+        self.assertEqual(self.links.scores("Boston", ["New\nYork", "Boston"]), self.links.scores("Boston", ["New York", "Boston"]))
+        links = search.Links(self.plain.fold)
+        links.review = -500
+        index = search.Index(fold=self.plain.fold, links=links)
+        self.addCleanup(index.db.close)
+        index.add([(1, "Sofia", [])])
+        hit, = index.search("Salem").hits
+        self.assertTrue(hit.how == "sounds like" and hit.score < 0)
+
     def test_more_names_need_a_higher_score(self) -> None:
         more = [self.links.cutoff(count) - self.links.review for count in (0, 1000, 2000, 8000)]
         self.assertEqual(more, [0, 0, 32, 96])
