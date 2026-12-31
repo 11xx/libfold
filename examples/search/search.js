@@ -1,7 +1,8 @@
 // Search names and titles across writing systems in a page, with libfold and no other library.
 //
-// The same recipe as search.py, held in memory, and the same results in the same order. Copy Fold and Index into your
-// own page. Build fold_search.wasm with: make search-example
+// The same recipe as search.py, held in memory, and the same results in the same order. Copy Fold, Links
+// and Index into your own page. Build fold_search.wasm with: make search-example. With a links file it also finds names
+// that sound alike.
 
 // One usual keyboard spelling for each language. The index holds every default reading, so this short list only decides
 // how typed text in another script is spelled, and which spellings name a whole title.
@@ -10,6 +11,21 @@ cyrillic-russian cyrillic-ukrainian cyrillic-belarusian cyrillic-bulgarian cyril
 cyrillic-kazakh cyrillic-uzbek cyrillic-tajik cyrillic-mongolian armenian-eastern armenian-western hebrew-common
 arabic-common syriac-letters thaana-short indic-common thai-common lao-names tibetan-spoken japanese-hepburn
 chinese-pinyin korean-names`.split(/\s+/);
+
+// The languages whose sounds are tried for a text. The first line with one of its letters decides, and any other text
+// is taken for English.
+export const SPOKEN = [["\u3041-\u30ff", "ja"], ["\u3400-\u9fff", "zh ja"], ["\uac00-\ud7a3", "ko"],
+                       ["\u0e01-\u0e5b", "th"], ["\u0900-\u097f", "hi"], ["\u0980-\u09ff", "bn"],
+                       ["\u0b80-\u0bff", "ta"], ["\u0c00-\u0c7f", "te"], ["\u0590-\u05ff", "he"],
+                       ["\u0600-\u06ff", "ar fa"], ["\u0370-\u03ff", "el"], ["\u0400-\u052f", "ru"],
+                       ["\u0530-\u058f", "hy"], ["\u10a0-\u10ff", "ka"]];
+const LETTERS = SPOKEN.map(([letters, found]) => [new RegExp(`[${letters}]`), found.split(" ")]);
+// Consonants that languages often swap in a name. The other letters are left out.
+export const ALIKE = ["pbfvw", "td", "kgq", "szjcx", "m", "n", "lr"];
+const KINDS = new Map(ALIKE.flatMap(group => [...group].map(letter => [letter, group[0]])));
+const NEAREST = 1000; // Names to compare for one search, those with the most consonants in common.
+const FITS = 1000; // The cutoff for review suits a list of this many names. Each doubling adds DOUBLING to it.
+const DOUBLING = 32;
 
 const FOLD = 1 << 2, READING = 1 << 3, CHARACTER = 1 << 1, JOINED = 1 << 4, SILENT = 1 << 5, BREAK = 1 << 7;
 const INDEX_KINDS = CHARACTER | FOLD | READING | JOINED;
@@ -86,6 +102,52 @@ export class Fold {
         return {tokens, whole, paths: [...paths.values()], complete};
     }
 }
+
+// How alike two names sound, from the bytes of a links file. A Fold holds one of them at a time.
+export class Links {
+    constructor(fold, bytes) {
+        this.wasm = fold.wasm;
+        const input = this.wasm.search_input(bytes.length);
+        if (input === 0) throw new Error("the links file is too long");
+        new Uint8Array(this.wasm.memory.buffer).set(bytes, input);
+        const at = this.wasm.search_links(bytes.length);
+        if (at === 0) throw new Error("this is no links file for this libfold");
+        this.fold = fold;
+        this.review = new Int32Array(this.wasm.memory.buffer, at, 1)[0];
+    }
+
+    // What a score has to exceed. Among more names, more of them sound like the typed one by chance.
+    cutoff(count) {
+        return this.review + DOUBLING * Math.max(0, Math.log2(Math.max(1, count) / FITS));
+    }
+
+    // The best score of the text with each name.
+    scores(text, names) {
+        const lines = name => languages(name).map(language => `${language} ${name}`);
+        const typed = lines(text), tried = names.map(lines), all = tried.flat();
+        const at = this.wasm.search_scores(this.fold.write([...typed, ...all].join("\n")), typed.length, all.length);
+        if (at === 0) throw new Error("fold_match_compare failed");
+        const scores = new Int32Array(this.wasm.memory.buffer, at, all.length);
+        let next = 0;
+        return tried.map(({length}) => Math.max(...scores.subarray(next, next += length)));
+    }
+}
+
+const languages = text => LETTERS.find(([letters]) => letters.test(text))?.[1] ?? ["en"];
+
+// The kinds of consonants of a text, each with the next: ^s, sl, lm, m$ for Salem.
+function pairs(paths) {
+    const found = new Set();
+    for (const path of paths) {
+        const kinds = [...joined(path)].map(letter => KINDS.get(letter)).filter(Boolean);
+        const row = ["^", ...kinds.filter((kind, i) => kind !== kinds[i - 1]), "$"];
+        row.slice(1).forEach((kind, i) => found.add(row[i] + kind));
+    }
+    return [...found];
+}
+
+// Each text and each of its words, since a typed name can sound like one word of a title.
+const parts = texts => [...new Set(texts.map(written).flatMap(text => [text, ...text.split(" ")]).filter(Boolean))];
 
 // Drop ASCII punctuation, as the ascii tokenizer of SQLite would: Wylie writes an apostrophe inside a word.
 const clean = word => word.replace(/[\x00-/:-@[-`{-\x7f]/g, "");
@@ -178,20 +240,26 @@ class Vocabulary {
 }
 
 export class Index {
-    constructor(fold) {
+    constructor(fold, links = null) {
         this.fold = fold;
+        this.links = links;
         this.names = new Map();
         this.words = new Vocabulary(); // Word to record to the fields that hold it.
         this.keys = new Vocabulary(); // Whole title in one word to record to its levels.
+        this.parts = new Map(); // Title or word of one to its number, its kinds of consonants and its records.
+        this.sounds = new Map(); // Pair of consonants to the parts that have it.
+        this.last = 0;
     }
 
     // Add or replace a record: an id, a title and the other spellings you have for it.
     add(id, title, supplied = []) {
         const own = this.fold.spell(title);
         const others = supplied.map(text => this.fold.spell(text));
+        const heard = (this.links ? parts([title, ...supplied]) : [])
+            .map(text => [text, pairs(this.fold.spell(text).paths)]);
         this.remove(id); // Only now, so that a text that can't be spelled leaves the old record in place.
         const spelled = own.paths.length > 0 ? joined(own.paths[0]) : title;
-        const name = {id, title, size: [...spelled].length, words: new Set(), keys: new Set(),
+        const name = {id, title, size: [...spelled].length, words: new Set(), keys: new Set(), parts: [],
                       complete: own.complete && others.every(other => other.complete)};
         this.names.set(id, name);
         const mark = (where, seen) => (word, bit) => {
@@ -211,12 +279,33 @@ export class Index {
             [...other.paths.map(joined), ...other.whole].forEach(text => key(text, 1 << SUPPLIED));
             [...other.tokens.map(([text]) => text), ...other.paths.flatMap(neighbours)].forEach(text => word(text, OTHERS));
         }
+        for (const [text, kinds] of heard) {
+            if (kinds.length === 0) continue;
+            if (!this.parts.has(text)) {
+                const part = {text, kinds, number: ++this.last, ids: new Set()};
+                this.parts.set(text, part);
+                for (const pair of kinds) {
+                    if (!this.sounds.has(pair)) this.sounds.set(pair, new Set());
+                    this.sounds.get(pair).add(part);
+                }
+            }
+            this.parts.get(text).ids.add(id);
+            name.parts.push(text);
+        }
     }
 
     remove(id) {
         const name = this.names.get(id);
         name?.words.forEach(word => this.words.forget(word, id));
         name?.keys.forEach(key => this.keys.forget(key, id));
+        for (const text of name?.parts ?? []) {
+            const part = this.parts.get(text);
+            part.ids.delete(id);
+            if (part.ids.size === 0) {
+                this.parts.delete(text);
+                part.kinds.forEach(pair => this.sounds.get(pair).delete(part));
+            }
+        }
         this.names.delete(id);
     }
 
@@ -255,10 +344,34 @@ export class Index {
         return found;
     }
 
-    // hits have an id, a title and how: title or spelling for a whole title, words or unfinished for a part of one.
+    // The records that sound like the text, as a whole or in one word. Best first.
+    sounding(text, kinds) {
+        const shared = new Uint8Array(this.last + 1), some = [];
+        for (const pair of kinds) this.sounds.get(pair)?.forEach(part => shared[part.number]++ || some.push(part));
+        // The names that share the largest part of their consonants with the typed text. Sorting the shares alone is
+        // fast and leaves few names to sort.
+        const share = part => shared[part.number] / (part.kinds.length + kinds.length);
+        const least = Float64Array.from(some, share).sort().at(-NEAREST) ?? 0;
+        const near = some.filter(part => share(part) >= least)
+            .sort((a, b) => share(b) - share(a) || a.number - b.number).slice(0, NEAREST);
+        const cutoff = this.links.cutoff(this.parts.size);
+        const found = new Map();
+        this.links.scores(text, near.map(part => part.text)).forEach((score, i) => {
+            if (score > cutoff) near[i].ids.forEach(id => found.set(id, Math.max(score, found.get(id) ?? score)));
+        });
+        return [...found].sort(([a, x], [b, y]) => y - x || this.shorter(a, b));
+    }
+
+    shorter(a, b) {
+        return this.names.get(a).size - this.names.get(b).size || a - b;
+    }
+
+    // hits have an id, a title and how: title or spelling for a whole title, words or unfinished for a part of one, or
+    // sounds like. Only those have a score, which is higher the more alike the two sound.
     // unchecked counts records outside hits with more spellings than the index holds. One of them could match too.
     search(text, limit = 20) {
         const {paths} = this.fold.spell(text);
+        const shorter = (a, b) => this.shorter(a, b);
         const keys = paths.map(joined);
         const best = new Map();
         const note = (key, levels) => this.keys.entries.get(key)?.forEach((held, id) => {
@@ -275,7 +388,6 @@ export class Index {
                 if (hits.size < limit && !hits.has(id)) hits.set(id, {id, title: this.names.get(id).title, how: how(id)});
             }
         };
-        const shorter = (a, b) => this.names.get(a).size - this.names.get(b).size || a - b;
         const bySize = ids => [...ids].sort(shorter);
         take(id => best.get(id) === WRITTEN ? "title" : "spelling",
              [...best.keys()].sort((a, b) => best.get(a) - best.get(b) || shorter(a, b)));
@@ -291,6 +403,13 @@ export class Index {
             ];
             for (const [how, find] of steps) {
                 if (hits.size < limit) take(() => how, bySize(find()));
+            }
+        }
+        if (this.links && hits.size < limit) {
+            for (const [id, score] of this.sounding(written(text), pairs(paths))) {
+                if (hits.size < limit && !hits.has(id)) {
+                    hits.set(id, {id, title: this.names.get(id).title, how: "sounds like", score});
+                }
             }
         }
         let unchecked = 0;

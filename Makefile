@@ -168,6 +168,7 @@ search-example: $(BUILD_DIR)/libfold.so $(BUILD_DIR)/fold_search.wasm
 $(BUILD_DIR)/fold_search.wasm: examples/search/fold_wasm.c $(WASM_OBJ_DIR)/libfold.a $(BUILD_DIR)/profile.stamp
 	$(WASM_CC) $(C11_CLANG_WARN_FLAGS) -Wcomma -Werror -O2 -msimd128 -ffreestanding -nostdlib -Iinclude \
 		-Wl,--no-entry -Wl,--export=search_input -Wl,--export=search_tokens -Wl,--export=search_convention \
+		-Wl,--export=search_links -Wl,--export=search_scores \
 		$< $(WASM_OBJ_DIR)/libfold.a -o $@
 
 $(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/links.full.o $(BUILD_DIR)/libfold.a include/fold.h | $(BUILD_DIR)

@@ -12,22 +12,25 @@
     small { opacity: .7; }
 </style>
 <h1>Find a name</h1>
-<label for="query">Try sakamoto, darkside, ac dc, Шостакович or 東京</label>
+<label for="query">Try sakamoto, darkside, ac dc, Шостакович or 東京, and Chostakovitch if there is a links file</label>
 <input id="query" type="search" autocomplete="off" autofocus>
 <p id="status" role="status">Loading</p>
 <ol id="hits"></ol>
 <script type="module">
-    import {Fold, Index, readRecords} from "./search.js";
+    import {Fold, Index, Links, readRecords} from "./search.js";
 
-    const HOW = {title: "whole title", spelling: "whole title, by spelling", words: "part of the title", unfinished: "unfinished word"};
+    const LINKS = new URL("../../data/links/links.small", import.meta.url);
+    const HOW = {title: "whole title", spelling: "whole title, by spelling", words: "part of the title",
+                 unfinished: "unfinished word", "sounds like": "sounds like"};
     const query = document.getElementById("query");
     const status = document.getElementById("status");
 
-    const [fold, names] = await Promise.all([
+    const [fold, names, links] = await Promise.all([
         Fold.load(new URL("../../build/fold_search.wasm", import.meta.url)),
         fetch(new URL("names.tsv", import.meta.url)).then(response => response.text()),
+        fetch(LINKS).then(response => response.ok ? response.arrayBuffer() : null),
     ]);
-    const index = new Index(fold);
+    const index = new Index(fold, links && new Links(fold, new Uint8Array(links)));
     for (const record of readRecords(names)) index.add(...record);
 
     function show() {
@@ -35,12 +38,12 @@
         const {hits, unchecked} = text ? index.search(text) : {hits: [], unchecked: 0};
         status.textContent = !text ? `${index.names.size} names` :
             `${hits.length} found` + (unchecked ? `, ${unchecked} with spellings left out of the index` : "");
-        document.getElementById("hits").replaceChildren(...hits.map(({title, how}) => {
+        document.getElementById("hits").replaceChildren(...hits.map(({title, how, score}) => {
             const item = document.createElement("li");
             const name = document.createElement("bdi");
             const reason = document.createElement("small");
             name.textContent = title;
-            reason.textContent = HOW[how];
+            reason.textContent = HOW[how] + (score === undefined ? "" : ` (${score})`);
             item.append(name, reason);
             return item;
         }));

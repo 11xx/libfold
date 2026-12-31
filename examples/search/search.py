@@ -4,7 +4,8 @@
 usage: search.py QUERY...          search the names in names.tsv
        search.py --file FILE ...   search a file of your own: a title on each line, then its supplied spellings after tabs
 
-Copy Fold and Index into your own program. Needs build/libfold.so (run make) and an SQLite with FTS5.
+Copy Fold, Links and Index into your own program. Needs build/libfold.so (run make) and an SQLite with FTS5. With a
+links file it also finds names that sound alike.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import itertools
+import math
 import os
 import pathlib
 import re
@@ -21,6 +23,7 @@ from typing import Iterable, NamedTuple
 
 HERE = pathlib.Path(__file__).resolve().parent
 LIBRARY = pathlib.Path(os.environ.get("FOLD_LIBRARY", HERE.parent.parent / "build" / "libfold.so"))
+LINKS = pathlib.Path(os.environ.get("FOLD_LINKS", HERE.parent.parent / "data" / "links" / "links.small"))
 
 # One usual keyboard spelling for each language. The index holds every default reading, so this short list only decides
 # how typed text in another script is spelled, and which spellings name a whole title.
@@ -33,7 +36,19 @@ korean-names""".split()
 FOLD, READING, CHARACTER, JOINED, SILENT, BREAK = 1 << 2, 1 << 3, 1 << 1, 1 << 4, 1 << 5, 1 << 7
 INDEX_KINDS = CHARACTER | FOLD | READING | JOINED
 LAST = "\U0010ffff"
-LAYOUT = 1  # Raise it when this file changes what the index holds.
+LAYOUT = 2  # Raise it when this file changes what the index holds.
+
+# The languages whose sounds are tried for a text. The first line with one of its letters decides, and any other text is
+# taken for English.
+SPOKEN = [("\u3041-\u30ff", "ja"), ("\u3400-\u9fff", "zh ja"), ("\uac00-\ud7a3", "ko"), ("\u0e01-\u0e5b", "th"),
+          ("\u0900-\u097f", "hi"), ("\u0980-\u09ff", "bn"), ("\u0b80-\u0bff", "ta"), ("\u0c00-\u0c7f", "te"),
+          ("\u0590-\u05ff", "he"), ("\u0600-\u06ff", "ar fa"), ("\u0370-\u03ff", "el"), ("\u0400-\u052f", "ru"),
+          ("\u0530-\u058f", "hy"), ("\u10a0-\u10ff", "ka")]
+# Consonants that languages often swap in a name. The other letters are left out.
+ALIKE = ["pbfvw", "td", "kgq", "szjcx", "m", "n", "lr"]
+NEAREST = 1000  # Names to compare for one search, those with the most consonants in common.
+FITS = 1000  # The cutoff for review suits a list of this many names. Each doubling adds DOUBLING to it.
+DOUBLING = 32
 
 
 class ConventionSet(ctypes.Structure):
@@ -126,6 +141,86 @@ class Fold:
         return Spelled(tokens, whole, paths, found.complete)
 
 
+class Match(ctypes.Structure):
+    _fields_ = [("score", ctypes.c_int32), ("comparable", ctypes.c_bool), ("complete", ctypes.c_bool)]
+
+
+class Links:
+    """How alike two names sound, from a links file."""
+
+    def __init__(self, fold: Fold, path: pathlib.Path = LINKS) -> None:
+        lib = self.lib = fold.lib
+        lib.fold_links_storage_size.restype = ctypes.c_size_t
+        lib.fold_links_from_memory.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t,
+                                               ctypes.c_void_p]
+        lib.fold_links_cutoffs.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p]
+        lib.fold_match_prepare_text.argtypes = [ctypes.c_void_p] * 3 + [ctypes.c_char_p, ctypes.c_size_t] * 2 + [
+            ctypes.c_void_p]
+        lib.fold_match_compare.argtypes = [ctypes.c_void_p] * 4
+        lib.fold_match_free.argtypes = [ctypes.c_void_p] * 2
+        lib.fold_match_free.restype = None
+        self.data = path.read_bytes()
+        size = lib.fold_links_storage_size()
+        self.storage = (ctypes.c_uint64 * (size // 8 + 1))()
+        self.links = ctypes.c_void_p()
+        cutoffs = (ctypes.c_int32 * 2)()
+        if (lib.fold_links_from_memory(self.data, len(self.data), self.storage, size, ctypes.byref(self.links)) != 0
+                or lib.fold_links_cutoffs(self.links, b"people", 6, cutoffs) != 0):
+            raise ValueError(f"{path} is no links file for this libfold")
+        self.review = cutoffs[0]
+
+    def cutoff(self, count: int) -> float:
+        """What a score has to exceed. Among more names, more of them sound like the typed one by chance."""
+        return self.review + DOUBLING * max(0.0, math.log2(max(1, count) / FITS))
+
+    def prepare(self, text: str) -> list[ctypes.c_void_p]:
+        """The text made ready to compare, once for each language that the links know."""
+        data, found = text.encode("utf-8", "replace"), []
+        for language in languages(text):
+            name = ctypes.c_void_p()
+            code = language.encode()
+            if self.lib.fold_match_prepare_text(self.links, None, None, code, len(code), data, len(data),
+                                                ctypes.byref(name)) == 0:
+                found.append(name)
+        return found
+
+    def scores(self, text: str, names: list[str]) -> list[int]:
+        """The best score of the text with each name."""
+        match, scores = Match(), []
+        typed = self.prepare(text)
+        for name in names:
+            tried = self.prepare(name)
+            best = -1 << 31
+            for a, b in itertools.product(typed, tried):
+                self.lib.fold_match_compare(None, a, b, ctypes.byref(match))
+                best = max(best, match.score)
+            scores.append(best)
+            for b in tried:
+                self.lib.fold_match_free(None, b)
+        for a in typed:
+            self.lib.fold_match_free(None, a)
+        return scores
+
+
+def languages(text: str) -> list[str]:
+    return next((found for letters, found in SPOKEN if re.search(f"[{letters}]", text)), "en").split()
+
+
+def pairs(paths: list[list[Word]]) -> list[str]:
+    """The kinds of consonants of a text, each with the next: ^s, sl, lm, m$ for Salem."""
+    kinds = {letter: group[0] for group in ALIKE for letter in group}
+    found = []
+    for path in paths:
+        row = itertools.groupby(kinds[letter] for letter in joined(path) if letter in kinds)
+        found += [a + b for a, b in itertools.pairwise(["^", *(kind for kind, _ in row), "$"])]
+    return list(dict.fromkeys(found))
+
+
+def parts(texts: list[str]) -> list[str]:
+    """Each text and each of its words, since a typed name can sound like one word of a title."""
+    return list(dict.fromkeys(part for text in map(written, texts) for part in (text, *text.split(" ")) if part))
+
+
 def bits(found: ConventionSet) -> int:
     return sum(part << 64 * i for i, part in enumerate(found.bits))
 
@@ -201,7 +296,8 @@ def expression(paths: list[list[Word]], unfinished: bool) -> str:
 class Hit(NamedTuple):
     id: int
     title: str
-    how: str  # title or spelling for a whole title, words or unfinished for a part of one.
+    how: str  # title or spelling for a whole title, words or unfinished for a part of one, or sounds like.
+    score: int | None = None  # How strongly it sounds like the typed text, for sounds like only.
 
 
 class Found(NamedTuple):
@@ -218,6 +314,10 @@ CREATE TABLE names (id INTEGER PRIMARY KEY, title TEXT, supplied TEXT, size INTE
 CREATE TABLE keys (key TEXT, level INTEGER, id INTEGER, PRIMARY KEY (key, level, id)) WITHOUT ROWID;
 CREATE INDEX keys_id ON keys (id);
 CREATE INDEX names_incomplete ON names (id) WHERE NOT complete;
+CREATE TABLE parts (part INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, pairs INTEGER);
+CREATE TABLE holders (part INTEGER, id INTEGER, PRIMARY KEY (part, id)) WITHOUT ROWID;
+CREATE INDEX holders_id ON holders (id);
+CREATE TABLE sounds (pair TEXT, part INTEGER, PRIMARY KEY (pair, part)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE words USING fts5(title, readings, joins, supplied, tokenize='ascii', detail='column', prefix='1 2 3');
 """
 
@@ -228,19 +328,24 @@ BEGINS = """SELECT DISTINCT id, title FROM keys JOIN names USING (id)
 WHERE level > 0 AND ({ranges}) ORDER BY size, id LIMIT ?"""
 WORDS = """SELECT names.id, names.title FROM words JOIN names ON names.id = words.rowid
 WHERE words MATCH ? ORDER BY names.size, names.id LIMIT ?"""
+# The names that share the largest part of their consonants with the typed text.
+NEAR = """SELECT part, name FROM (SELECT part, count(*) AS shared FROM sounds WHERE pair IN ({pairs}) GROUP BY part)
+JOIN parts USING (part) ORDER BY 1.0 * shared / (pairs + ?) DESC, part LIMIT ?"""
 
 
 class Index:
-    def __init__(self, database: str = ":memory:", fold: Fold | None = None) -> None:
-        self.fold = fold or Fold()
+    def __init__(self, database: str = ":memory:", fold: Fold | None = None, links: Links | None = None) -> None:
+        self.fold, self.links = fold or Fold(), links
+        signature = self.fold.signature() + ("+sounds" if links else "")
         self.db = sqlite3.connect(database)
         if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name = 'about'").fetchone():
             self.db.executescript(SCHEMA)
             with self.db:
-                self.db.execute("INSERT INTO about VALUES (?)", (self.fold.signature(),))
-        elif self.db.execute("SELECT signature FROM about").fetchone()[0] != self.fold.signature():
+                self.db.execute("INSERT INTO about VALUES (?)", (signature,))
+        elif self.db.execute("SELECT signature FROM about").fetchone()[0] != signature:
             self.db.close()
-            raise ValueError("another libfold made this index: build it again from the titles")
+            raise ValueError("another libfold made this index, or it was made with links and opened without them or "
+                             "the other way round: build it again from the titles")
 
     def add(self, records: Iterable[tuple[int, str, list[str]]]) -> None:
         """Add or replace records: an id, a title and the other spellings you have for it."""
@@ -257,6 +362,13 @@ class Index:
         self.db.execute("DELETE FROM names WHERE id = ?", (id_,))
         self.db.execute("DELETE FROM keys WHERE id = ?", (id_,))
         self.db.execute("DELETE FROM words WHERE rowid = ?", (id_,))
+        held = self.db.execute("SELECT part, name FROM holders JOIN parts USING (part) WHERE id = ?", (id_,)).fetchall()
+        self.db.execute("DELETE FROM holders WHERE id = ?", (id_,))
+        for part, name in held:
+            if not self.db.execute("SELECT 1 FROM holders WHERE part = ?", (part,)).fetchone():
+                self.db.execute("DELETE FROM parts WHERE part = ?", (part,))
+                self.db.executemany("DELETE FROM sounds WHERE pair = ? AND part = ?",
+                                    [(pair, part) for pair in pairs(self.fold.spell(name).paths)])
 
     def insert(self, id_: int, title: str, supplied: list[str]) -> None:
         own = self.fold.spell(title)
@@ -278,6 +390,15 @@ class Index:
         self.db.executemany("INSERT INTO keys VALUES (?, ?, ?)", [(key, level, id_) for key, level in keys if key])
         self.db.execute("INSERT INTO words (rowid, title, readings, joins, supplied) VALUES (?, ?, ?, ?, ?)",
                         (id_, *(" ".join(dict.fromkeys(column)) for column in columns)))
+        for name in parts([title, *supplied]) if self.links else ():
+            part = self.db.execute("SELECT part FROM parts WHERE name = ?", (name,)).fetchone()
+            if not part:
+                kinds = pairs(self.fold.spell(name).paths)
+                if not kinds:
+                    continue
+                part = (self.db.execute("INSERT INTO parts (name, pairs) VALUES (?, ?)", (name, len(kinds))).lastrowid,)
+                self.db.executemany("INSERT INTO sounds VALUES (?, ?)", [(pair, *part) for pair in kinds])
+            self.db.execute("INSERT INTO holders VALUES (?, ?)", (*part, id_))
 
     def search(self, text: str, limit: int = 20) -> Found:
         typed = self.fold.spell(text)
@@ -300,8 +421,24 @@ class Index:
             ranges = " OR ".join(["key BETWEEN ? AND ?"] * count)
             take("unfinished", BEGINS.format(ranges=ranges), *(end for key in keys[:count] for end in (key, key + LAST)))
             take("unfinished", WORDS, expression(paths, True))
+        if self.links and len(hits) < limit:
+            for hit in self.sounding(written(text), pairs(typed.paths)):
+                if len(hits) < limit:
+                    hits.setdefault(hit.id, hit)
         incomplete = [id_ for id_, in self.db.execute("SELECT id FROM names WHERE NOT complete")]
         return Found(list(hits.values()), sum(id_ not in hits for id_ in incomplete))
+
+    def sounding(self, text: str, kinds: list[str]) -> list[Hit]:
+        """The records that sound like the text, as a whole or in one word. Best first."""
+        near = self.db.execute(NEAR.format(pairs=",".join("?" * len(kinds))), (*kinds, len(kinds), NEAREST)).fetchall()
+        cutoff = self.links.cutoff(self.db.execute("SELECT count(*) FROM parts").fetchone()[0])
+        found: dict[int, tuple] = {}
+        for (part, _), score in zip(near, self.links.scores(text, [name for _, name in near])):
+            if score > cutoff:
+                for id_, title, size in self.db.execute(
+                        "SELECT id, title, size FROM holders JOIN names USING (id) WHERE part = ?", (part,)):
+                    found[id_] = min(found.get(id_, (0,)), (-score, size, id_, title))
+        return [Hit(id_, title, "sounds like", -score) for score, _, id_, title in sorted(found.values())]
 
 
 def read_records(path: pathlib.Path) -> list[tuple[int, str, list[str]]]:
@@ -313,14 +450,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("query", nargs="+")
     parser.add_argument("--file", type=pathlib.Path, default=HERE / "names.tsv")
+    parser.add_argument("--links", type=pathlib.Path, default=LINKS if LINKS.exists() else None,
+                        help="a links file, to find names that sound alike (default: %(default)s)")
     args = parser.parse_args()
-    index = Index()
+    fold = Fold()
+    index = Index(fold=fold, links=Links(fold, args.links) if args.links else None)
     index.add(read_records(args.file))
     for query in args.query:
         found = index.search(query)
         print(f"{query}: {len(found.hits)} found" + (f", {found.unchecked} unchecked" if found.unchecked else ""))
         for hit in found.hits:
-            print(f"  {hit.how:10} {hit.title}")
+            print(f"  {hit.how if hit.score is None else f'{hit.how} ({hit.score})':17} {hit.title}")
 
 
 if __name__ == "__main__":

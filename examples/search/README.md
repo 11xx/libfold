@@ -1,8 +1,8 @@
 # A search box for names and titles
 
 A recipe to copy into your program. It uses `fold_tokens` as it is and
-adds only simple rules, so it shows what libfold can do before it has a
-matcher of its own. [search.py](search.py) keeps the index in SQLite FTS5.
+adds only simple rules. With a links file it also finds names that only sound
+alike. [search.py](search.py) keeps the index in SQLite FTS5.
 [search.js](search.js) keeps it in the memory of a page. Both return the same
 results in the same order.
 
@@ -36,12 +36,47 @@ python3 -m http.server   # Then open http://localhost:8000/examples/search/
 Each hit says how it matched. `title` and `spelling` are whole titles. `words` and
 `unfinished` are parts, and say nothing about the rest of the title.
 
+## Names that sound alike
+
+A title spelled for another language often shares no word with what was typed. With a
+[links file](../../data/LINKS.md) the search has a second step, which finds Дмитрий Шостакович
+for Chostakovitch and for ショスタコーヴィチ:
+
+```sh
+examples/search/search.py --links links.small Chostakovitch ショスタコーヴィチ
+```
+
+Both programs look for `data/links/links.small`, and without it they do the first step only. The
+page loads the small file, which has 123 KB.
+
+These hits come after all others and never move one. They say `sounds like` and carry the score
+of [the matcher](../../docs/matching.md). Show them as a guess. The score orders them and is not a percentage.
+
+1. **Compare whole titles, supplied spellings and single words.** Chostakovitch sounds like one word
+   of Дмитрий Шостакович.
+2. **Choose the language by the script.** Neither the typed text nor the title says which language it is
+   in. Latin letters are taken for English and Cyrillic ones for Russian. Han letters are tried in
+   Chinese and Japanese, Arabic ones in Arabic and Persian. The list is `SPOKEN`.
+3. **Compare only the nearest 1,000 names.** They share the most pairs of neighbouring consonants
+   with the typed text, after similar ones such as b and v are taken for one.
+4. **Ask for more in a longer list.** Among more names, more of them sound like the typed one by chance. The
+   cutoff for review in the links file serves up to 1,000 names, and each doubling adds 32 to it.
+
+Trying Latin letters in every language of the links instead of English alone found one city in a hundred more,
+offered more wrong ones and took several times as long. Knowing the true languages found no more
+than the script did. Of the names that would pass the cutoff, the nearest 1,000 hold about 98 percent in a list of 8,000
+and 90 percent in one of 100,000. These numbers come from the development part described below.
+
+Preparing and comparing a name takes about 28 microseconds, so a program can compare all of 3,000 names in 100 ms.
+If it keeps the names prepared, a comparison takes about 8 microseconds and the limit is nearer to 12,000, but each
+name then takes about 4 KB of memory.
+
 ## What to decide yourself
 
 Popularity, permissions and storage belong to your program. Sort by
 your own measure in place of `size` if you have one. The index
-remembers the signature of the library and refuses to open with another.
-Build it again from the titles then.
+remembers the signature of the library and refuses to open with another, or with
+links when it was made without them. Build it again from the titles then.
 
 `unchecked` counts records outside the hits with more spellings than libfold lists. A
 search can miss one of them, so look at their titles in some other way.
@@ -103,8 +138,9 @@ old names, such as 사이공 (Saigon) for Ho Chi Minh City, which no spelling ru
 
 ## What it misses
 
-- **Another language's spelling of a sound.** Chostakovitch and ショスタコーヴィチ do not find
-  Шостакович. The missed cities hold many of this kind and of the next.
+- **Another language's spelling of a sound**, without a links file. With one, short names are still missed, since
+  a few letters are little evidence. So are some words of a title that is written without spaces: Sakamotto does not
+  find 坂本龍一. Scripts outside `SPOKEN` are read as if they were English.
 - **Names that are translated or replaced**, unless you supply them: Copenhagen for København.
 - **Typing mistakes.** `sakamto` finds nothing.
 - **A word too many.** Every typed word has to match, so New York City does not find New York.

@@ -101,6 +101,18 @@ class SearchExampleTests(unittest.TestCase):
         self.assertEqual(self.titles("Copenhagen"), [])
         self.assertEqual(self.titles("New York City"), [])
 
+    def test_a_bad_links_file_is_refused(self) -> None:
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(b"MZFK" + b"\0" * 100)
+            file.flush()
+            with self.assertRaises(ValueError):
+                search.Links(self.index.fold, pathlib.Path(file.name))
+
+    def test_consonants_in_pairs(self) -> None:
+        self.assertEqual(search.pairs(self.index.fold.spell("Salem").paths), ["^s", "sl", "lm", "m$"])
+        self.assertEqual(search.pairs(self.index.fold.spell("Aoi").paths), ["^$"])
+        self.assertEqual(search.parts(["Side  by Side", "By"]), ["side by side", "side", "by"])
+
     def test_typed_text_is_never_a_query_language(self) -> None:
         for text in ("", " ", '"', "a OR b", "NEAR(a b)", "title:x", "dark*", "' OR 1=1 --", "\0", "ʔ", "-", "a" * 5000,
                      "one two three four five six seven eight nine ten " * 4, "東京都" * 60):
@@ -186,10 +198,99 @@ class SearchExampleTests(unittest.TestCase):
             index.remove(id_)
         browser = in_browser(records, queries, removed, 10)
         self.assertEqual(browser["usual"], search.USUAL)
+        self.assertEqual(browser["spoken"], [list(line) for line in search.SPOKEN])
+        self.assertEqual(browser["alike"], search.ALIKE)
         for query, (hits, unchecked) in zip(queries, browser["found"], strict=True):
             here = index.search(query, 10)
             self.assertEqual([tuple(hit) for hit in hits], here.hits, query)
             self.assertEqual(unchecked, here.unchecked, query)
+
+
+@unittest.skipUnless(search.LINKS.exists(), "no links file: name one in FOLD_LINKS")
+@unittest.skipUnless(has_sqlite_fts5(), "sqlite3 built without FTS5")
+class SearchBySoundTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.records = search.read_records(search.HERE / "names.tsv")
+        cls.plain = search.Index()
+        cls.links = search.Links(cls.plain.fold)
+        cls.index = search.Index(fold=cls.plain.fold, links=cls.links)
+        for index in (cls.plain, cls.index):
+            index.add(cls.records)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.plain.db.close()
+        cls.index.db.close()
+
+    def test_another_language_finds_the_name(self) -> None:
+        for query in ("Chostakovitch", "ショスタコーヴィチ", "Schostakowitsch"):
+            hits = self.index.search(query).hits
+            self.assertEqual({hit.title for hit in hits}, {"Дмитрий Шостакович", "Dmitri Shostakovich"}, query)
+            self.assertEqual({hit.how for hit in hits}, {"sounds like"}, query)
+            self.assertEqual(hits, sorted(hits, key=lambda hit: -hit.score), query)
+
+    def test_sounds_come_after_every_other_hit(self) -> None:
+        queries = [title for _, title, _ in self.records]
+        for query in queries + ["tokio", "side", "bjor", "shostakovich", "", "\0", "a" * 5000]:
+            for limit in (1, 3, 20):
+                before = self.plain.search(query, limit).hits
+                after = self.index.search(query, limit).hits
+                self.assertEqual(after[:len(before)], before, query)
+                self.assertTrue(all(hit.how == "sounds like" and hit.score for hit in after[len(before):]), query)
+                self.assertLessEqual(len(after), limit)
+
+    def test_replace_and_remove(self) -> None:
+        index = search.Index(fold=self.plain.fold, links=self.links)
+        self.addCleanup(index.db.close)
+        index.add([(1, "Шостакович", []), (2, "Дмитрий Шостакович", [])])
+        self.assertEqual([hit.id for hit in index.search("Chostakovitch").hits], [1, 2])
+        index.add([(1, "Köln", [])])
+        self.assertEqual([hit.id for hit in index.search("Chostakovitch").hits], [2])
+        index.remove(2)
+        index.remove(1)
+        for table in ("parts", "holders", "sounds"):
+            self.assertEqual(index.db.execute(f"SELECT count(*) FROM {table}").fetchone(), (0,), table)
+
+    def test_an_index_without_sounds_is_not_searched_by_sound(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "index.db")
+            search.Index(path).db.close()
+            with self.assertRaises(ValueError):
+                search.Index(path, links=self.links)
+
+    def test_more_names_need_a_higher_score(self) -> None:
+        more = [self.links.cutoff(count) - self.links.review for count in (0, 1000, 2000, 8000)]
+        self.assertEqual(more, [0, 0, 32, 96])
+
+    @unittest.skipUnless(NODE, "node not found")
+    def test_browser_finds_the_same(self) -> None:
+        cases = (ROOT / "tests" / "fold_cases.tsv").read_text("utf-8").splitlines()
+        texts = list(dict.fromkeys(line.split("\t")[0] for line in cases if line and not line.startswith("#")))
+        pick = random.Random(2)
+        texts = pick.sample(texts, 1200)
+        records = list(self.records)
+        records += [(1000 + i, text, [pick.choice(texts)] if i % 5 == 0 else []) for i, text in enumerate(texts)]
+        queries = [title for _, title, _ in self.records] + pick.sample(texts, 80)
+        queries += ["Chostakovitch", "ショスタコーヴィチ", "Tokio", "Сакамото Рюити", "", "\0", "a b\nc", "東京都" * 60, "a" * 500]
+        removed = [1005, 1010]
+        links = search.Links(self.plain.fold)
+        links.review = 0  # So that many scores show.
+        index = search.Index(fold=self.plain.fold, links=links)
+        self.addCleanup(index.db.close)
+        index.add(records)
+        index.add(records[:20])
+        for id_ in removed:
+            index.remove(id_)
+        browser = in_browser(records + records[:20], queries, removed, 30, links=str(search.LINKS), review=0)
+        sounds = 0
+        for query, (hits, _) in zip(queries, browser["found"], strict=True):
+            here = index.search(query, 30).hits
+            self.assertEqual([tuple(hit) for hit in hits], here, query)
+            sounds += sum(hit.how == "sounds like" for hit in here)
+        self.assertGreater(sounds, 500)
+        everything = [id_ for id_, _, _ in records]
+        self.assertEqual(in_browser(records, [], everything, links=str(search.LINKS))["entries"], 0)
 
 
 if __name__ == "__main__":
