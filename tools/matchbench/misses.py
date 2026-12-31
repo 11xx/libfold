@@ -29,9 +29,9 @@ import trial
 
 SPLITS = 4
 CHECKED = 500_000
-# As the reference trains them: libfold's readings with one shared table under each language's own, AnyAscii without.
-READERS = {"R.full": {"HIER": "300"}, "A.anyplain": {}}
-SMALL = {"HIER": "300", "DIFF": ".01"}
+# How learn_links pulls languages together, as in the reference: libfold's readings with one shared table under each language's own, AnyAscii without.
+READERS = {"R.full": ("300", "0"), "A.anyplain": ("0", "0")}
+SMALL = ("300", ".01")
 SETTINGS = READERS | {"R.small": SMALL, "A.anysmall": SMALL}
 LONGEST, MOST_LETTERS, MOST_READINGS = 48, 40, 64
 Label = tuple[str, str, str, list[str]]  # Item, part, language and readings
@@ -65,17 +65,17 @@ def vocabulary(labels: list[Label], pair_count: int = 4) -> str:
     return "".join(lines)
 
 
-def learn(task: tuple[str, list[Label], Path, Path, int]) -> None:
-    """One table of one reader. A single thread, so that it comes out the same every time."""
-    system, labels, place, reference, pair_count = task
+def learn(task: tuple[str, list[Label], Path, int]) -> None:
+    """One table of one reader, by tools/learn_links.c."""
+    system, labels, place, pair_count = task
     mode, name = system.split(".")
     place.mkdir(parents=True, exist_ok=True)
     rows = (f"{item}\t0\t{lang}\t{'|'.join(spelled)}\n" for item, _, lang, spelled in labels)
     (place / f"strings.{mode}").write_text("".join(rows), encoding="utf-8")
     (place / f"vocab.{mode}").write_text(vocabulary(labels, pair_count), encoding="utf-8")
-    settings = trial.SCORER | SETTINGS[system] | {"BENCH": name, "SNAPSHOT": name, "OMP_NUM_THREADS": "1"}
-    trainer = (reference / "code" / "final").resolve()
-    subprocess.run([trainer, mode, "6"], cwd=place, env=os.environ | settings, check=True, capture_output=True)
+    trainer = readings.ROOT / "build" / "learn_links"
+    alone = os.environ | {"OMP_NUM_THREADS": "4"}
+    subprocess.run([trainer, place, mode, name, *SETTINGS[system]], env=alone, check=True, stdout=subprocess.DEVNULL)
 
 
 def halves(labels: list[Label], split: int) -> list[list[Label]]:
@@ -100,7 +100,7 @@ def learn_all(args: argparse.Namespace) -> dict[str, Path]:
             for side, half in enumerate(halves(labels, split)):
                 place = args.work / f"{mode}{split}{side}"
                 places[f"{split}{side} {system}"] = place
-                tasks.append((system, half, place, args.reference, 4))
+                tasks.append((system, half, place, 4))
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(learn, tasks))
     return places
@@ -292,7 +292,7 @@ def check_against_library(people: Names, args: argparse.Namespace) -> None:
     trial.build_scorer(args.work)
     some = copy.copy(people)
     some.which = people.which[: len(people.pairs.true) + CHECKED]
-    library = trial.score_links(some.pairs, some.which, args.links / "links.full", args.work)
+    library = trial.score_links(some.pairs.labels, some.which, args.links / "links.full", args.work)
     scores = some.score("R", "R.full", args.reference / "dev", args)
     floor = -(1 << 20)
     if wrong := int((np.maximum(library, floor) != np.maximum(scores, floor)).sum()):

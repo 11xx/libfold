@@ -1,0 +1,194 @@
+{
+ "full person": {
+  "asked": {
+   "development": {
+    "review": 242,
+    "match": 566
+   },
+   "wikidata": {
+    "review": 174,
+    "match": 526
+   }
+  },
+  "chosen": {
+   "review": 242,
+   "match": 566
+  },
+  "development": {
+   "random above review": 496,
+   "random": 4999963,
+   "look-alikes above match": 80,
+   "look-alikes": 80083,
+   "true above review": 82.3,
+   "true above match": 23.3
+  },
+  "wikidata": {
+   "random above review": 232,
+   "random": 4999909,
+   "look-alikes above match": 52,
+   "look-alikes": 74281,
+   "true above review": 88.0,
+   "true above match": 66.7
+  },
+  "spent": {
+   "random above review": 447,
+   "random": 4999964,
+   "look-alikes above match": 14,
+   "look-alikes": 22051,
+   "true above review": 82.5,
+   "true above match": 25.0
+  },
+  "reference": {
+   "random above review": 433,
+   "random": 4999786,
+   "look-alikes above match": 3,
+   "look-alikes": 21382,
+   "true above review": 88.6,
+   "true above match": 67.7
+  }
+ },
+ "full place": {
+  "asked": {
+   "development": {
+    "review": 238,
+    "match": 510
+   },
+   "wikidata": {
+    "review": 208,
+    "match": 500
+   }
+  },
+  "chosen": {
+   "review": 238,
+   "match": 510
+  },
+  "development": {
+   "random above review": 489,
+   "random": 4999786,
+   "look-alikes above match": 132,
+   "look-alikes": 136063,
+   "true above review": 80.7,
+   "true above match": 32.3
+  },
+  "wikidata": {
+   "random above review": 294,
+   "random": 4999786,
+   "look-alikes above match": 63,
+   "look-alikes": 77760,
+   "true above review": 84.2,
+   "true above match": 39.8
+  },
+  "spent": {
+   "random above review": 356,
+   "random": 4999874,
+   "look-alikes above match": 241,
+   "look-alikes": 135417,
+   "true above review": 81.8,
+   "true above match": 33.3
+  },
+  "reference": {
+   "random above review": 327,
+   "random": 4999786,
+   "look-alikes above match": 3,
+   "look-alikes": 22540,
+   "true above review": 83.2,
+   "true above match": 36.8
+  }
+ },
+ "small person": {
+  "asked": {
+   "development": {
+    "review": 254,
+    "match": 568
+   },
+   "wikidata": {
+    "review": 191,
+    "match": 539
+   }
+  },
+  "chosen": {
+   "review": 254,
+   "match": 568
+  },
+  "development": {
+   "random above review": 481,
+   "random": 4999963,
+   "look-alikes above match": 77,
+   "look-alikes": 80083,
+   "true above review": 79.2,
+   "true above match": 20.9
+  },
+  "wikidata": {
+   "random above review": 242,
+   "random": 4999909,
+   "look-alikes above match": 59,
+   "look-alikes": 74281,
+   "true above review": 87.4,
+   "true above match": 64.4
+  },
+  "spent": {
+   "random above review": 446,
+   "random": 4999964,
+   "look-alikes above match": 16,
+   "look-alikes": 22051,
+   "true above review": 78.9,
+   "true above match": 23.2
+  },
+  "reference": {
+   "random above review": 458,
+   "random": 4999786,
+   "look-alikes above match": 4,
+   "look-alikes": 21382,
+   "true above review": 88.1,
+   "true above match": 65.8
+  }
+ },
+ "small place": {
+  "asked": {
+   "development": {
+    "review": 248,
+    "match": 512
+   },
+   "wikidata": {
+    "review": 218,
+    "match": 506
+   }
+  },
+  "chosen": {
+   "review": 248,
+   "match": 512
+  },
+  "development": {
+   "random above review": 493,
+   "random": 4999786,
+   "look-alikes above match": 136,
+   "look-alikes": 136063,
+   "true above review": 79.0,
+   "true above match": 30.9
+  },
+  "wikidata": {
+   "random above review": 308,
+   "random": 4999786,
+   "look-alikes above match": 67,
+   "look-alikes": 77760,
+   "true above review": 82.2,
+   "true above match": 37.9
+  },
+  "spent": {
+   "random above review": 325,
+   "random": 4999874,
+   "look-alikes above match": 259,
+   "look-alikes": 135417,
+   "true above review": 79.9,
+   "true above match": 31.8
+  },
+  "reference": {
+   "random above review": 294,
+   "random": 4999786,
+   "look-alikes above match": 1,
+   "look-alikes": 22540,
+   "true above review": 81.3,
+   "true above match": 35.1
+  }
+ }
+}

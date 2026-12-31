@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Learn links and AnyAscii's tables from growing lists of names, and score them on people and places they never met.
 
-The names come from wikidata.py and the trainer from the reference of `make match-reference`, which is not in this
-repository. The plan is in trials/2026-12-more-names.md.
+The names come from wikidata.py. `make links-tools` builds the trainer. The scorer comes from the reference of
+`make match-reference`, which is not in this repository. The plan is in trials/2026-12-more-names.md.
 """
 
 import argparse
@@ -179,7 +179,7 @@ def main() -> None:
         for system in SYSTEMS:
             places[f"{size} {system}"] = args.work / f"{size}.{system}"
             count = round(PAIR_COUNT * len(labels[system[0]]) / PAIR_LABELS)
-            tasks.append((system, labels[system[0]], places[f"{size} {system}"], args.reference, count))
+            tasks.append((system, labels[system[0]], places[f"{size} {system}"], count))
     tasks.reverse()  # The longest first
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(misses.learn, tasks))

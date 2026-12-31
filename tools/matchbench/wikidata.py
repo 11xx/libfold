@@ -275,7 +275,8 @@ def at_revisions(numbers: list[int]) -> dict[int, Entity]:
         answer = json.loads(ask(API, **fields, **more))
         for page in answer["query"].get("pages", []):
             for revision in page.get("revisions", []):
-                found[revision["revid"]] = named(json.loads(revision["slots"]["main"]["content"]))
+                if "content" in (slot := revision.get("slots", {}).get("main", {})):  # A hidden revision has none.
+                    found[revision["revid"]] = named(json.loads(slot["content"]))
         if "continue" not in answer:
             return found
         more = answer["continue"]
@@ -297,13 +298,13 @@ def spellings(kind: str, entity: Entity) -> dict[str, str]:
 
 
 def fetch(listed: list[Row], cache: Path) -> dict[str, tuple[str, str, dict[str, str]]]:
-    """The spellings of listed items at their revisions, kept in the cache."""
+    """The spellings of listed items at their revisions, kept in the cache. One that is gone by now is left out."""
     known = dict(read_cache(cache).values())
     for numbers in batches(sorted({row.revision for row in listed} - set(known)), 20):
         found = at_revisions(numbers)
         known |= found
         add_to_cache(cache, {row.item: (row.revision, found[row.revision]) for row in listed if row.revision in found})
-    return spelled(listed, known)
+    return spelled([row for row in listed if row.revision in known], known)
 
 
 def read_cache(cache: Path, source: str = "items") -> dict[int, tuple[int, Entity]]:
@@ -340,8 +341,8 @@ def listed_in(name: str) -> Path:
 def known(path: Path, cache: Path) -> list[sample.Item]:
     """The items of a list, with the spellings that its hash stands for.
 
-    Spellings from the query service can't be fetched again, so without the cache they come from the revisions and a few
-    letters that can't be seen differ. A gate needs a hash of what the revisions hold in its own plan.
+    The query service mixes up a few letters that can't be seen, so another fetch from it or from the revisions has another
+    hash. Whatever has to be the same again needs a check of its own, as in gate.py.
     """
     digest, listed = read_list(path)
     written = cache / f"{path.stem}.tsv"
@@ -349,9 +350,9 @@ def known(path: Path, cache: Path) -> list[sample.Item]:
     exact = not near or any(row.revision not in near for row in listed)
     collect.write(fetch(listed, cache) if exact else spelled(listed, near), written)
     if (found := hashlib.sha256(written.read_bytes()).hexdigest()) != digest:
-        if not (path.stem in DRAWS and DRAWS[path.stem].quick and exact):
+        if path.stem not in DRAWS or not DRAWS[path.stem].quick:
             sys.exit(f"the spellings have the hash {found}, not the one in {path}")
-        print(f"{path.name} was fetched again from its revisions, so its hash differs", file=sys.stderr)
+        print(f"{path.name} was fetched again, so its hash differs: {found}", file=sys.stderr)
     return sample.load(written)
 
 

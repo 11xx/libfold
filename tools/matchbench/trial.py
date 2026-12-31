@@ -127,13 +127,14 @@ def build_scorer(work: Path) -> None:
     subprocess.run(["cc", "-std=c11", "-O2", "-I", include, source, library, "-o", work / "trial"], check=True)
 
 
-def score_links(pairs: sample.Pairs, which: np.ndarray, links: Path, work: Path) -> np.ndarray:
-    (work / "labels.tsv").write_text("".join(f"{lang}\t{text}\n" for lang, text in pairs.labels), encoding="utf-8")
+def score_links(labels: list[tuple[str, str]], which: np.ndarray, links: Path, work: Path, reader: str = "") -> np.ndarray:
+    """The library's scores of spellings, or with a reader of the readings that it gave."""
+    (work / "labels.tsv").write_text("".join(f"{lang}\t{text}\n" for lang, text in labels), encoding="utf-8")
     parts = np.array_split(which, os.cpu_count() or 1)
     running = []
     for i, part in enumerate(parts):
         part.astype("<i4").tofile(work / f"pairs{i}")
-        command = [work / "trial", links, work / "labels.tsv", work / f"pairs{i}", work / f"scores{i}"]
+        command = [work / "trial", links, work / "labels.tsv", work / f"pairs{i}", work / f"scores{i}", *reader.split()]
         running.append(subprocess.Popen(command))
     if any([process.wait() for process in running]):
         sys.exit(f"the pairs cannot be scored with {links}")
@@ -169,7 +170,7 @@ def score(pairs: sample.Pairs, args: argparse.Namespace, lib) -> dict[str, dict[
     for label, charge in {"": 0, " charged": args.charge}.items() if args.charge else [("", 0)]:
         for name in LINKS:
             links = with_charge(args.links / f"links.{name}", charge, args.work / f"links.{name}")
-            found[f"links.{name}{label}"] = score_links(pairs, which, links, args.work)
+            found[f"links.{name}{label}"] = score_links(pairs.labels, which, links, args.work)
     found |= {name: score_rival(pairs, which, name, args) for name in RIVALS}
     for name, method in RULES.items():
         found[name] = np.asarray(run.scorer(lib, method, pairs.labels, None)(which)).astype(np.int64)

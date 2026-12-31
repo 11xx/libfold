@@ -12,6 +12,32 @@ and compares every cost and score with the ones stored beside them. Its
 files charge 22 for each doubling. The stored scores know no charge, so
 the check adds it back.
 
+## Where the numbers come from
+
+`tools/learn_links.c` learns them from names that are spelled in several
+languages, in six rounds. Each round weighs every way to line up two
+spellings of one item by how likely it is, and counts which letters met
+in which class. A pair that hardly lines up at all is taken for a
+translation and left out. The first round starts from a guess: one class
+for each of 30 common sounds. Later rounds move away from it, so a class
+has no name afterwards.
+
+`SHRINK` pulls every language toward the table of all languages together,
+as if it had been seen that many times more. `DIFFERENCE` drops what is
+left of a language's own when it is smaller than that. 300 and 0 give
+`links.full`, 300 and 0.01 `links.small`.
+
+Its folder holds `strings.READER`, with an item, a field that nobody reads,
+a language and the readings between bars on each line, and `vocab.READER`,
+with a language, a spelling, the sound it is first taken for and how often
+it occurs. It writes the weights there as `fit.PROFILE`, and the whole
+costs that they give. `tools/make_links.c` packs the weights and stops
+unless the library reads back every cost.
+
+`tools/matchbench/learn_files.py` runs both on names from Wikidata. The
+same spellings give the same files with any number of threads. Another
+C library may round a logarithm otherwise and change a last digit.
+
 ## Costs
 
 A penalty is a cost in sixteenths of a natural-log unit, with 15 more

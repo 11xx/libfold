@@ -29,8 +29,9 @@ buffer read_file(const char *root, const char *name);
 /* The profile or set stands between the two parts of the name. */
 buffer read_profile_file(const char *root, const char *before, const char *profile, const char *after);
 
-/* Write the links file of the weights in a folder: vocab.R, fit.PROFILE, PROFILE.background and PROFILE.costs. Stops
- * the program unless the library reads back every cost. The caller frees the data. */
-buffer build_links(const char *folder, const char *profile, const link_cutoffs cutoffs[LINK_KINDS], const char *path);
+/* Write the links file of the weights in a folder: vocab.READER, fit.PROFILE, PROFILE.background and PROFILE.costs.
+ * Stops the program unless the library reads back every cost. The caller frees the data. */
+buffer build_links(const char *folder, const char *reader, const char *profile, const link_cutoffs cutoffs[LINK_KINDS],
+                   const char *path);
 
 #endif

@@ -444,9 +444,13 @@ match-reference: $(BUILD_DIR)/match_reference
 	@mkdir -p $(BUILD_DIR)/match
 	$(BUILD_DIR)/match_reference "$(REFERENCE)" $(BUILD_DIR)/match
 
-# make_links turns any folder of learned weights into a links file.
-$(BUILD_DIR)/match_reference $(BUILD_DIR)/make_links: $(BUILD_DIR)/%: tools/%.c tools/links_model.c tools/links_model.h $(BUILD_DIR)/libfold.a $(LIB_HEADERS)
-	$(CC) $(CLI_CFLAGS) -Isrc $< tools/links_model.c $(BUILD_DIR)/libfold.a -o $@
+# Learn links from names and turn them into a file. learn_links sums floats, so it has to be built without fused operations
+# and without wider vectors, or its last digits change.
+.PHONY: links-tools
+links-tools: $(BUILD_DIR)/learn_links $(BUILD_DIR)/make_links
+
+$(BUILD_DIR)/match_reference $(BUILD_DIR)/make_links $(BUILD_DIR)/learn_links: $(BUILD_DIR)/%: tools/%.c tools/links_model.c tools/links_model.h $(BUILD_DIR)/libfold.a $(LIB_HEADERS)
+	$(CC) $(CLI_CFLAGS) -ffp-contract=off $(if $(findstring learn,$@),-fopenmp) -Isrc $< tools/links_model.c $(BUILD_DIR)/libfold.a -lm -o $@
 
 clean:
 	rm -rf $(BUILD_DIR)

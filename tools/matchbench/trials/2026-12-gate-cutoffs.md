@@ -38,3 +38,35 @@ above the one that 1 in 1,000 look-alikes exceed and never below review. Each is
 | A cutoff passes more than that in a left-out sample | The highest one that any of the four samples asks for goes into the files, and this page says so |
 
 The gate then counts what passes these cutoffs. They are not changed before that.
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before. The full numbers are in the file beside
+this one with the ending `.json`.
+
+**The tables were learned once more** before the gate, by `learn_files.py` with programs that are in this repository, because the ones
+above came from the private trainer. `learn_links` gives the same bytes as that trainer when both are built without fused
+operations. The first build had them, and a handful of the 28 million costs came out one step apart. Every cutoff is the same with both.
+
+**Every cutoff carries over,** so these go into the files that the gate scores, in 32nds of a natural-log unit:
+
+| | Review | Match |
+| --- | ---: | ---: |
+| `links.full`, people | 242 | 566 |
+| `links.full`, places | 238 | 510 |
+| `links.small`, people | 254 | 568 |
+| `links.small`, places | 248 | 512 |
+
+What passes them on the names left out, with `links.full`:
+
+| | Random pairs above review, of a million | Look-alikes above match, in 1,000 | True pairs above review, in percent | True pairs above match, in percent |
+| --- | ---: | ---: | ---: | ---: |
+| `spent` people | 89 | 0.6 | 82.5 | 25.0 |
+| `reference` people | 87 | 0.1 | 88.6 | 67.7 |
+| `spent` places | 71 | 1.8 | 81.8 | 33.3 |
+| `reference` places | 65 | 0.1 | 83.2 | 36.8 |
+
+- **`links.small` is close to that.** At most 92 of a million random pairs pass review and 1.9 in 1,000 look-alikes pass match.
+- **The names outside Wikidata set all eight cutoffs,** as before.
+- **A match stays hard to reach.** `development` and `spent` hold many people with a family name only, and a short name seldom
+  gathers enough evidence to rule out a look-alike.

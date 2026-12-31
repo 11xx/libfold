@@ -106,14 +106,14 @@ static uint32_t code_of(const char *text, size_t len) {
     uint32_t first = len > 0 ? fold_internal_link_symbol(text[0]) : 0u;
     uint32_t second = len > 1 ? fold_internal_link_symbol(text[1]) : 0u;
     if (len > 2 || (len > 0 && first == 0) || (len > 1 && second == 0)) {
-        fail("a spelling is not one or two letters", "vocab.R");
+        fail("a spelling is not one or two letters", "vocabulary");
     }
     return fold_internal_link_code(first, second);
 }
 
 /* Each language's spellings in the order of the reference, after the empty one. */
-static void read_vocabulary(model *m, const char *root) {
-    buffer file = read_file(root, "vocab.R");
+static void read_vocabulary(model *m, const char *root, const char *reader) {
+    buffer file = read_profile_file(root, "vocab.", reader, "");
     size_t lines = 0;
     for (size_t i = 0; i < file.size; i++) {
         lines += file.data[i] == '\n';
@@ -126,7 +126,7 @@ static void read_vocabulary(model *m, const char *root) {
         const char *last = m->languages > 0 ? m->names[m->languages - 1] : "";
         if (strlen(last) != code_len || memcmp(last, line, code_len) != 0) {
             if (m->languages == MAX_LANGUAGES || code_len > 4) {
-                fail("too many languages or a long code", "vocab.R");
+                fail("too many languages or a long code", "vocabulary");
             }
             memcpy(m->names[m->languages], line, code_len);
             m->first[m->languages] = m->row_count;
@@ -149,7 +149,7 @@ static void read_vocabulary(model *m, const char *root) {
     for (uint32_t i = 0; i < m->row_count; i++) {
         m->rows[i].spelling = numbers[m->rows[i].code];
         if (i > m->first[m->rows[i].language] && m->rows[i].code <= m->rows[i - 1].code) {
-            fail("spellings out of order", "vocab.R");
+            fail("spellings out of order", "vocabulary");
         }
     }
     free(file.data);
@@ -561,10 +561,11 @@ static void check_costs(const model *m, const fold_links *links) {
     free(lanes);
 }
 
-buffer build_links(const char *folder, const char *profile, const link_cutoffs cutoffs[LINK_KINDS], const char *path) {
+buffer build_links(const char *folder, const char *reader, const char *profile, const link_cutoffs cutoffs[LINK_KINDS],
+                   const char *path) {
     model *m = get(1, sizeof *m);
     m->profile = profile;
-    read_vocabulary(m, folder);
+    read_vocabulary(m, folder, reader);
     read_weights(m, folder);
     find_shared(m);
     repair_costs(m);

@@ -1,6 +1,6 @@
-/* Turn learned weights into a links file.
- * Usage: make_links FOLDER PROFILE PEOPLE_REVIEW PEOPLE_MATCH PLACES_REVIEW PLACES_MATCH OUTPUT. The cutoffs count in
- * 32nds of a natural-log unit. */
+/* Turn the weights that learn_links leaves in a folder into a links file. Usage:
+ * make_links FOLDER READER PROFILE PEOPLE_REVIEW PEOPLE_MATCH PLACES_REVIEW PLACES_MATCH OUTPUT
+ * The cutoffs count in 32nds of a natural-log unit. */
 #include "links_model.h"
 
 static int32_t number(const char *text) {
@@ -13,15 +13,16 @@ static int32_t number(const char *text) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 8) {
-        fprintf(stderr, "usage: %s FOLDER PROFILE PEOPLE_REVIEW PEOPLE_MATCH PLACES_REVIEW PLACES_MATCH OUTPUT\n",
+    if (argc != 9) {
+        fprintf(stderr,
+                "usage: %s FOLDER READER PROFILE PEOPLE_REVIEW PEOPLE_MATCH PLACES_REVIEW PLACES_MATCH OUTPUT\n",
                 argv[0]);
         return 2;
     }
     const link_cutoffs cutoffs[LINK_KINDS] = {
-        {"people", number(argv[3]), number(argv[4])},
-        {"places", number(argv[5]), number(argv[6])},
+        {"people", number(argv[4]), number(argv[5])},
+        {"places", number(argv[6]), number(argv[7])},
     };
-    free(build_links(argv[1], argv[2], cutoffs, argv[7]).data);
+    free(build_links(argv[1], argv[2], argv[3], cutoffs, argv[8]).data);
     return 0;
 }

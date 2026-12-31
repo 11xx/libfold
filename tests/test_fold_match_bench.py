@@ -1,6 +1,7 @@
 """The match test's own rules: items are never divided, junk never reaches the learning, and the scorer adds up."""
 
 import hashlib
+import struct
 import sys
 import tempfile
 import unittest
@@ -17,7 +18,9 @@ except ImportError as error:
     raise unittest.SkipTest("the match test needs numpy") from error
 
 import collect
+import cutoffs
 import engine
+import gate
 import japanese_names
 import readings
 import run
@@ -115,7 +118,33 @@ class SampleTest(unittest.TestCase):
             self.assertEqual(group[found.labels[a]], group[found.labels[b]])
 
 
+class CutoffsTest(unittest.TestCase):
+    def test_a_name_without_english_is_like_no_other(self) -> None:
+        items = [person("a", en="Anna", ru="Анна"), person("b", en="Hanna", ru="Ханна")]
+        items += [person("c", de="Eva", ru="Ева"), person("d", de="Udo", ru="Удо")]
+        sample.divide(items)
+        labels: dict[tuple[str, str], int] = {}
+        near = cutoffs.lookalikes(items, labels)
+        self.assertEqual({t for (lang, t), i in labels.items() if i in near and lang == "ru"}, {"Анна", "Ханна"})
+
+    def test_the_gate_reads_the_cutoffs_of_a_file(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "links"
+            ends = struct.pack("<8s2i8s2i", b"people", 1, 2, b"places", 3, 4)
+            path.write_bytes(bytes(40) + ends)
+            self.assertEqual(gate.file_cutoffs(path), {"people": (1, 2), "places": (3, 4)})
+
+
 class WikidataTest(unittest.TestCase):
+    def test_a_revision_that_is_gone_is_left_out(self) -> None:
+        rows = [wikidata.Row("person", item, item) for item in (1, 2)]
+        entity = ({"en": "Ada Lovelace", "ru": "Ада Лавлейс"}, [])
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(wikidata, "at_revisions", return_value={1: entity}),
+        ):
+            self.assertEqual(list(wikidata.fetch(rows, Path(folder))), ["wikidata:Q1"])
+
     def test_kinds(self) -> None:
         classes = {"person": {"Q5"}, "title": {"Q11424"}, "place": {"Q515"}}
         for known, kinds in (
@@ -196,6 +225,10 @@ class ScoreTest(unittest.TestCase):
             expected = [100 * np.average(hits[0], weights=draws.weights), low, high]
             np.testing.assert_allclose(draws.points(hits), expected, atol=0.01)
             self.assertEqual(draws.gain(hits, hits), [0, 0, 0])
+            often = np.array([np.prod([times[ends] for ends in draws.ends.T], axis=0) for times in draws.times])
+            rates = 1e6 * (often * (random > 390)).sum(1) / often.sum(1)
+            expected = [rates[0], *np.percentile(rates[1:], [2.5, 97.5])]
+            np.testing.assert_allclose(draws.passing(random, 390), expected, atol=0.1)
 
     def test_learned_links_and_costs(self) -> None:
         with tempfile.TemporaryDirectory() as build:

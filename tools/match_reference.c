@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
             snprintf(path, sizeof path, "%s/links.%s", argv[2], profiles[p].name) >= (int)sizeof path) {
             fail("path too long", argv[1]);
         }
-        buffer file = build_links(folder, profiles[p].name, profiles[p].cutoffs, path);
+        buffer file = build_links(folder, "R", profiles[p].name, profiles[p].cutoffs, path);
         void *storage = get(1, fold_links_storage_size());
         const fold_links *links = NULL;
         if (fold_links_from_memory(file.data, file.size, storage, fold_links_storage_size(), &links) != FOLD_OK) {

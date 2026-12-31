@@ -74,7 +74,7 @@ def score(task: tuple[str, str, list[sample.Item], Path, Path]) -> tuple[str, st
     ends = np.cumsum([len(pairs.true), len(pairs.random)])
     found = {}
     for profile in trial.LINKS:
-        parts = np.split(trial.score_links(pairs, which, links / f"links.{profile}", work), ends)
+        parts = np.split(trial.score_links(pairs.labels, which, links / f"links.{profile}", work), ends)
         found[profile] = dict(zip(("true", "review", "match"), parts, strict=True))
     return name, kind, found
 
