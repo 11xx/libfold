@@ -122,16 +122,18 @@ conventions of its language and compared through `und`, a general row that
 stands for no language in particular. Both links files have it. A file without
 it refuses the name. `fold_links_language` says whether the links know a language.
 
-- **It finds less.** For Swedish and 12 other languages in Latin or Cyrillic letters it loses 1 to 3
-  points when the other name is in a language the links know, and up to 5 when neither is. For Japanese, Korean and
+- **It finds less.** For Swedish and 12 other languages in Latin or Cyrillic letters it loses 0 to 3
+  points on average when the other name is in a language the links know, and 2 to 6 when neither is. For Japanese, Korean and
   Chinese, had the links not learned them, it would lose 16 to 32. [The trial](../tools/matchbench/trials/2026-12-new-languages.md)
-  used names from Wikidata only.
+  used names from Wikidata only, and single languages lose more than the average.
 - **It needs readings.** Where libfold leaves a script unread, there is nothing to compare and the answer is review.
 - **Use the codes of the links.** `jpn` is not `ja`. It gets the general row and finds less, without a warning.
   A tag such as `zh-Hant` is refused.
 
-About 64 names, each spelled in several languages, teach the links a new language to within a few points of
-thousands. [The links file](../data/LINKS.md) says how.
+The links can learn a new language from names that are spelled in it and in others. How many it takes depends on the
+language. In the trial 64 names were shown to come within 5 points of thousands for Greek, Thai, Ukrainian and Vietnamese. For
+East Asia, India and the 13 languages above that was not shown. [The links file](../data/LINKS.md#languages-that-a-file-lacks) has the
+result for each group.
 
 ## Read the answer
 

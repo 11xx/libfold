@@ -113,16 +113,24 @@ conventions of that language. Without `und` in the file it refuses the name.
 Both files here have it. `learn_files.py --general` adds it, which makes
 `links.full` 7 percent larger and `links.small` 4.
 
-How much it finds depends on the language, here with the other name in a
-language of the file and at 1 wrong in 10,000 random pairs:
+How much it finds depends on the language. The trial withheld groups of languages from the links, or took languages that they never
+learned, and gave 64 names of each back. This is the share found at 1 wrong in 10,000 random pairs, in percent, with the
+other name in a language of the file:
 
-| Languages that the links had not learned | People | Places | Learned: people | Learned: places |
-| --- | ---: | ---: | ---: | ---: |
-| 13 others in Latin or Cyrillic letters, such as Swedish and Serbian | 88 | 85 | 89 | 88 |
-| Japanese, Korean and Chinese, withheld for the trial | 71 | 58 | 88 | 82 |
-| The same three, with 64 names for each | 86 | 79 | 88 | 82 |
+| Languages | People: `und` | 64 names | All names | Places: `und` | 64 names | All names |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Japanese, Korean, Chinese | 71 | 86 | 88 | 59 | 81 | 83 |
+| Bengali, Hindi, Tamil, Telugu | 88 | 89 | 89 | 86 | 88 | 88 |
+| Greek | 90 | 91 | 92 | 85 | 89 | 91 |
+| Thai | 83 | 83 | 83 | 78 | 83 | 85 |
+| Ukrainian | 93 | 93 | 94 | 89 | 90 | 92 |
+| Vietnamese | 82 | 83 | 84 | 84 | 84 | 86 |
+| 13 others in Latin or Cyrillic letters, such as Swedish and Serbian | 89 | 89 | 89 | 85 | 86 | 88 |
 
-[The trial](../tools/matchbench/trials/2026-12-new-languages.md) has the rest.
+With 64 names, Greek, Thai, Ukrainian and Vietnamese are shown to come within 5 points of all names in every test. For the other
+three groups the average is within 5 points too, but the range reaches further where neither name is in a language that the links learned well: up to
+7 points behind. Single languages can be further behind than their group. Every name comes from Wikidata, so other names and other languages can
+need more. [The trial](../tools/matchbench/trials/2026-12-new-languages.md) has the rest.
 
 ## Layout
 
