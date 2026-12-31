@@ -140,7 +140,11 @@ names that share no spelling with them. [This page](trials/2026-12-links-outside
 links from Wikidata lead AnyAscii's full table on places, and on people no lead is shown.
 [Why the two readers miss different people](trials/2026-12-misses.md) is about half chance in the training names and seldom a missing
 spelling. [A charge for several readings](trials/2026-12-reading-charge.md) is part of the links files, though no gain from it is
-shown. `cutoffs.py` fits [the cutoffs](trials/2026-12-cutoffs.md) on names from two sources.
+shown.
+
+[More names](trials/2026-12-more-names.md) give better links. `learn_files.py` learns them and makes the files, `cutoffs.py` fits
+[their cutoffs](trials/2026-12-gate-cutoffs.md) on names from two sources, and `gate.py` scores them once on fresh names by the rules of
+[the gate](blind/2026-12-links-gate.md). `make links-tools` builds what they need, and none of it is private.
 
 ## Several readings of one spelling
 

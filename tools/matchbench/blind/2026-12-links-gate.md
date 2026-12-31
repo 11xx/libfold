@@ -60,4 +60,14 @@ If the program fails before it shows a score, only the failure is repaired, and 
 
 ## What to expect
 
-A rehearsal scored the development sample of the trial of more names in the same way, 1,953 people and 2,000 places. REHEARSAL
+A rehearsal scored the development sample of the trial of more names in the same way, 1,953 people and 2,000 places. Points gained there:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `full` over AnyAscii's full table | 1.0 (0.5 to 1.6) | 3.7 (2.6 to 4.9) |
+| `full` over AnyAscii's small table | 1.9 (1.4 to 2.7) | 6.1 (4.6 to 7.4) |
+| `small` over AnyAscii's small table | 1.1 (0.6 to 1.8) | 4.3 (3.0 to 5.6) |
+
+The trial found 0.6 and 2.7 in the first row, with 40 true pairs for each pair of languages in place of all. Without any one
+language the first lead on people stays above zero. Four times the people should leave a range about half as wide. The better simple rule
+finds 37 points less on people and 43 less on places.
