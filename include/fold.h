@@ -119,7 +119,7 @@ typedef struct fold_convention_set {
 
 /* One named way to spell a script in Latin letters. Its id and name keep their meaning in every version. The strings
  * belong to the tables, live as long as they do, and have no terminating NUL; languages holds ISO 639 codes and
- * spaces. */
+ * spaces, or nothing. */
 typedef struct fold_convention {
     uint32_t id;
     bool is_expansion; /* A spelling people type although it does not follow the letter, such as miller for Müller. */
@@ -286,8 +286,9 @@ FOLD_API fold_convention_set fold_conventions_default(const fold_tables *tables)
 FOLD_API size_t fold_convention_count(const fold_tables *tables);
 FOLD_API fold_status fold_convention_at(const fold_tables *tables, size_t index, fold_convention *out);
 
-/* Add to set the convention with this name (latin-german), or every convention that serves this language (pt), both
- * in lower case. FOLD_INVALID_ARGUMENT, with set unchanged, when there is none. */
+/* Add to set the convention with this name (latin-german), or every convention that lists this language (pt), both
+ * in lower case. A few list none and have to be named. FOLD_INVALID_ARGUMENT, with set unchanged, when nothing has
+ * that name or language. */
 FOLD_API fold_status fold_conventions_find(const fold_tables *tables, const char *key, size_t len,
                                            fold_convention_set *set);
 

@@ -114,7 +114,7 @@ By the rules above:
   people and 51 on places, and no range goes below 34.
 - **The match cutoff for people is raised.** Of 1,000 look-alikes, 2.9 pass the one in `full` and 3.0 the one in `small`, where 2 are allowed. It goes from
   564 to 692 and from 568 to 700, which these names ask for. Nothing has tested the new ones. `learn_files.py` reads
-  them from the `.json` and changes nothing else in the files. On the same names 55 percent of the true pairs of people are then a match with `full` instead of
+  them from the `.json` and changes nothing else in the files. Counted afterwards on the same names, and so not in the `.json`, 55 percent of the true pairs of people are then a match with `full` instead of
   71, and 52 instead of 68 with `small`. The others go to review. On places 1.6 and 1.5 look-alikes pass, so those cutoffs stay.
 - **The review cutoffs hold.** Of a million random pairs 54 (43 to 66) pass on people and 62 (48 to 78) on places with `full`, 60 (48 to 72) and 59 (44 to 75)
   with `small`. This is the first fresh sample below 100. A rate is promised after a second one.

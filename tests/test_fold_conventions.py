@@ -30,7 +30,7 @@ class Conventions(unittest.TestCase):
             ({"script": "Latin"}, "script must be one of"),
             ({"reading": 7}, "LatinAlt has no reading 7; it has 1, 2, 3, 4, 5, 6"),
             ({"kind": "other"}, "kind must be"),
-            ({"languages": []}, "languages is"),
+            ({"languages": "es"}, "languages is"),
             ({"languages": ["Spanish"]}, "languages are ISO 639 codes"),
             ({"reading": True}, "reading is True"),
             ({"summary": 0}, "summary is 0"),
@@ -41,6 +41,15 @@ class Conventions(unittest.TestCase):
             table["conventions"].append(EXAMPLE | change)
             with self.subTest(change=change), self.assertRaisesRegex(SystemExit, message):
                 foldgen.load_conventions(table)
+
+    def test_a_convention_can_be_left_to_its_name(self) -> None:
+        table = copy.deepcopy(CONVENTIONS)
+        table["conventions"].append(EXAMPLE | {"languages": []})
+        self.assertIn([], [row["languages"] for row in foldgen.load_conventions(table) if row["id"] == EXAMPLE["id"]])
+
+    def test_no_language_selects_what_the_links_did_not_learn(self) -> None:
+        languages = {row["name"]: row["languages"] for row in CONVENTIONS["conventions"]}
+        self.assertEqual([languages[name] for name in ("arabic-long-vowels", "cyrillic-western")], [[], []])
 
     def test_cyrillic_languages_follow_the_national_rows(self) -> None:
         row = {"script": "Cyrillic", "reading": 3, "languages": ["sr", "cnr"], "id": 101}

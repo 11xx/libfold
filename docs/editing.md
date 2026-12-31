@@ -439,6 +439,9 @@ settings keep their meaning.
   using `--conventions default,NAME`. Use `--conventions all` to include
   every opt-in spelling.
 - `name` is the selection key. `languages` lists lower-case ISO 639 codes.
+  Each code selects the convention too, and [the matcher](matching.md) reads a name by all that its language
+  selects. The included links did not learn from `arabic-long-vowels` and
+  `cyrillic-western`, so those two list no language and have to be named.
   Describe the spelling in `summary`.
 - `script` and `reading` select a spelling the C reader can produce. See
   `SCRIPT_READINGS` in `tools/foldgen.py` for the accepted pairs.

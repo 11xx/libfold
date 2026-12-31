@@ -566,7 +566,7 @@ def load_conventions(table: dict) -> list[dict]:
         if set(row) != set(fields):
             sys.exit(f"{label}: expected the fields {', '.join(sorted(fields))}")
         for field, kind in fields.items():
-            if type(row[field]) is not kind or row[field] in ("", []):
+            if type(row[field]) is not kind or row[field] == "":
                 sys.exit(f"{label}: {field} is {row[field]!r}, not a value of type {kind.__name__}")
         if not re.fullmatch(r"[a-z]{3,}(-[a-z]+)+", row["name"]):
             sys.exit(f"{label}: a name is a script or language, a hyphen and a word")

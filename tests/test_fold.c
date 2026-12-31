@@ -1633,7 +1633,8 @@ static void test_readings_name_their_conventions(void) {
     size_t used = 0;
     for (size_t i = 0; i < fold_convention_count(NULL); i++) {
         fold_convention c;
-        CHECK(fold_convention_at(NULL, i, &c) == FOLD_OK && c.name_len > 0 && c.summary_len > 0 && c.languages_len > 0);
+        CHECK(fold_convention_at(NULL, i, &c) == FOLD_OK && c.name_len > 0 && c.summary_len > 0);
+        CHECK(c.languages_len > 0 || !c.is_default);
         used += fold_conventions_has(&seen, c.id);
     }
     CHECK(used >= 24);

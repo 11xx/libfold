@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "examples" / "search"))
@@ -258,6 +259,13 @@ class SearchBySoundTests(unittest.TestCase):
             search.Index(path).db.close()
             with self.assertRaises(ValueError):
                 search.Index(path, links=self.links)
+
+    def test_a_failed_comparison_is_no_score(self) -> None:
+        for call in ("fold_match_compare", "fold_match_prepare_text"):
+            lib = mock.Mock(wraps=self.links.lib)
+            getattr(lib, call).side_effect = lambda *_: 2
+            with self.subTest(call=call), mock.patch.object(self.links, "lib", lib), self.assertRaises(RuntimeError):
+                self.links.scores("Salem", ["Salem"])
 
     def test_more_names_need_a_higher_score(self) -> None:
         more = [self.links.cutoff(count) - self.links.review for count in (0, 1000, 2000, 8000)]

@@ -158,8 +158,12 @@ static int list_conventions(void) {
         if (st != FOLD_OK) {
             return report_failure("fold_convention_at", st);
         }
-        printf("%-20.*s %-7s %s%.*s [%.*s]\n", (int)c.name_len, c.name, c.is_default ? "default" : "opt-in",
-               c.is_expansion ? "expansion: " : "", (int)c.summary_len, c.summary, (int)c.languages_len, c.languages);
+        printf("%-20.*s %-7s %s%.*s", (int)c.name_len, c.name, c.is_default ? "default" : "opt-in",
+               c.is_expansion ? "expansion: " : "", (int)c.summary_len, c.summary);
+        if (c.languages_len != 0) {
+            printf(" [%.*s]", (int)c.languages_len, c.languages);
+        }
+        putchar('\n');
     }
     return 0;
 }

@@ -179,26 +179,38 @@ class Links:
         for language in languages(text):
             name = ctypes.c_void_p()
             code = language.encode()
-            if self.lib.fold_match_prepare_text(self.links, None, None, code, len(code), data, len(data),
-                                                ctypes.byref(name)) == 0:
+            status = self.lib.fold_match_prepare_text(self.links, None, None, code, len(code), data, len(data),
+                                                      ctypes.byref(name))
+            if status == 0:
                 found.append(name)
+            elif status != 1:  # FOLD_INVALID_ARGUMENT: the links do not know the language.
+                self.free(found)
+                raise RuntimeError(f"fold_match_prepare_text failed ({status})")
         return found
+
+    def free(self, names: list[ctypes.c_void_p]) -> None:
+        for name in names:
+            self.lib.fold_match_free(None, name)
+
+    def compare(self, a: ctypes.c_void_p, b: ctypes.c_void_p) -> int:
+        match = Match()
+        status = self.lib.fold_match_compare(None, a, b, ctypes.byref(match))
+        if status != 0:
+            raise RuntimeError(f"fold_match_compare failed ({status})")
+        return match.score
 
     def scores(self, text: str, names: list[str]) -> list[int]:
         """The best score of the text with each name."""
-        match, scores = Match(), []
-        typed = self.prepare(text)
-        for name in names:
-            tried = self.prepare(name)
-            best = -1 << 31
-            for a, b in itertools.product(typed, tried):
-                self.lib.fold_match_compare(None, a, b, ctypes.byref(match))
-                best = max(best, match.score)
-            scores.append(best)
-            for b in tried:
-                self.lib.fold_match_free(None, b)
-        for a in typed:
-            self.lib.fold_match_free(None, a)
+        typed, scores = self.prepare(text), []
+        try:
+            for name in names:
+                tried = self.prepare(name)
+                try:
+                    scores.append(max((self.compare(a, b) for a in typed for b in tried), default=-1 << 31))
+                finally:
+                    self.free(tried)
+        finally:
+            self.free(typed)
         return scores
 
 

@@ -168,6 +168,7 @@ in `names.tsv`, Copenhagen finds København and New York City finds New York.
 - **Sounds of other scripts.** Those outside `SPOKEN` are read as if they were English.
 - **Names that are translated or replaced**, unless you supply them: Copenhagen for København.
 - **Typing mistakes.** `sakamto` finds nothing.
+- **A word of more than 32 KB.** SQLite keeps only its beginning, and the browser version all of it.
 - **A word too many.** Every typed word has to match, so New York City does not find New York.
 - **Three or more words run together inside a title**, as in `sideofthemoon`.
   A whole title or its beginning works.
