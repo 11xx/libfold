@@ -111,6 +111,16 @@ def with_charge(links: Path, charge: int, out: Path) -> Path:
     return out
 
 
+def with_cutoffs(links: Path, cutoffs: dict[str, tuple[int, int]]) -> None:
+    """Write the scores to exceed for review and for a match into a links file, for each kind of name."""
+    data = bytearray(links.read_bytes())
+    for at in range(len(data) - 16 * len(cutoffs), len(data), 16):
+        name = data[at : at + 8].rstrip(b"\0").decode()
+        data[at + 8 : at + 16] = struct.pack("<2i", *cutoffs[name])
+    data[8:12] = struct.pack("<I", zlib.crc32(data[12:]))
+    links.write_bytes(data)
+
+
 def anyascii_words(text: str) -> str:
     """The clean-up the reference gives AnyAscii."""
     from anyascii import anyascii

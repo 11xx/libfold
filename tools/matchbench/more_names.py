@@ -58,6 +58,15 @@ def nested(items: list[sample.Item]) -> dict[str, list[sample.Item]]:
     }
 
 
+def to_learn(args: argparse.Namespace, archives: list[sample.Item]) -> dict[str, list[sample.Item]]:
+    """What is left of the list to learn from, in every size, without anything that meets a test or the gate."""
+    learn, develop, gate = (wikidata.known(wikidata.listed_in(name), args.cache) for name in (LEARN, DEVELOP, GATE))
+    kept = usable(apart(learn, [*archives, *(i for i in develop if i.kind in trial.KINDS), *gate]))
+    sizes = nested(kept)
+    print(f"{len(learn)} items to learn from, {len(kept)} kept: {[len(v) for v in sizes.values()]}", file=sys.stderr)
+    return sizes
+
+
 def spelled(items: list[sample.Item], system: str) -> list[misses.Label]:
     where = [(item.name, *label) for item in items for label in sorted(item.labels.items())]
     if system.startswith("R"):
@@ -66,6 +75,13 @@ def spelled(items: list[sample.Item], system: str) -> list[misses.Label]:
         found = [[trial.anyascii_words(text)] for *_, text in where]
     labels = [(name, "0", lang, own) for (name, lang, _), own in zip(where, found, strict=True) if own and own[0]]
     return [label for label in labels if misses.whole(label)]
+
+
+def learning_tasks(items: list[sample.Item], places: dict[str, Path], reference: Path) -> list[tuple]:
+    """What misses.learn needs for a table of every system."""
+    labels = {mode: spelled(items, mode) for mode in "RA"}
+    counts = {mode: round(PAIR_COUNT * len(found) / PAIR_LABELS) for mode, found in labels.items()}
+    return [(system, labels[system[0]], place, reference, counts[system[0]]) for system, place in places.items()]
 
 
 def score_table(task: tuple[misses.Names, str, Path, argparse.Namespace]) -> np.ndarray:
@@ -156,11 +172,7 @@ def main() -> None:
             args.out.write_text(found, encoding="utf-8")
         sys.stdout.write(found)
         return
-    learn = wikidata.known(wikidata.listed_in(LEARN), args.cache)
-    gate = wikidata.known(wikidata.listed_in(GATE), args.cache)
-    kept = usable(apart(learn, [*archives, *develop, *gate]))
-    sizes = nested(kept)
-    print(f"{len(learn)} items to learn from, {len(kept)} kept: {[len(v) for v in sizes.values()]}", file=sys.stderr)
+    sizes = to_learn(args, archives)
     tests = {
         DEVELOP: usable(develop),
         **{name: trial.draw(name, args.reference, args.items) for name in ("development", "spent")},
@@ -175,11 +187,9 @@ def main() -> None:
     places = {f"used {s}": args.reference / "dev" if s[0] == "R" else args.anyascii for s in SYSTEMS}
     tasks = []
     for size, items in sizes.items():
-        labels = {mode: spelled(items, mode) for mode in "RA"}
-        for system in SYSTEMS:
-            places[f"{size} {system}"] = args.work / f"{size}.{system}"
-            count = round(PAIR_COUNT * len(labels[system[0]]) / PAIR_LABELS)
-            tasks.append((system, labels[system[0]], places[f"{size} {system}"], args.reference, count))
+        own = {system: args.work / f"{size}.{system}" for system in SYSTEMS}
+        places |= {f"{size} {system}": place for system, place in own.items()}
+        tasks += learning_tasks(items, own, args.reference)
     tasks.reverse()  # The longest first
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(misses.learn, tasks))

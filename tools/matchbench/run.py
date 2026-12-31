@@ -254,7 +254,14 @@ class Draws:
         return [round(float(x), 2) for x in (means[0], *np.nanpercentile(means[1:], [2.5, 97.5]))]
 
     def gain(self, hits: np.ndarray, rival: np.ndarray, part: np.ndarray | slice = slice(None)) -> list[float]:
-        return self.points(hits.astype(np.float32) - rival, part)
+        return self.points(hits.astype(np.int8) - rival, part)
+
+    def passing(self, random: np.ndarray, limit: int) -> list[float]:
+        """How many of a million random pairs exceed a cutoff that was fixed before, with the 95% range."""
+        ends = self.ends[random > limit]
+        found = np.einsum("ij,ij->i", self.times[:, ends[:, 0]], self.times[:, ends[:, 1]], dtype=np.float64)
+        rates = 1e6 * RATE * found / self.allowed
+        return [round(float(x), 1) for x in (rates[0], *np.percentile(rates[1:], [2.5, 97.5]))]
 
 
 def share(hits: np.ndarray, weights: np.ndarray) -> float:

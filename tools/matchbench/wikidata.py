@@ -355,6 +355,14 @@ def known(path: Path, cache: Path) -> list[sample.Item]:
     return sample.load(written)
 
 
+def exact(name: str, cache: Path) -> tuple[Path, str]:
+    """A file with the spellings of a list as its revisions hold them, never as the query service does, and its hash."""
+    listed = read_list(listed_in(name))[1]
+    written = cache / f"{name}.exact.tsv"
+    collect.write(fetch(listed, cache), written)
+    return written, hashlib.sha256(written.read_bytes()).hexdigest()
+
+
 def sealed(path: Path, cache: Path, archives: list[sample.Item]) -> list[sample.Item]:
     """The items of a list that share no whole spelling, and people no family name, with anything in the archives."""
     old = [sample.Item(item.name, item.kind, item.source, item.labels) for item in archives]

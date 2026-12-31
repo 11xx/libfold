@@ -1,5 +1,6 @@
 /* Turn the learned weights of a reference into links files, then compare every cost and every score with it.
- * Usage: match_reference REFERENCE OUTPUT, after running the reference's own check. */
+ * Usage: match_reference REFERENCE OUTPUT, after running the reference's own check. With a third argument, tables, the
+ * folder has weights without stored scores: only the costs are compared, and the files get cutoffs of zero. */
 #include "fold_links.h"
 
 #include <stdio.h>
@@ -33,6 +34,7 @@ typedef struct row {
 /* Everything the links file holds, before it is packed. */
 typedef struct model {
     const char *profile;
+    bool tables_only;
     char names[MAX_LANGUAGES][5];
     uint32_t first[MAX_LANGUAGES + 1];
     uint32_t languages;
@@ -480,8 +482,8 @@ static void put_cutoffs(const model *m, buffer *out) {
             for (size_t j = 0; j < sizeof cutoffs[i].name; j++) {
                 put(out, (unsigned char)cutoffs[i].name[j], 1);
             }
-            put(out, cutoffs[i].review, 4);
-            put(out, cutoffs[i].match, 4);
+            put(out, m->tables_only ? 0u : cutoffs[i].review, 4);
+            put(out, m->tables_only ? 0u : cutoffs[i].match, 4);
         }
     }
 }
@@ -688,14 +690,16 @@ static size_t check_scores(const char *root, const fold_links *links, const char
 
 int main(int argc, char **argv) {
     static const char *const profiles[] = {"full", "small"};
-    if (argc != 3) {
-        fprintf(stderr, "usage: %s REFERENCE OUTPUT\n", argv[0]);
+    bool tables_only = argc == 4 && strcmp(argv[3], "tables") == 0;
+    if (argc != 3 && !tables_only) {
+        fprintf(stderr, "usage: %s REFERENCE OUTPUT [tables]\n", argv[0]);
         return 2;
     }
     size_t wrong = 0;
     for (size_t p = 0; p < 2; p++) {
         model *m = get(1, sizeof *m);
         m->profile = profiles[p];
+        m->tables_only = tables_only;
         read_vocabulary(m, argv[1]);
         read_weights(m, argv[1]);
         find_shared(m);
@@ -713,7 +717,7 @@ int main(int argc, char **argv) {
             fail("the library refuses the links", path);
         }
         check_costs(m, links);
-        wrong += check_scores(argv[1], links, profiles[p]);
+        wrong += tables_only ? 0u : check_scores(argv[1], links, profiles[p]);
         for (size_t i = 0; i < (size_t)MAX_LANGUAGES * MAX_LANGUAGES; i++) {
             free(m->costs[i / MAX_LANGUAGES][i % MAX_LANGUAGES]);
         }
@@ -723,6 +727,8 @@ int main(int argc, char **argv) {
         free(storage);
         free(file.data);
     }
-    puts(wrong == 0 ? "every score matches the reference" : "FAIL: scores differ from the reference");
+    if (!tables_only) {
+        puts(wrong == 0 ? "every score matches the reference" : "FAIL: scores differ from the reference");
+    }
     return wrong != 0;
 }
