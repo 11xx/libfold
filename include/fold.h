@@ -3,7 +3,7 @@
  * tokenization library. Released into the public domain under The Unlicense.
  *
  * Standing API defaults:
- * - Compatibility: before 1.0 a minor version, such as 0.4, can change this
+ * - Compatibility: before 1.0 a minor version, such as 0.5, can change this
  *   interface, and the shared library then has another name. Patch versions
  *   keep the functions, the size and layout of the public records, the meaning
  *   of each constant declared here and the default conventions. The id and name

@@ -104,9 +104,9 @@ this in C and what the answers can't tell.
 ## Reference
 
 See [fold.h](include/fold.h) for the C API and `build/fold-cli --help` for CLI options.
-libfold is a pre-release. Until 1.0, a minor version such as 0.4 can change
+libfold is a pre-release. Until 1.0, a minor version such as 0.5 can change
 the C interface, and its release notes say what to update. Patch versions
-such as 0.3.1 never do.
+such as 0.4.1 never do.
 
 Read [Indexing text](docs/search.md) for phrase search and highlighting, or
 [Editing the language data](docs/editing.md) to change a reading.
