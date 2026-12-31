@@ -112,8 +112,7 @@ static bool kana_resolve_iteration(const fold_tables *t, const fold_unit *u, siz
     return true;
 }
 
-/* Katakana that writes its long vowels with a bar has ウ for a vowel of its own, as in ショーウィンドウ. Finds the end
- * of the stretch of katakana at k, and whether it has such a bar. */
+/* The end of the stretch of katakana at k, and whether it writes a long vowel with a bar. */
 static size_t katakana_with_bar(const fold_unit *u, size_t n, size_t k, bool *bar) {
     *bar = false;
     for (; k < n && u[k].cp >= U'ァ' && u[k].cp <= U'ー'; ++k) {
@@ -122,7 +121,32 @@ static size_t katakana_with_bar(const fold_unit *u, size_t n, size_t k, bool *ba
     return k;
 }
 
-void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+/* Whether ウ after o has two readings. Katakana with a bar can keep the long vowel of a Japanese word, as in
+ * トウキョウタワー, or give ウ a sound of its own, as in ショーウィンドウ. */
+static bool kana_open_u(const fold_tables *t, const fold_unit *u, size_t n) {
+    for (size_t k = 0; k < n;) {
+        bool bar;
+        size_t end = katakana_with_bar(u, n, k, &bar);
+        uint32_t vowel = 0;
+        for (; bar && k < end; ++k) {
+            fold_kana_info info = {0};
+            fold_kana_info next = {0};
+            fold_internal_kana_info(t, fold_payload_of(u[k].entry), &info);
+            if (k + 1u < end) {
+                fold_internal_kana_info(t, fold_payload_of(u[k + 1u].entry), &next);
+            }
+            if (u[k].cp == U'ウ' && vowel == 'o' && next.kind != FOLD_KANA_SMALL) {
+                return true;
+            }
+            vowel = info.kind == FOLD_KANA_LONG ? vowel : info.vowel;
+        }
+        k = end + 1u;
+    }
+    return false;
+}
+
+/* With open_u, ウ after o keeps its sound in katakana with a bar. */
+static void read_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, bool open_u, fold_out *out) {
     const fold_tables *t = ctx->tables;
     bool hepburn = style == 2;
     bool combines = style != 0;
@@ -134,7 +158,7 @@ void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
     bool bar = false;
 
     for (size_t k = 0; k < n; ++k) {
-        if (hepburn && k >= katakana_end) {
+        if (hepburn && open_u && k >= katakana_end) {
             katakana_end = katakana_with_bar(u, n, k, &bar);
         }
         if (!is_kana_unit(&u[k])) {
@@ -212,6 +236,10 @@ void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         last_vowel =
             reading.len > 0 && is_ascii_vowel(reading.data[reading.len - 1]) ? reading.data[reading.len - 1] : '\0';
     }
+}
+
+void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
+    read_kana(ctx, u, n, style, false, out);
 }
 
 static bool is_iteration_mark(const fold_tables *t, uint32_t cp) {
@@ -3072,8 +3100,15 @@ static bool ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
     return true;
 }
 
+/* A particle can end a sentence right after another one, as な does after は in 私はな. The name はな looks the same. */
+static bool ja_ends_topic(const fold_tables *t, const fold_unit *u, size_t pos, size_t len) {
+    fold_str spoken;
+    return len == 2u && fold_internal_rule_spelling(t, FOLD_SPELLING_JA_SPOKEN_PARTICLES, u[pos].cp, &spoken) &&
+           fold_internal_rule_has(t, FOLD_SET_JA_FINAL_PARTICLES, u[pos + 1u].cp);
+}
+
 /* A family name in kanji and a listed given name in kana, as in 霜月はるか, where は is no particle. A given name can
- * stand where the family name does, as in 春奈るな. */
+ * stand where the family name does, as in 春奈るな. A word such as 希望 keeps its ordinary reading before the name. */
 static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     size_t split = 0;
@@ -3091,12 +3126,28 @@ static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja
     }
     fold_word family, given, whole;
     if (!ja_name_part(t, jk, split, len, 'G', &given) ||
-        (!ja_name_part(t, jk, 0, split, 'F', &family) && !ja_name_part(t, jk, 0, split, 'G', &family)) ||
         ja_match_piece_exact(t, jk, 0, jk->n, false, false, false, &whole)) {
         return false;
     }
+    fold_str other = 0;
+    if (!ja_name_part(t, jk, 0, split, 'F', &family)) {
+        if (!ja_name_part(t, jk, 0, split, 'G', &family)) {
+            return false;
+        }
+        fold_word word;
+        if (ja_match_piece_exact(t, jk, 0, split, false, false, false, &word)) {
+            if (ja_ends_topic(t, u, split, len)) {
+                return false;
+            }
+            other = word.value == family.value ? family.alternate : family.value;
+            if ((word.alternate & 0xFFu) == 0u && word.value != family.value) {
+                word.alternate = family.alternate;
+            }
+            family = word;
+        }
+    }
     size_t start = out->len;
-    ja_emit_word(ctx, u, jk, 0, split, family.value, family.alternate, style, start, out);
+    ja_emit_component(ctx, u, jk, 0, split, family, other, style, start, out);
     ja_emit_word(ctx, u, jk, split, len, given.value, given.alternate, style, start, out);
     return true;
 }
@@ -3374,7 +3425,7 @@ static bool ja_given_after_kanji(const fold_tables *t, const fold_unit *u, const
     }
     fold_word given;
     fold_str sound;
-    return ja_name_part(t, jk, pos, len, 'G', &given) &&
+    return !ja_ends_topic(t, u, pos, len) && ja_name_part(t, jk, pos, len, 'G', &given) &&
            (!last || fold_internal_rule_spelling(t, FOLD_SPELLING_JA_GIVEN_FINALS, jk->cps[end], &sound));
 }
 
@@ -3399,7 +3450,7 @@ static bool ja_particle_context(const fold_tables *t, const fold_unit *u, const 
 }
 
 static void ja_emit_kana_run(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
-                             int style, fold_out *out) {
+                             int style, bool open_u, fold_out *out) {
     size_t begin = j;
     if (style == 2) {
         for (size_t k = j; k < j + len; ++k) {
@@ -3409,12 +3460,36 @@ static void ja_emit_kana_run(const fold_ctx *ctx, const fold_unit *u, const ja_k
                 !ja_particle_context(ctx->tables, u, jk, j, k, j + len)) {
                 continue;
             }
-            fold_internal_kana(ctx, u + begin, k - begin, style, out);
+            read_kana(ctx, u + begin, k - begin, style, open_u, out);
             emit_kana_reading(ctx, spoken, u, k, 1u, style, out);
             begin = k + 1u;
         }
     }
-    fold_internal_kana(ctx, u + begin, j + len - begin, style, out);
+    read_kana(ctx, u + begin, j + len - begin, style, open_u, out);
+}
+
+/* Read a run of kana, and for a graph every way to read it. */
+static void ja_emit_kana_word(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, size_t j, size_t len,
+                              int style, size_t run_start, fold_out *out) {
+    fold_pinyin_plan *plan = ctx->pinyin;
+    bool open_u = false;
+    unsigned ways = 1;
+    if ((ctx->graph != NULL || (plan != NULL && !plan->without_extras)) && kana_open_u(ctx->tables, u + j, len)) {
+        if (ctx->graph != NULL) {
+            ways = style == 2 ? 2u : 1u;
+        } else {
+            plan->has_extras = true;
+            plan->cursor++;
+            open_u = fold_internal_plan_choice(plan, ctx->variant) != 0u;
+        }
+    }
+    for (unsigned way = 0; way < ways; ++way) {
+        fold_out_mark at = fold_internal_out_mark(out);
+        space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
+        ja_emit_kana_run(ctx, u, jk, j, len, style, open_u || way == 1u, out);
+        end_token_space(out, mark);
+        ja_add_word(ctx, u, jk, j, len, at, out, false);
+    }
 }
 
 /* A family followed by a particle can instead be a compound noun, as in 山上の歌. */
@@ -3536,13 +3611,13 @@ static size_t emit_japanese_word_at(const fold_ctx *ctx, const fold_unit *u, con
     while (kana && j + len < jk->n && is_kana_unit(&u[j + len]) && u[j + len].cp != U'ヵ' && u[j + len].cp != U'ヶ') {
         ++len;
     }
+    if (kana) {
+        ja_emit_kana_word(ctx, u, jk, j, len, style, run_start, out);
+        return len;
+    }
     fold_out_mark at = fold_internal_out_mark(out);
     space_mark mark = begin_token_space(ctx, out, run_start, u[j].src);
-    if (kana) {
-        ja_emit_kana_run(ctx, u, jk, j, len, style, out);
-    } else {
-        emit_surface(t, jk->cps[j], u[j].src, out);
-    }
+    emit_surface(t, jk->cps[j], u[j].src, out);
     end_token_space(out, mark);
     ja_add_word(ctx, u, jk, j, len, at, out, false);
     return len;

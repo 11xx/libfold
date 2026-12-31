@@ -586,6 +586,8 @@ def load_conventions(table: dict) -> list[dict]:
             sys.exit(f"{label}: kind must be {' or '.join(CONVENTION_KINDS)}")
         if not all(isinstance(code, str) and re.fullmatch(r"[a-z]{2,3}", code) for code in row["languages"]):
             sys.exit(f"{label}: languages are ISO 639 codes")
+        if row["default"] and not row["languages"]:
+            sys.exit(f"{label}: a default convention lists at least one language")
         shared = row["script"] == "LatinAlt" or (row["script"] == "Cyrillic" and row["reading"] in (3, 7))
         if not shared and sum(
                 (other["script"], other["reading"]) == (row["script"], row["reading"]) for other in rows) > 1:

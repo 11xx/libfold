@@ -366,10 +366,11 @@ static void emit_part(const fold_ctx *ctx, const hangul_syllable *s, const fold_
         out->len = mark.text;
         out->idx_len = mark.index;
     } else {
-        if (part->has_other && fold_internal_word_alternate(ctx)) {
+        if (part->has_other &&
+            (part->is_extra ? fold_internal_extra_alternate(ctx) : fold_internal_word_alternate(ctx))) {
             customary = part->other;
         }
-        if (part->has_third && fold_internal_word_alternate(ctx)) {
+        if (part->has_third && fold_internal_extra_alternate(ctx)) {
             customary = part->third;
         }
     }
@@ -429,11 +430,13 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
             part = given_part(t, syl, true, surname.syllables[0]);
         } else {
             part = (fold_name_part){.cp = syllable_cp(syl + i), .customary = surname.syllables[i]};
-            if (choices && n == 3 && family == 1 && given_pair(t, syl + 1)) {
+            bool listed = n == 3 && given_pair(t, syl + 1);
+            part.is_extra = fold_internal_rule_has(t, FOLD_SET_HANGUL_OPEN_FAMILIES, part.cp);
+            if (choices && n > 1 && family == 1 && (listed || part.is_extra)) {
                 part.has_other =
                     fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_FAMILY_VARIANTS, part.cp, &part.other);
                 part.has_third =
-                    fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_FAMILY_OTHERS, part.cp, &part.third);
+                    listed && fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_FAMILY_OTHERS, part.cp, &part.third);
             }
         }
         if (name != NULL) {

@@ -1585,6 +1585,8 @@ typedef struct all_folds_ctx {
     size_t brahmic_positions[FOLD_PRESENT_STYLES];
     uint32_t word_mask;
     size_t word_variant;
+    bool words_without_extras;
+    bool japanese_without_extras;
     script_group groups[FOLD_STYLE_ARRAY_LEN];
     size_t group_count;
     size_t additional_groups[FOLD_STYLE_ARRAY_LEN];
@@ -1600,7 +1602,7 @@ typedef struct all_folds_ctx {
 
 static fold_status fold_reading(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_pinyin_plan *plan,
                                 size_t variant, fold_result *out) {
-    fold_pinyin_plan words = {0};
+    fold_pinyin_plan words = {.without_extras = ac->words_without_extras};
     pass_spec spec = {
         .words = &words,
         .word_mask = ac->word_mask,
@@ -1754,6 +1756,28 @@ static bool is_han_only(const all_folds_ctx *ac) {
     return true;
 }
 
+enum { MAX_JA_PLACES = 3 };
+static_assert(1u << MAX_JA_PLACES == FOLD_MAX_JA_VARIANTS, "places of two readings within the limit");
+
+/* Read the text as the plan counts its places. If it has too many, read it again without the extra ones. */
+static fold_status read_counted(all_folds_ctx *ac, const uint8_t styles[FOLD_STYLE_ARRAY_LEN], fold_pinyin_plan *plan,
+                                size_t variant, fold_result *out) {
+    bool capped = plan->capped;
+    plan->capped = false;
+    fold_status st = fold_reading(ac, styles, plan, variant, out);
+    bool crowded = plan->capped || (plan->kind == FOLD_PLAN_JAPANESE && plan->cursor > MAX_JA_PLACES);
+    if (st == FOLD_OK && crowded && plan->has_extras) {
+        fold_result_free(ac->alloc, out);
+        *out = (fold_result){0};
+        plan->has_extras = false;
+        plan->without_extras = true;
+        plan->capped = true;
+        st = fold_reading(ac, styles, plan, variant, out);
+    }
+    plan->capped = plan->capped || capped;
+    return st;
+}
+
 static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
     /* Both Japanese styles divide the text alike. An empty plan picks the first reading of each word and
      * counts binary choices as it goes, even when the resulting reading is a duplicate. */
@@ -1784,12 +1808,15 @@ static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
             if (has_word_choices(g->group, k)) {
                 pass_plan = &words;
             }
-            fold_status st = fold_reading(ac, alone, pass_plan, variant, &alt);
+            bool counts = pass_plan == &japanese || pass_plan == &words;
+            fold_status st = counts ? read_counted(ac, alone, pass_plan, variant, &alt)
+                                    : fold_reading(ac, alone, pass_plan, variant, &alt);
             if (st != FOLD_OK) {
                 ac->status = st;
                 break;
             }
             if (pass_plan == &japanese) {
+                ac->japanese_without_extras = japanese.without_extras;
                 ac->japanese_positions = japanese.cursor;
             } else if (pass_plan == &words) {
                 if (g->group == FOLD_SCRIPT_HANGUL) {
@@ -1809,7 +1836,8 @@ static void run_solo_readings(all_folds_ctx *ac, bool han_only) {
                 g->distinct[g->distinct_len++] = k;
             }
         }
-        ac->capped = ac->capped || words.capped;
+        ac->capped = ac->capped || words.capped || japanese.capped;
+        ac->words_without_extras = words.without_extras;
         if (g->group == FOLD_SCRIPT_HAN) {
             memcpy(ac->han_solo, seen, sizeof seen);
         }
@@ -2117,6 +2145,7 @@ static void run_japanese_alternates(all_folds_ctx *ac, bool han_only) {
     }
     fold_pinyin_plan ja_plan;
     plan_init(&ja_plan, FOLD_PLAN_JAPANESE, ac->alloc);
+    ja_plan.without_extras = ac->japanese_without_extras;
     if (!grow_u32_array(ac->alloc, &ja_plan.radices, &ja_plan.radices_cap, positions)) {
         ac->status = FOLD_NO_MEMORY;
         return;

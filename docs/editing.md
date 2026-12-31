@@ -109,6 +109,14 @@ Write the repeat mark in names, as in 佐々木. The generator also reads
 佐佐木 that way. Ordinary words take no part, because two equal kanji can
 belong to different words, as in 米国国会. A given name before a given name
 in kana, as in 春奈るな, reads as a family name if it isn't listed as one.
+If it is also a word, as in 希望のぞみ, the reading of the word stays too.
+A given name of は and a letter in `final_particles` is read as particles
+unless a listed family name stands before it. So 私はな gives `watashiwana`.
+
+ウ after an o has two readings in katakana that marks a long vowel with a
+bar: `showindo` and `showindou` for ショーウィンドウ, `tokyotawa` and
+`toukyoutawa` for トウキョウタワー. A text with too many choices keeps the
+first alone.
 
 A full entry can show where to split the reading. The fourth field for
 坂本龍一 is `坂本:さかもと|龍一:りゅういち`. A dot keeps adjacent vowels
@@ -143,7 +151,9 @@ of a surname before a listed given name, such as `eom` and `uhm` for 엄
 (`um`). A third one belongs there if at least 5 percent of the people
 with that surname use it and no other reading has it. The present ones
 are counted over Korean people on Wikidata (CC0), for surnames with 20
-people or more.
+people or more. A surname in `open_families` has its second spelling before
+any given name, as 육 does (`yuk`, `yook`). In a text with more choices than
+the limit, the third spellings and these are left out first.
 
 For a compound, search with a slash at the join. The rule for 서울역
 is listed as `서울/역` under `rules.sequences.n_compounds`, so searching
@@ -184,7 +194,8 @@ a text is Ukrainian, select `cyrillic-ukrainian` to get `kalyna`.
 The opt-in `cyrillic-western` convention spells Russian names as Western
 languages know them, as in Alexey, Natalia, Vasiliev and Scriabin. Its
 letters are in the `western` lists. It applies to words without clues to
-another language.
+another language. The older Bulgarian or the Central Asian spelling, if
+selected too, takes the words that show its language, as in Търново.
 
 ### Other scripts
 
@@ -345,7 +356,10 @@ Use `catalogue_he` for the Persian final eh to a change.
 The opt-in `arabic-long-vowels` convention respells the formal reading. A
 written و that reads as u gives `ou` and a ي that reads as i gives `ee`, as in
 عروس (`arous`) and نبيل (`nabeel`). The diphthong ay gives `ei`, as in سيف
-(`seif`). A final i stays, and so do short vowels. It needs no list of its own.
+(`seif`). Each sound is matched to its letter, so the first i of إبراهيم
+(`ibraheem`) stays short. Two vowels in a row are one sound unless an ain or
+a hamza divides them, as in سعيد (`saeed`). A final i stays, and so do short
+vowels. It needs no list of its own.
 
 Under `rules.sequences.indic_words` in `brahmic.json`, write a complete
 word, an equals sign and its everyday spelling. Separate native spellings
@@ -434,7 +448,8 @@ code to `languages`. For a new convention, choose an unused ID from 0 to
 255. Keep existing IDs stable and put removed IDs in `retired` so saved
 settings keep their meaning.
 
-- Set `default` to a boolean on every row. A convention introduced in a
+- Set `default` to a boolean on every row. A default convention needs at
+  least one language. A convention introduced in a
   patch version uses `false`. Test each alone and with the defaults
   using `--conventions default,NAME`. Use `--conventions all` to include
   every opt-in spelling.
@@ -456,8 +471,8 @@ For a Latin letter expansion, add a matching key under `alternates` in
 [latin.json](../data/tables/latin.json) and map lower-case letters to
 spellings. Latin conventions can share a reading. Cyrillic uses reading 3
 for its national conventions. Cyrillic reading 7 serves older
-Bulgarian and Central Asian spellings. When both are selected by name, a
-letter that only one of `bg_legacy` and `central` spells picks the map of
+Bulgarian, Central Asian and Western spellings. When the first two are
+selected by name, a letter that only one of `bg_legacy` and `central` spells picks the map of
 its word. The `ky_words` list, gated by
 `ky_initials`, activates a Central Asian spelling without voting for Kazakh. A new spelling rule needs
 a reader that implements it.

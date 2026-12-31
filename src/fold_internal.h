@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 40,
+    FOLD_PIPELINE_VERSION = 41,
     FOLD_MZFT_VERSION = 7,
     FOLD_NFC_PAGE_SIZE = 128,
     FOLD_NFC_CHECK = 256,
@@ -565,6 +565,7 @@ typedef struct fold_name_part {
     bool varies;
     bool has_other;
     bool has_third;
+    bool is_extra; /* The second spelling goes before any given name. */
 } fold_name_part;
 
 typedef struct fold_name {
@@ -647,6 +648,8 @@ typedef struct fold_pinyin_plan {
     size_t cursor;
     bool counting;
     bool capped;
+    bool has_extras; /* The text has places whose second spelling gives way to those of other places. */
+    bool without_extras; /* It has too many places, and these take the first spelling. */
     bool expand_tied;
     bool has_tied_span;
     fold_status status;
@@ -760,6 +763,16 @@ static inline bool fold_internal_word_alternate(const fold_ctx *ctx) {
         return false;
     }
     return ((ctx->variant >> plan->cursor++) & 1u) != 0u;
+}
+
+/* The same at a place whose second spelling is left out of a text that has too many places. */
+static inline bool fold_internal_extra_alternate(const fold_ctx *ctx) {
+    fold_pinyin_plan *plan = ctx->pinyin;
+    if (plan == NULL || plan->kind != FOLD_PLAN_NONE || plan->without_extras) {
+        return false;
+    }
+    plan->has_extras = true;
+    return fold_internal_word_alternate(ctx);
 }
 
 /* Runs of one text that were already read, for the readings that share them (fold_runs.c). */

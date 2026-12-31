@@ -1363,8 +1363,26 @@ static void test_indic_choices(void) {
     check_chosen("أبو نبيل علي", "arabic-long-vowels", "ابو نبيل علي|abou nabeel ali");
     check_chosen("سليمان سيف سيد", "arabic-long-vowels", "سليمان سيف سيد|suleiman seif sayyid");
     check_chosen("أفريقيا باسم", "arabic-long-vowels", "افريقيا باسم|afreeqiya basim");
+    check_chosen("إبراهيم إدريس إسماعيل", "arabic-long-vowels", "ابراهيم ادريس اسماعيل|ibraheem idrees ismaeel");
+    check_chosen("سعيد رئيس مسعود داود", "arabic-long-vowels", "سعيد رييس مسعود داود|saeed raees masoud dawud");
+    check_chosen("سعید", "arabic-long-vowels", "سعيد|saeed");
+    check_chosen("نور سامية ميكائيل", "arabic-long-vowels", "نور ساميه ميكاييل|nour samiya meekaeel");
     check_chosen("Скрябин Алексей", "cyrillic-western", "skryabin aleksei|scriabin alexey");
     check_chosen("Наталия Васильев Дарья", "cyrillic-western", "nataliya vasilev darya|natalia vasiliev daria");
+    static const char *const beside[] = {
+        "ru cyrillic-western",
+        "ru cyrillic-western cyrillic-bulgarian-legacy",
+        "ru cyrillic-western cyrillic-central-asian",
+        "ru cyrillic-western cyrillic-bulgarian-legacy cyrillic-central-asian",
+    };
+    for (size_t i = 0; i < sizeof beside / sizeof beside[0]; ++i) {
+        check_chosen("Скрябин", beside[i], "skryabin|skrjabin|scriabin");
+        check_chosen("Алексей Навальный", beside[i],
+                     "aleksei navalnyi|aleksey navalnyy|aleksej navalnyj|aleksey navalny|alexey navalny");
+    }
+    check_chosen("Велико Търново Скрябин", beside[3],
+                 "veliko trnovo skryabin|veliko tarnovo skryabin|veliko tarnovo skrjabin|veliko turnovo scriabin");
+    check_chosen("Жалалабад Скрябин", beside[3], "zhalalabad skryabin|zalalabad skrjabin|jalalabad scriabin");
     check_chosen("Дмитрий Рахманинов", "cyrillic-western", "dmitrii rakhmaninov|dmitry rakhmaninov");
     check_chosen("காதல் வானம்", "indic-long", "காதல் வானம்|kaadhal vaanam");
     check_chosen("प्यार", "indic-long", "प्यार|pyaar");

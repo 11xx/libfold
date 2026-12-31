@@ -97,6 +97,11 @@ static uint8_t run_choice(const fold_run_key *key, size_t column) {
                                 : fold_internal_plan_choice_at(key->plan, key->variant, column);
 }
 
+/* Readings with and without the extra places of a text count its places differently. */
+static uint8_t run_plan(const fold_run_key *key) {
+    return key->plan == NULL ? FOLD_PLAN_NONE : (uint8_t)((unsigned)key->plan->kind * 2u + key->plan->without_extras);
+}
+
 static bool same_choices(const fold_runs *runs, const fold_run *run, const fold_run_key *key) {
     for (size_t i = 0; i < run->choices_len; i++) {
         uint8_t chosen = run_choice(key, key->plan->cursor + i);
@@ -108,11 +113,11 @@ static bool same_choices(const fold_runs *runs, const fold_run *run, const fold_
 }
 
 bool fold_internal_runs_copy(const fold_runs *runs, const fold_run_key *key, fold_out *out, size_t *end) {
-    fold_plan_kind plan = key->plan != NULL ? key->plan->kind : FOLD_PLAN_NONE;
+    uint8_t plan = run_plan(key);
     for (uint32_t at = runs->first != NULL ? runs->first[key->begin] : 0u; at != 0u;) {
         const fold_run *run = &runs->items[at - 1u];
         at = run->next;
-        if ((int)run->style != key->style || run->japanese != key->japanese || run->plan != (uint8_t)plan ||
+        if ((int)run->style != key->style || run->japanese != key->japanese || run->plan != plan ||
             run->word_start != key->word_start || run->preceding != key->preceding || !same_choices(runs, run, key)) {
             continue;
         }
@@ -153,7 +158,7 @@ bool fold_internal_runs_add(fold_runs *runs, const fold_run_key *key, size_t cho
         .index = (uint32_t)runs->index_len,
         .index_len = (uint32_t)index_len,
         .style = (uint8_t)key->style,
-        .plan = (uint8_t)(key->plan != NULL ? key->plan->kind : FOLD_PLAN_NONE),
+        .plan = run_plan(key),
         .japanese = key->japanese,
         .preceding = key->preceding,
         .word_start = key->word_start,

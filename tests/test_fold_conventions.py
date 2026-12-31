@@ -32,6 +32,7 @@ class Conventions(unittest.TestCase):
             ({"kind": "other"}, "kind must be"),
             ({"languages": "es"}, "languages is"),
             ({"languages": ["Spanish"]}, "languages are ISO 639 codes"),
+            ({"languages": [], "default": True}, "a default convention lists at least one language"),
             ({"reading": True}, "reading is True"),
             ({"summary": 0}, "summary is 0"),
             ({"script": "Greek"}, "only Latin conventions can share a reading"),

@@ -829,48 +829,149 @@ static bool plain_vowel(char c) {
     return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
 }
 
+enum {
+    ALIGN_SHORT_VOWEL = 1,
+    ALIGN_EXTRA_CONSONANT = 2,
+    ALIGN_SILENT = 1, /* Alef, ain and hamza often have no sound of their own. */
+    ALIGN_LETTER = 3,
+    ALIGN_NEVER = 100,
+    ALIGN_CELLS = (ABJAD_STACK_CAP + 1) * (ABJAD_READING_CAP + 1),
+};
+
+typedef enum align_step { ALIGN_BOTH, ALIGN_SOUND, ALIGN_SKIP } align_step;
+
+static bool is_breath(uint32_t role) {
+    return role == FOLD_ABJAD_AIN || role == FOLD_ABJAD_HAMZA;
+}
+
+static unsigned skip_cost(const fold_abjad_char *l) {
+    return is_breath(l->role) || l->role == FOLD_ABJAD_ALEF || l->role == FOLD_ABJAD_MARBUTA ? ALIGN_SILENT
+                                                                                             : ALIGN_LETTER;
+}
+
+/* How badly a sound fits a letter. Only yeh and waw are told apart here, so other letters need no more than a guess. */
+static unsigned sound_cost(const fold_tables *t, const fold_abjad_char *l, bool first, char c) {
+    bool vowel = plain_vowel(c);
+    switch ((fold_abjad_role)l->role) {
+    case FOLD_ABJAD_YEH:
+        return c == 'i' || c == 'y' ? 0u : c == 'e' ? 1u : ALIGN_NEVER;
+    case FOLD_ABJAD_WAW:
+        return c == 'u' || c == 'w' || c == 'v' ? 0u : c == 'o' ? 1u : ALIGN_NEVER;
+    case FOLD_ABJAD_ALEF:
+        return c == 'a' || (vowel && first) ? 0u : vowel ? 1u : ALIGN_NEVER;
+    case FOLD_ABJAD_AIN:
+    case FOLD_ABJAD_HAMZA:
+        return vowel ? 1u : ALIGN_NEVER;
+    case FOLD_ABJAD_MAKSURA:
+    case FOLD_ABJAD_MARBUTA:
+    case FOLD_ABJAD_VOWEL_LETTER:
+        return vowel || c == 'h' || c == 't' ? 0u : ALIGN_NEVER;
+    default: {
+        fold_str_view sound = fold_pool_view(t, l->value[1]);
+        return vowel ? ALIGN_NEVER : sound.len > 0 && sound.data[0] == c ? 0u : 2u;
+    }
+    }
+}
+
+/* Find the letter that each sound of a reading is written with, counted from one, or zero for a short vowel. */
+static void align_sounds(const fold_tables *t, const fold_abjad_char *letters, size_t n, const char *text, size_t len,
+                         uint8_t *written) {
+    uint8_t steps[ALIGN_CELLS];
+    uint16_t cost[ABJAD_READING_CAP + 1];
+    size_t width = len + 1u;
+    for (size_t k = 0; k <= n; ++k) {
+        unsigned diagonal = 0;
+        for (size_t i = 0; i <= len; ++i) {
+            unsigned above = k > 0 ? cost[i] : 0u;
+            unsigned best = k == 0 && i == 0 ? 0u : UINT16_MAX;
+            align_step step = ALIGN_SKIP;
+            if (k > 0 && i > 0) {
+                best = diagonal + sound_cost(t, &letters[k - 1u], k == 1u, text[i - 1u]);
+                step = ALIGN_BOTH;
+            }
+            if (i > 0) {
+                unsigned sound = cost[i - 1u];
+                sound += plain_vowel(text[i - 1u]) ? ALIGN_SHORT_VOWEL : ALIGN_EXTRA_CONSONANT;
+                step = sound < best ? ALIGN_SOUND : step;
+                best = sound < best ? sound : best;
+            }
+            if (k > 0) {
+                unsigned silent = above + skip_cost(&letters[k - 1u]);
+                step = silent < best ? ALIGN_SKIP : step;
+                best = silent < best ? silent : best;
+            }
+            diagonal = above;
+            cost[i] = (uint16_t)best;
+            steps[k * width + i] = (uint8_t)step;
+        }
+    }
+    for (size_t k = n, i = len; i > 0;) {
+        align_step step = (align_step)steps[k * width + i];
+        if (step == ALIGN_SKIP) {
+            --k;
+            continue;
+        }
+        written[--i] = step == ALIGN_BOTH ? (uint8_t)k : 0u;
+        k -= step == ALIGN_BOTH ? 1u : 0u;
+    }
+}
+
 /* Long vowels as English and French names spell them: ou for a written waw, ee for a yeh inside the word, and ei for
- * ay before a consonant. The letters and the sounds they spell are in the same order. */
+ * ay before a consonant. Two vowels in a row are one sound unless an ain or a hamza divides them, as in سعيد. */
 static void long_vowels(const fold_tables *t, const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
     char text[ABJAD_READING_CAP + 1u];
     uint32_t source[ABJAD_READING_CAP];
+    uint8_t written[ABJAD_READING_CAP];
+    fold_abjad_char letters[ABJAD_STACK_CAP];
     size_t len = out->len - start.text;
     if (out->status != FOLD_OK || len == 0 || len > ABJAD_READING_CAP ||
         (out->with_index && out->idx_len - start.index != len)) {
         return;
+    }
+    size_t count = 0;
+    for (size_t k = 0; k < n; ++k) {
+        fold_abjad_char letter;
+        if (!fold_internal_abjad_char(t, u[k].cp, &letter) || letter.role == FOLD_ABJAD_NONE ||
+            is_abjad_mark((fold_abjad_role)letter.role)) {
+            continue;
+        }
+        if (count == ABJAD_STACK_CAP) {
+            return;
+        }
+        letters[count++] = letter;
     }
     memcpy(text, out->text + start.text, len);
     text[len] = '\0';
     if (out->with_index) {
         memcpy(source, out->src_index + start.index, len * sizeof *source);
     }
+    align_sounds(t, letters, count, text, len, written);
     out->len = start.text;
     out->idx_len = start.index;
-    size_t k = 0;
     for (size_t i = 0; i < len; ++i) {
         char c = text[i];
         char next = text[i + 1u];
         uint32_t src = out->with_index ? source[i] : 0;
-        bool front = c == 'i' || c == 'y';
-        bool back = c == 'u' || c == 'o' || c == 'w';
-        bool alone = (i == 0 || !plain_vowel(text[i - 1u])) && !plain_vowel(next) && !(c == 'i' && next == 'y');
-        bool written = false;
-        if ((front || back) && next != c && (c == 'y' || c == 'w' || alone)) {
-            fold_abjad_char letter = {0};
-            while (k < n && (!fold_internal_abjad_char(t, u[k].cp, &letter) ||
-                             (letter.role != FOLD_ABJAD_YEH && letter.role != FOLD_ABJAD_WAW))) {
-                ++k;
+        size_t k = written[i];
+        uint32_t role = k > 0 ? letters[k - 1u].role : FOLD_ABJAD_NONE;
+        uint32_t before = k > 1u ? letters[k - 2u].role : FOLD_ABJAD_NONE;
+        bool begins = i == 0 || !plain_vowel(text[i - 1u]) || is_breath(before);
+        bool ends = !plain_vowel(next) || (k > 0 && k < count && is_breath(letters[k].role));
+        bool closed = next != '\0' && next != 'y';
+        if (role == FOLD_ABJAD_YEH && c == 'y' && i > 0 && text[i - 1u] == 'a' && closed && !plain_vowel(next)) {
+            /* After a hamza the a is long and the yeh is a vowel of its own, as in ميكائيل. */
+            if (before != FOLD_ABJAD_HAMZA) {
+                --out->len;
+                out->idx_len -= out->with_index ? 1u : 0u;
+                src = out->with_index ? source[i - 1u] : 0;
             }
-            written = k < n && letter.role == (front ? FOLD_ABJAD_YEH : FOLD_ABJAD_WAW);
-            k += written ? 1u : 0u;
-        }
-        if (written && c == 'y' && i > 0 && text[i - 1u] == 'a' && next != '\0' && !plain_vowel(next)) {
-            out->text[out->len - 1u] = 'e';
-            c = 'i';
-        } else if (written && c == 'i' && next != '\0') {
+            fold_internal_out_put_cp(out, 'e', src);
+            src = out->with_index ? source[i] : 0;
+            c = before == FOLD_ABJAD_HAMZA ? 'e' : 'i';
+        } else if (role == FOLD_ABJAD_YEH && c == 'i' && begins && ends && closed) {
             fold_internal_out_put_cp(out, 'e', src);
             c = 'e';
-        } else if (written && c == 'u') {
+        } else if (role == FOLD_ABJAD_WAW && c == 'u' && begins && ends && (i == 0 || text[i - 1u] != 'o')) {
             fold_internal_out_put_cp(out, 'o', src);
         }
         fold_internal_out_put_bytes(out, &c, 1u, src);

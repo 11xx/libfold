@@ -2444,18 +2444,30 @@ Straẞe	strasse
 代代木	代代木	daidaimu	yoyogi
 奈奈	奈奈	nainai	nana
 米国国会	米国国会	miguoguohui	miguoguokuai	beikokukokkai
-# Katakana with a bar has ウ for a vowel of its own.
-ショーウィンドウ	shiyouindou	shoowindou	showindou
+# Katakana with a bar can give ウ a sound of its own or keep a Japanese long vowel.
+トウキョウタワー	toukiyoutawa	toukyoutawaa	tokyotawa	toukyoutawa
+キョウトタワー	kiyoutotawa	kyoutotawaa	kyototawa	kyoutotawa
+スーパートウキョウ	supatoukiyou	suupaatoukyou	supatokyo	supatoukyou
+ショーウィンドウ	shiyouindou	shoowindou	showindo	showindou
 サトウ	satou	sato
 # A given name in place of a family name, and は at the start of a given name in kana.
 春奈るな	春奈runa	harunaruna	chunnairuna
 都はるみ	都harumi	miyakoharumi	douharumi	duharumi	toharumi
 水野はる奈	水野haru奈	mizunoharuna	shuiyeharunai
+茜はるか	茜haruka	akaneharuka	qianharuka	xiharuka
 春ははるか	春haharuka	haruhaharuka	haruwaharuka	chunhaharuka
+# は and な are particles after a word, and a word keeps its reading before that of a name.
+私はな	私hana	watashihana	watashiwana	sihana	watakushihana	watakushiwana
+今日はな	今日hana	kyouhana	kyowana	jinrihana	konnichihana	konnichiwana
+希望のぞみ	希望nozomi	kibounozomi	kibonozomi	xiwangnozomi	nozominozomi
+紅葉さくら	红叶sakura	kouyousakura	koyosakura	hongyesakura	gongxiesakura	gongyesakura	hongxiesakura	kurehasakura	momijisakura
 空模様	空模样	kongmuyang	soramoyou	soramoyo
 恋模様	恋模样	lianmuyang	koimoyou	koimoyo	renmoyou	renmoyo
 # The third customary spelling of a Korean family name.
-육성재	yukseongjae	yuksongjae	yooksungjae	yuksungjae	yookseongjae	yooksungjay	yuksungjay	yookseongjay	yukseongjay
+육성재	yukseongjae	yuksongjae	yuksungjae	yooksungjae	yookseongjae	yuksungjay	yooksungjay	yukseongjay	yookseongjay
+육구연	yukguyeon	yukkuyon	yukkooyeon	yookkooyeon	yookguyeon	yukkooyoun	yookkooyoun	yukguyoun	yookguyoun
+육중완	yukjungwan	yukchungwan	yukjoongwan	yookjoongwan	yookjungwan
+육준	yukjun	yukchun	yukjoon	yookjoon
 엄정화	eomjeonghwa	omjonghwa	umjunghwa	eomjunghwa	uhmjunghwa	umjeonghwa	uhmjeonghwa
 허준호	heojunho	hojunho	heojoonho	huhjoonho	hurjoonho	huhjunho	hurjunho	heojuneho	huhjuneho	hurjuneho
 # ตาม and ถาม before หา keep their final, though มหา is a word.
