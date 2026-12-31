@@ -1,0 +1,30 @@
+{
+ "sha256": {
+  "links.full": "6faeb4399011e6c3fe21f8ca98b90fcbdf8491991c1d1c594afec26953665272",
+  "links.small": "998a6af35c192043a10b3593cb2b66d7b9b338840d187936864c42df5741af66",
+  "anyplain": "1acaf95382b0b58adda31aa436f30596376528983fc0cf5666f41c9c19178d14",
+  "anysmall": "28b68ffa4226826ff68feaff3d3c79136cf6a405b58d34e5bbf5a167af6f11d9"
+ },
+ "cutoffs for review and match": {
+  "links.full": {
+   "person": [
+    256,
+    526
+   ],
+   "place": [
+    238,
+    512
+   ]
+  },
+  "links.small": {
+   "person": [
+    262,
+    539
+   ],
+   "place": [
+    244,
+    513
+   ]
+  }
+ }
+}

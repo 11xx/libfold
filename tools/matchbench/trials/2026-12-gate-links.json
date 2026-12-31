@@ -1,0 +1,226 @@
+{
+ "full person": {
+  "asked": {
+   "development": {
+    "review": 256,
+    "match": 478
+   },
+   "2026-12-wikidata": {
+    "review": 174,
+    "match": 526
+   }
+  },
+  "chosen": {
+   "review": 256,
+   "match": 526
+  },
+  "development": {
+   "chosen": {
+    "random above review": 493,
+    "random": 4999973,
+    "look-alikes above match": 30,
+    "look-alikes": 65264,
+    "true above review": 81.0,
+    "true above match": 31.3
+   }
+  },
+  "2026-12-wikidata": {
+   "chosen": {
+    "random above review": 196,
+    "random": 4999909,
+    "look-alikes above match": 74,
+    "look-alikes": 74281,
+    "true above review": 87.7,
+    "true above match": 70.9
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 378,
+    "random": 4999974,
+    "look-alikes above match": 0,
+    "look-alikes": 16956,
+    "true above review": 81.3,
+    "true above match": 32.8
+   }
+  },
+  "reference": {
+   "chosen": {
+    "random above review": 382,
+    "random": 4999786,
+    "look-alikes above match": 9,
+    "look-alikes": 24916,
+    "true above review": 88.8,
+    "true above match": 71.4
+   }
+  }
+ },
+ "full place": {
+  "asked": {
+   "development": {
+    "review": 238,
+    "match": 512
+   },
+   "2026-12-wikidata": {
+    "review": 208,
+    "match": 500
+   }
+  },
+  "chosen": {
+   "review": 238,
+   "match": 512
+  },
+  "development": {
+   "chosen": {
+    "random above review": 488,
+    "random": 4999786,
+    "look-alikes above match": 121,
+    "look-alikes": 123231,
+    "true above review": 81.5,
+    "true above match": 32.4
+   }
+  },
+  "2026-12-wikidata": {
+   "chosen": {
+    "random above review": 297,
+    "random": 4999786,
+    "look-alikes above match": 63,
+    "look-alikes": 77760,
+    "true above review": 84.2,
+    "true above match": 39.4
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 371,
+    "random": 4999911,
+    "look-alikes above match": 216,
+    "look-alikes": 122486,
+    "true above review": 82.1,
+    "true above match": 33.2
+   }
+  },
+  "reference": {
+   "chosen": {
+    "random above review": 334,
+    "random": 4999786,
+    "look-alikes above match": 3,
+    "look-alikes": 23375,
+    "true above review": 82.9,
+    "true above match": 36.1
+   }
+  }
+ },
+ "small person": {
+  "asked": {
+   "development": {
+    "review": 262,
+    "match": 488
+   },
+   "2026-12-wikidata": {
+    "review": 191,
+    "match": 539
+   }
+  },
+  "chosen": {
+   "review": 262,
+   "match": 539
+  },
+  "development": {
+   "chosen": {
+    "random above review": 489,
+    "random": 4999973,
+    "look-alikes above match": 37,
+    "look-alikes": 65264,
+    "true above review": 77.9,
+    "true above match": 26.9
+   }
+  },
+  "2026-12-wikidata": {
+   "chosen": {
+    "random above review": 222,
+    "random": 4999909,
+    "look-alikes above match": 74,
+    "look-alikes": 74281,
+    "true above review": 87.1,
+    "true above match": 67.8
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 344,
+    "random": 4999974,
+    "look-alikes above match": 8,
+    "look-alikes": 16956,
+    "true above review": 78.9,
+    "true above match": 28.8
+   }
+  },
+  "reference": {
+   "chosen": {
+    "random above review": 409,
+    "random": 4999786,
+    "look-alikes above match": 10,
+    "look-alikes": 24916,
+    "true above review": 88.3,
+    "true above match": 68.3
+   }
+  }
+ },
+ "small place": {
+  "asked": {
+   "development": {
+    "review": 244,
+    "match": 513
+   },
+   "2026-12-wikidata": {
+    "review": 218,
+    "match": 506
+   }
+  },
+  "chosen": {
+   "review": 244,
+   "match": 513
+  },
+  "development": {
+   "chosen": {
+    "random above review": 492,
+    "random": 4999786,
+    "look-alikes above match": 123,
+    "look-alikes": 123231,
+    "true above review": 80.4,
+    "true above match": 31.1
+   }
+  },
+  "2026-12-wikidata": {
+   "chosen": {
+    "random above review": 333,
+    "random": 4999786,
+    "look-alikes above match": 67,
+    "look-alikes": 77760,
+    "true above review": 82.6,
+    "true above match": 37.8
+   }
+  },
+  "spent": {
+   "chosen": {
+    "random above review": 352,
+    "random": 4999911,
+    "look-alikes above match": 230,
+    "look-alikes": 122486,
+    "true above review": 80.7,
+    "true above match": 31.9
+   }
+  },
+  "reference": {
+   "chosen": {
+    "random above review": 324,
+    "random": 4999786,
+    "look-alikes above match": 1,
+    "look-alikes": 23375,
+    "true above review": 81.5,
+    "true above match": 34.8
+   }
+  }
+ }
+}

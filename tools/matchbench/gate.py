@@ -156,7 +156,7 @@ def test(items: list[sample.Item], learned: list[sample.Item], args: argparse.Na
     out: dict[str, dict] = {}
     for kind in trial.KINDS:
         inside = misses.short([item for item in kept if item.kind == kind])
-        names = misses.Names(inside, kind, len(inside))
+        names = misses.Names(inside, kind, args.per_pair or len(inside))
         spelled = {lang: sum(lang in item.labels for item in inside) for lang in trial.SHARED}
         out[kind] = {"items": len(inside), "items by language": spelled}
         print(kind, json.dumps(out[kind]), len(names.pairs.true), "true pairs", file=sys.stderr)
@@ -185,9 +185,12 @@ def main() -> None:
     parser.add_argument("--work", type=Path, required=True, help="where the tables and the links files are kept")
     parser.add_argument("--cutoffs", type=Path, help="what cutoffs.py wrote, for --fix")
     parser.add_argument("--count", action="store_true", help="with --rehearse or --score, only say how many names")
+    parser.add_argument("--per-pair", type=int, help="with --rehearse, so many true pairs of two languages, not all")
     parser.add_argument("--out", type=Path, help="with --rehearse")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
+    if args.per_pair and not args.rehearse:
+        parser.error("--per-pair is for --rehearse")
     if args.fix:
         fix(args)
         return

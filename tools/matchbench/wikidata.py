@@ -275,7 +275,8 @@ def at_revisions(numbers: list[int]) -> dict[int, Entity]:
         answer = json.loads(ask(API, **fields, **more))
         for page in answer["query"].get("pages", []):
             for revision in page.get("revisions", []):
-                found[revision["revid"]] = named(json.loads(revision["slots"]["main"]["content"]))
+                if "content" in (slot := revision.get("slots", {}).get("main", {})):  # A hidden revision has none.
+                    found[revision["revid"]] = named(json.loads(slot["content"]))
         if "continue" not in answer:
             return found
         more = answer["continue"]
@@ -297,13 +298,13 @@ def spellings(kind: str, entity: Entity) -> dict[str, str]:
 
 
 def fetch(listed: list[Row], cache: Path) -> dict[str, tuple[str, str, dict[str, str]]]:
-    """The spellings of listed items at their revisions, kept in the cache."""
+    """The spellings of listed items at their revisions, kept in the cache. One that is gone by now is left out."""
     known = dict(read_cache(cache).values())
     for numbers in batches(sorted({row.revision for row in listed} - set(known)), 20):
         found = at_revisions(numbers)
         known |= found
         add_to_cache(cache, {row.item: (row.revision, found[row.revision]) for row in listed if row.revision in found})
-    return spelled(listed, known)
+    return spelled([row for row in listed if row.revision in known], known)
 
 
 def read_cache(cache: Path, source: str = "items") -> dict[int, tuple[int, Entity]]:
@@ -360,6 +361,8 @@ def exact(name: str, cache: Path) -> tuple[Path, str]:
     listed = read_list(listed_in(name))[1]
     written = cache / f"{name}.exact.tsv"
     collect.write(fetch(listed, cache), written)
+    held = set(dict(read_cache(cache).values()))
+    print(f"{sum(row.revision not in held for row in listed)} revisions are gone", file=sys.stderr)
     return written, hashlib.sha256(written.read_bytes()).hexdigest()
 
 

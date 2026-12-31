@@ -44,3 +44,40 @@ exceed and never below review. Each is the higher of what the two fitting sample
 | Any result | No error rate is promised. That takes an upper bound on two fresh samples in a row |
 
 After that `gate.py --fix` writes the cutoffs into the files, and the hashes of the four tables beside the plan of the gate.
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before. The numbers of the cutoffs are in the file beside this one with
+the ending `.json`, and those of the rehearsal in [another one](2026-12-gate-rehearsal.json).
+
+**The tables.** All 28,192,961 costs and all 509,918 scores of each profile are those of the trainer. `links.full` has 715,680 bytes and
+`links.small` 122,811.
+
+**The cutoffs carry over, so they go into the files.** Scores count in 32nds of a natural-log unit:
+
+| | Review | Match | Random pairs above review, of a million: `spent` | `reference` | Look-alikes above match, in 1,000: `spent` | `reference` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `links.full`, people | 256 | 526 | 76 | 76 | 0.0 | 0.4 |
+| `links.full`, places | 238 | 512 | 74 | 67 | 1.8 | 0.1 |
+| `links.small`, people | 262 | 539 | 69 | 82 | 0.5 | 0.4 |
+| `links.small`, places | 244 | 513 | 70 | 65 | 1.9 | 0.0 |
+
+- **Names outside Wikidata set every review cutoff,** and on places the match cutoff too. On people the names from Wikidata ask for the higher match cutoff.
+- **Matches stay rare.** With `links.full` 81 to 89 percent of the true pairs left out of the fit pass review. 33 percent of `spent` pass as a match, and 71
+  percent of the people and 36 percent of the places of `reference`.
+- **No error rate follows.** None of these four samples is fresh.
+
+**The rehearsal** scores the sample from Wikidata the way the gate will be scored. Points that the tables gain there:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `full` over `anyplain`, every true pair | 0.9 (0.5 to 1.6) | 3.8 (2.8 to 5.0) |
+| `full` over `anyplain`, 40 for each pair of languages | 0.6 (0.1 to 1.3) | 2.7 (1.5 to 4.1) |
+| `full` over `anysmall`, every true pair | 1.9 (1.3 to 2.5) | 6.4 (5.1 to 8.2) |
+| `small` over `anyplain`, every true pair | 0.4 (-0.1 to 1.1) | 1.8 (0.7 to 2.9) |
+| `small` over `anysmall`, every true pair | 1.4 (0.8 to 1.9) | 4.4 (3.3 to 5.8) |
+
+- **Why the leads differ from the trial of more names** by more than 0.3 points: the gate takes every true pair and that trial took 40 for each pair of
+  languages. With 40 the leads are the ones of that trial.
+- **Polish is behind on people** when every pair counts, by 0.5 points (-0.9 to 0.0), and no other language is on either kind. Among 46 comparisons that can be
+  chance.

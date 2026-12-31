@@ -4,7 +4,7 @@
 The review cutoff lets at most 1 in 10,000 random pairs pass, and the match cutoff at most 1 in 1,000 look-alikes. Each
 is the higher of the ones that the two fitting samples ask for, because one source alone sets it too low for another.
 
-With --cache it fits the links of gate.py, on other samples and with look-alikes that have an English name on both sides.
+With --cache it fits the links of gate.py, on other samples and with look-alikes that both have an English name.
 """
 
 import argparse
@@ -44,7 +44,7 @@ def samples(reference: Path, path: Path) -> dict[str, list[sample.Item]]:
 def more_samples(args: argparse.Namespace) -> dict[str, list[sample.Item]]:
     """The two samples to fit on, and two that share no spelling and no English last word of a person with them.
 
-    The names of the reference are apart from those that the links were learned from too. The others were kept out of the
+    The names of the reference are apart from those that the links learned from too. The others were kept out of the
     learning.
     """
     archives = sample.load(args.items)
@@ -52,7 +52,8 @@ def more_samples(args: argparse.Namespace) -> dict[str, list[sample.Item]]:
     listed = wikidata.known(wikidata.listed_in(more_names.DEVELOP), args.cache)
     fresh = [item for item in listed if item.kind in trial.KINDS]
     sample.divide(fresh)
-    fit = dict(zip(MORE_FIT, (trial.draw("development", args.reference, args.items), more_names.usable(fresh)), strict=True))
+    outside = trial.draw("development", args.reference, args.items)
+    fit = dict(zip(MORE_FIT, (outside, more_names.usable(fresh)), strict=True))
     met = [item for items in fit.values() for item in items]
     spent, reference = trial.draw("spent", args.reference, args.items), trial.draw_wikidata(args.reference)
     left_out = (more_names.apart(spent, met), more_names.apart(reference, [*met, *learned]))

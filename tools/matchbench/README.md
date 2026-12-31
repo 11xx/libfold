@@ -142,6 +142,9 @@ links from Wikidata lead AnyAscii's full table on places, and on people no lead 
 spelling. [A charge for several readings](trials/2026-12-reading-charge.md) is part of the links files, though no gain from it is
 shown. `cutoffs.py` fits [the cutoffs](trials/2026-12-cutoffs.md) on names from two sources.
 
+`gate.py` learns links from [more names](trials/2026-12-more-names.md), [fixes them and their cutoffs](trials/2026-12-gate-links.md), and scores
+them once on fresh names by the rules of [the gate](blind/2026-12-links-gate.md). No links file is in the repository before that gate is passed.
+
 ## Several readings of one spelling
 
 The guess was that extra readings raise the scores of strangers. They do. One cutoff serves every language, so the ones that
