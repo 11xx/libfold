@@ -7,11 +7,11 @@ people	ru	Шостакович	0	ja	ショスタコーヴィチ	0	match 783	matc
 people	ko	쇼스타코비치	0	ja	ショスタコーヴィチ	0	match 951	match 937
 people	ja	坂本龍一	0	en	Sakamoto Ryuichi	0	match 1104	match 1108
 people	zh	王菲	0	en	Wang Fei	0	review 464	review 442
-people	ar	نجيب محفوظ	0	en	Naguib Mahfouz	0	match 977	match 969
+people	ar	نجيب محفوظ	0	en	Naguib Mahfouz	0	match 968	match 960
 people	fa	عباس کیارستمی	0	en	Abbas Kiarostami	0	match 1222	match 1192
 people	he	עמוס עוז	0	en	Amos Oz	0	review 492	review 486
 people	el	Νίκος Καζαντζάκης	0	en	Nikos Kazantzakis	0	match 1265	match 1239
-people	hy	Արամ Խաչատրյան	0	ru	Арам Хачатурян	0	match 955	match 1013
+people	hy	Արամ Խաչատրյան	0	ru	Арам Хачатурян	0	match 946	match 1004
 people	ka	ნიკო ფიროსმანი	0	ru	Нико Пиросмани	0	match 1044	match 1026
 people	hi	रवीन्द्रनाथ ठाकुर	0	bn	রবীন্দ্রনাথ ঠাকুর	0	match 1389	match 1375
 people	ta	சீனிவாச இராமானுசன்	0	en	Srinivasa Ramanujan	0	match 863	match 789
@@ -41,7 +41,7 @@ people	el	Αριστοτέλης	0	he	דוד בן גוריון	0	no -860	no -626
 places	el	Αθήνα	0	ko	부산	0	no -497	no -379
 places	hi	दिल्ली	0	pl	Warszawa	0	no -615	no -603
 # Other names that look alike
-places	en	Austria	0	ru	Австралия	0	review 264	no 246
+places	en	Austria	0	ru	Австралия	0	review 251	no 241
 places	en	Iran	0	ar	العراق	0	no -136	no -64
 people	de	Johann Strauss	0	ru	Рихард Штраус	0	review 264	no 129
 people	ja	加藤	0	en	Saito	0	no -288	no -142

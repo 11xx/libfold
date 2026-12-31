@@ -1359,6 +1359,13 @@ static void test_indic_choices(void) {
     check_chosen("চট্টোপাধ্যায়", "indic-scholarly", "চট্টোপাধ্যায়|cattopadhyay");
     check_chosen("திண்டிவனம்", "indic-written", "திண்டிவனம்|tindivanam");
     check_chosen("ஜலகண்டாபுரம்", "indic-written", "ஜலகண்டாபுரம்|jalakandapuram");
+    check_chosen("عروس", "arabic-long-vowels", "عروس|arous");
+    check_chosen("أبو نبيل علي", "arabic-long-vowels", "ابو نبيل علي|abou nabeel ali");
+    check_chosen("سليمان سيف سيد", "arabic-long-vowels", "سليمان سيف سيد|suleiman seif sayyid");
+    check_chosen("أفريقيا باسم", "arabic-long-vowels", "افريقيا باسم|afreeqiya basim");
+    check_chosen("Скрябин Алексей", "cyrillic-western", "skryabin aleksei|scriabin alexey");
+    check_chosen("Наталия Васильев Дарья", "cyrillic-western", "nataliya vasilev darya|natalia vasiliev daria");
+    check_chosen("Дмитрий Рахманинов", "cyrillic-western", "dmitrii rakhmaninov|dmitry rakhmaninov");
     check_chosen("காதல் வானம்", "indic-long", "காதல் வானம்|kaadhal vaanam");
     check_chosen("प्यार", "indic-long", "प्यार|pyaar");
     check_chosen("বাংলা ភ្នំពេញ", "indic-long", "বাংলা ភ្នំពេញ|bangla phnumpenh");

@@ -23,7 +23,7 @@ void *memchr(const void *s, int c, size_t n);
 #endif
 
 enum {
-    FOLD_PIPELINE_VERSION = 39,
+    FOLD_PIPELINE_VERSION = 40,
     FOLD_MZFT_VERSION = 7,
     FOLD_NFC_PAGE_SIZE = 128,
     FOLD_NFC_CHECK = 256,
@@ -560,9 +560,11 @@ typedef struct fold_name_part {
     uint32_t cp;
     fold_str customary;
     fold_str other;
+    fold_str third; /* Of a family name alone */
     bool mix;
     bool varies;
     bool has_other;
+    bool has_third;
 } fold_name_part;
 
 typedef struct fold_name {

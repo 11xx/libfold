@@ -112,6 +112,16 @@ static bool kana_resolve_iteration(const fold_tables *t, const fold_unit *u, siz
     return true;
 }
 
+/* Katakana that writes its long vowels with a bar has ウ for a vowel of its own, as in ショーウィンドウ. Finds the end
+ * of the stretch of katakana at k, and whether it has such a bar. */
+static size_t katakana_with_bar(const fold_unit *u, size_t n, size_t k, bool *bar) {
+    *bar = false;
+    for (; k < n && u[k].cp >= U'ァ' && u[k].cp <= U'ー'; ++k) {
+        *bar = *bar || u[k].cp == U'ー';
+    }
+    return k;
+}
+
 void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     bool hepburn = style == 2;
@@ -120,8 +130,13 @@ void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
     bool has_last = false;
     fold_kana_info last_info = {0};
     char last_vowel = '\0';
+    size_t katakana_end = 0;
+    bool bar = false;
 
     for (size_t k = 0; k < n; ++k) {
+        if (hepburn && k >= katakana_end) {
+            katakana_end = katakana_with_bar(u, n, k, &bar);
+        }
         if (!is_kana_unit(&u[k])) {
             fold_internal_emit_primary(t, &u[k], out);
             last_vowel = '\0';
@@ -188,7 +203,8 @@ void fold_internal_kana(const fold_ctx *ctx, const fold_unit *u, size_t n, int s
         if (hepburn && !combined && info.kind == FOLD_KANA_SYLLABLE && (info.consonant & 0xFFu) == 0u &&
             reading.len == 1 && last_vowel != '\0') {
             char v = reading.data[0];
-            if ((v == last_vowel && v != 'i') || (last_vowel == 'o' && v == 'u')) {
+            bool own_vowel = bar && k < katakana_end;
+            if ((v == last_vowel && v != 'i') || (last_vowel == 'o' && v == 'u' && !own_vowel)) {
                 continue;
             }
         }
@@ -3056,7 +3072,8 @@ static bool ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
     return true;
 }
 
-/* A family name in kanji and a listed given name in kana, as in 霜月はるか, where は is no particle. */
+/* A family name in kanji and a listed given name in kana, as in 霜月はるか, where は is no particle. A given name can
+ * stand where the family name does, as in 春奈るな. */
 static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     size_t split = 0;
@@ -3073,7 +3090,8 @@ static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja
         }
     }
     fold_word family, given, whole;
-    if (!ja_name_part(t, jk, split, len, 'G', &given) || !ja_name_part(t, jk, 0, split, 'F', &family) ||
+    if (!ja_name_part(t, jk, split, len, 'G', &given) ||
+        (!ja_name_part(t, jk, 0, split, 'F', &family) && !ja_name_part(t, jk, 0, split, 'G', &family)) ||
         ja_match_piece_exact(t, jk, 0, jk->n, false, false, false, &whole)) {
         return false;
     }
@@ -3342,6 +3360,24 @@ static bool ja_particle_affix(const fold_tables *t, const ja_keys *jk, size_t st
     return false;
 }
 
+/* A listed given name after kanji and to the end, as in 茜はるか, or before a last kanji of names, as in 山田はる香. */
+static bool ja_given_after_kanji(const fold_tables *t, const fold_unit *u, const ja_keys *jk, size_t pos, size_t end) {
+    size_t len = end - pos;
+    bool last = end + 1u == jk->n && len == 2u;
+    if (pos > JA_FAMILY_LONGEST || len < 2u || len > JA_KANA_GIVEN_LONGEST || (end != jk->n && !last)) {
+        return false;
+    }
+    for (size_t i = 0; i < pos; ++i) {
+        if (!is_han_entry(u[i].entry)) {
+            return false;
+        }
+    }
+    fold_word given;
+    fold_str sound;
+    return ja_name_part(t, jk, pos, len, 'G', &given) &&
+           (!last || fold_internal_rule_spelling(t, FOLD_SPELLING_JA_GIVEN_FINALS, jk->cps[end], &sound));
+}
+
 /* A change of script marks a word boundary. Within hiragana a pronoun, noun ending or particle must precede it. */
 static bool ja_particle_context(const fold_tables *t, const fold_unit *u, const ja_keys *jk, size_t start, size_t pos,
                                 size_t end) {
@@ -3354,7 +3390,7 @@ static bool ja_particle_context(const fold_tables *t, const fold_unit *u, const 
     }
     uint32_t before = u[word_end - 1u].cp;
     if (is_han_entry(u[pos - 1u].entry) || (before >= U'ァ' && before <= U'ヺ')) {
-        return true;
+        return !ja_given_after_kanji(t, u, jk, pos, end);
     }
     if (start == 0 && ja_match_kana_rule(t, u, pos + 1u, start, FOLD_SEQUENCE_JA_PARTICLE_PHRASES) == pos + 1u) {
         return true;

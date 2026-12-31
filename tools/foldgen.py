@@ -84,7 +84,7 @@ MAX_HAN_READINGS = 16
 SCRIPT_READINGS = {
     "LatinAlt": {1, 2, 3, 4, 5, 6}, "Greek": {1, 2, 3, 4, 5}, "Cyrillic": {1, 2, 3, 4, 5, 6, 7},
     "Armenian": {1, 2, 3, 4},
-    "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4}, "Syriac": {1, 2}, "Thaana": {1, 2},
+    "Georgian": {1}, "Hebrew": {1, 2, 3, 4}, "Arabic": {1, 2, 3, 4, 5}, "Syriac": {1, 2}, "Thaana": {1, 2},
     "Brahmic": {1, 2, 3, 4, 5}, "Thai": {1, 2, 3, 4, 5}, "Lao": {1, 2, 3, 4, 5}, "Tibetan": {1, 2, 3, 4, 5}, "Kana": {1, 2},
     "Han": {3, 4, 5, 6, 7, 8}, "Hangul": {1, 2, 3},
 }
@@ -445,6 +445,13 @@ def add_ja_name_parts(names: dict[str, tuple[str, str]], path: pathlib.Path, rol
             names[role + key] = (value, reading.replace(".", ""))
         else:
             names[role.lower() + key] = (f"{len(key)}{reading}" if "." in reading else reading, alternate)
+
+
+def write_out_repeats(names: dict[str, tuple[str, str]]) -> None:
+    """佐佐木 reads as 佐々木. Ordinary words take no part, or 国々 would read the middle of 米国国会."""
+    for key, readings in list(names.items()):
+        if "々" in key:
+            names.setdefault(re.sub("([一-鿿])々", r"\1\1", key), readings)
 
 
 def load_ja_okurigana(path: pathlib.Path) -> dict[tuple[str, str], tuple[str, str, int]]:
@@ -1509,6 +1516,7 @@ class Generator:
         self.ja_names = load_ja_words(ja_dir / "names.tsv")
         add_ja_name_parts(self.ja_names, ja_dir / "family-parts.tsv", "F")
         add_ja_name_parts(self.ja_names, ja_dir / "given-parts.tsv", "G")
+        write_out_repeats(self.ja_names)
         self.ja_okurigana = load_ja_okurigana(ja_dir / "okurigana.tsv")
         self.ja_kanji = load_ja_kanji(ja_dir / "kanji.tsv")
         self.ja_variants = load_ja_variants(ja_dir / "variants.tsv")

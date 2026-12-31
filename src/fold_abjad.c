@@ -9,6 +9,7 @@ enum {
     ABJAD_STACK_CAP = 64,
     ABJAD_VOWEL_CAP = 16,
     ABJAD_KEY_CAP = 127,
+    ABJAD_READING_CAP = 128,
 };
 
 typedef struct abjad_letter {
@@ -824,6 +825,58 @@ static void catalogue_reading(const fold_tables *t, const fold_unit *u, size_t n
     }
 }
 
+static bool plain_vowel(char c) {
+    return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
+}
+
+/* Long vowels as English and French names spell them: ou for a written waw, ee for a yeh inside the word, and ei for
+ * ay before a consonant. The letters and the sounds they spell are in the same order. */
+static void long_vowels(const fold_tables *t, const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
+    char text[ABJAD_READING_CAP + 1u];
+    uint32_t source[ABJAD_READING_CAP];
+    size_t len = out->len - start.text;
+    if (out->status != FOLD_OK || len == 0 || len > ABJAD_READING_CAP ||
+        (out->with_index && out->idx_len - start.index != len)) {
+        return;
+    }
+    memcpy(text, out->text + start.text, len);
+    text[len] = '\0';
+    if (out->with_index) {
+        memcpy(source, out->src_index + start.index, len * sizeof *source);
+    }
+    out->len = start.text;
+    out->idx_len = start.index;
+    size_t k = 0;
+    for (size_t i = 0; i < len; ++i) {
+        char c = text[i];
+        char next = text[i + 1u];
+        uint32_t src = out->with_index ? source[i] : 0;
+        bool front = c == 'i' || c == 'y';
+        bool back = c == 'u' || c == 'o' || c == 'w';
+        bool alone = (i == 0 || !plain_vowel(text[i - 1u])) && !plain_vowel(next) && !(c == 'i' && next == 'y');
+        bool written = false;
+        if ((front || back) && next != c && (c == 'y' || c == 'w' || alone)) {
+            fold_abjad_char letter = {0};
+            while (k < n && (!fold_internal_abjad_char(t, u[k].cp, &letter) ||
+                             (letter.role != FOLD_ABJAD_YEH && letter.role != FOLD_ABJAD_WAW))) {
+                ++k;
+            }
+            written = k < n && letter.role == (front ? FOLD_ABJAD_YEH : FOLD_ABJAD_WAW);
+            k += written ? 1u : 0u;
+        }
+        if (written && c == 'y' && i > 0 && text[i - 1u] == 'a' && next != '\0' && !plain_vowel(next)) {
+            out->text[out->len - 1u] = 'e';
+            c = 'i';
+        } else if (written && c == 'i' && next != '\0') {
+            fold_internal_out_put_cp(out, 'e', src);
+            c = 'e';
+        } else if (written && c == 'u') {
+            fold_internal_out_put_cp(out, 'o', src);
+        }
+        fold_internal_out_put_bytes(out, &c, 1u, src);
+    }
+}
+
 static void arabic_reading(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     if ((style == 3 && try_ezafe(ctx, u, n, out)) || try_abjad_word(ctx, u, n, style, true, out)) {
         return;
@@ -862,6 +915,10 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
         arabic_reading(&word, u, n, 2, out);
         catalogue_reading(ctx->tables, u, n, start, out);
         separate_article(ctx->tables, u, n, start, out);
+    } else if (style == 5) {
+        fold_out_mark start = fold_internal_out_mark(out);
+        arabic_reading(ctx, u, n, 2, out);
+        long_vowels(ctx->tables, u, n, start, out);
     } else {
         arabic_reading(ctx, u, n, style, out);
     }

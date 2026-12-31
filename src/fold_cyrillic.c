@@ -306,6 +306,11 @@ static void select_maps(const fold_tables *t, fold_selection *selection, const m
         !(evidence->letters & rule_keys(t, FOLD_SPELLING_CYRILLIC_CENTRAL))) {
         fold_conventions_remove(&maps[7], FOLD_ID_CYRILLIC_CENTRAL_ASIAN);
     }
+    bool russian = neutral || selection->cyrillic_companion == FOLD_ID_CYRILLIC_RUSSIAN;
+    if (!russian || fold_conventions_has(&maps[7], FOLD_ID_CYRILLIC_BULGARIAN_LEGACY) ||
+        fold_conventions_has(&maps[7], FOLD_ID_CYRILLIC_CENTRAL_ASIAN)) {
+        fold_conventions_remove(&maps[7], FOLD_ID_CYRILLIC_WESTERN);
+    }
 }
 
 /* One selected language wins, otherwise words, letters and spelling patterns supply clues in that order.
@@ -529,6 +534,48 @@ static void cyrillic_national(const fold_ctx *ctx, const fold_unit *u, size_t n,
     }
 }
 
+/* Russian names as Western languages know them: Alexey, Natalia, Vasiliev, Scriabin. */
+static void cyrillic_western(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
+    const fold_tables *t = ctx->tables;
+    uint32_t before = 0;
+    uint32_t prev = 0;
+    for (size_t i = 0; i < n; ++i) {
+        uint32_t cp = u[i].cp;
+        if (fold_script_of(u[i].entry) == FOLD_SCRIPT_INHERITED) {
+            fold_internal_emit_primary(t, &u[i], out);
+            continue;
+        }
+        size_t j = i + 1;
+        while (j < n && fold_script_of(u[j].entry) == FOLD_SCRIPT_INHERITED) {
+            ++j;
+        }
+        uint32_t next = j < n ? u[j].cp : 0;
+        bool sign = prev == U'ь' || prev == U'ъ';
+        bool soft = prev != 0 && (sign || !fold_internal_rule_has(t, FOLD_SET_CYRILLIC_RU_YE_AFTER, prev));
+        fold_str text;
+        if (fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_WESTERN_PAIR, cp, next) &&
+            fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_WESTERN_PAIR, cp, &text)) {
+            fold_internal_out_put_str(out, t, text, u[i].src);
+            i = j;
+            cp = next;
+        } else if (cp == U'к' && prev == U'с' && before == 0 && next == U'р') {
+            fold_internal_out_put_cp(out, 'c', u[i].src);
+        } else if (next != 0 && j + 1 == n && fold_internal_rule_pair(t, FOLD_PAIRS_CYRILLIC_RU_ENDING, cp, next)) {
+            /* The й that follows spells the ending. */
+        } else if ((soft && fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_WESTERN_SOFT, cp, &text)) ||
+                   (sign && fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_WESTERN_SIGNED, cp, &text)) ||
+                   (prev == U'и' &&
+                    fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_WESTERN_AFTER_I, cp, &text)) ||
+                   fold_internal_rule_spelling(t, FOLD_SPELLING_CYRILLIC_WESTERN, cp, &text)) {
+            fold_internal_out_put_str(out, t, text, u[i].src);
+        } else {
+            fold_internal_emit_primary(t, &u[i], out);
+        }
+        before = prev;
+        prev = cp;
+    }
+}
+
 /* The older Bulgarian and the Central Asian map share a style. When both are selected, the letters that only one of
  * them spells choose the map of a word, and a hard sign that is a vowel comes first. Credits the maps in use. */
 static fold_rule_spelling shared_map(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out *out) {
@@ -555,6 +602,12 @@ static fold_rule_spelling shared_map(const fold_ctx *ctx, const fold_unit *u, si
         fold_conventions_add(&out->conventions, FOLD_ID_CYRILLIC_CENTRAL_ASIAN);
     }
     return central ? FOLD_SPELLING_CYRILLIC_CENTRAL : FOLD_SPELLING_CYRILLIC_BG_LEGACY;
+}
+
+static bool only_western(const fold_convention_set *selected) {
+    return fold_conventions_has(selected, FOLD_ID_CYRILLIC_WESTERN) &&
+           !fold_conventions_has(selected, FOLD_ID_CYRILLIC_BULGARIAN_LEGACY) &&
+           !fold_conventions_has(selected, FOLD_ID_CYRILLIC_CENTRAL_ASIAN);
 }
 
 static void cyrillic_map(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
@@ -588,6 +641,11 @@ static void cyrillic_map(const fold_ctx *ctx, const fold_unit *u, size_t n, int 
 
 void fold_internal_cyrillic(const fold_ctx *ctx, const fold_unit *u, size_t n, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
+    if (style == 7 && only_western(&ctx->selection->styles[FOLD_SCRIPT_CYRILLIC][7])) {
+        fold_conventions_add(&out->conventions, FOLD_ID_CYRILLIC_WESTERN);
+        cyrillic_western(ctx, u, n, out);
+        return;
+    }
     if (style >= 4) {
         cyrillic_map(ctx, u, n, style, out);
         return;

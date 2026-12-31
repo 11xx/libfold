@@ -105,6 +105,11 @@ lists over people on Wikidata, whose data is public domain (CC0). A part
 needs three people who share it, and a family name of one kanji needs 20.
 A reading that the kanji do not explain needs three people too.
 
+Write the repeat mark in names, as in 佐々木. The generator also reads
+佐佐木 that way. Ordinary words take no part, because two equal kanji can
+belong to different words, as in 米国国会. A given name before a given name
+in kana, as in 春奈るな, reads as a family name if it isn't listed as one.
+
 A full entry can show where to split the reading. The fourth field for
 坂本龍一 is `坂本:さかもと|龍一:りゅういち`. A dot keeps adjacent vowels
 apart, as in `女王:じょ.おう`. Check `ja/okurigana.tsv` for inflected
@@ -132,6 +137,13 @@ To keep the written spelling first and add a second spelling, use
 `rules.spellings.name_variants`. This applies to a two-syllable given
 name after a recognized surname. For 박근혜, 근 gives `parkgeunhye`
 and then `parkkeunhye`.
+
+`family_variants` and `family_others` give a second and a third spelling
+of a surname before a listed given name, such as `eom` and `uhm` for 엄
+(`um`). A third one belongs there if at least 5 percent of the people
+with that surname use it and no other reading has it. The present ones
+are counted over Korean people on Wikidata (CC0), for surnames with 20
+people or more.
 
 For a compound, search with a slash at the join. The rule for 서울역
 is listed as `서울/역` under `rules.sequences.n_compounds`, so searching
@@ -163,6 +175,16 @@ letters and `rules.sequences` for endings. The reader checks the last
 two letters against `rules.pairs.ending_candidates` before trying an ending.
 The Ukrainian and Belarusian `_local` lists have their own matching pair gates.
 These weaker endings allow a map spelling without assigning a language to neighbouring words.
+
+An ending belongs in `uk_endings` only if other languages don't have it.
+`чний` and `ання` are safe, but `ди` is as common in Russian and Bulgarian.
+A word such as Калина is the same in Ukrainian and Russian. If you know that
+a text is Ukrainian, select `cyrillic-ukrainian` to get `kalyna`.
+
+The opt-in `cyrillic-western` convention spells Russian names as Western
+languages know them, as in Alexey, Natalia, Vasiliev and Scriabin. Its
+letters are in the `western` lists. It applies to words without clues to
+another language.
 
 ### Other scripts
 
@@ -319,6 +341,11 @@ reading when the source contains the matching letter in `catalogue`.
 For example ش lets the reader fold sh to s as in a Latin š without
 its accent. The Arabic catalogue puts a space after the article al.
 Use `catalogue_he` for the Persian final eh to a change.
+
+The opt-in `arabic-long-vowels` convention respells the formal reading. A
+written و that reads as u gives `ou` and a ي that reads as i gives `ee`, as in
+عروس (`arous`) and نبيل (`nabeel`). The diphthong ay gives `ei`, as in سيف
+(`seif`). A final i stays, and so do short vowels. It needs no list of its own.
 
 Under `rules.sequences.indic_words` in `brahmic.json`, write a complete
 word, an equals sign and its everyday spelling. Separate native spellings

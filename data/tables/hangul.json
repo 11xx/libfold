@@ -1,5 +1,5 @@
 {
-  "_doc": "`rr` and `mr` spell the results of Korean syllable arithmetic and inter-syllable sound changes (liaison, nasalization, lateralization, aspiration, palatalization). `rr` is Revised Romanization; `mr` is McCune-Reischauer with breves and apostrophes dropped and plain stops voiced between voiced sounds. `names.surnames` maps one- or two-syllable family names to one conventional spelling per syllable; two-syllable entries take precedence at the start of each Hangul word. `names.given` maps common given-name syllables. `rules.spellings.name_variants` adds a second spelling in a two-syllable given name after a recognized surname, for syllables that `names.given` does not list. Unmapped name syllables use Revised Romanization as written.",
+  "_doc": "`rr` and `mr` spell the results of Korean syllable arithmetic and inter-syllable sound changes (liaison, nasalization, lateralization, aspiration, palatalization). `rr` is Revised Romanization; `mr` is McCune-Reischauer with breves and apostrophes dropped and plain stops voiced between voiced sounds. `names.surnames` maps one- or two-syllable family names to one conventional spelling per syllable; two-syllable entries take precedence at the start of each Hangul word. `names.given` maps common given-name syllables. `rules.spellings.family_variants` and `family_others` add a second and a third spelling of a surname before a listed given name. A third one is there when at least 5 percent of the people of that name use it, by Korean people on Wikidata (CC0) with 20 or more of the name. `rules.spellings.name_variants` adds a second spelling in a two-syllable given name after a recognized surname, for syllables that `names.given` does not list. Unmapped name syllables use Revised Romanization as written.",
   "rr": {
     "initials": ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"],
     "vowels": ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"],
@@ -87,6 +87,7 @@
       "원": ["won"],
       "위": ["wi"],
       "유": ["yoo"],
+      "육": ["yook"],
       "윤": ["yoon"],
       "은": ["eun"],
       "이": ["lee"],
@@ -272,7 +273,12 @@
         "이": "yi", "정": "chung", "박": "pak", "장": "chang", "조": "jo", "백": "paik", "임": "im", "전": "chun",
         "고": "koh", "황": "whang", "서": "suh", "한": "hahn", "신": "sin", "유": "yu", "윤": "yun", "오": "o",
         "안": "an", "노": "roh", "문": "mun", "손": "sohn", "허": "huh", "하": "hah", "최": "choe", "심": "sim",
-        "주": "ju", "나": "ra", "지": "chi", "구": "ku", "성": "seong", "엄": "eom", "변": "byon", "곽": "gwak"
+        "주": "ju", "나": "ra", "지": "chi", "구": "ku", "성": "seong", "엄": "eom", "변": "byon", "곽": "gwak",
+        "천": "cheon", "염": "yeom", "공": "gong", "길": "kil", "함": "hahm", "육": "yuk"
+      },
+      "family_others": {
+        "정": "jeong", "전": "jun", "고": "go", "허": "hur", "노": "no", "백": "back", "구": "goo", "지": "jee",
+        "엄": "uhm", "변": "byeon", "염": "youm"
       },
       "name_variants": {
         "병": "byung", "헌": "hun", "후": "hoo", "웅": "woong", "균": "kyun", "신": "shin", "석": "suk", "아": "ah",

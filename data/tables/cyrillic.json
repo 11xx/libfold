@@ -1,5 +1,5 @@
 {
-  "_doc": "Cyrillic. `letters` is the primary reading; a letter missing here takes the reading of the base letter its Unicode name modifies (KA WITH DESCENDER reads as KA). Each style is an alternate reading: `map` overrides the primary letters, and `languages` further overrides them for words with local letter or vocabulary clues. A selected national convention supplies the language. Otherwise language_words and endings give word clues. Ukrainian uk_words apply to both common and national readings, while Ukrainian language_words leave the common spelling available. A word without clues follows the sole language in the text or uses the Russian fallback in mixed text. Its spelling lists override the primary letters. A value [initial, medial] depends on the letter starting a word.",
+  "_doc": "Cyrillic. `letters` is the primary reading; a letter missing here takes the reading of the base letter its Unicode name modifies (KA WITH DESCENDER reads as KA). Each style is an alternate reading: `map` overrides the primary letters, and `languages` further overrides them for words with local letter or vocabulary clues. A selected national convention supplies the language. Otherwise language_words and endings give word clues. Ukrainian uk_words apply to both common and national readings, while Ukrainian language_words leave the common spelling available. A word without clues follows the sole language in the text or uses the Russian fallback in mixed text. Its spelling lists override the primary letters. `western` spells Russian names as Western languages know them: `western_pair` is кс, `western_soft` follows a consonant or a sign, `western_signed` a sign alone, and `western_after_i` ends ия. A value [initial, medial] depends on the letter starting a word.",
   "letters": {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z",
     "и": "i", "й": "i", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
@@ -307,7 +307,7 @@
     "pairs": {
       "uk_local": {"а": "дх", "в": "е", "и": "нч", "к": "аио", "н": "ае", "у": "к", "ц": "яі", "ч": "і", "ь": "к", "я": "х", "і": "в"},
       "be_local": {"а": "е", "е": "ц", "з": "е", "к": "і", "л": "я", "н": "аеы", "о": "ў", "с": "к", "ч": "ы", "і": "чя"},
-      "ending_candidates": {"а": "ехяў", "г": "о", "е": "ц", "з": "ы", "и": "й", "к": "аеі", "л": "ы", "м": "у", "н": "агетя", "о": "гетј", "р": "иы", "с": "я", "т": "ао", "ц": "иыьяі", "ч": "ы", "щ": "ае", "ъ": "т", "ы": "ейляіқң", "я": "т", "і": "вмхчяң"},
+      "ending_candidates": {"в": "оа", "а": "ехяў", "г": "о", "е": "ц", "з": "ы", "и": "йх", "к": "аеі", "л": "ы", "м": "у", "н": "агетяи", "о": "гетј", "р": "иы", "с": "я", "т": "ао", "ц": "иыьяі", "ч": "ы", "щ": "ае", "ъ": "т", "ы": "ейляіқң", "я": "т", "і": "вмхчяң"},
       "ce_pair": {"к": "хъ", "х": "ь"},
       "ce_stick": {"к": "ӏ", "г": "ӏ", "х": "ӏ"},
       "os_pair": {"г": "ъ", "х": "ъ", "д": "ж"},
@@ -315,13 +315,15 @@
       "bg_ia": {"и": "я"},
       "bg_clues": {"ь": "о"},
       "be_clues": {"ч": "ы", "ш": "ы", "ж": "ы"},
-      "ru_ending": {"и": "й", "ы": "й"}
+      "ru_ending": {"и": "й", "ы": "й"},
+      "western_pair": {"к": "с"}
     },
     "sequences": {
       "ky_words": ["жалалабад", "жалалобод", "жаратылыш", "жогорку", "жүрөгүм", "жолдор", "жалал", "жашоо", "жарык", "жомок", "жолу", "жети", "жаш"],
       "uk_local": ["івщина", "ченко", "івськ", "щинах", "град", "щина", "ники", "енки", "шина", "чина", "ивка", "івці", "ович", "івна", "чин", "чук", "чка", "ичі", "ськ", "ове", "цях", "не", "ів", "ця"],
       "be_local": ["шчына", "ойск", "авец", "евец", "скія", "скае", "яны", "ычы", "нне", "ззе", "кае", "цкі", "ец", "ля", "ны", "оў", "іч"],
-      "uk_endings": ["івський", "ського", "цького", "івська", "ському", "цькому", "ницька", "ський", "цький", "ється", "ються", "ська", "цька", "ське", "цьке", "івка", "ївка", "івці", "ські", "іння", "ниця", "ець", "юць", "ів"],
+      "uk_endings": ["івський", "ського", "цького", "івська", "ському", "цькому", "ницька", "ський", "цький", "ється", "ються", "ська", "цька", "ське", "цьке", "івка", "ївка", "івці", "ські", "іння", "ниця", "ець", "юць", "чний", "чних", "ських", "цтво", "цтва",
+        "щини", "ання", "ення", "ися", "ів"],
       "be_endings": ["ўшчына", "авічы", "евічы", "овічы", "шчына", "скія", "цкія", "скае", "цкае", "цкая", "скіх", "скім", "аўка", "авіч", "евіч", "энне", "анне", "ічаў", "ічах", "авец", "цкі", "скі", "цыя", "цыі", "іцы", "ына", "ічы", "ыя"],
       "bg_endings": ["ският", "ището", "ищата", "ният", "овци", "евци", "щата", "ище", "ища", "ият", "ът"],
       "kk_endings": ["кент", "стандық", "лары", "дары", "ауыл", "ының", "інің", "қызы", "ұлы"],
@@ -360,7 +362,12 @@
       "uk_map": {"г": "h", "и": "y", "й": "y"},
       "bg_legacy": {"ъ": "u", "ь": "y", "щ": "sht", "й": "y"},
       "ru_initial": {"е": "ye"},
-      "ru_final": {"й": "y"}
+      "ru_final": {"й": "y"},
+      "western": {"й": "y"},
+      "western_pair": {"к": "x"},
+      "western_soft": {"я": "ia", "ю": "iu"},
+      "western_signed": {"е": "ie"},
+      "western_after_i": {"я": "a"}
     }
   }
 }
