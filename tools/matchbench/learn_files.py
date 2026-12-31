@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make the links files: learn them from the names of more_names.py and give them the cutoffs of cutoffs.py.
+"""Make the links files: learn them from the names of more_names.py and give them the cutoffs of cutoffs.py, raised where
+the gate found one too low.
 
 AnyAscii gets two files of the same kind, learned from the same names, so that gate.py can score every system with the
 library. `make links-tools` builds the two programs that this needs. The files come out the same every time from the
@@ -22,6 +23,7 @@ import trial
 import wikidata
 
 CUTOFFS = Path(__file__).resolve().parent / "trials" / "2026-12-gate-cutoffs.json"
+GATE = Path(__file__).resolve().parent / "blind" / "2026-12-links-gate.json"
 
 
 def names_learned(archives: Path, cache: Path) -> list[sample.Item]:
@@ -42,9 +44,17 @@ def digest(items: list[sample.Item]) -> str:
 
 
 def cutoffs_of(profile: str) -> list[int]:
-    known = json.loads(CUTOFFS.read_text()) if CUTOFFS.exists() else {}
-    rows = [known[f"{profile} {kind}"]["chosen"] if f"{profile} {kind}" in known else {} for kind in trial.KINDS]
-    return [row.get(which, 0) for row in rows for which in ("review", "match")]
+    """For people, then for places. The files that the gate scored came from this without its result."""
+    known, gate = (json.loads(path.read_text()) if path.exists() else {} for path in (CUTOFFS, GATE))
+    found = []
+    for kind in trial.KINDS:
+        row = known.get(f"{profile} {kind}", {}).get("chosen", {"review": 0, "match": 0})
+        for which in ("review", "match"):
+            if gate and not gate["rules"].get(f"{which} of {profile} holds for {kind}", True):
+                asked = gate[kind][f"libfold {profile}, cutoffs of the file"]["what these names ask for"]
+                row[which] = max(row[which], asked[which])
+            found.append(row[which])
+    return found
 
 
 def make_file(task: tuple[str, Path, Path]) -> str:

@@ -81,3 +81,47 @@ points less on people and 43 less on places.
 
 A review of the program before this page was finished found that random pairs were not shared out evenly among the languages, which
 made the lead on people look larger, 1.0 points. The program has counted evenly since, and [a test](../../../tests/test_fold_match_bench.py) works out the same numbers in a second way.
+
+## What it showed
+
+Added after scoring. Everything above this heading is as it was committed before, and the full numbers are in the `.json` beside this
+page. The names are scored now and can't serve as a gate again.
+
+**Both links files pass and go into the repository.** Share of true pairs found, in percent, at 1 wrong in 10,000, on 486,618 true pairs
+of people and 162,514 of places:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `links.full` | 91.8 | 86.2 |
+| `links.small` | 91.3 | 84.8 |
+| AnyAscii's full table | 91.1 | 82.9 |
+| AnyAscii's small table | 90.2 | 81.2 |
+| Ten-line rule | 56.3 | 32.9 |
+| Keys of libfold 0.3.0 | 35.6 | 14.9 |
+
+Points gained, with ranges that hold 95 percent of the draws:
+
+| | People | Places |
+| --- | ---: | ---: |
+| `full` over AnyAscii's full table | 0.6 (0.3 to 1.0) | 3.3 (2.0 to 4.2) |
+| `full` over AnyAscii's small table | 1.5 (1.2 to 1.9) | 5.0 (3.9 to 6.3) |
+| `small` over AnyAscii's small table | 1.1 (0.7 to 1.5) | 3.6 (2.3 to 4.9) |
+| `small` over AnyAscii's full table | 0.2 (-0.1 to 0.6) | 1.9 (0.3 to 2.9) |
+
+By the rules above:
+
+- **The lead of `full`** is there on people and on places over both tables. Over the ten-line rule and the old keys both files gain at least 35 points on
+  people and 51 on places, and no range goes below 34.
+- **The match cutoff for people is raised.** Of 1,000 look-alikes, 2.9 pass the one in `full` and 3.0 the one in `small`, where 2 are allowed. It goes from
+  564 to 692 and from 568 to 700, which these names ask for. Nothing has tested the new ones. `learn_files.py` reads
+  them from the `.json` and changes nothing else in the files. On the same names 55 percent of the true pairs of people are then a match with `full` instead of
+  71, and 52 instead of 68 with `small`. The others go to review. On places 1.6 and 1.5 look-alikes pass, so those cutoffs stay.
+- **The review cutoffs hold.** Of a million random pairs 54 (43 to 66) pass on people and 62 (48 to 78) on places with `full`, 60 (48 to 72) and 59 (44 to 75)
+  with `small`. This is the first fresh sample below 100. A rate is promised after a second one.
+- **No language is behind** AnyAscii's full table on people or on places. The lead is largest in Thai, Tamil and Telugu, and in Arabic and Persian on
+  places. On people it is a tie in 12 of the 23 languages.
+- **The lead rests on no single language.** Without any one of them it stays above zero.
+- **People between Chinese and Japanese** are behind by 3.9 points (3.1 to 4.8). Both languages often write such a name with the same
+  characters. AnyAscii reads them alike in both, and libfold reads each in its own language. The rules look at whole languages, so nothing follows for the files.
+- **The hardest pair** is Chinese with Thai: 70 percent of people and 51 of places.
+- **Names of one word** show no lead on people, 0.5 points (-0.7 to 1.8). Names of more words lead by 0.6 (0.4 to 0.9).

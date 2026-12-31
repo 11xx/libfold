@@ -1,0 +1,2441 @@
+{
+ "rules": {
+  "full leads AnyAscii full": true,
+  "full leads AnyAscii small": true,
+  "small leads AnyAscii small": true,
+  "full is 5 points over every rule": true,
+  "review of full holds for person": true,
+  "match of full holds for person": false,
+  "review of full holds for place": true,
+  "match of full holds for place": true,
+  "small is 5 points over every rule": true,
+  "review of small holds for person": true,
+  "match of small holds for person": false,
+  "review of small holds for place": true,
+  "match of small holds for place": true
+ },
+ "person": {
+  "size": {
+   "items": 8194,
+   "true": 486618,
+   "random": 4999786,
+   "look-alikes": 309508
+  },
+  "found": {
+   "libfold full": 91.771,
+   "libfold small": 91.321,
+   "AnyAscii full": 91.13,
+   "AnyAscii small": 90.242,
+   "ten-line-rule": 56.251,
+   "libfold-0.3-keys": 35.629
+  },
+  "gain": {
+   "libfold full over libfold small": [
+    0.45,
+    0.21,
+    0.696
+   ],
+   "libfold full over AnyAscii full": [
+    0.641,
+    0.339,
+    0.994
+   ],
+   "libfold full over AnyAscii small": [
+    1.529,
+    1.15,
+    1.91
+   ],
+   "libfold full over ten-line-rule": [
+    35.521,
+    34.687,
+    49.041
+   ],
+   "libfold full over libfold-0.3-keys": [
+    56.143,
+    55.164,
+    56.981
+   ],
+   "libfold small over libfold full": [
+    -0.45,
+    -0.696,
+    -0.21
+   ],
+   "libfold small over AnyAscii full": [
+    0.191,
+    -0.132,
+    0.573
+   ],
+   "libfold small over AnyAscii small": [
+    1.079,
+    0.727,
+    1.45
+   ],
+   "libfold small over ten-line-rule": [
+    35.07,
+    34.236,
+    48.552
+   ],
+   "libfold small over libfold-0.3-keys": [
+    55.692,
+    54.728,
+    56.586
+   ]
+  },
+  "libfold full, cutoffs of the file": {
+   "of a million random pairs above review": [
+    53.802,
+    43.438,
+    65.531
+   ],
+   "different pairs of names among them": 266,
+   "of 1,000 look-alikes above match": 2.924,
+   "true above review": 90.415,
+   "true above match": 70.554,
+   "what these names ask for": {
+    "review": 174,
+    "match": 692
+   }
+  },
+  "libfold small, cutoffs of the file": {
+   "of a million random pairs above review": [
+    60.203,
+    48.471,
+    72.294
+   ],
+   "different pairs of names among them": 293,
+   "of 1,000 look-alikes above match": 3.044,
+   "true above review": 89.969,
+   "true above match": 68.388,
+   "what these names ask for": {
+    "review": 187,
+    "match": 700
+   }
+  },
+  "full over AnyAscii full": {
+   "one word": [
+    0.507,
+    -0.667,
+    1.831
+   ],
+   "more words": [
+    0.645,
+    0.395,
+    0.936
+   ],
+   "by language": {
+    "ar": [
+     1.515,
+     1.098,
+     1.978
+    ],
+    "bn": [
+     0.91,
+     0.555,
+     1.276
+    ],
+    "de": [
+     -0.212,
+     -0.497,
+     0.058
+    ],
+    "el": [
+     0.296,
+     -0.015,
+     0.632
+    ],
+    "en": [
+     -0.132,
+     -0.396,
+     0.158
+    ],
+    "fa": [
+     1.682,
+     1.226,
+     2.148
+    ],
+    "fr": [
+     -0.002,
+     -0.285,
+     0.275
+    ],
+    "he": [
+     1.042,
+     0.619,
+     1.503
+    ],
+    "hi": [
+     0.436,
+     0.084,
+     0.844
+    ],
+    "hy": [
+     0.167,
+     -0.065,
+     0.457
+    ],
+    "ja": [
+     0.499,
+     0.033,
+     0.968
+    ],
+    "ka": [
+     0.141,
+     -0.134,
+     0.46
+    ],
+    "ko": [
+     0.77,
+     0.424,
+     1.16
+    ],
+    "lt": [
+     -0.048,
+     -0.516,
+     0.284
+    ],
+    "pl": [
+     -0.16,
+     -0.433,
+     0.109
+    ],
+    "ru": [
+     0.177,
+     -0.099,
+     0.413
+    ],
+    "ta": [
+     2.488,
+     1.555,
+     3.517
+    ],
+    "te": [
+     1.843,
+     1.244,
+     2.573
+    ],
+    "th": [
+     3.58,
+     2.655,
+     4.65
+    ],
+    "tr": [
+     -0.296,
+     -0.576,
+     0.027
+    ],
+    "uk": [
+     0.317,
+     0.056,
+     0.584
+    ],
+    "vi": [
+     -0.244,
+     -0.696,
+     0.126
+    ],
+    "zh": [
+     -0.014,
+     -0.643,
+     0.657
+    ]
+   },
+   "without a language": {
+    "ar": [
+     0.61,
+     0.323,
+     1.009
+    ],
+    "bn": [
+     0.651,
+     0.361,
+     1.063
+    ],
+    "de": [
+     0.634,
+     0.314,
+     0.948
+    ],
+    "el": [
+     0.647,
+     0.342,
+     1.058
+    ],
+    "en": [
+     0.718,
+     0.378,
+     1.04
+    ],
+    "fa": [
+     0.584,
+     0.263,
+     0.94
+    ],
+    "fr": [
+     0.686,
+     0.386,
+     1.032
+    ],
+    "he": [
+     0.593,
+     0.347,
+     1.02
+    ],
+    "hi": [
+     0.696,
+     0.426,
+     1.077
+    ],
+    "hy": [
+     0.648,
+     0.329,
+     1.026
+    ],
+    "ja": [
+     0.628,
+     0.324,
+     1.021
+    ],
+    "ka": [
+     0.679,
+     0.362,
+     1.054
+    ],
+    "ko": [
+     0.612,
+     0.302,
+     0.976
+    ],
+    "lt": [
+     0.7,
+     0.398,
+     1.065
+    ],
+    "pl": [
+     0.689,
+     0.385,
+     1.067
+    ],
+    "ru": [
+     0.601,
+     0.3,
+     0.922
+    ],
+    "ta": [
+     0.543,
+     0.262,
+     0.886
+    ],
+    "te": [
+     0.588,
+     0.312,
+     1.005
+    ],
+    "th": [
+     0.436,
+     0.115,
+     0.777
+    ],
+    "tr": [
+     0.696,
+     0.38,
+     1.002
+    ],
+    "uk": [
+     0.632,
+     0.326,
+     0.996
+    ],
+    "vi": [
+     0.67,
+     0.363,
+     1.003
+    ],
+    "zh": [
+     0.67,
+     0.384,
+     1.006
+    ]
+   },
+   "by pair of scripts": {
+    "arabic and arabic": {
+     "found": 96.299,
+     "gain": [
+      2.189,
+      1.641,
+      2.675
+     ]
+    },
+    "arabic and armenian": {
+     "found": 95.91,
+     "gain": [
+      0.768,
+      0.24,
+      1.272
+     ]
+    },
+    "arabic and bengali": {
+     "found": 95.402,
+     "gain": [
+      1.762,
+      0.976,
+      2.667
+     ]
+    },
+    "arabic and cjk": {
+     "found": 81.417,
+     "gain": [
+      2.357,
+      1.394,
+      3.407
+     ]
+    },
+    "arabic and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 85.549,
+     "gain": [
+      1.033,
+      0.377,
+      1.676
+     ]
+    },
+    "arabic and cyrillic": {
+     "found": 94.972,
+     "gain": [
+      1.269,
+      0.809,
+      1.658
+     ]
+    },
+    "arabic and devanagari": {
+     "found": 94.004,
+     "gain": [
+      1.182,
+      0.541,
+      1.928
+     ]
+    },
+    "arabic and georgian": {
+     "found": 93.226,
+     "gain": [
+      0.64,
+      0.0,
+      1.39
+     ]
+    },
+    "arabic and greek": {
+     "found": 93.382,
+     "gain": [
+      0.457,
+      -0.027,
+      0.972
+     ]
+    },
+    "arabic and hangul": {
+     "found": 94.261,
+     "gain": [
+      1.513,
+      0.904,
+      2.141
+     ]
+    },
+    "arabic and hebrew": {
+     "found": 95.005,
+     "gain": [
+      2.087,
+      1.532,
+      2.814
+     ]
+    },
+    "arabic and latin": {
+     "found": 95.514,
+     "gain": [
+      0.538,
+      0.284,
+      0.789
+     ]
+    },
+    "arabic and tamil": {
+     "found": 91.234,
+     "gain": [
+      6.322,
+      4.04,
+      8.433
+     ]
+    },
+    "arabic and telugu": {
+     "found": 95.161,
+     "gain": [
+      3.474,
+      1.82,
+      5.43
+     ]
+    },
+    "arabic and thai": {
+     "found": 90.668,
+     "gain": [
+      5.074,
+      3.739,
+      6.801
+     ]
+    },
+    "armenian and bengali": {
+     "found": 96.148,
+     "gain": [
+      0.148,
+      -0.765,
+      1.043
+     ]
+    },
+    "armenian and cjk": {
+     "found": 86.112,
+     "gain": [
+      -0.945,
+      -1.856,
+      -0.049
+     ]
+    },
+    "armenian and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 92.947,
+     "gain": [
+      -0.882,
+      -1.361,
+      -0.323
+     ]
+    },
+    "armenian and cyrillic": {
+     "found": 97.48,
+     "gain": [
+      -0.265,
+      -0.47,
+      -0.06
+     ]
+    },
+    "armenian and devanagari": {
+     "found": 95.507,
+     "gain": [
+      0.333,
+      -0.498,
+      1.033
+     ]
+    },
+    "armenian and georgian": {
+     "found": 96.424,
+     "gain": [
+      0.132,
+      -0.267,
+      0.408
+     ]
+    },
+    "armenian and greek": {
+     "found": 95.723,
+     "gain": [
+      -0.233,
+      -0.712,
+      0.23
+     ]
+    },
+    "armenian and hangul": {
+     "found": 96.029,
+     "gain": [
+      -0.503,
+      -1.004,
+      0.057
+     ]
+    },
+    "armenian and hebrew": {
+     "found": 96.229,
+     "gain": [
+      0.333,
+      -0.111,
+      0.861
+     ]
+    },
+    "armenian and latin": {
+     "found": 96.114,
+     "gain": [
+      -0.077,
+      -0.273,
+      0.148
+     ]
+    },
+    "armenian and tamil": {
+     "found": 92.778,
+     "gain": [
+      0.556,
+      -1.292,
+      2.719
+     ]
+    },
+    "armenian and telugu": {
+     "found": 94.531,
+     "gain": [
+      1.562,
+      0.372,
+      3.6
+     ]
+    },
+    "armenian and thai": {
+     "found": 93.323,
+     "gain": [
+      2.703,
+      0.954,
+      4.633
+     ]
+    },
+    "bengali and cjk": {
+     "found": 83.242,
+     "gain": [
+      0.911,
+      -0.44,
+      2.017
+     ]
+    },
+    "bengali and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 89.204,
+     "gain": [
+      0.354,
+      -0.512,
+      1.331
+     ]
+    },
+    "bengali and cyrillic": {
+     "found": 94.95,
+     "gain": [
+      0.737,
+      0.164,
+      1.476
+     ]
+    },
+    "bengali and devanagari": {
+     "found": 93.697,
+     "gain": [
+      0.852,
+      -0.169,
+      1.842
+     ]
+    },
+    "bengali and georgian": {
+     "found": 93.963,
+     "gain": [
+      0.262,
+      -0.777,
+      1.188
+     ]
+    },
+    "bengali and greek": {
+     "found": 96.082,
+     "gain": [
+      0.852,
+      0.0,
+      1.798
+     ]
+    },
+    "bengali and hangul": {
+     "found": 94.541,
+     "gain": [
+      0.109,
+      -0.652,
+      0.831
+     ]
+    },
+    "bengali and hebrew": {
+     "found": 94.444,
+     "gain": [
+      0.667,
+      -0.11,
+      1.517
+     ]
+    },
+    "bengali and latin": {
+     "found": 95.034,
+     "gain": [
+      0.562,
+      0.104,
+      0.962
+     ]
+    },
+    "bengali and tamil": {
+     "found": 92.327,
+     "gain": [
+      2.475,
+      0.718,
+      4.198
+     ]
+    },
+    "bengali and telugu": {
+     "found": 95.327,
+     "gain": [
+      2.181,
+      0.294,
+      4.088
+     ]
+    },
+    "bengali and thai": {
+     "found": 93.424,
+     "gain": [
+      2.268,
+      0.617,
+      4.44
+     ]
+    },
+    "cjk and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 81.267,
+     "gain": [
+      -3.931,
+      -4.81,
+      -3.067
+     ]
+    },
+    "cjk and cyrillic": {
+     "found": 81.874,
+     "gain": [
+      -0.817,
+      -1.472,
+      -0.11
+     ]
+    },
+    "cjk and devanagari": {
+     "found": 84.25,
+     "gain": [
+      0.0,
+      -1.106,
+      1.233
+     ]
+    },
+    "cjk and georgian": {
+     "found": 83.317,
+     "gain": [
+      -0.993,
+      -1.978,
+      0.0
+     ]
+    },
+    "cjk and greek": {
+     "found": 79.82,
+     "gain": [
+      -0.473,
+      -1.471,
+      0.241
+     ]
+    },
+    "cjk and hangul": {
+     "found": 81.972,
+     "gain": [
+      -0.488,
+      -1.306,
+      0.256
+     ]
+    },
+    "cjk and hebrew": {
+     "found": 83.201,
+     "gain": [
+      2.378,
+      1.137,
+      3.636
+     ]
+    },
+    "cjk and latin": {
+     "found": 82.0,
+     "gain": [
+      -1.294,
+      -1.887,
+      -0.715
+     ]
+    },
+    "cjk and tamil": {
+     "found": 80.196,
+     "gain": [
+      3.333,
+      1.268,
+      5.614
+     ]
+    },
+    "cjk and telugu": {
+     "found": 86.432,
+     "gain": [
+      1.759,
+      -0.261,
+      4.092
+     ]
+    },
+    "cjk and thai": {
+     "found": 69.916,
+     "gain": [
+      4.124,
+      2.492,
+      5.867
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and cyrillic": {
+     "found": 88.525,
+     "gain": [
+      0.153,
+      -0.383,
+      0.651
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and devanagari": {
+     "found": 89.337,
+     "gain": [
+      -0.448,
+      -1.36,
+      0.547
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and georgian": {
+     "found": 91.409,
+     "gain": [
+      -0.2,
+      -1.334,
+      0.708
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and greek": {
+     "found": 88.096,
+     "gain": [
+      -0.182,
+      -0.776,
+      0.463
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and hangul": {
+     "found": 91.346,
+     "gain": [
+      5.253,
+      4.278,
+      6.201
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and hebrew": {
+     "found": 90.89,
+     "gain": [
+      1.002,
+      0.412,
+      1.889
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and latin": {
+     "found": 86.627,
+     "gain": [
+      -0.089,
+      -0.56,
+      0.364
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and tamil": {
+     "found": 86.68,
+     "gain": [
+      2.51,
+      0.37,
+      4.574
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and telugu": {
+     "found": 90.487,
+     "gain": [
+      0.696,
+      -1.099,
+      2.697
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and thai": {
+     "found": 74.701,
+     "gain": [
+      5.06,
+      2.941,
+      6.912
+     ]
+    },
+    "cyrillic and cyrillic": {
+     "found": 97.166,
+     "gain": [
+      -0.218,
+      -0.437,
+      -0.048
+     ]
+    },
+    "cyrillic and devanagari": {
+     "found": 93.928,
+     "gain": [
+      -0.064,
+      -0.58,
+      0.418
+     ]
+    },
+    "cyrillic and georgian": {
+     "found": 95.83,
+     "gain": [
+      -0.146,
+      -0.343,
+      0.049
+     ]
+    },
+    "cyrillic and greek": {
+     "found": 93.275,
+     "gain": [
+      -0.289,
+      -0.788,
+      0.123
+     ]
+    },
+    "cyrillic and hangul": {
+     "found": 95.125,
+     "gain": [
+      -0.204,
+      -0.485,
+      0.102
+     ]
+    },
+    "cyrillic and hebrew": {
+     "found": 94.65,
+     "gain": [
+      0.62,
+      0.232,
+      1.093
+     ]
+    },
+    "cyrillic and latin": {
+     "found": 95.513,
+     "gain": [
+      -0.377,
+      -0.601,
+      -0.211
+     ]
+    },
+    "cyrillic and tamil": {
+     "found": 91.403,
+     "gain": [
+      1.954,
+      0.26,
+      3.769
+     ]
+    },
+    "cyrillic and telugu": {
+     "found": 94.433,
+     "gain": [
+      2.0,
+      0.525,
+      3.174
+     ]
+    },
+    "cyrillic and thai": {
+     "found": 88.452,
+     "gain": [
+      2.071,
+      1.079,
+      3.403
+     ]
+    },
+    "devanagari and georgian": {
+     "found": 93.22,
+     "gain": [
+      -0.484,
+      -1.489,
+      0.475
+     ]
+    },
+    "devanagari and greek": {
+     "found": 95.151,
+     "gain": [
+      0.334,
+      -0.807,
+      1.698
+     ]
+    },
+    "devanagari and hangul": {
+     "found": 94.014,
+     "gain": [
+      0.939,
+      0.0,
+      2.058
+     ]
+    },
+    "devanagari and hebrew": {
+     "found": 95.422,
+     "gain": [
+      0.602,
+      -0.258,
+      1.432
+     ]
+    },
+    "devanagari and latin": {
+     "found": 94.276,
+     "gain": [
+      -0.004,
+      -0.312,
+      0.405
+     ]
+    },
+    "devanagari and tamil": {
+     "found": 91.294,
+     "gain": [
+      1.741,
+      0.0,
+      3.562
+     ]
+    },
+    "devanagari and telugu": {
+     "found": 93.636,
+     "gain": [
+      0.303,
+      -0.971,
+      1.593
+     ]
+    },
+    "devanagari and thai": {
+     "found": 91.584,
+     "gain": [
+      3.218,
+      0.735,
+      5.391
+     ]
+    },
+    "georgian and greek": {
+     "found": 92.493,
+     "gain": [
+      -0.134,
+      -1.069,
+      1.032
+     ]
+    },
+    "georgian and hangul": {
+     "found": 93.374,
+     "gain": [
+      -0.368,
+      -0.883,
+      0.125
+     ]
+    },
+    "georgian and hebrew": {
+     "found": 93.302,
+     "gain": [
+      0.588,
+      -0.496,
+      1.498
+     ]
+    },
+    "georgian and latin": {
+     "found": 94.624,
+     "gain": [
+      -0.212,
+      -0.421,
+      -0.051
+     ]
+    },
+    "georgian and tamil": {
+     "found": 93.281,
+     "gain": [
+      0.0,
+      -2.223,
+      2.612
+     ]
+    },
+    "georgian and telugu": {
+     "found": 94.611,
+     "gain": [
+      2.395,
+      0.571,
+      5.36
+     ]
+    },
+    "georgian and thai": {
+     "found": 90.144,
+     "gain": [
+      2.404,
+      0.709,
+      4.592
+     ]
+    },
+    "greek and hangul": {
+     "found": 94.075,
+     "gain": [
+      0.242,
+      -0.234,
+      0.835
+     ]
+    },
+    "greek and hebrew": {
+     "found": 93.761,
+     "gain": [
+      0.116,
+      -0.508,
+      0.889
+     ]
+    },
+    "greek and latin": {
+     "found": 94.542,
+     "gain": [
+      -0.149,
+      -0.465,
+      0.112
+     ]
+    },
+    "greek and tamil": {
+     "found": 93.009,
+     "gain": [
+      2.432,
+      0.543,
+      5.001
+     ]
+    },
+    "greek and telugu": {
+     "found": 96.203,
+     "gain": [
+      2.11,
+      0.422,
+      4.202
+     ]
+    },
+    "greek and thai": {
+     "found": 90.879,
+     "gain": [
+      2.156,
+      0.498,
+      3.661
+     ]
+    },
+    "hangul and hebrew": {
+     "found": 94.572,
+     "gain": [
+      0.659,
+      0.038,
+      1.436
+     ]
+    },
+    "hangul and latin": {
+     "found": 94.888,
+     "gain": [
+      -0.395,
+      -0.735,
+      -0.057
+     ]
+    },
+    "hangul and tamil": {
+     "found": 91.667,
+     "gain": [
+      1.905,
+      -0.239,
+      3.778
+     ]
+    },
+    "hangul and telugu": {
+     "found": 95.092,
+     "gain": [
+      1.84,
+      0.0,
+      4.167
+     ]
+    },
+    "hangul and thai": {
+     "found": 88.45,
+     "gain": [
+      7.492,
+      5.487,
+      9.48
+     ]
+    },
+    "hebrew and latin": {
+     "found": 95.204,
+     "gain": [
+      0.205,
+      -0.167,
+      0.526
+     ]
+    },
+    "hebrew and tamil": {
+     "found": 89.486,
+     "gain": [
+      2.57,
+      0.0,
+      5.569
+     ]
+    },
+    "hebrew and telugu": {
+     "found": 95.37,
+     "gain": [
+      2.469,
+      0.561,
+      4.361
+     ]
+    },
+    "hebrew and thai": {
+     "found": 90.606,
+     "gain": [
+      4.697,
+      2.541,
+      6.349
+     ]
+    },
+    "latin and latin": {
+     "found": 84.386,
+     "gain": [
+      -1.096,
+      -1.68,
+      -0.685
+     ]
+    },
+    "latin and tamil": {
+     "found": 92.738,
+     "gain": [
+      1.486,
+      0.629,
+      2.8
+     ]
+    },
+    "latin and telugu": {
+     "found": 94.313,
+     "gain": [
+      0.595,
+      0.225,
+      1.222
+     ]
+    },
+    "latin and thai": {
+     "found": 89.794,
+     "gain": [
+      2.181,
+      1.324,
+      3.209
+     ]
+    },
+    "tamil and telugu": {
+     "found": 95.455,
+     "gain": [
+      2.652,
+      0.377,
+      5.2
+     ]
+    },
+    "tamil and thai": {
+     "found": 88.973,
+     "gain": [
+      7.605,
+      4.411,
+      10.782
+     ]
+    },
+    "telugu and thai": {
+     "found": 92.529,
+     "gain": [
+      7.471,
+      3.721,
+      12.107
+     ]
+    }
+   }
+  },
+  "behind": [],
+  "rests on": []
+ },
+ "place": {
+  "size": {
+   "items": 3200,
+   "true": 162514,
+   "random": 4999786,
+   "look-alikes": 124180
+  },
+  "found": {
+   "libfold full": 86.243,
+   "libfold small": 84.845,
+   "AnyAscii full": 82.943,
+   "AnyAscii small": 81.23,
+   "ten-line-rule": 32.939,
+   "libfold-0.3-keys": 14.944
+  },
+  "gain": {
+   "libfold full over libfold small": [
+    1.397,
+    0.672,
+    2.341
+   ],
+   "libfold full over AnyAscii full": [
+    3.3,
+    2.041,
+    4.154
+   ],
+   "libfold full over AnyAscii small": [
+    5.013,
+    3.925,
+    6.344
+   ],
+   "libfold full over ten-line-rule": [
+    53.303,
+    50.997,
+    55.303
+   ],
+   "libfold full over libfold-0.3-keys": [
+    71.299,
+    40.221,
+    72.984
+   ],
+   "libfold small over libfold full": [
+    -1.397,
+    -2.341,
+    -0.672
+   ],
+   "libfold small over AnyAscii full": [
+    1.903,
+    0.33,
+    2.874
+   ],
+   "libfold small over AnyAscii small": [
+    3.616,
+    2.304,
+    4.851
+   ],
+   "libfold small over ten-line-rule": [
+    51.906,
+    49.306,
+    53.972
+   ],
+   "libfold small over libfold-0.3-keys": [
+    69.902,
+    38.724,
+    71.599
+   ]
+  },
+  "libfold full, cutoffs of the file": {
+   "of a million random pairs above review": [
+    61.603,
+    47.814,
+    77.67
+   ],
+   "different pairs of names among them": 261,
+   "of 1,000 look-alikes above match": 1.57,
+   "true above review": 83.191,
+   "true above match": 38.794,
+   "what these names ask for": {
+    "review": 205,
+    "match": 560
+   }
+  },
+  "libfold small, cutoffs of the file": {
+   "of a million random pairs above review": [
+    58.603,
+    44.285,
+    74.933
+   ],
+   "different pairs of names among them": 244,
+   "of 1,000 look-alikes above match": 1.546,
+   "true above review": 80.864,
+   "true above match": 37.121,
+   "what these names ask for": {
+    "review": 210,
+    "match": 570
+   }
+  },
+  "full over AnyAscii full": {
+   "one word": [
+    3.347,
+    1.987,
+    4.231
+   ],
+   "more words": [
+    2.965,
+    1.52,
+    4.615
+   ],
+   "by language": {
+    "ar": [
+     7.449,
+     5.276,
+     9.437
+    ],
+    "bn": [
+     3.044,
+     1.07,
+     4.533
+    ],
+    "de": [
+     0.846,
+     -0.095,
+     1.392
+    ],
+    "el": [
+     2.229,
+     1.106,
+     3.147
+    ],
+    "en": [
+     0.73,
+     -0.159,
+     1.351
+    ],
+    "fa": [
+     6.657,
+     4.607,
+     8.21
+    ],
+    "fr": [
+     1.074,
+     0.263,
+     1.615
+    ],
+    "he": [
+     5.529,
+     3.025,
+     7.027
+    ],
+    "hi": [
+     2.595,
+     1.26,
+     3.714
+    ],
+    "hy": [
+     1.691,
+     0.453,
+     2.365
+    ],
+    "ja": [
+     5.592,
+     3.565,
+     7.039
+    ],
+    "ka": [
+     1.575,
+     0.345,
+     2.305
+    ],
+    "ko": [
+     3.164,
+     1.448,
+     4.216
+    ],
+    "lt": [
+     2.153,
+     0.856,
+     2.914
+    ],
+    "pl": [
+     1.075,
+     0.247,
+     1.748
+    ],
+    "ru": [
+     1.757,
+     0.743,
+     2.386
+    ],
+    "ta": [
+     7.052,
+     4.805,
+     9.011
+    ],
+    "te": [
+     5.523,
+     3.698,
+     7.509
+    ],
+    "th": [
+     11.278,
+     7.839,
+     14.143
+    ],
+    "tr": [
+     0.89,
+     -0.126,
+     1.492
+    ],
+    "uk": [
+     1.434,
+     0.513,
+     2.125
+    ],
+    "vi": [
+     0.659,
+     -0.368,
+     1.248
+    ],
+    "zh": [
+     1.902,
+     0.125,
+     2.911
+    ]
+   },
+   "without a language": {
+    "ar": [
+     2.779,
+     1.738,
+     3.792
+    ],
+    "bn": [
+     3.324,
+     2.278,
+     4.323
+    ],
+    "de": [
+     3.185,
+     1.987,
+     4.187
+    ],
+    "el": [
+     3.272,
+     2.105,
+     4.387
+    ],
+    "en": [
+     3.112,
+     2.041,
+     4.336
+    ],
+    "fa": [
+     2.858,
+     1.8,
+     3.839
+    ],
+    "fr": [
+     3.512,
+     2.188,
+     4.41
+    ],
+    "he": [
+     3.131,
+     2.011,
+     4.048
+    ],
+    "hi": [
+     3.263,
+     2.111,
+     4.382
+    ],
+    "hy": [
+     3.279,
+     2.061,
+     4.31
+    ],
+    "ja": [
+     2.586,
+     1.58,
+     3.837
+    ],
+    "ka": [
+     3.338,
+     2.211,
+     4.365
+    ],
+    "ko": [
+     3.189,
+     2.067,
+     4.207
+    ],
+    "lt": [
+     3.236,
+     2.085,
+     4.308
+    ],
+    "pl": [
+     3.298,
+     2.06,
+     4.29
+    ],
+    "ru": [
+     3.109,
+     1.902,
+     4.209
+    ],
+    "ta": [
+     3.007,
+     1.92,
+     3.943
+    ],
+    "te": [
+     3.275,
+     2.049,
+     4.226
+    ],
+    "th": [
+     2.602,
+     1.542,
+     3.575
+    ],
+    "tr": [
+     3.182,
+     2.079,
+     4.261
+    ],
+    "uk": [
+     3.171,
+     2.108,
+     4.354
+    ],
+    "vi": [
+     2.999,
+     2.085,
+     4.23
+    ],
+    "zh": [
+     3.238,
+     2.153,
+     4.322
+    ]
+   },
+   "by pair of scripts": {
+    "arabic and arabic": {
+     "found": 87.255,
+     "gain": [
+      10.675,
+      7.709,
+      13.634
+     ]
+    },
+    "arabic and armenian": {
+     "found": 89.164,
+     "gain": [
+      4.809,
+      2.6,
+      6.878
+     ]
+    },
+    "arabic and bengali": {
+     "found": 83.504,
+     "gain": [
+      11.899,
+      6.827,
+      15.902
+     ]
+    },
+    "arabic and cjk": {
+     "found": 71.155,
+     "gain": [
+      9.501,
+      6.214,
+      11.789
+     ]
+    },
+    "arabic and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 79.186,
+     "gain": [
+      8.048,
+      5.179,
+      10.49
+     ]
+    },
+    "arabic and cyrillic": {
+     "found": 88.554,
+     "gain": [
+      4.829,
+      3.241,
+      6.423
+     ]
+    },
+    "arabic and devanagari": {
+     "found": 85.612,
+     "gain": [
+      5.497,
+      2.428,
+      8.963
+     ]
+    },
+    "arabic and georgian": {
+     "found": 88.212,
+     "gain": [
+      5.944,
+      2.698,
+      8.649
+     ]
+    },
+    "arabic and greek": {
+     "found": 84.01,
+     "gain": [
+      5.399,
+      2.714,
+      8.081
+     ]
+    },
+    "arabic and hangul": {
+     "found": 78.634,
+     "gain": [
+      10.483,
+      7.052,
+      14.045
+     ]
+    },
+    "arabic and hebrew": {
+     "found": 81.187,
+     "gain": [
+      9.167,
+      6.155,
+      12.827
+     ]
+    },
+    "arabic and latin": {
+     "found": 89.732,
+     "gain": [
+      3.472,
+      2.04,
+      4.865
+     ]
+    },
+    "arabic and tamil": {
+     "found": 78.453,
+     "gain": [
+      12.45,
+      7.196,
+      17.861
+     ]
+    },
+    "arabic and telugu": {
+     "found": 82.827,
+     "gain": [
+      10.312,
+      6.049,
+      14.24
+     ]
+    },
+    "arabic and thai": {
+     "found": 76.576,
+     "gain": [
+      17.019,
+      10.503,
+      22.815
+     ]
+    },
+    "armenian and bengali": {
+     "found": 85.507,
+     "gain": [
+      1.449,
+      -4.082,
+      6.522
+     ]
+    },
+    "armenian and cjk": {
+     "found": 82.81,
+     "gain": [
+      0.273,
+      -1.743,
+      1.286
+     ]
+    },
+    "armenian and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 91.199,
+     "gain": [
+      1.498,
+      -0.903,
+      3.019
+     ]
+    },
+    "armenian and cyrillic": {
+     "found": 96.462,
+     "gain": [
+      0.27,
+      -0.303,
+      0.749
+     ]
+    },
+    "armenian and devanagari": {
+     "found": 87.805,
+     "gain": [
+      0.0,
+      -2.9,
+      1.933
+     ]
+    },
+    "armenian and georgian": {
+     "found": 95.437,
+     "gain": [
+      -0.38,
+      -2.128,
+      0.399
+     ]
+    },
+    "armenian and greek": {
+     "found": 94.406,
+     "gain": [
+      1.399,
+      -0.005,
+      2.607
+     ]
+    },
+    "armenian and hangul": {
+     "found": 88.316,
+     "gain": [
+      -2.749,
+      -5.377,
+      -0.377
+     ]
+    },
+    "armenian and hebrew": {
+     "found": 85.992,
+     "gain": [
+      5.447,
+      1.39,
+      8.3
+     ]
+    },
+    "armenian and latin": {
+     "found": 92.51,
+     "gain": [
+      -0.012,
+      -1.387,
+      0.491
+     ]
+    },
+    "armenian and tamil": {
+     "found": 83.704,
+     "gain": [
+      8.148,
+      2.458,
+      13.56
+     ]
+    },
+    "armenian and telugu": {
+     "found": 83.721,
+     "gain": [
+      1.55,
+      -3.364,
+      6.613
+     ]
+    },
+    "armenian and thai": {
+     "found": 83.333,
+     "gain": [
+      10.494,
+      4.928,
+      17.074
+     ]
+    },
+    "bengali and cjk": {
+     "found": 65.13,
+     "gain": [
+      2.017,
+      -2.609,
+      4.748
+     ]
+    },
+    "bengali and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 77.603,
+     "gain": [
+      5.994,
+      1.219,
+      10.034
+     ]
+    },
+    "bengali and cyrillic": {
+     "found": 88.561,
+     "gain": [
+      1.836,
+      -1.455,
+      4.497
+     ]
+    },
+    "bengali and devanagari": {
+     "found": 94.545,
+     "gain": [
+      4.242,
+      1.32,
+      7.463
+     ]
+    },
+    "bengali and georgian": {
+     "found": 86.555,
+     "gain": [
+      -3.361,
+      -6.838,
+      0.0
+     ]
+    },
+    "bengali and greek": {
+     "found": 88.987,
+     "gain": [
+      2.203,
+      -0.763,
+      6.221
+     ]
+    },
+    "bengali and hangul": {
+     "found": 84.932,
+     "gain": [
+      2.74,
+      -1.339,
+      6.187
+     ]
+    },
+    "bengali and hebrew": {
+     "found": 82.051,
+     "gain": [
+      5.641,
+      0.0,
+      10.556
+     ]
+    },
+    "bengali and latin": {
+     "found": 90.511,
+     "gain": [
+      0.306,
+      -1.701,
+      1.817
+     ]
+    },
+    "bengali and tamil": {
+     "found": 85.574,
+     "gain": [
+      5.246,
+      1.342,
+      9.455
+     ]
+    },
+    "bengali and telugu": {
+     "found": 88.153,
+     "gain": [
+      4.181,
+      1.123,
+      7.582
+     ]
+    },
+    "bengali and thai": {
+     "found": 78.505,
+     "gain": [
+      7.009,
+      1.571,
+      11.815
+     ]
+    },
+    "cjk and cjk/hiragana/katakana/katakana-hiragana": {
+     "found": 77.347,
+     "gain": [
+      -1.707,
+      -4.021,
+      -0.381
+     ]
+    },
+    "cjk and cyrillic": {
+     "found": 80.367,
+     "gain": [
+      -0.044,
+      -1.482,
+      0.89
+     ]
+    },
+    "cjk and devanagari": {
+     "found": 73.929,
+     "gain": [
+      0.536,
+      -2.132,
+      2.891
+     ]
+    },
+    "cjk and georgian": {
+     "found": 84.773,
+     "gain": [
+      -0.227,
+      -2.018,
+      0.465
+     ]
+    },
+    "cjk and greek": {
+     "found": 77.133,
+     "gain": [
+      -0.109,
+      -2.106,
+      1.488
+     ]
+    },
+    "cjk and hangul": {
+     "found": 72.231,
+     "gain": [
+      1.248,
+      -1.272,
+      3.111
+     ]
+    },
+    "cjk and hebrew": {
+     "found": 64.195,
+     "gain": [
+      9.222,
+      4.159,
+      12.335
+     ]
+    },
+    "cjk and latin": {
+     "found": 78.291,
+     "gain": [
+      -0.861,
+      -2.197,
+      -0.097
+     ]
+    },
+    "cjk and tamil": {
+     "found": 60.177,
+     "gain": [
+      6.49,
+      0.893,
+      9.497
+     ]
+    },
+    "cjk and telugu": {
+     "found": 63.176,
+     "gain": [
+      5.743,
+      1.294,
+      9.094
+     ]
+    },
+    "cjk and thai": {
+     "found": 51.368,
+     "gain": [
+      5.471,
+      1.223,
+      9.805
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and cyrillic": {
+     "found": 88.736,
+     "gain": [
+      2.814,
+      1.136,
+      3.991
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and devanagari": {
+     "found": 84.501,
+     "gain": [
+      4.883,
+      1.431,
+      8.316
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and georgian": {
+     "found": 89.643,
+     "gain": [
+      1.429,
+      -1.985,
+      4.014
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and greek": {
+     "found": 86.877,
+     "gain": [
+      3.156,
+      0.698,
+      5.423
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and hangul": {
+     "found": 88.651,
+     "gain": [
+      9.211,
+      5.728,
+      12.396
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and hebrew": {
+     "found": 74.786,
+     "gain": [
+      8.974,
+      4.375,
+      12.026
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and latin": {
+     "found": 87.95,
+     "gain": [
+      3.107,
+      1.446,
+      4.393
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and tamil": {
+     "found": 74.11,
+     "gain": [
+      11.327,
+      6.18,
+      15.885
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and telugu": {
+     "found": 80.969,
+     "gain": [
+      15.225,
+      9.884,
+      20.431
+     ]
+    },
+    "cjk/hiragana/katakana/katakana-hiragana and thai": {
+     "found": 68.59,
+     "gain": [
+      19.551,
+      13.923,
+      24.087
+     ]
+    },
+    "cyrillic and cyrillic": {
+     "found": 94.904,
+     "gain": [
+      -0.673,
+      -2.091,
+      0.0
+     ]
+    },
+    "cyrillic and devanagari": {
+     "found": 92.221,
+     "gain": [
+      1.112,
+      -0.545,
+      2.509
+     ]
+    },
+    "cyrillic and georgian": {
+     "found": 96.433,
+     "gain": [
+      0.0,
+      -1.064,
+      0.543
+     ]
+    },
+    "cyrillic and greek": {
+     "found": 94.597,
+     "gain": [
+      0.492,
+      -0.459,
+      1.373
+     ]
+    },
+    "cyrillic and hangul": {
+     "found": 87.715,
+     "gain": [
+      -0.169,
+      -2.266,
+      1.429
+     ]
+    },
+    "cyrillic and hebrew": {
+     "found": 86.858,
+     "gain": [
+      3.811,
+      0.825,
+      5.835
+     ]
+    },
+    "cyrillic and latin": {
+     "found": 94.502,
+     "gain": [
+      -0.182,
+      -0.809,
+      0.222
+     ]
+    },
+    "cyrillic and tamil": {
+     "found": 85.091,
+     "gain": [
+      4.89,
+      1.434,
+      8.128
+     ]
+    },
+    "cyrillic and telugu": {
+     "found": 89.022,
+     "gain": [
+      3.018,
+      0.219,
+      6.67
+     ]
+    },
+    "cyrillic and thai": {
+     "found": 85.959,
+     "gain": [
+      9.361,
+      5.338,
+      13.1
+     ]
+    },
+    "devanagari and georgian": {
+     "found": 89.024,
+     "gain": [
+      1.22,
+      -3.125,
+      4.197
+     ]
+    },
+    "devanagari and greek": {
+     "found": 89.61,
+     "gain": [
+      2.922,
+      0.0,
+      5.363
+     ]
+    },
+    "devanagari and hangul": {
+     "found": 87.042,
+     "gain": [
+      2.254,
+      -1.525,
+      4.788
+     ]
+    },
+    "devanagari and hebrew": {
+     "found": 84.559,
+     "gain": [
+      2.206,
+      -1.852,
+      5.797
+     ]
+    },
+    "devanagari and latin": {
+     "found": 92.537,
+     "gain": [
+      0.819,
+      -0.365,
+      1.881
+     ]
+    },
+    "devanagari and tamil": {
+     "found": 90.093,
+     "gain": [
+      4.644,
+      2.147,
+      8.176
+     ]
+    },
+    "devanagari and telugu": {
+     "found": 92.123,
+     "gain": [
+      5.479,
+      2.592,
+      8.254
+     ]
+    },
+    "devanagari and thai": {
+     "found": 82.627,
+     "gain": [
+      9.746,
+      5.158,
+      15.257
+     ]
+    },
+    "georgian and greek": {
+     "found": 90.0,
+     "gain": [
+      0.0,
+      -3.078,
+      2.527
+     ]
+    },
+    "georgian and hangul": {
+     "found": 90.374,
+     "gain": [
+      0.535,
+      -1.588,
+      1.64
+     ]
+    },
+    "georgian and hebrew": {
+     "found": 82.386,
+     "gain": [
+      4.545,
+      -0.65,
+      8.671
+     ]
+    },
+    "georgian and latin": {
+     "found": 94.357,
+     "gain": [
+      -0.044,
+      -0.814,
+      0.342
+     ]
+    },
+    "georgian and tamil": {
+     "found": 84.034,
+     "gain": [
+      9.244,
+      3.738,
+      14.151
+     ]
+    },
+    "georgian and telugu": {
+     "found": 82.243,
+     "gain": [
+      1.869,
+      -3.775,
+      7.503
+     ]
+    },
+    "georgian and thai": {
+     "found": 82.09,
+     "gain": [
+      8.209,
+      1.934,
+      15.328
+     ]
+    },
+    "greek and hangul": {
+     "found": 89.751,
+     "gain": [
+      0.0,
+      -3.371,
+      1.966
+     ]
+    },
+    "greek and hebrew": {
+     "found": 83.175,
+     "gain": [
+      5.079,
+      1.319,
+      8.183
+     ]
+    },
+    "greek and latin": {
+     "found": 92.255,
+     "gain": [
+      -0.102,
+      -1.091,
+      0.555
+     ]
+    },
+    "greek and tamil": {
+     "found": 84.956,
+     "gain": [
+      8.407,
+      3.861,
+      12.919
+     ]
+    },
+    "greek and telugu": {
+     "found": 87.156,
+     "gain": [
+      3.67,
+      -1.299,
+      8.613
+     ]
+    },
+    "greek and thai": {
+     "found": 82.329,
+     "gain": [
+      11.245,
+      5.302,
+      15.92
+     ]
+    },
+    "hangul and hebrew": {
+     "found": 76.012,
+     "gain": [
+      6.542,
+      1.034,
+      10.934
+     ]
+    },
+    "hangul and latin": {
+     "found": 88.804,
+     "gain": [
+      -0.322,
+      -2.073,
+      0.712
+     ]
+    },
+    "hangul and tamil": {
+     "found": 80.556,
+     "gain": [
+      11.806,
+      7.271,
+      15.672
+     ]
+    },
+    "hangul and telugu": {
+     "found": 81.455,
+     "gain": [
+      6.182,
+      1.459,
+      10.728
+     ]
+    },
+    "hangul and thai": {
+     "found": 74.074,
+     "gain": [
+      13.468,
+      8.449,
+      18.328
+     ]
+    },
+    "hebrew and latin": {
+     "found": 86.139,
+     "gain": [
+      3.091,
+      0.453,
+      4.754
+     ]
+    },
+    "hebrew and tamil": {
+     "found": 75.0,
+     "gain": [
+      8.163,
+      1.529,
+      13.974
+     ]
+    },
+    "hebrew and telugu": {
+     "found": 81.006,
+     "gain": [
+      5.028,
+      -0.556,
+      9.46
+     ]
+    },
+    "hebrew and thai": {
+     "found": 73.604,
+     "gain": [
+      13.198,
+      6.283,
+      19.231
+     ]
+    },
+    "latin and latin": {
+     "found": 81.09,
+     "gain": [
+      -0.852,
+      -1.651,
+      -0.182
+     ]
+    },
+    "latin and tamil": {
+     "found": 88.582,
+     "gain": [
+      3.41,
+      1.09,
+      5.399
+     ]
+    },
+    "latin and telugu": {
+     "found": 92.766,
+     "gain": [
+      3.053,
+      1.234,
+      5.219
+     ]
+    },
+    "latin and thai": {
+     "found": 84.863,
+     "gain": [
+      9.432,
+      5.666,
+      12.447
+     ]
+    },
+    "tamil and telugu": {
+     "found": 88.502,
+     "gain": [
+      8.362,
+      4.894,
+      12.821
+     ]
+    },
+    "tamil and thai": {
+     "found": 80.0,
+     "gain": [
+      14.762,
+      9.588,
+      20.738
+     ]
+    },
+    "telugu and thai": {
+     "found": 82.353,
+     "gain": [
+      16.176,
+      9.372,
+      21.829
+     ]
+    }
+   }
+  },
+  "behind": [],
+  "rests on": []
+ }
+}
