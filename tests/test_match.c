@@ -525,12 +525,17 @@ static void test_places(const fold_links *links) {
     begins[1] = UINT32_MAX;
     reading.source_end = NULL;
     CHECK(fold_match_prepare(links, NULL, 0, &reading, 1, &name) == FOLD_INVALID_ARGUMENT && name == NULL);
+    reading.source = NULL;
+    ends[1] = 12;
+    reading.source_end = ends;
+    CHECK(fold_match_prepare(links, NULL, 0, &reading, 1, &name) == FOLD_INVALID_ARGUMENT && name == NULL);
 }
 
 static void test_answers(const fold_links *links) {
     fold_match_cutoffs cutoffs;
     CHECK(fold_links_cutoffs(links, "people", 6, &cutoffs) == FOLD_OK && cutoffs.review == -32 && cutoffs.match == 160);
     CHECK(fold_links_cutoffs(links, "places", 6, &cutoffs) == FOLD_INVALID_ARGUMENT);
+    CHECK(fold_links_cutoffs(links, "people\0", 7, &cutoffs) == FOLD_INVALID_ARGUMENT);
     static const struct {
         int32_t score;
         bool comparable;

@@ -417,16 +417,24 @@ static bool within(const fold_match_part *link, const fold_match_part *word) {
            link->b_end <= word->b_end;
 }
 
-/* The links of a word from number k on, such as Ш>Sh, with those that share a character as one. Returns the next k. */
+static bool overlap(uint32_t begin, uint32_t end, uint32_t other_begin, uint32_t other_end) {
+    return begin < other_end && other_begin < end;
+}
+
+/* The links of a word from number k on, such as Ш>Sh, with those that share a character as one. Thai writes some vowels
+ * before the letter they follow, so a link can stand left of the last one. Returns the next k. */
 static size_t print_links(const cli_args *args, const fold_match_detail *detail, const fold_match_part *word,
                           size_t k) {
     while (k < detail->link_count && within(&detail->links[k], word)) {
         fold_match_part group = detail->links[k++];
         for (; k < detail->link_count && within(&detail->links[k], word); k++) {
             const fold_match_part *next = &detail->links[k];
-            if (next->a_begin >= group.a_end && next->b_begin >= group.b_end) {
+            if (!overlap(next->a_begin, next->a_end, group.a_begin, group.a_end) &&
+                !overlap(next->b_begin, next->b_end, group.b_begin, group.b_end)) {
                 break;
             }
+            group.a_begin = next->a_begin < group.a_begin ? next->a_begin : group.a_begin;
+            group.b_begin = next->b_begin < group.b_begin ? next->b_begin : group.b_begin;
             group.a_end = next->a_end > group.a_end ? next->a_end : group.a_end;
             group.b_end = next->b_end > group.b_end ? next->b_end : group.b_end;
         }

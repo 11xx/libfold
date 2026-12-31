@@ -78,6 +78,12 @@ class MatchCommand(unittest.TestCase):
         self.assertEqual((found.returncode, found.stdout.split(":")[0]), (0, "match"))
         self.assertIn("'sr' by the general row", found.stderr)
 
+    def test_parts_in_another_order_than_written(self) -> None:
+        self.assertIn("  ใหม่ = mai  +242  ม่>m ให>ai\n", match("people", "th", "ใหม่", "en", "mai").stdout)
+
+    def test_a_comma_is_no_part_of_a_name(self) -> None:
+        self.assertIn("  محمد = Muhammad ", match("people", "ar", "محمد،علي", "en", "Ali Muhammad").stdout)
+
     def test_no_reading(self) -> None:
         self.assertEqual(match("people", "en", "!!", "ru", "Иван").stdout, "review: a name could not be read\n")
 

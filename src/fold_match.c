@@ -93,7 +93,7 @@ static span span_of(const fold_match_reading *text, size_t i) {
 }
 
 static bool valid_reading(const fold_match_reading *text) {
-    if (text->text == NULL && text->len > 0) {
+    if ((text->text == NULL && text->len > 0) || (text->source == NULL && text->source_end != NULL)) {
         return false;
     }
     for (size_t i = 0; text->source != NULL && i < text->len; i++) {
@@ -311,6 +311,9 @@ fold_status fold_internal_match_prepare(const fold_links *links, const fold_allo
     for (size_t i = 0; i < count; i++) {
         if (!valid_reading(&readings[i])) {
             return FOLD_INVALID_ARGUMENT;
+        }
+        if (readings[i].source == NULL && (uint64_t)readings[i].len > UINT32_MAX) {
+            return FOLD_OVERFLOW; /* Its bytes can't be counted. */
         }
     }
     fold_allocator resolved = {0};

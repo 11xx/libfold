@@ -171,7 +171,7 @@ fold_status fold_links_language(const fold_links *links, const char *code, size_
 }
 
 fold_status fold_links_cutoffs(const fold_links *links, const char *kind, size_t len, fold_match_cutoffs *out) {
-    if (links == NULL || kind == NULL || out == NULL || len == 0 || len > 8) {
+    if (links == NULL || kind == NULL || out == NULL || len == 0 || len > 8 || memchr(kind, 0, len) != NULL) {
         return FOLD_INVALID_ARGUMENT;
     }
     char key[8] = {0};

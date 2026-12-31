@@ -352,7 +352,7 @@ FOLD_API fold_status fold_links_language(const fold_links *links, const char *co
 enum {
     FOLD_MATCH_READINGS = 64, /* Readings kept for one name. */
     FOLD_MATCH_LETTERS = 40, /* Letters in one reading, without its spaces. */
-    FOLD_MATCH_WORDS = 6, /* Words that can be paired in any order. */
+    FOLD_MATCH_WORDS = 6, /* Words that can be paired in any order. More keep their order. */
     FOLD_MATCH_UNIT = 32, /* What one unit of natural-log evidence counts in a score. */
 };
 
@@ -361,7 +361,8 @@ typedef struct fold_match_reading {
     const char *text;
     size_t len;
     /* For each byte, where in the original its letter begins and ends, the end exclusive. Each byte has to end after it
-     * begins. Without source_end a letter takes one place, and without source as well the bytes are counted. */
+     * begins. Without source_end a letter takes one place. Without either, the bytes are counted. source_end alone is
+     * invalid. */
     const uint32_t *source;
     const uint32_t *source_end;
 } fold_match_reading;
@@ -375,7 +376,8 @@ typedef struct fold_match_name fold_match_name;
 typedef struct fold_match {
     int32_t score; /* In FOLD_MATCH_UNIT parts. Above zero, the names look more like one name than like two. */
     bool comparable; /* False when a name has no usable reading. The score is then INT32_MIN. */
-    bool complete; /* False when a reading was over a limit or has a letter the links do not know. */
+    bool complete; /* False when a reading was over the limit of readings or letters, or has a letter the links do not
+                    * know. Words over the limit of words do not count here. */
 } fold_match;
 
 /* Read a name by the conventions of its language, a code such as ja, and make it ready to compare. A language that the
@@ -437,7 +439,8 @@ typedef struct fold_match_cutoffs {
     int32_t match;
 } fold_match_cutoffs;
 
-/* The cutoffs of the links for a kind: people or places. FOLD_INVALID_ARGUMENT for any other. */
+/* The cutoffs of the links for a kind of name: people or places in the files that come with libfold.
+ * FOLD_INVALID_ARGUMENT for a kind that the links lack. */
 FOLD_API fold_status fold_links_cutoffs(const fold_links *links, const char *kind, size_t len, fold_match_cutoffs *out);
 
 enum {

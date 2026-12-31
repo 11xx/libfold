@@ -110,8 +110,8 @@ static void add_reading(reading_list *list, const fold_match_reading *reading, u
     list->items[list->count++] = *reading;
 }
 
-static fold_status prepare_readings(const fold_links *links, const fold_allocator *alloc, uint32_t language,
-                                    const char *src, size_t src_len, const fold_all_result *all,
+static fold_status prepare_readings(const fold_links *links, const fold_tables *tables, const fold_allocator *alloc,
+                                    uint32_t language, const char *src, size_t src_len, const fold_all_result *all,
                                     fold_match_name **out) {
     size_t letters = 0;
     for (size_t i = 0; i < all->count; i++) {
@@ -130,7 +130,8 @@ static fold_status prepare_readings(const fold_links *links, const fold_allocato
     for (size_t at = 0; at < src_len;) {
         uint32_t cp = 0;
         at += fold_internal_decode_utf8(src, src_len, at, &cp);
-        b.places[b.place_count++] = fold_internal_is_separator(cp) ? PLACE_BETWEEN : PLACE_SILENT;
+        bool between = fold_internal_is_separator(cp) || fold_internal_is_break(tables, cp);
+        b.places[b.place_count++] = between ? PLACE_BETWEEN : PLACE_SILENT;
     }
     reading_list list = {.complete = all->complete};
     for (size_t i = 0; i < all->count; i++) {
@@ -173,6 +174,7 @@ fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *
     }
     fold_allocator resolved = {0};
     fold_status st = fold_internal_resolve_alloc(alloc, &resolved);
+    st = st == FOLD_OK ? fold_internal_resolve_tables(tables, &tables) : st;
     if (st != FOLD_OK) {
         return st;
     }
@@ -185,7 +187,7 @@ fold_status fold_match_prepare_text(const fold_links *links, const fold_tables *
     fold_all_result all = {0};
     st = fold_all(tables, &resolved, text, text_len, &(fold_options){.conventions = &conventions}, &all);
     if (st == FOLD_OK) {
-        st = prepare_readings(links, &resolved, number, text, text_len, &all, out);
+        st = prepare_readings(links, tables, &resolved, number, text, text_len, &all, out);
         fold_all_free(&resolved, &all);
     }
     return st;
