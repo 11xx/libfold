@@ -1,8 +1,8 @@
 # A search box for names and titles
 
 A recipe to copy into your program. It uses `fold_tokens` as it is and
-adds only simple rules. With a links file it also finds names that only sound
-alike. [search.py](search.py) keeps the index in SQLite FTS5.
+adds only simple rules. With a [links file](../../data/LINKS.md) it also finds names
+that only sound alike. [search.py](search.py) keeps the index in SQLite FTS5.
 [search.js](search.js) keeps it in the memory of a page. Both return the same
 results in the same order.
 
@@ -43,11 +43,11 @@ A title spelled for another language often shares no word with what was typed. W
 for Chostakovitch and for ショスタコーヴィチ:
 
 ```sh
-examples/search/search.py --links links.small Chostakovitch ショスタコーヴィチ
+examples/search/search.py Chostakovitch ショスタコーヴィチ
 ```
 
-Both programs look for `data/links/links.small`, and without it they do the first step only. The
-page loads the small file, which has 123 KB.
+Both programs use `data/links/links.small`, which has 123 KB. Without a links file they do the first
+step only.
 
 These hits come after all others and never move one. They say `sounds like` and carry the score
 of [the matcher](../../docs/matching.md). Show them as a guess. The score orders them and is not a percentage.
@@ -103,10 +103,10 @@ that sound alike, from `links.small`. It was measured on the cities only.
 | The same in the other order | 1,623 | 87.7 | 92.2 | 92.2 | |
 | The same, the space left out | 1,623 | 8.2 | 2.3 | 97.6 | |
 | The same, one space too many | 1,213 | 0.0 | 0.0 | 93.6 | |
-| City typed in English, title in another language | 1,673 | 23.3 | 28.2 | 28.2 | 59.8 |
+| City typed in English, title in another language | 1,673 | 23.3 | 28.2 | 28.2 | 59.9 |
 | City typed in another language, title in English | 600 | 22.2 | 26.2 | 29.3 | 72.5 |
-| City in two languages, neither English | 1,740 | 7.0 | 14.0 | 19.0 | 71.8 |
-| The same, with the English name supplied | 1,740 | 11.2 | 18.6 | 23.9 | 76.3 |
+| City in two languages, neither English | 1,740 | 7.0 | 14.0 | 19.0 | 71.9 |
+| The same, with the English name supplied | 1,740 | 11.2 | 18.6 | 23.9 | 76.4 |
 
 Where the first title was wrong for an unfinished word or two words, the right one was
 in the first ten at least 99.4 percent of the time. For cities, a different
@@ -117,7 +117,7 @@ Three more counts show what links do in longer titles and when the city is not t
 
 | Search with links | Searches | Result |
 | --- | ---: | --- |
-| City in two languages, followed by an emoji name in the title | 1,740 | 63.9 percent right first, 18.7 without links |
+| City in two languages, followed by an emoji name in the title | 1,740 | 64.0 percent right first, 18.7 without links |
 | City that is not in the list of 4,000 titles | 3,473 | 2.2 percent get a wrong offer |
 | City that is not there, in a list of 7,981 city names in 30 languages | 500 | 3.2 percent get a wrong offer |
 
