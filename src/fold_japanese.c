@@ -2824,7 +2824,7 @@ static bool ja_emit_suffixed(const fold_ctx *ctx, const fold_unit *u, const ja_k
     return true;
 }
 
-enum { JA_FAMILY_LONGEST = 4, JA_KANA_GIVEN_LONGEST = 6 };
+enum { JA_FAMILY_LONGEST = 4, JA_KANA_GIVEN_LONGEST = 6, JA_INFERRED_LONGEST = 6, JA_PERSON_LONGEST = 10 };
 
 /* F and G keys come only from rows marked as family and given names. Neither can match an ordinary word. */
 static bool ja_name_component(const fold_tables *t, const ja_keys *jk, size_t j, size_t len, char role,
@@ -2973,7 +2973,7 @@ static bool ja_person_parts(const fold_tables *t, const ja_keys *jk, ja_person *
 
 static bool ja_infer_person(const fold_tables *t, const ja_keys *jk, ja_name_evidence evidence, ja_person *name) {
     size_t n = jk->n;
-    if (n < 3u || n > 6u) {
+    if (n < 3u || n > (evidence == JA_NAME_BOTH_PARTS ? JA_PERSON_LONGEST : JA_INFERRED_LONGEST)) {
         return false;
     }
     if (evidence == JA_NAME_BOTH_PARTS) {
@@ -3057,7 +3057,7 @@ static bool ja_emit_inferred(const fold_ctx *ctx, const fold_unit *u, const ja_k
         words = words || (both && first_len > 1u);
     }
     ja_keys path = *jk;
-    uint32_t nodes[7] = {0};
+    uint32_t nodes[JA_PERSON_LONGEST + 1] = {0};
     if (ctx->graph != NULL) {
         ja_name_path(ctx, u, jk, name.split, nodes, &path);
     } else {
@@ -3108,7 +3108,7 @@ static bool ja_ends_topic(const fold_tables *t, const fold_unit *u, size_t pos, 
 }
 
 /* A family name in kanji and a listed given name in kana, as in 霜月はるか, where は is no particle. A given name can
- * stand where the family name does, as in 春奈るな. A word such as 希望 keeps its ordinary reading before the name. */
+ * stand where the family name does, as in 春奈るな. A word such as 希望 or 天使 keeps its ordinary reading too. */
 static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
     const fold_tables *t = ctx->tables;
     size_t split = 0;
@@ -3130,12 +3130,15 @@ static bool ja_emit_kana_given(const fold_ctx *ctx, const fold_unit *u, const ja
         return false;
     }
     fold_str other = 0;
-    if (!ja_name_part(t, jk, 0, split, 'F', &family)) {
+    fold_word word;
+    bool is_word = ja_match_piece_exact(t, jk, 0, split, false, false, false, &word);
+    if (ja_name_part(t, jk, 0, split, 'F', &family)) {
+        other = is_word && word.value != family.value ? word.value : 0;
+    } else {
         if (!ja_name_part(t, jk, 0, split, 'G', &family)) {
             return false;
         }
-        fold_word word;
-        if (ja_match_piece_exact(t, jk, 0, split, false, false, false, &word)) {
+        if (is_word) {
             if (ja_ends_topic(t, u, split, len)) {
                 return false;
             }
@@ -3294,6 +3297,18 @@ static void ja_competing_compound(const fold_ctx *ctx, const fold_unit *u, const
     }
 }
 
+/* Kanji of which one has no reading of its own. It can still be part of a listed name, as in 草彅剛. */
+static void ja_emit_unread(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style, fold_out *out) {
+    fold_out_mark at = fold_internal_out_mark(out);
+    for (size_t k = 0; k < jk->n; ++k) {
+        emit_surface(ctx->tables, jk->cps[k], u[k].src, out);
+    }
+    ja_add_word(ctx, u, jk, 0, jk->n, at, out, false);
+    if (out->status == FOLD_OK && (ctx->graph == NULL || ctx->graph->status == FOLD_OK)) {
+        (void)ja_emit_inferred(ctx, u, jk, JA_NAME_BOTH_PARTS, false, style, at, out);
+    }
+}
+
 static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, const ja_keys *jk, int style,
                                    fold_out *out) {
     const fold_tables *t = ctx->tables;
@@ -3315,11 +3330,7 @@ static void emit_japanese_pure_han(const fold_ctx *ctx, const fold_unit *u, cons
         return;
     }
     if (!ja_can_compose(ctx, jk)) {
-        fold_out_mark at = fold_internal_out_mark(out);
-        for (size_t k = 0; k < n; ++k) {
-            emit_surface(t, jk->cps[k], u[k].src, out);
-        }
-        ja_add_word(ctx, u, jk, 0, n, at, out, false);
+        ja_emit_unread(ctx, u, jk, style, out);
         return;
     }
     uint32_t max_dict = ja_max_dict_len(t);

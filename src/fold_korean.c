@@ -432,7 +432,7 @@ static void fold_hangul_name(const fold_ctx *ctx, const hangul_syllable *syl, si
             part = (fold_name_part){.cp = syllable_cp(syl + i), .customary = surname.syllables[i]};
             bool listed = n == 3 && given_pair(t, syl + 1);
             part.is_extra = fold_internal_rule_has(t, FOLD_SET_HANGUL_OPEN_FAMILIES, part.cp);
-            if (choices && n > 1 && family == 1 && (listed || part.is_extra)) {
+            if (choices && family == 1 && (listed || part.is_extra)) {
                 part.has_other =
                     fold_internal_rule_spelling(t, FOLD_SPELLING_HANGUL_FAMILY_VARIANTS, part.cp, &part.other);
                 part.has_third =

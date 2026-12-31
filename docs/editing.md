@@ -196,6 +196,8 @@ languages know them, as in Alexey, Natalia, Vasiliev and Scriabin. Its
 letters are in the `western` lists. It applies to words without clues to
 another language. The older Bulgarian or the Central Asian spelling, if
 selected too, takes the words that show its language, as in Търново.
+A text that mixes Bulgarian, Central Asian and Russian words gets all three
+only if you select `cyrillic-russian` as well.
 
 ### Other scripts
 

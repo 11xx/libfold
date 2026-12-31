@@ -916,16 +916,27 @@ static void align_sounds(const fold_tables *t, const fold_abjad_char *letters, s
     }
 }
 
+/* A word too long for this spelling keeps the plain one, and the list of readings is no longer complete. */
+static void spelling_left_out(const fold_ctx *ctx) {
+    if (ctx->pinyin != NULL) {
+        ctx->pinyin->capped = true;
+    }
+}
+
 /* Long vowels as English and French names spell them: ou for a written waw, ee for a yeh inside the word, and ei for
  * ay before a consonant. Two vowels in a row are one sound unless an ain or a hamza divides them, as in سعيد. */
-static void long_vowels(const fold_tables *t, const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
+static void long_vowels(const fold_ctx *ctx, const fold_unit *u, size_t n, fold_out_mark start, fold_out *out) {
+    const fold_tables *t = ctx->tables;
     char text[ABJAD_READING_CAP + 1u];
     uint32_t source[ABJAD_READING_CAP];
     uint8_t written[ABJAD_READING_CAP];
     fold_abjad_char letters[ABJAD_STACK_CAP];
     size_t len = out->len - start.text;
-    if (out->status != FOLD_OK || len == 0 || len > ABJAD_READING_CAP ||
-        (out->with_index && out->idx_len - start.index != len)) {
+    if (out->status != FOLD_OK || len == 0 || (out->with_index && out->idx_len - start.index != len)) {
+        return;
+    }
+    if (len > ABJAD_READING_CAP) {
+        spelling_left_out(ctx);
         return;
     }
     size_t count = 0;
@@ -936,6 +947,7 @@ static void long_vowels(const fold_tables *t, const fold_unit *u, size_t n, fold
             continue;
         }
         if (count == ABJAD_STACK_CAP) {
+            spelling_left_out(ctx);
             return;
         }
         letters[count++] = letter;
@@ -1019,7 +1031,7 @@ void fold_internal_arabic(const fold_ctx *ctx, const fold_unit *u, size_t n, int
     } else if (style == 5) {
         fold_out_mark start = fold_internal_out_mark(out);
         arabic_reading(ctx, u, n, 2, out);
-        long_vowels(ctx->tables, u, n, start, out);
+        long_vowels(ctx, u, n, start, out);
     } else {
         arabic_reading(ctx, u, n, style, out);
     }

@@ -1317,6 +1317,22 @@ static void check_chosen(const char *text, const char *names, const char *expect
     fold_result_free(NULL, &r);
 }
 
+/* A word too long for a spelling says so. */
+static void test_long_word_is_incomplete(void) {
+    fold_convention_set set = named_set("arabic-long-vowels");
+    fold_options options = {.conventions = &set};
+    char text[60 * 6 + 1] = "";
+    for (size_t words = 1; words <= 60; words++) {
+        memcpy(text + (words - 1) * 6, "\xD9\x86\xD9\x88\xD8\xB1", 7);
+        fold_result r = {0};
+        bool complete = false;
+        CHECK(fold_segments(NULL, NULL, text, words * 6, &options, &complete, &r) == FOLD_OK);
+        CHECK(!complete || strstr(r.text, "nour") != NULL);
+        CHECK(words > 20 || complete);
+        fold_result_free(NULL, &r);
+    }
+}
+
 static void test_cyrillic_companions(void) {
     static const struct {
         const char *text;
@@ -1367,6 +1383,7 @@ static void test_indic_choices(void) {
     check_chosen("سعيد رئيس مسعود داود", "arabic-long-vowels", "سعيد رييس مسعود داود|saeed raees masoud dawud");
     check_chosen("سعید", "arabic-long-vowels", "سعيد|saeed");
     check_chosen("نور سامية ميكائيل", "arabic-long-vowels", "نور ساميه ميكاييل|nour samiya meekaeel");
+    check_chosen("草彅剛", "ja", "草彅刚|kusanagitsuyoshi|kusanagigou|kusanagigo");
     check_chosen("Скрябин Алексей", "cyrillic-western", "skryabin aleksei|scriabin alexey");
     check_chosen("Наталия Васильев Дарья", "cyrillic-western", "nataliya vasilev darya|natalia vasiliev daria");
     static const char *const beside[] = {
@@ -1932,6 +1949,7 @@ int main(void) {
     test_tables_with_unusual_rules();
     test_convention_defaults();
     test_cyrillic_companions();
+    test_long_word_is_incomplete();
     test_segments_complete();
     test_tone_key_sources();
     test_shared_cyrillic_maps();

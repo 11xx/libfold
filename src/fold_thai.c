@@ -852,7 +852,8 @@ static size_t emit_syllable(thai_parser *p, size_t i) {
 }
 
 /* Whether a silent ห leads the consonant after it in a syllable that ends before end. With nothing behind that
- * consonant it can as well be the final of ห, as in เหม, unless the vowel takes no final. */
+ * consonant it can as well be the final of ห, as in เหม, unless the vowel takes no final. A tone is written over the
+ * last consonant before the vowel sound, so in เหล่ it shows that ล is no final. */
 static bool leads_with_ho(const thai_parser *p, size_t onset, size_t end) {
     if (thai_at(p, onset) != THAI_HO || onset + 1 >= end || role_at(p, onset + 1) != FOLD_THAI_CONSONANT ||
         !fold_internal_rule_has(p->ctx->tables, FOLD_SET_THAI_LOW_SONORANTS, thai_at(p, onset + 1))) {
@@ -861,7 +862,7 @@ static bool leads_with_ho(const thai_parser *p, size_t onset, size_t end) {
     uint32_t sign = thai_at(p, onset - 1);
     size_t after = onset + 2;
     skip_tones(p, &after);
-    return sign == THAI_SARA_AI_M || sign == THAI_SARA_AI_L ||
+    return sign == THAI_SARA_AI_M || sign == THAI_SARA_AI_L || after > onset + 2 ||
            (after < end && role_at(p, after) != FOLD_THAI_SILENCER && role_at(p, after + 1) != FOLD_THAI_SILENCER);
 }
 

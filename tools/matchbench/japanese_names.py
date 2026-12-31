@@ -164,7 +164,12 @@ def divide(name: str, sound: str, kanji: dict[str, set[str]]) -> list[str] | Non
 
 
 def with_breaks(name: str, sound: str, kanji: dict[str, set[str]]) -> str:
-    """A dot where the sound of a kanji begins with a vowel that the kanji before it would swallow."""
+    """A dot where the sound of a kanji begins with a vowel that the kanji before it would swallow.
+
+    A name in kana gets none, because こうじ is typed koji too.
+    """
+    if not re.search(f"[{KANJI}]", name):
+        return sound
     parts = divide(name, sound, kanji) or [sound]
     out = parts[0]
     for part in parts[1:]:

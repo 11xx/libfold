@@ -434,7 +434,9 @@ def add_ja_name_parts(names: dict[str, tuple[str, str]], path: pathlib.Path, rol
     seen: set[str] = set()
     for line_number, fields in tsv_rows(path, (2, 3)):
         key, reading = fields[:2]
-        alternate = fields[2].replace(".", "") if len(fields) == 3 else ""
+        alternate = fields[2] if len(fields) == 3 else ""
+        # The digit says that both sides of a dot are one part, and how many letters it has.
+        reading, alternate = (f"{len(key)}{text}" if "." in text else text for text in (reading, alternate))
         if key in seen or not all(fields) or not 1 <= len(key) <= 6:
             sys.exit(f"{path}:{line_number}: expected one row for each name, with one or two readings")
         seen.add(key)
@@ -442,9 +444,9 @@ def add_ja_name_parts(names: dict[str, tuple[str, str]], path: pathlib.Path, rol
             value, second = names[role + key]
             if second or alternate:
                 sys.exit(f"{path}:{line_number}: {key} is in names.tsv and can only gain one second reading")
-            names[role + key] = (value, reading.replace(".", ""))
+            names[role + key] = (value, reading)
         else:
-            names[role.lower() + key] = (f"{len(key)}{reading}" if "." in reading else reading, alternate)
+            names[role.lower() + key] = (reading, alternate)
 
 
 def write_out_repeats(names: dict[str, tuple[str, str]]) -> None:

@@ -145,6 +145,8 @@ class Explain(unittest.TestCase):
             ("แหวน", "hwaen"),
             ("แหม่ม", "hmaem"),
             ("เหม", "hem"),
+            ("เหล่", "hle"),
+            ("โหว่", "hwo"),
             ("ไกล", "klai"),
         ):
             with self.subTest(text=text):
