@@ -178,8 +178,9 @@ $(BUILD_DIR)/fold-cli: tools/fold_cli.c $(BUILD_DIR)/links.full.o $(BUILD_DIR)/l
 PC_LIBDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LIBDIR))
 PC_INCLUDEDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(INCLUDEDIR))
 PC_LINKSDIR = $(patsubst $(PREFIX)/%,$${prefix}/%,$(LINKSDIR))
-# A path as sed takes it on the right side: & and the mark between the sides are letters there.
-pc_path = $(subst |,\|,$(subst &,\&,$(subst \,\\,$(1))))
+# A path as sed takes it on the right side, in single quotes. In the file, a # without a backslash begins a comment.
+HASH := \#
+pc_path = $(subst ','\'',$(subst |,\|,$(subst &,\&,$(subst \,\\,$(subst $(HASH),\$(HASH),$(1))))))
 $(BUILD_DIR)/fold.pc: fold.pc.in VERSION FORCE | $(BUILD_DIR)
 	sed -e 's|@PREFIX@|$(call pc_path,$(PREFIX))|g' \
 	    -e 's|@LIBDIR@|$(call pc_path,$(PC_LIBDIR))|g' \
@@ -354,7 +355,7 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 		FOLD_DATA_PROFILE=full \
 		PREFIX="/fold-destdir" \
 		LIBDIR="/fold-destdir/lib64" \
-		LINKSDIR="/fold-destdir/links&more" \
+		LINKSDIR="/fold-destdir/O'Neil#1&more" \
 		INCLUDEDIR="/fold-destdir/headers" \
 		PKGCONFIGDIR="/fold-destdir/lib64/pkgconfig" \
 		DESTDIR="$(CURDIR)/$(BUILD_DIR)/stage-destdir" \
@@ -371,8 +372,8 @@ check-install: $(BUILD_DIR)/libfold.a $(BUILD_DIR)/libfold.so | $(BUILD_DIR)
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=prefix fold)" = "/fold-destdir"; \
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=libdir fold)" = "/fold-destdir/lib64"; \
 	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=includedir fold)" = "/fold-destdir/headers"; \
-	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=linksdir fold)" = "/fold-destdir/links&more"; \
-	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/links&more/links.full"; \
+	test "$$(PKG_CONFIG_PATH="$$destdir_pcdir" $(PKG_CONFIG) --variable=linksdir fold)" = "/fold-destdir/O'Neil#1&more"; \
+	test -f "$(BUILD_DIR)/stage-destdir/fold-destdir/O'Neil#1&more/links.full"; \
 	rm -rf "$(BUILD_DIR)/stage-destdir"; \
 	core_prefix="$(CURDIR)/$(BUILD_DIR)/stage-core"; \
 	$(MAKE) --no-print-directory BUILD_DIR="$(BUILD_DIR)/stage-build" \
@@ -487,7 +488,7 @@ match-reference: $(BUILD_DIR)/match_reference
 # Learn links from names and turn them into a file. learn_links sums floats, so it has to be built without fused operations
 # and without wider vectors, or its last digits change.
 .PHONY: links-tools
-links-tools: $(BUILD_DIR)/learn_links $(BUILD_DIR)/make_links
+links-tools: $(BUILD_DIR)/learn_links $(BUILD_DIR)/make_links $(BUILD_DIR)/fold-cli
 
 $(BUILD_DIR)/match_reference $(BUILD_DIR)/make_links $(BUILD_DIR)/learn_links: $(BUILD_DIR)/%: tools/%.c tools/links_model.c tools/links_model.h $(BUILD_DIR)/libfold.a $(LIB_HEADERS)
 	$(CC) $(CLI_CFLAGS) -ffp-contract=off $(if $(findstring learn,$@),-fopenmp) -Isrc $< tools/links_model.c $(BUILD_DIR)/libfold.a -lm -o $@
